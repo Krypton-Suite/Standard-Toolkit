@@ -7,7 +7,7 @@
  */
 #endregion
 
-namespace Krypton.Toolkit.Utilities;
+namespace Krypton.Drawing;
 
 /// <summary>
 /// Seed colours and donor family used by <see cref="KryptonCustomThemeGenerator"/> to build a custom palette.

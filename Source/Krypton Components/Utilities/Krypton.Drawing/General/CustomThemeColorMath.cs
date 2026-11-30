@@ -7,7 +7,7 @@
  */
 #endregion
 
-namespace Krypton.Toolkit.Utilities;
+namespace Krypton.Drawing;
 
 /// <summary>
 /// Colour parsing and HSL helpers used by the custom theme generator.

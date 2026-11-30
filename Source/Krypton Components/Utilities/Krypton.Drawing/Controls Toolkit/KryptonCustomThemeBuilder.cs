@@ -7,7 +7,7 @@
  */
 #endregion
 
-namespace Krypton.Toolkit.Utilities;
+namespace Krypton.Drawing;
 
 /// <summary>
 /// Interactive dialog for building a custom theme from a few seed colours.

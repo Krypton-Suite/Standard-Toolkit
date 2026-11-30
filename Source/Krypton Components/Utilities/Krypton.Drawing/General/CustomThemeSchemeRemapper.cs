@@ -7,7 +7,7 @@
  */
 #endregion
 
-namespace Krypton.Toolkit.Utilities;
+namespace Krypton.Drawing;
 
 /// <summary>
 /// Copies a donor <see cref="KryptonColorSchemeBase"/>, hue-shifts chromatic slots toward the seed,

@@ -7,7 +7,7 @@
  */
 #endregion
 
-namespace Krypton.Toolkit.Utilities;
+namespace Krypton.Drawing;
 
 /// <summary>
 /// Builds a full <see cref="KryptonCustomPaletteBase"/> from a few seed colours by remapping a builtin donor scheme.

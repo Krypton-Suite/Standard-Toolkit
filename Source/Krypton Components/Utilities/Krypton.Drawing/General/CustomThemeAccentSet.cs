@@ -7,7 +7,7 @@
  */
 #endregion
 
-namespace Krypton.Toolkit.Utilities;
+namespace Krypton.Drawing;
 
 /// <summary>
 /// Derived accent colours used both to overwrite scheme slots and to patch button LUT states after snapshot.

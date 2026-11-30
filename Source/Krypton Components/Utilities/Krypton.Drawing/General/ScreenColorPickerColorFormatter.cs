@@ -134,7 +134,7 @@ internal static class ScreenColorPickerColorFormatter
 
     internal static string FormatHsl(Color color)
     {
-        CustomColorMath.ToHsl(color, out float hue, out float saturation, out float lightness);
+        CustomThemeColorMath.ToHsl(color, out float hue, out float saturation, out float lightness);
         return KryptonScreenColorPicker.Strings.FormatHsl(hue, saturation * 100f, lightness * 100f);
     }
 
