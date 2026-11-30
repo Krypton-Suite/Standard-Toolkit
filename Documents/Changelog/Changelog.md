@@ -46,6 +46,7 @@
 
 ## 2027-11-xx - Build 2711 (V120 Nightly) - November 2027
 
+- Resolved [#4768](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4768), Misplaced files
 - Resolved, Unsupported palette states no longer trigger a recursive stack overflow in the accessibility audit.
 - Implemented [#4704](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4704), **[Breaking Change]** Rename `Krypton.Interop` -> `Krypton.Shared`
   - `Krypton.Interop` is now `Krypton.Shared`. The assembly name and namespace are all changed.
