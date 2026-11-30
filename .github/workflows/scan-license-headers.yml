@@ -25,7 +25,7 @@ on:
           # BEGIN: long-lived-branches (synced from branch-policy.json)
           - alpha
           - prerelease
-          - V115
+          - V110
           - V105-LTS
           # END: long-lived-branches
       dry_run:
