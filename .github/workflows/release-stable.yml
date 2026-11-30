@@ -3,14 +3,14 @@
 #
 # NUGET: Trusted publishing via NuGet/login. Secret NUGET_USER is the nuget.org profile name.
 # nuget.org needs a trusted-publishing policy for THIS workflow file path
-# (.github/workflows/release-master.yml), Krypton-Suite/Standard-Toolkit, environment production.
+# (.github/workflows/release-stable.yml), Krypton-Suite/Standard-Toolkit, environment production.
 # A policy that only lists the retired release.yml path will not authorize this workflow.
 #
 # MARKETPLACE: publish-templates-marketplace submits the stable templates VSIX after
-# release-master. Secret VSMARKETPLACE_PAT (Marketplace Manage) on environment production.
+# release-stable. Secret VSMARKETPLACE_PAT (Marketplace Manage) on environment production.
 # VSMARKETPLACE_PRIVATE=false makes the listing public. Any other value keeps it private.
 
-name: Release (Master)
+name: Release (Stable)
 
 permissions:
   contents: write
@@ -24,7 +24,7 @@ on:
   workflow_dispatch:
 
 jobs:
-  release-master:
+  release-stable:
     runs-on: windows-2025-vs2026
     environment: production  # Requires approval before publishing
     if: github.ref == 'refs/heads/master' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
@@ -293,141 +293,68 @@ jobs:
         if: steps.release_kill_switch.outputs.enabled == 'true'
         id: push_nuget
         shell: pwsh
-        env:
-          NUGET_API_KEY: ${{ steps.nuget_login.outputs.NUGET_API_KEY }}
-          STANDARD_TOOLKIT_MIN_NUPKG_MB: ${{ vars.STANDARD_TOOLKIT_MIN_NUPKG_MB }}
-          NUGET_PUSH_TIMEOUT_SECONDS: ${{ vars.NUGET_PUSH_TIMEOUT_SECONDS || '6000' }}
         run: |
           $ErrorActionPreference = 'Stop'
-
           if ($env:GITHUB_REPOSITORY -ne 'Krypton-Suite/Standard-Toolkit') {
             Write-Warning "NuGet trusted publishing is only configured for Krypton-Suite/Standard-Toolkit - skipping NuGet push"
-            "packages_published=false" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+            echo "packages_published=false" >> $env:GITHUB_OUTPUT
             exit 0
           }
 
-          if ([string]::IsNullOrWhiteSpace($env:NUGET_API_KEY)) {
-            throw "NuGet trusted publishing did not provide an API key. Set the NUGET_USER secret to the nuget.org profile name."
+          if (-not $env:NUGET_API_KEY) {
+            Write-Error "NuGet trusted publishing did not provide an API key. Set the NUGET_USER secret to the nuget.org profile name."
+            exit 1
           }
-
-          # NuGet's --timeout argument is a number of seconds. Keep the value in
-          # an Actions variable, but pass it to dotnet as a validated integer.
-          $timeoutSeconds = 6000
-          if (-not [string]::IsNullOrWhiteSpace($env:NUGET_PUSH_TIMEOUT_SECONDS)) {
-            $parsedTimeout = 0
-            if (-not [int]::TryParse($env:NUGET_PUSH_TIMEOUT_SECONDS, [ref]$parsedTimeout) -or $parsedTimeout -le 0) {
-              throw "NUGET_PUSH_TIMEOUT_SECONDS must be a positive integer. Received: '$env:NUGET_PUSH_TIMEOUT_SECONDS'."
-            }
-            $timeoutSeconds = $parsedTimeout
-          }
-
-          $repoRoot = if (-not [string]::IsNullOrWhiteSpace($env:GITHUB_WORKSPACE)) { $env:GITHUB_WORKSPACE } else { (Get-Location).Path }
-          $guardScript = Join-Path $repoRoot 'Scripts/CI/StandardToolkitNupkgGuard.ps1'
-          if (-not (Test-Path -LiteralPath $guardScript)) {
-            throw "NuGet package guard script not found: $guardScript"
-          }
-          . $guardScript
 
           $packageCandidates = @(
-            'artifacts/packages/Release/*.nupkg',
-            'Bin/Packages/Release/*.nupkg'
+            "artifacts/packages/Release/*.nupkg",
+            "Bin/Packages/Release/*.nupkg"
           )
-          $packages = @(
-            foreach ($candidate in $packageCandidates) {
-              Get-ChildItem -Path $candidate -File -ErrorAction SilentlyContinue
-            }
-          ) | Sort-Object -Property FullName -Unique
+          $packages = @(Get-ChildItem -Path $packageCandidates -ErrorAction SilentlyContinue | Sort-Object FullName -Unique)
+          $publishedAny = $false
+          $repoRoot = if ($null -ne $env:GITHUB_WORKSPACE -and $env:GITHUB_WORKSPACE -ne '') { $env:GITHUB_WORKSPACE } else { (Get-Location).Path }
+          . (Join-Path $repoRoot 'Scripts/CI/StandardToolkitNupkgGuard.ps1')
+          $standardToolkitNupkgSizeGateFailed = $false
 
-          if ($packages.Count -eq 0) {
-            "packages_published=false" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
-            throw 'No NuGet packages were found in the expected Release package directories.'
-          }
-
-          $publishedPackages = [System.Collections.Generic.List[string]]::new()
-          $skippedPackages = [System.Collections.Generic.List[string]]::new()
-          $failedPackages = [System.Collections.Generic.List[string]]::new()
-          $rejectedPackages = [System.Collections.Generic.List[string]]::new()
-
-          foreach ($package in $packages) {
-            if (-not (Test-StandardToolkitNupkgPushAllowed -Package $package)) {
-              $rejectedPackages.Add($package.Name)
-              Write-Error "Package rejected by the configured package-size guard: $($package.Name)" -ErrorAction Continue
-              continue
-            }
-
-            Write-Host "Pushing package: $($package.Name) (timeout: $timeoutSeconds seconds)"
-            try {
-              $pushOutput = @(
-                & dotnet nuget push $package.FullName `
-                  --api-key $env:NUGET_API_KEY `
-                  --source 'https://api.nuget.org/v3/index.json' `
-                  --timeout $timeoutSeconds `
-                  --skip-duplicate 2>&1
-              )
-              # Native command failures do not reliably throw in PowerShell.
-              # Capture LASTEXITCODE immediately, before running another command.
-              $pushExitCode = $LASTEXITCODE
-              $pushOutputText = ($pushOutput | Out-String).Trim()
-              if ($pushOutputText) { Write-Host $pushOutputText }
-
-              if ($pushExitCode -ne 0) {
-                $failedPackages.Add($package.Name)
-                Write-Warning "dotnet nuget push failed for $($package.Name) with exit code $pushExitCode."
+          if ($packages) {
+            foreach ($package in $packages) {
+              if (-not (Test-StandardToolkitNupkgPushAllowed -Package $package)) {
+                $standardToolkitNupkgSizeGateFailed = $true
                 continue
               }
-
-              if ($pushOutputText -match '(?i)already exists|skipping.*duplicate|duplicate.*skip') {
-                $skippedPackages.Add($package.Name)
-                Write-Host "Package $($package.Name) already exists; duplicate push skipped."
-              } else {
-                $publishedPackages.Add($package.Name)
-                Write-Host "Package $($package.Name) was published successfully."
+              Write-Output "Pushing package: $($package.Name)"
+              try {
+                $output = dotnet nuget push "$($package.FullName)" --api-key $env:NUGET_API_KEY --source https://api.nuget.org/v3/index.json --skip-duplicate 2>&1 | Out-String --timeout vars.NUGET_PUSH_TIMEOUT_SECONDS
+                Write-Output $output
+                # Check if package was actually pushed (not skipped)
+                if ($output -notmatch "already exists" -and $output -notmatch "was not pushed") {
+                  $publishedAny = $true
+                  Write-Host "Package $($package.Name) was published"
+                } else {
+                  Write-Host "Package $($package.Name) already exists - skipped"
+                }
+              } catch {
+                Write-Warning "Failed to push $($package.Name): $_"
               }
-            } catch {
-              $failedPackages.Add($package.Name)
-              Write-Warning "Could not execute NuGet push for $($package.Name): $($_.Exception.Message)"
             }
+          } else {
+            Write-Output "No NuGet packages found to push"
           }
 
-          $publishedAny = $publishedPackages.Count -gt 0
-          "packages_published=$($publishedAny.ToString().ToLowerInvariant())" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          if ($standardToolkitNupkgSizeGateFailed) {
+            exit 1
+          }
 
-          $summary = @"
-          ## NuGet publishing summary
-
-          - Packages discovered: **$($packages.Count)**
-          - Published: **$($publishedPackages.Count)**
-          - Already present (skipped): **$($skippedPackages.Count)**
-          - Failed: **$($failedPackages.Count)**
-          - Rejected by size guard: **$($rejectedPackages.Count)**
-          - Push timeout: **$timeoutSeconds seconds**
-
-          "@
-          if ($publishedPackages.Count -gt 0) {
-            $summary += "### Published`n" + (($publishedPackages | ForEach-Object { "- ``$_``" }) -join "`n") + "`n`n"
-          }
-          if ($skippedPackages.Count -gt 0) {
-            $summary += "### Already present`n" + (($skippedPackages | ForEach-Object { "- ``$_``" }) -join "`n") + "`n`n"
-          }
-          if ($failedPackages.Count -gt 0) {
-            $summary += "### Failed`n" + (($failedPackages | ForEach-Object { "- ``$_``" }) -join "`n") + "`n`n"
-          }
-          if ($rejectedPackages.Count -gt 0) {
-            $summary += "### Rejected by size guard`n" + (($rejectedPackages | ForEach-Object { "- ``$_``" }) -join "`n") + "`n`n"
-          }
-          $summary | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
-
-          if ($failedPackages.Count -gt 0 -or $rejectedPackages.Count -gt 0) {
-            throw "NuGet publishing did not complete successfully. Failed: $($failedPackages.Count); rejected: $($rejectedPackages.Count)."
-          }
+          echo "packages_published=$publishedAny" >> $env:GITHUB_OUTPUT
+        env:
+          NUGET_API_KEY: ${{ steps.nuget_login.outputs.NUGET_API_KEY }}
+          STANDARD_TOOLKIT_MIN_NUPKG_MB: ${{ vars.STANDARD_TOOLKIT_MIN_NUPKG_MB }}
 
       - name: Get Version
         # Kill switch check
         if: steps.release_kill_switch.outputs.enabled == 'true'
         id: get_version
         shell: pwsh
-        env:
-          FALLBACK_LTS_VERSION: ${{ vars.FALLBACK_LTS_VERSION }}
         run: |
           $ErrorActionPreference = 'Stop'
           $version = $null
@@ -474,10 +401,7 @@ jobs:
 
           if (-not $version) {
             Write-Warning "Version not found, using fallback."
-            $version = $env:FALLBACK_LTS_VERSION
-            if ([string]::IsNullOrWhiteSpace($version) -or $version -notmatch '^[1-9]\d{2,}\.\d+\.\d+\.\d+$') {
-              throw "FALLBACK_LTS_VERSION is missing or invalid. Set it to a valid four-part Krypton version; received '$version'."
-            }
+            $version = vars.FALLBACK_LTS_VERSION
           }
 
           Write-Host "Final determined version: $version"
@@ -486,7 +410,7 @@ jobs:
 
       - name: Publish Visual Studio templates
         id: publish_templates
-        if: steps.release_kill_switch.outputs.enabled == 'true' && steps.push_nuget.outputs.packages_published == 'true'
+        if: steps.release_kill_switch.outputs.enabled == 'true' && steps.push_nuget.outputs.packages_published == 'True'
         uses: ./.github/actions/publish-templates
         with:
           channel: stable
@@ -495,7 +419,7 @@ jobs:
 
       - name: Announce Release on Discord
         # Kill switch check
-        if: steps.release_kill_switch.outputs.enabled == 'true' && steps.push_nuget.outputs.packages_published == 'true'
+        if: steps.release_kill_switch.outputs.enabled == 'true' && steps.push_nuget.outputs.packages_published == 'True'
         shell: pwsh
         run: |
           if (-not $env:DISCORD_STABLE_ANNOUNCEMENT_WEBHOOK) {

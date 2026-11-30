@@ -38,7 +38,7 @@ on:
           - canary
           - gold
           - prerelease
-          - V115
+          - V110
           - V105-LTS
           # END: long-lived-branches
           - other

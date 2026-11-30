@@ -62,6 +62,7 @@ jobs:
             (Join-Path $componentsRoot 'Utilities/Krypton.Toolkit.Utilities/Krypton.Toolkit.Utilities.csproj'),
             (Join-Path $componentsRoot 'Krypton.Toolkit.Utilities/Krypton.Toolkit.Utilities.csproj')
           ) | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
+          if (-not $utilitiesProject) { throw "Krypton.Toolkit.Utilities project not found under $componentsRoot." }
           "components_root=$componentsRoot" >> $env:GITHUB_OUTPUT
           "toolkit_project=$toolkitProject" >> $env:GITHUB_OUTPUT
           "utilities_project=$utilitiesProject" >> $env:GITHUB_OUTPUT
@@ -99,7 +100,7 @@ jobs:
         if: steps.nightly_release_kill_switch.outputs.enabled == 'true' && vars.USE_DOTNET_PREVIEW != 'false'
         uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: ${{ vars.DOTNET_PREVIEW_SETUP_VERSION }}
+          dotnet-version: ${{ vars.DOTNET_PREVIEW_SETUP_VERSION != '' && vars.DOTNET_PREVIEW_SETUP_VERSION || '12.0.x' }}
           dotnet-quality: preview
 
       # Pin sdk.version to newest installed 12.x / 11.x / 10.x (must support net12.0-windows TFMs).
@@ -115,11 +116,17 @@ jobs:
             if ($line -match '^(\d+\.\d+\.\d+)\s') { return $Matches[1] }
             return (($line -split '\s+', 2)[0])
           }
-          $sdkVersion = Get-ListedSdkVersion '12.0'
+          $usePreview = '${{ vars.USE_DOTNET_PREVIEW }}' -ne 'false'
+          $previewBand = '${{ vars.DOTNET_PREVIEW_SDK_BAND }}'
+          $sdkVersion = $null
+          if ($usePreview -and -not [string]::IsNullOrWhiteSpace($previewBand)) {
+            $sdkVersion = Get-ListedSdkVersion $previewBand
+          }
+          if (-not $sdkVersion) { $sdkVersion = Get-ListedSdkVersion '12.0' }
           if (-not $sdkVersion) { $sdkVersion = Get-ListedSdkVersion '11.0' }
           if (-not $sdkVersion) { $sdkVersion = Get-ListedSdkVersion '10.0' }
           if (-not $sdkVersion) {
-            Write-Error 'Could not resolve an SDK version for global.json.'
+            throw 'Could not resolve an installed .NET SDK version for global.json.'
           }
           if ($sdkVersion -notmatch '^(1[1-9]|[2-9]\d)\.') {
             Write-Error "Pinned SDK $sdkVersion cannot target net11.0-windows. Install/select .NET 11+ before build."
@@ -193,7 +200,9 @@ jobs:
           if (-not $latestVersion) { $latestVersion = "1.0.3595.46" }
           Write-Host "Using WebView2 SDK version (preview): $latestVersion"
           dotnet add "$utilProj" package $packageId --version $latestVersion
+          if ($LASTEXITCODE -ne 0) { throw "dotnet add failed with exit code $LASTEXITCODE." }
           dotnet restore "$utilProj"
+          if ($LASTEXITCODE -ne 0) { throw "dotnet restore failed with exit code $LASTEXITCODE." }
           $nugetBase = Join-Path $env:USERPROFILE ".nuget\packages\microsoft.web.webview2\$latestVersion"
           @("Microsoft.Web.WebView2.Core.dll","Microsoft.Web.WebView2.WinForms.dll","WebView2Loader.dll") | ForEach-Object {
             $f = Get-ChildItem -Path $nugetBase -Recurse -Name $_ -ErrorAction SilentlyContinue | Select-Object -First 1

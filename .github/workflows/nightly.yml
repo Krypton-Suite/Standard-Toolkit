@@ -533,7 +533,7 @@ jobs:
               while ($attempt -lt $maxAttempts -and -not $pushed) {
                 $attempt++
                 try {
-                  $output = dotnet nuget push "$($package.FullName)" --api-key $env:NUGET_API_KEY --source https://api.nuget.org/v3/index.json --skip-duplicate 2>&1 | Out-String --timeout vars.NUGET_PUSH_TIMEOUT_SECONDS
+                  $output = dotnet nuget push "$($package.FullName)" --api-key $env:NUGET_API_KEY --source https://api.nuget.org/v3/index.json --skip-duplicate 2>&1 | Out-String
                   $exitCode = $LASTEXITCODE
                   Write-Output $output
                   if ($exitCode -ne 0) {
