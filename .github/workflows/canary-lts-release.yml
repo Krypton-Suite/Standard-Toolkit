@@ -47,28 +47,6 @@ jobs:
         if: steps.canary_lts_kill_switch.outputs.enabled == 'true'
         uses: actions/checkout@v7
 
-      - name: Resolve Krypton source paths
-        id: source_paths
-        if: steps.canary_lts_kill_switch.outputs.enabled == 'true'
-        shell: pwsh
-        run: |
-          $ErrorActionPreference = 'Stop'
-          $componentsRoot = 'Source/Krypton Components'
-          $solution = Join-Path $componentsRoot 'Krypton Toolkit Suite 2022 - VS2022.slnx'
-          if (-not (Test-Path -LiteralPath $solution)) { throw "Krypton Components solution not found: $solution" }
-          $toolkitProject = @(
-            (Join-Path $componentsRoot 'Core/Krypton.Toolkit/Krypton.Toolkit 2022.csproj'),
-            (Join-Path $componentsRoot 'Krypton.Toolkit/Krypton.Toolkit 2022.csproj')
-          ) | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
-          if (-not $toolkitProject) { throw "Krypton.Toolkit project not found under $componentsRoot." }
-          $utilitiesProject = @(
-            (Join-Path $componentsRoot 'Utilities/Krypton.Toolkit.Utilities/Krypton.Toolkit.Utilities.csproj'),
-            (Join-Path $componentsRoot 'Krypton.Toolkit.Utilities/Krypton.Toolkit.Utilities.csproj')
-          ) | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
-          "components_root=$componentsRoot" >> $env:GITHUB_OUTPUT
-          "toolkit_project=$toolkitProject" >> $env:GITHUB_OUTPUT
-          "utilities_project=$utilitiesProject" >> $env:GITHUB_OUTPUT
-
       - name: Setup .NET (9 and 10)
         if: steps.canary_lts_kill_switch.outputs.enabled == 'true'
         uses: actions/setup-dotnet@v6
@@ -195,7 +173,7 @@ jobs:
       #     }
       #     if (-not $latestVersion) { $latestVersion = "1.0.3595.46" }
       #     Write-Host "Using WebView2 SDK version: $latestVersion"
-      #     $utilProj = Join-Path $env:GITHUB_WORKSPACE "Source\Krypton Components\Utilities\Krypton.Toolkit.Utilities\Krypton.Toolkit.Utilities.csproj"
+      #     $utilProj = Join-Path $env:GITHUB_WORKSPACE "Source\Krypton Components\Krypton.Toolkit.Utilities\Krypton.Toolkit.Utilities.csproj"
       #     dotnet add "$utilProj" package Microsoft.Web.WebView2 --version $latestVersion
       #     dotnet restore "$utilProj"
       #     $nugetBasePath = "$env:USERPROFILE\.nuget\packages\microsoft.web.webview2\$latestVersion"
@@ -213,7 +191,7 @@ jobs:
 
       - name: Restore
         if: steps.canary_lts_kill_switch.outputs.enabled == 'true'
-        run: dotnet restore "${{ steps.source_paths.outputs.components_root }}/Krypton Toolkit Suite 2022 - VS2022.slnx" -p:Configuration=Canary -p:TFMs=all
+        run: dotnet restore "Source/Krypton Components/Krypton Toolkit Suite 2022 - VS2022.slnx" -p:Configuration=Canary -p:TFMs=all
 
       - name: Prepare Code Signing Certificate (Optional)
         if: steps.canary_lts_kill_switch.outputs.enabled == 'true'
@@ -372,7 +350,7 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           $version = $null
-          $proj = '${{ steps.source_paths.outputs.toolkit_project }}'
+          $proj = 'Source/Current/Krypton Components/Krypton.Toolkit/Krypton.Toolkit 2022.csproj'
           $msbuildConfig = 'Canary'
 
           try {
