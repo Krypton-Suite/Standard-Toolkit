@@ -452,12 +452,22 @@ jobs:
           channel: canary
           source-branch: canary
           release-disabled: ${{ vars.TEMPLATES_RELEASE_DISABLED }}
-
+     
       - name: Announce Canary Release on Discord
         # Kill switch check
         if: steps.canary_release_kill_switch.outputs.enabled == 'true' && steps.push_nuget.outputs.packages_published == 'true'
         shell: pwsh
         run: |
+          # Construct Unicode characters at runtime to avoid source encoding problems.
+          $emojiCelebration = [char]::ConvertFromUtf32(0x1F389)
+          $emojiPin         = [char]::ConvertFromUtf32(0x1F4CC)
+          $emojiLink        = [char]::ConvertFromUtf32(0x1F517)
+          $emojiPackage     = [char]::ConvertFromUtf32(0x1F4E6)
+          $emojiPuzzle      = [char]::ConvertFromUtf32(0x1F9E9)
+          $emojiTarget      = [char]::ConvertFromUtf32(0x1F3AF)
+          $emojiDocument    = [char]::ConvertFromUtf32(0x1F4C4)
+          $bullet           = [char]0x2022
+
           if (-not $env:DISCORD_CANARY_ANNOUNCEMENT_WEBHOOK) {
             Write-Warning "DISCORD_CANARY_ANNOUNCEMENT_WEBHOOK not set - skipping Discord notification"
             exit 0
@@ -467,6 +477,7 @@ jobs:
           $shortSha = $sha.Substring(0, [Math]::Min(7, $sha.Length))
           $commitUrl = "$env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY/commit/$sha"
           $templatesUrl = '${{ steps.publish_templates.outputs.release_url }}'.Trim()
+
           if ([string]::IsNullOrWhiteSpace($templatesUrl)) {
             $templatesUrl = (& "$env:GITHUB_WORKSPACE/Scripts/CI/Get-TemplatesReleaseUrl.ps1" -Channel 'canary' | Select-Object -Last 1).ToString().Trim()
           }
@@ -474,38 +485,38 @@ jobs:
           $payload = @{
             embeds = @(
               @{
-                title = "Krypton Toolkit Canary Release"
+                title = "$emojiCelebration Krypton Toolkit Canary Release"
                 url = $commitUrl
                 description = "A new canary pre-release is now available for early testing!"
                 color = 16776960
                 fields = @(
                   @{
-                    name = "ðŸ“Œ Version"
+                    name = "$emojiPin Version"
                     value = "``${{ steps.get_version.outputs.version }}``"
                     inline = $true
                   }
                   @{
-                    name = "ðŸ”— Commit"
+                    name = "$emojiLink Commit"
                     value = "[``$shortSha``]($commitUrl)"
                     inline = $true
                   }
                   @{
-                    name = "ðŸ“¦ NuGet Packages"
-                    value = "â€¢ [Krypton.Toolkit.Canary](https://www.nuget.org/packages/Krypton.Toolkit.Canary)`nâ€¢ [Krypton.Ribbon.Canary](https://www.nuget.org/packages/Krypton.Ribbon.Canary)`nâ€¢ [Krypton.Navigator.Canary](https://www.nuget.org/packages/Krypton.Navigator.Canary)`nâ€¢ [Krypton.Workspace.Canary](https://www.nuget.org/packages/Krypton.Workspace.Canary)`nâ€¢ [Krypton.Docking.Canary](https://www.nuget.org/packages/Krypton.Docking.Canary)`nâ€¢ [Krypton.Standard.Toolkit.Canary](https://www.nuget.org/packages/Krypton.Standard.Toolkit.Canary)"
+                    name = "$emojiPackage NuGet Packages"
+                    value = "$bullet [Krypton.Toolkit.Canary](https://www.nuget.org/packages/Krypton.Toolkit.Canary)`n$bullet [Krypton.Ribbon.Canary](https://www.nuget.org/packages/Krypton.Ribbon.Canary)`n$bullet [Krypton.Navigator.Canary](https://www.nuget.org/packages/Krypton.Navigator.Canary)`n$bullet [Krypton.Workspace.Canary](https://www.nuget.org/packages/Krypton.Workspace.Canary)`n$bullet [Krypton.Docking.Canary](https://www.nuget.org/packages/Krypton.Docking.Canary)`n$bullet [Krypton.Standard.Toolkit.Canary](https://www.nuget.org/packages/Krypton.Standard.Toolkit.Canary)"
                     inline = $false
                   }
                   @{
-                    name = "ðŸ§© Visual Studio Templates"
+                    name = "$emojiPuzzle Visual Studio Templates"
                     value = "[Latest templates release]($templatesUrl)"
                     inline = $false
                   }
                   @{
-                    name = "ðŸŽ¯ Target Frameworks"
-                    value = "â€¢ .NET Framework 4.7.2`nâ€¢ .NET Framework 4.8`nâ€¢ .NET Framework 4.8.1`nâ€¢ .NET 10.0`nâ€¢ .NET 11.0"
+                    name = "$emojiTarget Target Frameworks"
+                    value = "$bullet .NET Framework 4.7.2`n$bullet .NET Framework 4.8`n$bullet .NET Framework 4.8.1`n$bullet .NET 10.0`n$bullet .NET 11.0"
                     inline = $false
                   }
                   @{
-                    name = "ðŸ“„ Release Notes"
+                    name = "$emojiDocument Release Notes"
                     value = "[View Changelog](https://github.com/Krypton-Suite/Standard-Toolkit/blob/canary/Documents/Changelog/Changelog.md)"
                     inline = $false
                   }
