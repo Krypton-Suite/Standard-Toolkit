@@ -1,4 +1,4 @@
-﻿<Project>
+<Project>
 
 	<!--
 	  Phased Krypton.* orchestration: avoids parallel projects racing on shared Bin/<Configuration>/<tfm>/ outputs
