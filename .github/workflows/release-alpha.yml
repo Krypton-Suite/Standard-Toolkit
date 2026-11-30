@@ -28,11 +28,11 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          $disabled = '${{ vars.NIGHTLY_DISABLED }}'
+          $disabled = '${{ vars.NIGHTLY_RELEASE_DISABLED }}'
 
           if ($disabled -eq 'true') {
-            Write-Host "::warning:: Nightly Release workflow is currently DISABLED via kill switch (NIGHTLY_DISABLED=true)"
-            Write-Host "To re-enable: Go to Repository Settings -> Secrets and Variables -> Actions -> Variables -> Set NIGHTLY_DISABLED to 'false'."
+            Write-Host "::warning:: Nightly Release workflow is currently DISABLED via kill switch (NIGHTLY_RELEASE_DISABLED=true)"
+            Write-Host "To re-enable: Go to Repository Settings -> Secrets and Variables -> Actions -> Variables -> Set NIGHTLY_RELEASE_DISABLED to 'false'."
             echo "enabled=false" >> $env:GITHUB_OUTPUT
           } else {
             Write-Host "Nightly Release kill switch check has passed, continuing..."
@@ -43,6 +43,29 @@ jobs:
         # Kill switch check
         if: steps.nightly_release_kill_switch.outputs.enabled == 'true'
         uses: actions/checkout@v7
+
+      - name: Resolve Krypton source paths
+        id: source_paths
+        if: steps.nightly_release_kill_switch.outputs.enabled == 'true'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $componentsRoot = 'Source/Krypton Components'
+          $solution = Join-Path $componentsRoot 'Krypton Toolkit Suite 2022 - VS2022.slnx'
+          if (-not (Test-Path -LiteralPath $solution)) { throw "Krypton Components solution not found: $solution" }
+          $toolkitProject = @(
+            (Join-Path $componentsRoot 'Core/Krypton.Toolkit/Krypton.Toolkit 2022.csproj'),
+            (Join-Path $componentsRoot 'Krypton.Toolkit/Krypton.Toolkit 2022.csproj')
+          ) | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
+          if (-not $toolkitProject) { throw "Krypton.Toolkit project not found under $componentsRoot." }
+          $utilitiesProject = @(
+            (Join-Path $componentsRoot 'Utilities/Krypton.Toolkit.Utilities/Krypton.Toolkit.Utilities.csproj'),
+            (Join-Path $componentsRoot 'Krypton.Toolkit.Utilities/Krypton.Toolkit.Utilities.csproj')
+          ) | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
+          if (-not $utilitiesProject) { throw "Krypton.Toolkit.Utilities project not found under $componentsRoot." }
+          "components_root=$componentsRoot" >> $env:GITHUB_OUTPUT
+          "toolkit_project=$toolkitProject" >> $env:GITHUB_OUTPUT
+          "utilities_project=$utilitiesProject" >> $env:GITHUB_OUTPUT
 
       # .NET 10 required; .NET 11 with preview fallback (NETSDK1045 if only 10.x is selected). .NET 12 when USE_DOTNET_PREVIEW != false.
       - name: Setup .NET (10 and 11)
@@ -77,7 +100,7 @@ jobs:
         if: steps.nightly_release_kill_switch.outputs.enabled == 'true' && vars.USE_DOTNET_PREVIEW != 'false'
         uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: ${{ vars.DOTNET_PREVIEW_SETUP_VERSION }}
+          dotnet-version: ${{ vars.DOTNET_PREVIEW_SETUP_VERSION != '' && vars.DOTNET_PREVIEW_SETUP_VERSION || '12.0.x' }}
           dotnet-quality: preview
 
       # Pin sdk.version to newest installed 12.x / 11.x / 10.x (must support net12.0-windows TFMs).
@@ -93,11 +116,17 @@ jobs:
             if ($line -match '^(\d+\.\d+\.\d+)\s') { return $Matches[1] }
             return (($line -split '\s+', 2)[0])
           }
-          $sdkVersion = Get-ListedSdkVersion '12.0'
+          $usePreview = '${{ vars.USE_DOTNET_PREVIEW }}' -ne 'false'
+          $previewBand = '${{ vars.DOTNET_PREVIEW_SDK_BAND }}'
+          $sdkVersion = $null
+          if ($usePreview -and -not [string]::IsNullOrWhiteSpace($previewBand)) {
+            $sdkVersion = Get-ListedSdkVersion $previewBand
+          }
+          if (-not $sdkVersion) { $sdkVersion = Get-ListedSdkVersion '12.0' }
           if (-not $sdkVersion) { $sdkVersion = Get-ListedSdkVersion '11.0' }
           if (-not $sdkVersion) { $sdkVersion = Get-ListedSdkVersion '10.0' }
           if (-not $sdkVersion) {
-            Write-Error 'Could not resolve an SDK version for global.json.'
+            throw 'Could not resolve an installed .NET SDK version for global.json.'
           }
           if ($sdkVersion -notmatch '^(1[1-9]|[2-9]\d)\.') {
             Write-Error "Pinned SDK $sdkVersion cannot target net11.0-windows. Install/select .NET 11+ before build."
@@ -141,10 +170,8 @@ jobs:
         if: steps.nightly_release_kill_switch.outputs.enabled == 'true'
         shell: pwsh
         run: |
-          $root = $env:GITHUB_WORKSPACE
-          if (-not $root) { $root = (Get-Location).Path }
-          $utilProj = Join-Path $root "Source\Krypton Components\Krypton.Toolkit.Utilities\Krypton.Toolkit.Utilities.csproj"
-          $libDir = Join-Path $root "Source\Krypton Components\Krypton.Toolkit.Utilities\Lib\WebView2"
+          $utilProj = '${{ steps.source_paths.outputs.utilities_project }}'
+          $libDir = Join-Path (Split-Path -Parent $utilProj) 'Lib\WebView2'
           if (-not (Test-Path $utilProj)) { Write-Error "Project not found: $utilProj"; exit 1 }
           if (-not (Test-Path $libDir)) { New-Item -ItemType Directory -Path $libDir -Force }
           $packageId = "Microsoft.Web.WebView2"
@@ -173,7 +200,9 @@ jobs:
           if (-not $latestVersion) { $latestVersion = "1.0.3595.46" }
           Write-Host "Using WebView2 SDK version (preview): $latestVersion"
           dotnet add "$utilProj" package $packageId --version $latestVersion
+          if ($LASTEXITCODE -ne 0) { throw "dotnet add failed with exit code $LASTEXITCODE." }
           dotnet restore "$utilProj"
+          if ($LASTEXITCODE -ne 0) { throw "dotnet restore failed with exit code $LASTEXITCODE." }
           $nugetBase = Join-Path $env:USERPROFILE ".nuget\packages\microsoft.web.webview2\$latestVersion"
           @("Microsoft.Web.WebView2.Core.dll","Microsoft.Web.WebView2.WinForms.dll","WebView2Loader.dll") | ForEach-Object {
             $f = Get-ChildItem -Path $nugetBase -Recurse -Name $_ -ErrorAction SilentlyContinue | Select-Object -First 1
@@ -190,7 +219,7 @@ jobs:
         if: steps.nightly_release_kill_switch.outputs.enabled == 'true'
         run: dotnet restore "Source/Krypton Components/Krypton Toolkit Suite 2022 - VS2022.slnx" -p:Configuration=Nightly -p:TFMs=all
 
-      # /m: multi-processor MSBuild; nightly.proj sets BuildInParallel (project refs still order Toolkit â†’ â€¦ â†’ Docking).
+      # /m: multi-processor MSBuild; nightly.proj sets BuildInParallel (project refs still order Toolkit, Docking).
       - name: Build Alpha
         # Kill switch check
         if: steps.nightly_release_kill_switch.outputs.enabled == 'true'
