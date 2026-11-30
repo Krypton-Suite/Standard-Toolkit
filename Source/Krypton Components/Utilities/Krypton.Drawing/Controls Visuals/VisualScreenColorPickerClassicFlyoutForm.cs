@@ -7,7 +7,7 @@
  */
 #endregion
 
-namespace Krypton.Toolkit.Utilities;
+namespace Krypton.Drawing;
 
 /// <summary>
 /// Opaque owner-drawn Classic (PowerToys) magnifier hosted in its own window so the transparent

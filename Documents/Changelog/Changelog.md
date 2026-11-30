@@ -46,6 +46,8 @@
 
 ## 2027-11-xx - Build 2711 (V120 Nightly) - November 2027
 
+- Implemented [#4722](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4722), **[Breaking Change]** Move Krypton Screen Color Picker to `Krypton.Drawing`
+ - `KryptonScreenColorPicker` and `KryptonColorPicker` now live in the `Krypton.Drawing` assembly, which is part of the [Krypton.Standard.Toolkit](https://www.nuget.org/packages/Krypton.Standard.Toolkit) NuGet package. The assembly name and namespace are all changed.
 - Resolved, Unsupported palette states no longer trigger a recursive stack overflow in the accessibility audit.
 - Implemented [#4704](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4704), **[Breaking Change]** Rename `Krypton.Interop` -> `Krypton.Shared`
   - `Krypton.Interop` is now `Krypton.Shared`. The assembly name and namespace are all changed.

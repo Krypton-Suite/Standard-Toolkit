@@ -7,7 +7,7 @@
  */
 #endregion
 
-namespace Krypton.Toolkit.Utilities;
+namespace Krypton.Drawing;
 
 /// <summary>
 /// Themed magnifier flyout that follows the cursor during a screen pick.
@@ -44,7 +44,7 @@ internal sealed class VisualScreenColorPickerKryptonFlyout : KryptonHeaderGroup
         UseKryptonScrollbars = false;
         ValuesPrimary.Heading = ScreenColorPickerColorFormatter.FormatKnownName(Color.Black);
         ValuesPrimary.Description = string.Empty;
-        ValuesPrimary.Image = Properties.Resources.ColorPickerHeadingImage;
+        ValuesPrimary.Image = Properties.Resources.ColorPicker;
 
         _canvas = new MagnifierCanvas
         {

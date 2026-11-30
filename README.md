@@ -159,6 +159,8 @@ Follow the links to see the different objects and layouts that this framework al
 
 There are list of changes that have occurred during the development of the V120.00 version
 
+* Implemented [#4722](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4722), **[Breaking Change]** Move Krypton Screen Color Picker to `Krypton.Drawing`
+ * `KryptonScreenColorPicker` and `KryptonColorPicker` now live in the `Krypton.Drawing` assembly, which is part of the [Krypton.Standard.Toolkit](https://www.nuget.org/packages/Krypton.Standard.Toolkit) NuGet package. The assembly name and namespace are all changed.
 * Implemented [#4700](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4700), **[Breaking Change]** Library projects now live under `Source/Krypton Components/Core`, `Design`, and `Utilities`.
   * NuGet package ids, namespaces, and assembly names are unchanged.
   * A `ProjectReference` that pointed at `Source/Krypton Components/Krypton.<Project>` must insert `Core` (Docking, Navigator, Ribbon, Toolkit, Workspace, Interop, Resources, Themes), `Design` (`*.Design`, Design.Client, Design.Protocol), or `Utilities` (Toolkit.Utilities, Navigator.Utilities, UpdateHelper, JumpList, Charting, Gauges, Drawing, Dialogs).

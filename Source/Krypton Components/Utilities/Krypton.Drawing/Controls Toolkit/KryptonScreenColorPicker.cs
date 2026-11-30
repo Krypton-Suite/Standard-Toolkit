@@ -7,7 +7,7 @@
  */
 #endregion
 
-namespace Krypton.Toolkit.Utilities;
+namespace Krypton.Drawing;
 
 /// <summary>
 /// PowerToys-style screen colour picker: live-refresh the desktop, magnify pixels under the cursor, and click to sample.

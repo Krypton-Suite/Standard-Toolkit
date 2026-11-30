@@ -7,7 +7,7 @@
  */
 #endregion
 
-namespace Krypton.Toolkit.Utilities;
+namespace Krypton.Drawing;
 
 /// <summary>
 /// Borderless TopMost host form that owns the <see cref="VisualScreenColorPickerKryptonFlyout"/> control

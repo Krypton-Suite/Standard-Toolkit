@@ -7,7 +7,7 @@
  */
 #endregion
 
-namespace Krypton.Toolkit.Utilities;
+namespace Krypton.Drawing;
 
 /// <summary>
 /// Localisable strings for <see cref="KryptonScreenColorPicker"/> and <see cref="KryptonColorPicker"/>.

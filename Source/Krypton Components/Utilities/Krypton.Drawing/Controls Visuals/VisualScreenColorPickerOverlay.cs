@@ -7,7 +7,7 @@
  */
 #endregion
 
-namespace Krypton.Toolkit.Utilities;
+namespace Krypton.Drawing;
 
 /// <summary>
 /// Full-screen colour-keyed overlay that live-samples the desktop and shows a Classic or Krypton magnifier flyout.

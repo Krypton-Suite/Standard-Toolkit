@@ -7,7 +7,7 @@
  */
 #endregion
 
-namespace Krypton.Toolkit.Utilities
+namespace Krypton.Drawing
 {
     partial class VisualScreenColorPickerKryptonFlyoutForm
     {

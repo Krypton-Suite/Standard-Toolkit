@@ -7,7 +7,7 @@
  */
 #endregion
 
-namespace Krypton.Toolkit.Utilities;
+namespace Krypton.Drawing;
 
 /// <summary>
 /// Formats a sampled colour into the representations listed by
@@ -134,7 +134,7 @@ internal static class ScreenColorPickerColorFormatter
 
     internal static string FormatHsl(Color color)
     {
-        CustomThemeColorMath.ToHsl(color, out float hue, out float saturation, out float lightness);
+        CustomColorMath.ToHsl(color, out float hue, out float saturation, out float lightness);
         return KryptonScreenColorPicker.Strings.FormatHsl(hue, saturation * 100f, lightness * 100f);
     }
 
