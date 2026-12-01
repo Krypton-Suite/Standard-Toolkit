@@ -6,8 +6,9 @@
 	  Use with msbuild /m on the command line for parallel multi-TFM builds within each project.
 	-->
 	<PropertyGroup>
-		<KryptonComponentsRoot>..\..\Source\Krypton Components</KryptonComponentsRoot>
-		<KryptonSharedProject>$(KryptonComponentsRoot)\Shared\Krypton.Shared\Krypton.Shared.csproj</KryptonSharedProject>
+		<KryptonComponentsRoot>..\..\Source\Krypton Components</KryptonComponentsRoot>		
+		<KryptonSharedProject Condition="Exists('$(KryptonComponentsRoot)\Shared\Krypton.Shared\Krypton.Shared.csproj')">$(KryptonComponentsRoot)\Shared\Krypton.Shared\Krypton.Shared.csproj</KryptonSharedProject>
+		<KryptonSharedProject Condition="!Exists('$(KryptonComponentsRoot)\Shared\Krypton.Shared\Krypton.Shared.csproj') and Exists('$(KryptonComponentsRoot)\Krypton.Interop\Krypton.Interop.csproj')">$(KryptonComponentsRoot)\Krypton.Interop\Krypton.Interop.csproj</KryptonSharedProject>
 		<KryptonToolkitProject>$(KryptonComponentsRoot)\Core\Krypton.Toolkit\Krypton.Toolkit 2022.csproj</KryptonToolkitProject>
 		<KryptonThemesProject>$(KryptonComponentsRoot)\Shared\Krypton.Themes\Krypton.Themes.csproj</KryptonThemesProject>
 		<KryptonRibbonProject>$(KryptonComponentsRoot)\Core\Krypton.Ribbon\Krypton.Ribbon 2022.csproj</KryptonRibbonProject>
