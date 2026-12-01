@@ -6,42 +6,85 @@
 	  Use with msbuild /m on the command line for parallel multi-TFM builds within each project.
 	-->
 	<PropertyGroup>
-		<KryptonComponentsRoot>..\..\Source\Krypton Components</KryptonComponentsRoot>		
+		<KryptonComponentsRoot>..\..\Source\Krypton Components</KryptonComponentsRoot>
+
+		<!-- Shared / Interop -->
 		<KryptonSharedProject Condition="Exists('$(KryptonComponentsRoot)\Shared\Krypton.Shared\Krypton.Shared.csproj')">$(KryptonComponentsRoot)\Shared\Krypton.Shared\Krypton.Shared.csproj</KryptonSharedProject>
-		<KryptonSharedProject Condition="!Exists('$(KryptonComponentsRoot)\Shared\Krypton.Shared\Krypton.Shared.csproj') and Exists('$(KryptonComponentsRoot)\Krypton.Interop\Krypton.Interop.csproj')">$(KryptonComponentsRoot)\Krypton.Interop\Krypton.Interop.csproj</KryptonSharedProject>
-		<KryptonToolkitProject>$(KryptonComponentsRoot)\Core\Krypton.Toolkit\Krypton.Toolkit 2022.csproj</KryptonToolkitProject>
-		<KryptonThemesProject>$(KryptonComponentsRoot)\Shared\Krypton.Themes\Krypton.Themes.csproj</KryptonThemesProject>
-		<KryptonRibbonProject>$(KryptonComponentsRoot)\Core\Krypton.Ribbon\Krypton.Ribbon 2022.csproj</KryptonRibbonProject>
-		<KryptonNavigatorProject>$(KryptonComponentsRoot)\Core\Krypton.Navigator\Krypton.Navigator 2022.csproj</KryptonNavigatorProject>
-		<KryptonWorkspaceProject>$(KryptonComponentsRoot)\Core\Krypton.Workspace\Krypton.Workspace 2022.csproj</KryptonWorkspaceProject>
-		<KryptonDockingProject>$(KryptonComponentsRoot)\Core\Krypton.Docking\Krypton.Docking 2022.csproj</KryptonDockingProject>
-		<KryptonToolkitJumpListProject>$(KryptonComponentsRoot)\Utilities\Krypton.Toolkit.JumpList\Krypton.Toolkit.JumpList.csproj</KryptonToolkitJumpListProject>
-		<KryptonDrawingProject>$(KryptonComponentsRoot)\Utilities\Krypton.Drawing\Krypton.Drawing.csproj</KryptonDrawingProject>
-		<KryptonDialogsProject>$(KryptonComponentsRoot)\Utilities\Krypton.Dialogs\Krypton.Dialogs.csproj</KryptonDialogsProject>
-		<KryptonNavigatorUtilitiesProject>$(KryptonComponentsRoot)\Utilities\Krypton.Navigator.Utilities\Krypton.Navigator.Utilities.csproj</KryptonNavigatorUtilitiesProject>
-		<KryptonToolkitUtilitiesProject>$(KryptonComponentsRoot)\Utilities\Krypton.Toolkit.Utilities\Krypton.Toolkit.Utilities.csproj</KryptonToolkitUtilitiesProject>
-		<KryptonChartingProject>$(KryptonComponentsRoot)\Utilities\Krypton.Charting\Krypton.Charting.csproj</KryptonChartingProject>
-		<KryptonGraphsProject>$(KryptonComponentsRoot)\Utilities\Krypton.Graphs\Krypton.Graphs.csproj</KryptonGraphsProject>
-		<KryptonGaugesProject>$(KryptonComponentsRoot)\Utilities\Krypton.Gauges\Krypton.Gauges.csproj</KryptonGaugesProject>
+		<KryptonSharedProject Condition="'$(KryptonSharedProject)' == '' and Exists('$(KryptonComponentsRoot)\Krypton.Interop\Krypton.Interop.csproj')">$(KryptonComponentsRoot)\Krypton.Interop\Krypton.Interop.csproj</KryptonSharedProject>
+
+		<!-- Core runtime projects -->
+		<KryptonToolkitProject Condition="Exists('$(KryptonComponentsRoot)\Krypton.Toolkit\Krypton.Toolkit 2022.csproj')">$(KryptonComponentsRoot)\Krypton.Toolkit\Krypton.Toolkit 2022.csproj</KryptonToolkitProject>
+		<KryptonToolkitProject Condition="'$(KryptonToolkitProject)' == '' and Exists('$(KryptonComponentsRoot)\Core\Krypton.Toolkit\Krypton.Toolkit 2022.csproj')">$(KryptonComponentsRoot)\Core\Krypton.Toolkit\Krypton.Toolkit 2022.csproj</KryptonToolkitProject>
+
+		<KryptonThemesProject Condition="Exists('$(KryptonComponentsRoot)\Krypton.Themes\Krypton.Themes.csproj')">$(KryptonComponentsRoot)\Krypton.Themes\Krypton.Themes.csproj</KryptonThemesProject>
+		<KryptonThemesProject Condition="'$(KryptonThemesProject)' == '' and Exists('$(KryptonComponentsRoot)\Shared\Krypton.Themes\Krypton.Themes.csproj')">$(KryptonComponentsRoot)\Shared\Krypton.Themes\Krypton.Themes.csproj</KryptonThemesProject>
+
+		<KryptonRibbonProject Condition="Exists('$(KryptonComponentsRoot)\Krypton.Ribbon\Krypton.Ribbon 2022.csproj')">$(KryptonComponentsRoot)\Krypton.Ribbon\Krypton.Ribbon 2022.csproj</KryptonRibbonProject>
+		<KryptonRibbonProject Condition="'$(KryptonRibbonProject)' == '' and Exists('$(KryptonComponentsRoot)\Core\Krypton.Ribbon\Krypton.Ribbon 2022.csproj')">$(KryptonComponentsRoot)\Core\Krypton.Ribbon\Krypton.Ribbon 2022.csproj</KryptonRibbonProject>
+
+		<KryptonNavigatorProject Condition="Exists('$(KryptonComponentsRoot)\Krypton.Navigator\Krypton.Navigator 2022.csproj')">$(KryptonComponentsRoot)\Krypton.Navigator\Krypton.Navigator 2022.csproj</KryptonNavigatorProject>
+		<KryptonNavigatorProject Condition="'$(KryptonNavigatorProject)' == '' and Exists('$(KryptonComponentsRoot)\Core\Krypton.Navigator\Krypton.Navigator 2022.csproj')">$(KryptonComponentsRoot)\Core\Krypton.Navigator\Krypton.Navigator 2022.csproj</KryptonNavigatorProject>
+
+		<KryptonWorkspaceProject Condition="Exists('$(KryptonComponentsRoot)\Krypton.Workspace\Krypton.Workspace 2022.csproj')">$(KryptonComponentsRoot)\Krypton.Workspace\Krypton.Workspace 2022.csproj</KryptonWorkspaceProject>
+		<KryptonWorkspaceProject Condition="'$(KryptonWorkspaceProject)' == '' and Exists('$(KryptonComponentsRoot)\Core\Krypton.Workspace\Krypton.Workspace 2022.csproj')">$(KryptonComponentsRoot)\Core\Krypton.Workspace\Krypton.Workspace 2022.csproj</KryptonWorkspaceProject>
+
+		<KryptonDockingProject Condition="Exists('$(KryptonComponentsRoot)\Krypton.Docking\Krypton.Docking 2022.csproj')">$(KryptonComponentsRoot)\Krypton.Docking\Krypton.Docking 2022.csproj</KryptonDockingProject>
+		<KryptonDockingProject Condition="'$(KryptonDockingProject)' == '' and Exists('$(KryptonComponentsRoot)\Core\Krypton.Docking\Krypton.Docking 2022.csproj')">$(KryptonComponentsRoot)\Core\Krypton.Docking\Krypton.Docking 2022.csproj</KryptonDockingProject>
+
+		<!-- Utilities -->
+		<KryptonToolkitJumpListProject Condition="Exists('$(KryptonComponentsRoot)\Krypton.Toolkit.JumpList\Krypton.Toolkit.JumpList.csproj')">$(KryptonComponentsRoot)\Krypton.Toolkit.JumpList\Krypton.Toolkit.JumpList.csproj</KryptonToolkitJumpListProject>
+		<KryptonToolkitJumpListProject Condition="'$(KryptonToolkitJumpListProject)' == '' and Exists('$(KryptonComponentsRoot)\Utilities\Krypton.Toolkit.JumpList\Krypton.Toolkit.JumpList.csproj')">$(KryptonComponentsRoot)\Utilities\Krypton.Toolkit.JumpList\Krypton.Toolkit.JumpList.csproj</KryptonToolkitJumpListProject>
+
+		<KryptonDrawingProject Condition="Exists('$(KryptonComponentsRoot)\Krypton.Drawing\Krypton.Drawing.csproj')">$(KryptonComponentsRoot)\Krypton.Drawing\Krypton.Drawing.csproj</KryptonDrawingProject>
+		<KryptonDrawingProject Condition="'$(KryptonDrawingProject)' == '' and Exists('$(KryptonComponentsRoot)\Utilities\Krypton.Drawing\Krypton.Drawing.csproj')">$(KryptonComponentsRoot)\Utilities\Krypton.Drawing\Krypton.Drawing.csproj</KryptonDrawingProject>
+
+		<KryptonDialogsProject Condition="Exists('$(KryptonComponentsRoot)\Krypton.Dialogs\Krypton.Dialogs.csproj')">$(KryptonComponentsRoot)\Krypton.Dialogs\Krypton.Dialogs.csproj</KryptonDialogsProject>
+		<KryptonDialogsProject Condition="'$(KryptonDialogsProject)' == '' and Exists('$(KryptonComponentsRoot)\Utilities\Krypton.Dialogs\Krypton.Dialogs.csproj')">$(KryptonComponentsRoot)\Utilities\Krypton.Dialogs\Krypton.Dialogs.csproj</KryptonDialogsProject>
+
+		<KryptonNavigatorUtilitiesProject Condition="Exists('$(KryptonComponentsRoot)\Krypton.Navigator.Utilities\Krypton.Navigator.Utilities.csproj')">$(KryptonComponentsRoot)\Krypton.Navigator.Utilities\Krypton.Navigator.Utilities.csproj</KryptonNavigatorUtilitiesProject>
+		<KryptonNavigatorUtilitiesProject Condition="'$(KryptonNavigatorUtilitiesProject)' == '' and Exists('$(KryptonComponentsRoot)\Utilities\Krypton.Navigator.Utilities\Krypton.Navigator.Utilities.csproj')">$(KryptonComponentsRoot)\Utilities\Krypton.Navigator.Utilities\Krypton.Navigator.Utilities.csproj</KryptonNavigatorUtilitiesProject>
+
+		<KryptonToolkitUtilitiesProject Condition="Exists('$(KryptonComponentsRoot)\Krypton.Toolkit.Utilities\Krypton.Toolkit.Utilities.csproj')">$(KryptonComponentsRoot)\Krypton.Toolkit.Utilities\Krypton.Toolkit.Utilities.csproj</KryptonToolkitUtilitiesProject>
+		<KryptonToolkitUtilitiesProject Condition="'$(KryptonToolkitUtilitiesProject)' == '' and Exists('$(KryptonComponentsRoot)\Utilities\Krypton.Toolkit.Utilities\Krypton.Toolkit.Utilities.csproj')">$(KryptonComponentsRoot)\Utilities\Krypton.Toolkit.Utilities\Krypton.Toolkit.Utilities.csproj</KryptonToolkitUtilitiesProject>
+
+		<KryptonChartingProject Condition="Exists('$(KryptonComponentsRoot)\Krypton.Charting\Krypton.Charting.csproj')">$(KryptonComponentsRoot)\Krypton.Charting\Krypton.Charting.csproj</KryptonChartingProject>
+		<KryptonChartingProject Condition="'$(KryptonChartingProject)' == '' and Exists('$(KryptonComponentsRoot)\Utilities\Krypton.Charting\Krypton.Charting.csproj')">$(KryptonComponentsRoot)\Utilities\Krypton.Charting\Krypton.Charting.csproj</KryptonChartingProject>
+
+		<KryptonGaugesProject Condition="Exists('$(KryptonComponentsRoot)\Krypton.Gauges\Krypton.Gauges.csproj')">$(KryptonComponentsRoot)\Krypton.Gauges\Krypton.Gauges.csproj</KryptonGaugesProject>
+		<KryptonGaugesProject Condition="'$(KryptonGaugesProject)' == '' and Exists('$(KryptonComponentsRoot)\Utilities\Krypton.Gauges\Krypton.Gauges.csproj')">$(KryptonComponentsRoot)\Utilities\Krypton.Gauges\Krypton.Gauges.csproj</KryptonGaugesProject>
+
 		<KryptonStandardToolkitProject>$(KryptonComponentsRoot)\Krypton.Standard.Toolkit\Krypton.Standard.Toolkit.csproj</KryptonStandardToolkitProject>
-		<KryptonToolkitDesignProtocolProject>$(KryptonComponentsRoot)\Design\Krypton.Toolkit.Design.Protocol\Krypton.Toolkit.Design.Protocol.csproj</KryptonToolkitDesignProtocolProject>
-		<KryptonToolkitDesignClientProject>$(KryptonComponentsRoot)\Design\Krypton.Toolkit.Design.Client\Krypton.Toolkit.Design.Client.csproj</KryptonToolkitDesignClientProject>
-		<KryptonToolkitDesignProject>$(KryptonComponentsRoot)\Design\Krypton.Toolkit.Design\Krypton.Toolkit.Design.csproj</KryptonToolkitDesignProject>
-		<KryptonRibbonDesignProject>$(KryptonComponentsRoot)\Design\Krypton.Ribbon.Design\Krypton.Ribbon.Design.csproj</KryptonRibbonDesignProject>
-		<KryptonNavigatorDesignProject>$(KryptonComponentsRoot)\Design\Krypton.Navigator.Design\Krypton.Navigator.Design.csproj</KryptonNavigatorDesignProject>
-		<KryptonWorkspaceDesignProject>$(KryptonComponentsRoot)\Design\Krypton.Workspace.Design\Krypton.Workspace.Design.csproj</KryptonWorkspaceDesignProject>
-		<KryptonToolkitUtilitiesDesignProject>$(KryptonComponentsRoot)\Design\Krypton.Toolkit.Utilities.Design\Krypton.Toolkit.Utilities.Design.csproj</KryptonToolkitUtilitiesDesignProject>
-		<KryptonGaugesDesignProject>$(KryptonComponentsRoot)\Design\Krypton.Gauges.Design\Krypton.Gauges.Design.csproj</KryptonGaugesDesignProject>
-		<KryptonNavigatorUtilitiesDesignProject>$(KryptonComponentsRoot)\Design\Krypton.Navigator.Utilities.Design\Krypton.Navigator.Utilities.Design.csproj</KryptonNavigatorUtilitiesDesignProject>
-		<KryptonChartingDesignProject>$(KryptonComponentsRoot)\Design\Krypton.Charting.Design\Krypton.Charting.Design.csproj</KryptonChartingDesignProject>
-		<KryptonGraphsDesignProject>$(KryptonComponentsRoot)\Design\Krypton.Graphs.Design\Krypton.Graphs.Design.csproj</KryptonGraphsDesignProject>
-		<KryptonWinFormsDesignerSdkBuild Condition="'$(ExcludeModernTargetFrameworks)' == 'true'">false</KryptonWinFormsDesignerSdkBuild>
-		<KryptonWinFormsDesignerSdkBuild Condition="'$(KryptonWinFormsDesignerSdkBuild)' == ''">true</KryptonWinFormsDesignerSdkBuild>
-		<KryptonComponentBuildProperties Condition="'$(TFMs)' != ''">Configuration=$(Configuration);TFMs=$(TFMs);UseArtifactsOutput=$(UseArtifactsOutput)</KryptonComponentBuildProperties>
-		<KryptonComponentBuildProperties Condition="'$(TFMs)' == ''">Configuration=$(Configuration);TFMs=all;UseArtifactsOutput=$(UseArtifactsOutput)</KryptonComponentBuildProperties>
-		<KryptonComponentBuildProperties Condition="'$(ExcludeNet11)' != ''">$(KryptonComponentBuildProperties);ExcludeNet11=$(ExcludeNet11)</KryptonComponentBuildProperties>
-		<KryptonComponentBuildProperties Condition="'$(ExcludeModernTargetFrameworks)' != ''">$(KryptonComponentBuildProperties);ExcludeModernTargetFrameworks=$(ExcludeModernTargetFrameworks)</KryptonComponentBuildProperties>
-		<KryptonComponentBuildProperties Condition="'$(ExcludeVs2022UnsupportedTargetFrameworks)' != ''">$(KryptonComponentBuildProperties);ExcludeVs2022UnsupportedTargetFrameworks=$(ExcludeVs2022UnsupportedTargetFrameworks)</KryptonComponentBuildProperties>
+
+		<!-- Designer projects -->
+		<KryptonToolkitDesignProtocolProject Condition="Exists('$(KryptonComponentsRoot)\Krypton.Toolkit.Design.Protocol\Krypton.Toolkit.Design.Protocol.csproj')">$(KryptonComponentsRoot)\Krypton.Toolkit.Design.Protocol\Krypton.Toolkit.Design.Protocol.csproj</KryptonToolkitDesignProtocolProject>
+		<KryptonToolkitDesignProtocolProject Condition="'$(KryptonToolkitDesignProtocolProject)' == '' and Exists('$(KryptonComponentsRoot)\Design\Krypton.Toolkit.Design.Protocol\Krypton.Toolkit.Design.Protocol.csproj')">$(KryptonComponentsRoot)\Design\Krypton.Toolkit.Design.Protocol\Krypton.Toolkit.Design.Protocol.csproj</KryptonToolkitDesignProtocolProject>
+
+		<KryptonToolkitDesignClientProject Condition="Exists('$(KryptonComponentsRoot)\Krypton.Toolkit.Design.Client\Krypton.Toolkit.Design.Client.csproj')">$(KryptonComponentsRoot)\Krypton.Toolkit.Design.Client\Krypton.Toolkit.Design.Client.csproj</KryptonToolkitDesignClientProject>
+		<KryptonToolkitDesignClientProject Condition="'$(KryptonToolkitDesignClientProject)' == '' and Exists('$(KryptonComponentsRoot)\Design\Krypton.Toolkit.Design.Client\Krypton.Toolkit.Design.Client.csproj')">$(KryptonComponentsRoot)\Design\Krypton.Toolkit.Design.Client\Krypton.Toolkit.Design.Client.csproj</KryptonToolkitDesignClientProject>
+
+		<KryptonToolkitDesignProject Condition="Exists('$(KryptonComponentsRoot)\Krypton.Toolkit.Design\Krypton.Toolkit.Design.csproj')">$(KryptonComponentsRoot)\Krypton.Toolkit.Design\Krypton.Toolkit.Design.csproj</KryptonToolkitDesignProject>
+		<KryptonToolkitDesignProject Condition="'$(KryptonToolkitDesignProject)' == '' and Exists('$(KryptonComponentsRoot)\Design\Krypton.Toolkit.Design\Krypton.Toolkit.Design.csproj')">$(KryptonComponentsRoot)\Design\Krypton.Toolkit.Design\Krypton.Toolkit.Design.csproj</KryptonToolkitDesignProject>
+
+		<KryptonRibbonDesignProject Condition="Exists('$(KryptonComponentsRoot)\Krypton.Ribbon.Design\Krypton.Ribbon.Design.csproj')">$(KryptonComponentsRoot)\Krypton.Ribbon.Design\Krypton.Ribbon.Design.csproj</KryptonRibbonDesignProject>
+		<KryptonRibbonDesignProject Condition="'$(KryptonRibbonDesignProject)' == '' and Exists('$(KryptonComponentsRoot)\Design\Krypton.Ribbon.Design\Krypton.Ribbon.Design.csproj')">$(KryptonComponentsRoot)\Design\Krypton.Ribbon.Design\Krypton.Ribbon.Design.csproj</KryptonRibbonDesignProject>
+
+		<KryptonNavigatorDesignProject Condition="Exists('$(KryptonComponentsRoot)\Krypton.Navigator.Design\Krypton.Navigator.Design.csproj')">$(KryptonComponentsRoot)\Krypton.Navigator.Design\Krypton.Navigator.Design.csproj</KryptonNavigatorDesignProject>
+		<KryptonNavigatorDesignProject Condition="'$(KryptonNavigatorDesignProject)' == '' and Exists('$(KryptonComponentsRoot)\Design\Krypton.Navigator.Design\Krypton.Navigator.Design.csproj')">$(KryptonComponentsRoot)\Design\Krypton.Navigator.Design\Krypton.Navigator.Design.csproj</KryptonNavigatorDesignProject>
+
+		<KryptonWorkspaceDesignProject Condition="Exists('$(KryptonComponentsRoot)\Krypton.Workspace.Design\Krypton.Workspace.Design.csproj')">$(KryptonComponentsRoot)\Krypton.Workspace.Design\Krypton.Workspace.Design.csproj</KryptonWorkspaceDesignProject>
+		<KryptonWorkspaceDesignProject Condition="'$(KryptonWorkspaceDesignProject)' == '' and Exists('$(KryptonComponentsRoot)\Design\Krypton.Workspace.Design\Krypton.Workspace.Design.csproj')">$(KryptonComponentsRoot)\Design\Krypton.Workspace.Design\Krypton.Workspace.Design.csproj</KryptonWorkspaceDesignProject>
+
+		<KryptonToolkitUtilitiesDesignProject Condition="Exists('$(KryptonComponentsRoot)\Krypton.Toolkit.Utilities.Design\Krypton.Toolkit.Utilities.Design.csproj')">$(KryptonComponentsRoot)\Krypton.Toolkit.Utilities.Design\Krypton.Toolkit.Utilities.Design.csproj</KryptonToolkitUtilitiesDesignProject>
+		<KryptonToolkitUtilitiesDesignProject Condition="'$(KryptonToolkitUtilitiesDesignProject)' == '' and Exists('$(KryptonComponentsRoot)\Design\Krypton.Toolkit.Utilities.Design\Krypton.Toolkit.Utilities.Design.csproj')">$(KryptonComponentsRoot)\Design\Krypton.Toolkit.Utilities.Design\Krypton.Toolkit.Utilities.Design.csproj</KryptonToolkitUtilitiesDesignProject>
+
+		<KryptonGaugesDesignProject Condition="Exists('$(KryptonComponentsRoot)\Krypton.Gauges.Design\Krypton.Gauges.Design.csproj')">$(KryptonComponentsRoot)\Krypton.Gauges.Design\Krypton.Gauges.Design.csproj</KryptonGaugesDesignProject>
+		<KryptonGaugesDesignProject Condition="'$(KryptonGaugesDesignProject)' == '' and Exists('$(KryptonComponentsRoot)\Design\Krypton.Gauges.Design\Krypton.Gauges.Design.csproj')">$(KryptonComponentsRoot)\Design\Krypton.Gauges.Design\Krypton.Gauges.Design.csproj</KryptonGaugesDesignProject>
+
+		<KryptonNavigatorUtilitiesDesignProject Condition="Exists('$(KryptonComponentsRoot)\Krypton.Navigator.Utilities.Design\Krypton.Navigator.Utilities.Design.csproj')">$(KryptonComponentsRoot)\Krypton.Navigator.Utilities.Design\Krypton.Navigator.Utilities.Design.csproj</KryptonNavigatorUtilitiesDesignProject>
+		<KryptonNavigatorUtilitiesDesignProject Condition="'$(KryptonNavigatorUtilitiesDesignProject)' == '' and Exists('$(KryptonComponentsRoot)\Design\Krypton.Navigator.Utilities.Design\Krypton.Navigator.Utilities.Design.csproj')">$(KryptonComponentsRoot)\Design\Krypton.Navigator.Utilities.Design\Krypton.Navigator.Utilities.Design.csproj</KryptonNavigatorUtilitiesDesignProject>
+
+		<KryptonChartingDesignProject Condition="Exists('$(KryptonComponentsRoot)\Krypton.Charting.Design\Krypton.Charting.Design.csproj')">$(KryptonComponentsRoot)\Krypton.Charting.Design\Krypton.Charting.Design.csproj</KryptonChartingDesignProject>
+		<KryptonChartingDesignProject Condition="'$(KryptonChartingDesignProject)' == '' and Exists('$(KryptonComponentsRoot)\Design\Krypton.Charting.Design\Krypton.Charting.Design.csproj')">$(KryptonComponentsRoot)\Design\Krypton.Charting.Design\Krypton.Charting.Design.csproj</KryptonChartingDesignProject>
 	</PropertyGroup>
 
 	<ItemGroup>
