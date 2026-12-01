@@ -22,7 +22,9 @@ concurrency:
 on:
   workflow_dispatch:
   pull_request:
-    branches: ['**']
+    branches:
+      - alpha
+      - canary
     types: [opened, synchronize, reopened]
     paths:
       - 'Source/Krypton Components/**'
@@ -34,7 +36,6 @@ on:
       # - master
       - alpha
       - canary
-      - gold
     paths:
       - 'Source/Krypton Components/**'
       - 'Source/TestHarnesses/AccessibilityAudit/**'
@@ -47,9 +48,13 @@ jobs:
     runs-on: windows-2025-vs2026
     # Always allow workflow_dispatch; block only fork pull_request runs.
     if: >
-      github.event_name == 'workflow_dispatch' ||
-      github.event_name == 'push' ||
-      (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository)
+      (github.event_name == 'workflow_dispatch' &&
+       (github.ref_name == 'alpha' || github.ref_name == 'canary')) ||
+      (github.event_name == 'push' &&
+       (github.ref_name == 'alpha' || github.ref_name == 'canary')) ||
+      (github.event_name == 'pull_request' &&
+       (github.base_ref == 'alpha' || github.base_ref == 'canary') &&
+       github.event.pull_request.head.repo.full_name == github.repository)
 
     steps:
       - name: DPI check kill switch
