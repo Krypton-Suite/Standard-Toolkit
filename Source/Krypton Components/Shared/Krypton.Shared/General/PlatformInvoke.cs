@@ -5106,8 +5106,33 @@ No 	                    No 	                    Show text only
             PlaceHolder2,
             PlaceHolder3,
             AccentPolicy = 19,
+            // Windows 10 20H1 and Windows 11. 20 is the documented value; 19 is not reused.
+            UseImmersiveDarkMode = 20,
             // Windows 11. 33 is the documented value; the placeholders above are not a count.
-            WindowCornerPreference = 33
+            WindowCornerPreference = 33,
+            // Windows 11 22H2. 38 is the documented value.
+            SystemBackdropType = 38
+        }
+
+        /// <summary>
+        /// Values for <see cref="DWMWINDOWATTRIBUTE.SystemBackdropType"/>.
+        /// </summary>
+        public enum DWMSYSTEMBACKDROPTYPE
+        {
+            /// <summary>Let the system choose a backdrop.</summary>
+            DWMSBT_AUTO = 0,
+
+            /// <summary>No system backdrop.</summary>
+            DWMSBT_NONE = 1,
+
+            /// <summary>Mica, the default main-window material.</summary>
+            DWMSBT_MAINWINDOW = 2,
+
+            /// <summary>Desktop Acrylic, used for transient windows.</summary>
+            DWMSBT_TRANSIENTWINDOW = 3,
+
+            /// <summary>Mica Alt, used for tabbed windows.</summary>
+            DWMSBT_TABBEDWINDOW = 4
         }
 
         public enum DWMNCRENDERINGPOLICY : uint
@@ -5245,6 +5270,46 @@ No 	                    No 	                    Show text only
         {
             var result = DwmSetWindowAttribute(hWnd, Attribute, ref AttributeValue, sizeof(int));
             return result == 0;
+        }
+
+        /// <summary>
+        /// Sets a <see cref="DwmSetWindowAttribute"/> value and returns the native HRESULT.
+        /// Zero means the call was accepted. It does not prove the effect is visible.
+        /// </summary>
+        public static int WindowSetAttributeCode(IntPtr hWnd, DWMWINDOWATTRIBUTE attribute, int attributeValue) =>
+            DwmSetWindowAttribute(hWnd, attribute, ref attributeValue, sizeof(int));
+
+        /// <summary>
+        /// Applies or clears the legacy Windows 10 Acrylic accent policy.
+        /// Returns the native BOOL from <c>SetWindowCompositionAttribute</c> (nonzero means accepted).
+        /// This is a compatibility entry point, not the system-backdrop API.
+        /// </summary>
+        public static int Windows10SetAcrylic(IntPtr hWnd, bool enabled, int abgr)
+        {
+            var accPolicy = new AccentPolicy(
+                enabled ? DWMACCENTSTATE.ACCENT_ENABLE_ACRYLICBLURBEHIND : DWMACCENTSTATE.ACCENT_DISABLED,
+                AccentFlags.UserGradientColour,
+                enabled ? abgr : 0,
+                0);
+
+            IntPtr accentPtr = IntPtr.Zero;
+            try
+            {
+                var accentSize = SizeOf(accPolicy);
+                accentPtr = AllocHGlobal(accentSize);
+                Marshal.StructureToPtr(accPolicy, accentPtr, false);
+                var data = new WindowCompositionAttribData(WindowCompositionAttribute.WCA_ACCENT_POLICY,
+                    accentPtr, accentSize);
+
+                return SetWindowCompositionAttribute(hWnd, ref data);
+            }
+            finally
+            {
+                if (accentPtr != IntPtr.Zero)
+                {
+                    FreeHGlobal(accentPtr);
+                }
+            }
         }
 
         public static void Windows10EnableBlurBehind(IntPtr hWnd, bool enabled) =>

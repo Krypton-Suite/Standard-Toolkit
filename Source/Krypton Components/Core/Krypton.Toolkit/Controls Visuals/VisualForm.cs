@@ -56,6 +56,7 @@ public abstract class VisualForm : Form,
 	private ShadowValues _shadowValues;
 	private ShadowManager _shadowManager;
 	private BlurValues _blurValues;
+	private AcrylicValues _acrylicValues;
 	private BlurManager _blurManager;
 	private readonly object lockObject = new();
 	readonly JumpListValues _jumpListValues;
@@ -164,6 +165,7 @@ public abstract class VisualForm : Form,
 
 		ShadowValues = new ShadowValues();
 		BlurValues = new BlurValues();
+		_acrylicValues = new AcrylicValues();
 
 		// Taskbar configuration
 		_shellValues = new WindowsShellValues(NeedPaintDelegate);
@@ -225,11 +227,24 @@ public abstract class VisualForm : Form,
 
 	#region Public
 
-	/*public AcrylicValues AcrylicValues { get; } = new AcrylicValues();
+	/// <summary>
+	/// Gets the legacy Acrylic tint used when the window backdrop is <see cref="WindowBackdropType.Acrylic"/>.
+	/// Mica, Mica Alt, and Desktop Acrylic ignore these values.
+	/// </summary>
+	[Category(@"Visuals")]
+	[Description(@"Legacy Acrylic tint. EnableAcrylic requests the Acrylic backdrop. System backdrops ignore this tint.")]
+	[DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
+	public AcrylicValues AcrylicValues
+	{
+		get => _acrylicValues;
+	}
 
-	private void ResetAcrylicValues() => AcrylicValues.Reset();
+	private bool ShouldSerializeAcrylicValues() => !_acrylicValues.IsDefault;
 
-	private bool ShouldSerializeAcrylicValues() => !AcrylicValues.IsDefault;*/
+	/// <summary>
+	/// Resets <see cref="AcrylicValues"/> to the legacy Acrylic defaults.
+	/// </summary>
+	public void ResetAcrylicValues() => _acrylicValues.Reset();
 
 	/// <summary>
 	/// Gets the DpiX of the view.
@@ -1232,11 +1247,6 @@ public abstract class VisualForm : Form,
 		{
 			// Do nothing
 		}
-
-		//if (AcrylicValues.EnableAcrylic)
-		//{
-		//    WindowUtilities.EnableAcrylic(this, AcrylicValues.AcrylicColor);
-		//}
 
 		base.OnHandleCreated(e);
 
@@ -2331,6 +2341,23 @@ public abstract class VisualForm : Form,
 	}
 
 	/// <summary>
+	/// <see langword="true"/> when the non-client blit should leave the caption band for the window backdrop.
+	/// </summary>
+	protected virtual bool WantsBackdropCaptionBlit(Padding borders) => false;
+
+	/// <summary>
+	/// Paints caption text and buttons onto <paramref name="windowDc"/> without an opaque caption fill.
+	/// </summary>
+	protected virtual bool PaintBackdropCaption(IntPtr windowDc, Rectangle windowBounds) => false;
+
+	/// <summary>
+	/// Reports whether the transparent caption blit succeeded.
+	/// </summary>
+	protected virtual void OnBackdropCaptionBlitResult(bool succeeded)
+	{
+	}
+
+	/// <summary>
 	/// Perform chrome window painting in the non-client areas.
 	/// </summary>
 	/// <param name="hWnd">Window handle of window being painted.</param>
@@ -2393,8 +2420,31 @@ public abstract class VisualForm : Form,
 									WindowChromePaint(g, windowBounds);
 								}
 
-								// Now blit from the bitmap to the screen
-								PI.BitBlt(hDC, 0, 0, windowBounds.Width, windowBounds.Height, _screenDC, 0, 0, PI.SRCCOPY);
+								// Leave the caption band unpainted when a backdrop should show through it.
+								// The memory bitmap stays opaque so a failed caption pass can still blit the chrome.
+								bool captionBlit = WantsBackdropCaptionBlit(borders);
+								if (captionBlit)
+								{
+									int saved = PI.IntSaveDC(new HandleRef(this, hDC));
+									PI.ExcludeClipRect(hDC, borders.Left, 0, windowBounds.Width - borders.Right, borders.Top);
+									PI.BitBlt(hDC, 0, 0, windowBounds.Width, windowBounds.Height, _screenDC, 0, 0, PI.SRCCOPY);
+									if (saved != 0)
+									{
+										PI.IntRestoreDC(new HandleRef(this, hDC), saved);
+									}
+
+									bool captionPainted = PaintBackdropCaption(hDC, windowBounds);
+									if (!captionPainted)
+									{
+										PI.BitBlt(hDC, 0, 0, windowBounds.Width, windowBounds.Height, _screenDC, 0, 0, PI.SRCCOPY);
+									}
+
+									OnBackdropCaptionBlitResult(captionPainted);
+								}
+								else
+								{
+									PI.BitBlt(hDC, 0, 0, windowBounds.Width, windowBounds.Height, _screenDC, 0, 0, PI.SRCCOPY);
+								}
 							}
 							finally
 							{
