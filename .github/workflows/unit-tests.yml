@@ -61,6 +61,7 @@ on:
     paths:
       - 'Scripts/UnitTests/**'
       - 'Source/Krypton Components/**'
+      - 'Source/Unit Tests/**'
       - '.github/workflows/unit-tests.yml'
   push:
     branches:
@@ -72,6 +73,7 @@ on:
     paths:
       - 'Scripts/UnitTests/**'
       - 'Source/Krypton Components/**'
+      - 'Source/Unit Tests/**'
       - '.github/workflows/unit-tests.yml'
   workflow_call:
     inputs:
@@ -344,3 +346,195 @@ jobs:
 
           Invoke-RestMethod -Uri $env:DISCORD_WEBHOOK_UNIT_TESTS -Method Post -Body $payload -ContentType 'application/json'
           Write-Host "[PASS] Discord notification sent ($status)"
+
+  nunit-core:
+    name: NUnit core
+    runs-on: windows-2025-vs2026
+    if: >
+      github.event_name == 'workflow_dispatch' ||
+      github.event_name == 'workflow_call' ||
+      github.event_name == 'push' ||
+      (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository)
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Setup .NET (10)
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: |
+            10.0.x
+      - name: Setup .NET (11)
+        id: setup_dotnet11_nunit_core
+        continue-on-error: true
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 11.0.x
+      - name: Setup .NET (11 preview fallback)
+        if: steps.setup_dotnet11_nunit_core.outcome == 'failure'
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 11.0.x
+          dotnet-quality: preview
+      - name: Test core libraries
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $projects = @(
+            'Source/Unit Tests/Core/Krypton.Toolkit.Tests/Krypton.Toolkit.Tests.csproj',
+            'Source/Unit Tests/Core/Krypton.Docking.Tests/Krypton.Docking.Tests.csproj',
+            'Source/Unit Tests/Core/Krypton.Navigator.Tests/Krypton.Navigator.Tests.csproj',
+            'Source/Unit Tests/Core/Krypton.Ribbon.Tests/Krypton.Ribbon.Tests.csproj',
+            'Source/Unit Tests/Core/Krypton.Workspace.Tests/Krypton.Workspace.Tests.csproj'
+          )
+          New-Item -ItemType Directory -Force -Path TestResults | Out-Null
+          foreach ($project in $projects) {
+            $name = [System.IO.Path]::GetFileNameWithoutExtension($project)
+            dotnet test $project -c Debug -f net472 --nologo --logger "trx;LogFileName=$name.trx" --results-directory TestResults --collect:"XPlat Code Coverage"
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+      - name: Upload TRX
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: nunit-core-results
+          path: TestResults/**
+
+  nunit-utilities:
+    name: NUnit utilities
+    runs-on: windows-2025-vs2026
+    if: >
+      github.event_name == 'workflow_dispatch' ||
+      github.event_name == 'workflow_call' ||
+      github.event_name == 'push' ||
+      (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository)
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Setup .NET (10)
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: |
+            10.0.x
+      - name: Setup .NET (11)
+        id: setup_dotnet11_nunit_utilities
+        continue-on-error: true
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 11.0.x
+      - name: Setup .NET (11 preview fallback)
+        if: steps.setup_dotnet11_nunit_utilities.outcome == 'failure'
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 11.0.x
+          dotnet-quality: preview
+      - name: Test utility libraries
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $projects = @(
+            'Source/Unit Tests/Utilities/Krypton.Toolkit.Utilities.Tests/Krypton.Toolkit.Utilities.Tests.csproj',
+            'Source/Unit Tests/Utilities/Krypton.Toolkit.Utilities.UpdateHelper.Tests/Krypton.Toolkit.Utilities.UpdateHelper.Tests.csproj',
+            'Source/Unit Tests/Utilities/Krypton.Toolkit.JumpList.Tests/Krypton.Toolkit.JumpList.Tests.csproj',
+            'Source/Unit Tests/Utilities/Krypton.Navigator.Utilities.Tests/Krypton.Navigator.Utilities.Tests.csproj',
+            'Source/Unit Tests/Utilities/Krypton.Charting.Tests/Krypton.Charting.Tests.csproj',
+            'Source/Unit Tests/Utilities/Krypton.Gauges.Tests/Krypton.Gauges.Tests.csproj',
+            'Source/Unit Tests/Utilities/Krypton.Drawing.Tests/Krypton.Drawing.Tests.csproj',
+            'Source/Unit Tests/Utilities/Krypton.Dialogs.Tests/Krypton.Dialogs.Tests.csproj',
+            'Source/Unit Tests/Utilities/Krypton.Graphs.Tests/Krypton.Graphs.Tests.csproj'
+          )
+          New-Item -ItemType Directory -Force -Path TestResults | Out-Null
+          foreach ($project in $projects) {
+            $name = [System.IO.Path]::GetFileNameWithoutExtension($project)
+            dotnet test $project -c Debug -f net472 --nologo --logger "trx;LogFileName=$name.trx" --results-directory TestResults
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+      - name: Upload TRX
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: nunit-utilities-results
+          path: TestResults/**
+
+  nunit-winforms:
+    name: NUnit WinForms
+    runs-on: windows-2025-vs2026
+    if: >
+      github.event_name == 'workflow_dispatch' ||
+      github.event_name == 'workflow_call' ||
+      github.event_name == 'push' ||
+      (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository)
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Setup .NET (10)
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: |
+            10.0.x
+      - name: Setup .NET (11)
+        id: setup_dotnet11_nunit_winforms
+        continue-on-error: true
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 11.0.x
+      - name: Setup .NET (11 preview fallback)
+        if: steps.setup_dotnet11_nunit_winforms.outcome == 'failure'
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 11.0.x
+          dotnet-quality: preview
+      - name: Test WinForms integration
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force -Path TestResults | Out-Null
+          dotnet test "Source/Unit Tests/Integration/Krypton.WinForms.Integration.Tests/Krypton.WinForms.Integration.Tests.csproj" -c Debug -f net472 --nologo --filter "TestCategory!=InteractiveDesktop" --logger "trx;LogFileName=Krypton.WinForms.Integration.Tests.trx" --results-directory TestResults
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Upload TRX
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: nunit-winforms-results
+          path: TestResults/**
+
+  nunit-rtl:
+    name: NUnit LTR/RTL
+    runs-on: windows-2025-vs2026
+    if: >
+      github.event_name == 'workflow_dispatch' ||
+      github.event_name == 'workflow_call' ||
+      github.event_name == 'push' ||
+      (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository)
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Setup .NET (10)
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: |
+            10.0.x
+      - name: Setup .NET (11)
+        id: setup_dotnet11_nunit_rtl
+        continue-on-error: true
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 11.0.x
+      - name: Setup .NET (11 preview fallback)
+        if: steps.setup_dotnet11_nunit_rtl.outcome == 'failure'
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 11.0.x
+          dotnet-quality: preview
+      - name: Test LTR/RTL
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force -Path TestResults | Out-Null
+          dotnet test "Source/Unit Tests/Integration/Krypton.RightToLeft.Tests/Krypton.RightToLeft.Tests.csproj" -c Debug -f net472 --nologo --filter "TestCategory!=InteractiveDesktop" --logger "trx;LogFileName=Krypton.RightToLeft.Tests.trx" --results-directory TestResults
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Upload TRX
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: nunit-rtl-results
+          path: TestResults/**
