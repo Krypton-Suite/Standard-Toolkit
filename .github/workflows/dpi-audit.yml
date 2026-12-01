@@ -31,11 +31,10 @@ on:
       - '.github/workflows/dpi-audit.yml'
   push:
     branches:
-      - master
+      # - master
       - alpha
       - canary
       - gold
-      - V115
     paths:
       - 'Source/Krypton Components/**'
       - 'Source/TestHarnesses/AccessibilityAudit/**'

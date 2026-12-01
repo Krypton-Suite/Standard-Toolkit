@@ -451,8 +451,8 @@ jobs:
         with:
           channel: canary
           source-branch: canary
-          release-disabled: ${{ vars.TEMPLATES_RELEASE_DISABLED }}
-     
+          release-disabled: ${{ vars.CANARY_RELEASE_DISABLED }}
+
       - name: Announce Canary Release on Discord
         # Kill switch check
         if: steps.canary_release_kill_switch.outputs.enabled == 'true' && steps.push_nuget.outputs.packages_published == 'true'

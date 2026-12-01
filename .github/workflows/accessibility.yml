@@ -31,11 +31,11 @@ on:
       - '.github/workflows/accessibility.yml'
   push:
     branches:
-      - master
+      # - master
       - alpha
       - canary
       - gold
-      - V115
+      # - V115
     paths:
       - 'Source/Krypton Components/**'
       - 'Source/TestHarnesses/AccessibilityAudit/**'

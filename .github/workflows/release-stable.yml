@@ -415,8 +415,8 @@ jobs:
         with:
           channel: stable
           source-branch: master
-          release-disabled: ${{ vars.TEMPLATES_STABLE_RELEASE_DISABLED }}
-      
+          release-disabled: ${{ vars.STABLE_RELEASE_DISABLED }}
+
       - name: Announce Release on Discord
         # Kill switch check
         if: steps.release_kill_switch.outputs.enabled == 'true' && steps.push_nuget.outputs.packages_published == 'True'
@@ -499,8 +499,8 @@ jobs:
 
 
   publish-templates-marketplace:
-    needs: release-master
-    if: needs.release-master.result == 'success' && needs.release-master.outputs.templates_tag != ''
+    needs: release-stable
+    if: needs.release-stable.result == 'success' && needs.release-stable.outputs.templates_tag != ''
     runs-on: windows-2025-vs2026
     environment: production
     steps:
