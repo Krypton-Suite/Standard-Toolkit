@@ -86,8 +86,31 @@ jobs:
             ${{ runner.os }}-nuget-testform-stable-
             ${{ runner.os }}-nuget-
 
+      - name: Resolve TestForm project
+        id: testform
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+
+          $candidates = @(
+            'Source\TestHarnesses\TestForm\TestForm.csproj',
+            'Source\Krypton Components\TestForm\TestForm.csproj'
+          )
+
+          $project = $candidates |
+            Where-Object { Test-Path -LiteralPath $_ } |
+            Select-Object -First 1
+
+          if (-not $project) {
+            Write-Error "TestForm.csproj was not found in any supported project location."
+          }
+
+          Write-Host "Using TestForm project: $project"
+          "project=$($project -replace '\\','/')" |
+            Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+
       - name: Restore TestForm
-        run: dotnet restore "Source/TestForm/TestForm.csproj" -p:Configuration=Release -p:TFMs=all -p:ExcludeNet11=true
+        run: dotnet restore "${{ steps.testform.outputs.project }}" -p:Configuration=Release -p:TFMs=all -p:ExcludeNet11=true
 
       - name: Validate TestForm linked resources
         shell: pwsh
