@@ -46,9 +46,15 @@
 
 ## 2027-11-xx - Build 2711 (V120 Nightly) - November 2027
 
+- Implemented [#4726](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4726), `KryptonCountryChooser` browses, searches, and selects countries by ISO code, with optional flags, details, include/exclude filters, and a separate `KryptonWorldMap`.
+  - Chooser selection, filters, and chrome are on `KryptonCountryChooser.Values`.
+  - Set `KryptonWorldMap.Values.ColorCountries` or `KryptonCountryChooser.Values.MapColorCountries` to fill the map with political colours. Neighbouring countries use different colours. The default stays a single palette fill.
+  - Set `KryptonWorldMap.Values.ShowSatellite` or `KryptonCountryChooser.Values.MapShowSatellite` to draw a natural-colour satellite image (land, ocean, and ice). Both default to false. Country borders stay on top, and political colours are not drawn while the satellite image is on.
+  - Set `KryptonWorldMap.Values.AllowZoom` or `KryptonCountryChooser.Values.MapAllowZoom` to zoom with the mouse wheel, the + / − buttons, and the `+` / `−` keys while the pointer is over the map. Double-click a country to frame it. Drag, or the arrow keys while zoomed in, to pan. Both default to false, so the map stays on the whole world. `0` or the `1` button returns to that view. The drop-down search box and country list still receive those keys.
+  - To use, you will need to download the [Krypton.Standard.Toolkit](https://www.nuget.org/packages/Krypton.Standard.Toolkit) NuGet package, as this control is part of the `Krypton.Toolkit.Utilities` assembly.
 - Implemented [#4722](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4722), **[Breaking Change]** Move Krypton Screen Color Picker to `Krypton.Drawing`
- - `KryptonScreenColorPicker` and `KryptonColorPicker` now live in the `Krypton.Drawing` assembly, which is part of the [Krypton.Standard.Toolkit](https://www.nuget.org/packages/Krypton.Standard.Toolkit) NuGet package. The assembly name and namespace are all changed.
- - Moved `KryptonCustomThemeBuilder` and `KryptonCustomThemeGenerator` to `Krypton.Drawing`. The assembly name and namespace are all changed.
+  - `KryptonScreenColorPicker` and `KryptonColorPicker` now live in the `Krypton.Drawing` assembly, which is part of the [Krypton.Standard.Toolkit](https://www.nuget.org/packages/Krypton.Standard.Toolkit) NuGet package. The assembly name and namespace are all changed.
+  - Moved `KryptonCustomThemeBuilder` and `KryptonCustomThemeGenerator` to `Krypton.Drawing`. The assembly name and namespace are all changed.
 - Resolved [#4768](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4768), Misplaced files
 - Resolved, Unsupported palette states no longer trigger a recursive stack overflow in the accessibility audit.
 - Implemented [#4704](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4704), **[Breaking Change]** Rename `Krypton.Interop` -> `Krypton.Shared`

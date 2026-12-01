@@ -11,7 +11,7 @@ namespace Krypton.Toolkit.Utilities;
 
 public sealed class ExtensionListEditor : UITypeEditor
 {
-    public override UITypeEditorEditStyle GetEditStyle(ITypeDescriptorContext context) => UITypeEditorEditStyle.Modal;
+    public override UITypeEditorEditStyle GetEditStyle(ITypeDescriptorContext? context) => UITypeEditorEditStyle.Modal;
 
     /*
     public override object EditValue(ITypeDescriptorContext context, IServiceProvider provider, object value)
