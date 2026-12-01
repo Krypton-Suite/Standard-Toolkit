@@ -58,7 +58,7 @@
 			</PropertyGroup>
 		</When>
 
-		<When Condition="'$(Configuration)' == 'ReleaseCandidate'">
+		<When Condition="'$(Configuration)' == 'RC' Or '$(Configuration)' == 'ReleaseCandidate'">
 			<PropertyGroup>
 				<Minor>$([System.DateTime]::Now.ToString(yy))</Minor>
 				<Build>$([System.DateTime]::Now.ToString(MM))</Build>
@@ -128,7 +128,7 @@
 		<DefineConstants>$(DefineConstants);CANARY</DefineConstants>
 	</PropertyGroup>
 
-	<PropertyGroup Condition="'$(Configuration)' == 'ReleaseCandidate'">
+	<PropertyGroup Condition="'$(Configuration)' == 'RC' Or '$(Configuration)' == 'ReleaseCandidate'">
 		<DefineConstants>$(DefineConstants);ReleaseCandidate</DefineConstants>
 	</PropertyGroup>
 

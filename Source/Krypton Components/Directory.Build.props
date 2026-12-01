@@ -163,7 +163,7 @@
 			</PropertyGroup>
 		</When>
 
-		<When Condition="'$(Configuration)' == 'ReleaseCandidate'">
+		<When Condition="'$(Configuration)' == 'RC' Or '$(Configuration)' == 'ReleaseCandidate'">
 			<ItemGroup>
 				<None Include="$(MSBuildThisFileDirectory)..\..\Assets\PNG\NuGet Package Icons\Krypton RC.png" Link="Icon.png" Pack="true" PackagePath="" />
 			</ItemGroup>
