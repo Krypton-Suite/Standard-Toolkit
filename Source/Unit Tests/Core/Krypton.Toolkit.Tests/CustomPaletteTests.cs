@@ -30,7 +30,7 @@ public class CustomPaletteTests : KryptonTestFixture
         palette.BasePaletteMode = PaletteMode.Office2010Silver;
 
         Assert.That(palette.BasePaletteMode, Is.EqualTo(PaletteMode.Office2010Silver));
-        Assert.That(palette.BasePalette.GetType(), Is.EqualTo(silver.GetType()));
+        Assert.That(palette.BasePalette?.GetType(), Is.EqualTo(silver.GetType()));
         Assert.That(palette.ColorTable.ToolStripGradientBegin.ToArgb(), Is.EqualTo(silver.ColorTable.ToolStripGradientBegin.ToArgb()));
         Assert.That(palette.ColorTable.StatusStripGradientBegin.ToArgb(), Is.EqualTo(silver.ColorTable.StatusStripGradientBegin.ToArgb()));
         Assert.That(palette.ColorTable.ToolStripGradientBegin.ToArgb(), Is.Not.EqualTo(blue.ColorTable.ToolStripGradientBegin.ToArgb()));

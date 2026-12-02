@@ -26,7 +26,7 @@ public static class KryptonWindowComposition
     /// Stores <paramref name="request"/> on <paramref name="form"/> and applies it when the handle exists.
     /// Returns <see langword="false"/> when the material could not be applied.
     /// </summary>
-    public static bool TryApply(Form form, WindowBackdropRequest request)
+    public static bool TryApply(Form? form, WindowBackdropRequest? request)
     {
         if (form == null)
         {
@@ -44,7 +44,7 @@ public static class KryptonWindowComposition
     }
 
     /// <summary>Removes the backdrop and the stored request. Safe to call when no backdrop was applied.</summary>
-    public static void Clear(Form form)
+    public static void Clear(Form? form)
     {
         if (form == null)
         {
@@ -52,7 +52,7 @@ public static class KryptonWindowComposition
         }
 
         FormBinding? binding;
-        if (!_bindings.TryGetValue(form, out binding) || binding == null)
+        if (!_bindings.TryGetValue(form, out binding))
         {
             return;
         }
@@ -62,10 +62,10 @@ public static class KryptonWindowComposition
     }
 
     /// <summary>Diagnostics for <paramref name="form"/>, or a default instance when nothing has been applied.</summary>
-    public static WindowCompositionDiagnostics GetDiagnostics(Form form)
+    public static WindowCompositionDiagnostics GetDiagnostics(Form? form)
     {
         FormBinding? binding;
-        if (form != null && _bindings.TryGetValue(form, out binding) && binding != null)
+        if (form != null && _bindings.TryGetValue(form, out binding))
         {
             return binding.Controller.Diagnostics;
         }
@@ -77,17 +77,17 @@ public static class KryptonWindowComposition
     }
 
     /// <summary><see langword="true"/> when the last native apply for <paramref name="form"/> was accepted.</summary>
-    public static bool IsApplied(Form form)
+    public static bool IsApplied(Form? form)
     {
         FormBinding? binding;
-        return form != null && _bindings.TryGetValue(form, out binding) && binding != null && binding.Controller.IsBackdropApplied;
+        return form != null && _bindings.TryGetValue(form, out binding) && binding is { Controller.IsBackdropApplied: true };
     }
 
     /// <summary>Records that custom chrome could not leave the caption transparent.</summary>
-    public static void ReportCaptionFallback(Form form)
+    public static void ReportCaptionFallback(Form? form)
     {
         FormBinding? binding;
-        if (form != null && _bindings.TryGetValue(form, out binding) && binding != null)
+        if (form != null && _bindings.TryGetValue(form, out binding))
         {
             binding.Controller.NoteCaptionOpaqueFallback();
         }
@@ -99,7 +99,7 @@ public static class KryptonWindowComposition
     public static bool WantsBackdropCaption(Form form)
     {
         WindowCompositionDiagnostics diagnostics = GetDiagnostics(form);
-        return diagnostics.IsApplied && diagnostics.Caption == CaptionComposition.BackdropCaption;
+        return diagnostics is { IsApplied: true, Caption: CaptionComposition.BackdropCaption };
     }
 
     /// <summary>Text for a diagnostics pane: Windows build, runtime, request, backend, and fallback.</summary>
@@ -125,7 +125,7 @@ public static class KryptonWindowComposition
     private static FormBinding GetOrCreate(Form form)
     {
         FormBinding? binding;
-        if (_bindings.TryGetValue(form, out binding) && binding != null)
+        if (_bindings.TryGetValue(form, out binding))
         {
             return binding;
         }
@@ -135,7 +135,7 @@ public static class KryptonWindowComposition
         return binding;
     }
 
-    private static bool IsDesignMode(Form form) => form.Site != null && form.Site.DesignMode;
+    private static bool IsDesignMode(Form form) => form.Site is { DesignMode: true };
 
     private static bool ResolvePaletteIsDark(Form form)
     {
@@ -212,7 +212,7 @@ public static class KryptonWindowComposition
         public void ClearNow()
         {
             Form? form = _form;
-            if (form != null && form.IsHandleCreated && form.Handle != IntPtr.Zero)
+            if (form is { IsHandleCreated: true } && form.Handle != IntPtr.Zero)
             {
                 Controller.Clear(form.Handle);
             }
@@ -225,7 +225,7 @@ public static class KryptonWindowComposition
         private void OnHandleCreated(object? sender, EventArgs e)
         {
             Form? form = _form;
-            if (_erase != null && form != null && form.IsHandleCreated)
+            if (_erase != null && form is { IsHandleCreated: true })
             {
                 _erase.AssignHandle(form.Handle);
             }
@@ -304,7 +304,7 @@ public static class KryptonWindowComposition
         {
             if (m.Msg == WM_ERASEBKGND && _binding.Controller.IsBackdropApplied)
             {
-                m.Result = (IntPtr)1;
+                m.Result = 1;
                 return;
             }
 
