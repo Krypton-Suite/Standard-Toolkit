@@ -31,7 +31,23 @@ Shared optional parameters for `include` scripts (forwarded by the invoker):
 
 Exit `0` on success; non-zero on failure. Prefer STA-safe WinForms work; the invoker launches each include script with `powershell -STA`.
 
-Workflow: [`.github/workflows/unit-tests.yml`](../../.github/workflows/unit-tests.yml) (also `workflow_call`-reusable).
+Workflow: [`.github/workflows/unit-tests.yml`](../../.github/workflows/unit-tests.yml) (also `workflow_call`-reusable). That workflow also runs the NUnit jobs. NUnit is the primary audit. These scripts are diagnostic.
+
+## NUnit classification
+
+Delete an assertion script once an NUnit fixture covering the same assertions has passed. Leave it `include` while any assertion is still only in PowerShell.
+
+| Class | Meaning | Files |
+| --- | --- | --- |
+| Removed | The fixture passed, so the script was deleted. | Palette files, custom palette, theme preview, tool-strip contrast, tag input, log redaction, splash manager, command-link arrow, ribbon overflow, split button, button Space, system-information API, context-menu image, disabled caption colours, translations, radial menu, button-spec display text, collection-editor taskbar, interactive tooltip API, bug-report body, ribbon caption, navigator remerge, navigator taskbar groups, docking drag targets, dialog DPI, borderless caption, form `GetWindowRgn`, and workspace cell close button. |
+| Still `exclude` | The fixture does not replace the script. | `UnitTest-DesignerSerializationDefaults.ps1` (manual audit of `Bin\`; CI runs `DesignerSerializationDefaultsTests`). `UnitTest-AsyncFormApis.ps1` (`AsyncFormApiTests` covers net472; the net9+ check needs `pwsh`). |
+| Partial port, marker stays `include` | The NUnit fixture does not cover every assertion. | `UnitTest-ThemeCatalog.ps1` (the hidden-`Krypton.Themes.dll` half is not reproduced; loaded-catalog checks are in `ThemeCatalogTests`), `UnitTest-ResourcesFallback.ps1` (the script renames `Bin\Krypton.Resources.dll`; `ResourcesFallbackTests` checks the already loaded assembly only), `UnitTest-SystemInformationUi.ps1` (`SystemInformationUiTests` ignores when the WMI grid stays empty), `UnitTest-ShowDialogFormChrome.ps1` (`ShowDialogFormChromeTests` covers Sizable and FixedDialog chrome; the `Bug4584` demo host-visible check stays in the script), `UnitTest-RibbonDetachable.ps1`, `UnitTest-TreeViewMultiSelect.ps1` |
+| Still `include` | Marker contract. | `UnitTest-UnitTestInfrastructure.ps1` |
+| Retain | Screenshots, GIF captures, demo hosts, geometry probes, startup timing, and one-off converters. | Every `Invoke-*`, `Start-*`, `Get-*`, `Probe-*`, `Convert-*`, and `Restore-*` script, plus `UnitTest-StartupTiming.ps1`, `UnitTest-TooltipAnimatedGif.ps1`, `UnitTest-VuMeterMusic.ps1`, `UnitTest-ApplicationUpdaterBannerPulse.ps1`, `UnitTestCommon.ps1`, and `Invoke-AllUnitTests.ps1` |
+
+`Invoke-AllUnitTests.ps1` and `UnitTest-UnitTestInfrastructure.ps1` still enforce the marker contract for the scripts that remain `include`.
+
+Fixtures that replaced a deleted script: `PaletteFileTests`, `CustomPaletteTests`, `ThemePreviewTests`, `ToolStripTextContrastTests`, `TagInputTests` (Toolkit and Utilities), `LogProtectTests`, `SplashScreenManagerTests`, `CommandLinkArrowTests`, `RibbonOverflowGlyphTests`, `SplitButtonTests`, `ButtonSpaceKeyTests`, `SystemInformationApiTests`, `ContextMenuSubMenuImageTests`, `DisabledCaptionGlyphTests`, `ToolkitTranslationsCoverageTests`, `CustomTranslationsCoverageTests`, `RibbonTranslationTests`, `RadialMenuTests`, `ButtonSpecCollectionEditorDisplayTextTests`, `CollectionEditorTaskbarTests`, `InteractiveToolTipsTests`, `BugReportEmailBodyTests`, `RibbonCaptionPaletteTests`, `NavigatorCaptionRemergeTests`, `NavigatorTaskbarTabGroupTests`, `DockingDragTargetTests`, `DialogDpiLayoutTests`, `BorderlessFormCaptionTests`, and `DirectionTests` (form region and workspace cell close button).
 
 Optional Discord notifications use repository secret `DISCORD_WEBHOOK_UNIT_TESTS`:
 
@@ -51,48 +67,23 @@ Default output folder: `Bin\Debug\net472`.
 | Script | Purpose | Marker |
 |--------|---------|--------|
 | `Invoke-AllUnitTests.ps1` | Discovers markers, runs every `include` script in STA children | (entry point) |
-| `UnitTest-DesignerSerializationDefaults.ps1` | #4325 / #4559 toolbox drop: every toolbox control must not report designer `Modified` storage (`IsDefault` false). #4466 factory strings and empty colours must not `ShouldSerialize`. #4557 a fresh ribbon `NotificationBar` is blank, then `Modified` after an edit. Focused checks: ribbon back colours, progress-bar green, scrollbar border, menu-bar background. Also run alone by `.github/workflows/designer-serialization-defaults.yml` | `include` |
+| `UnitTest-DesignerSerializationDefaults.ps1` | #4325 / #4559 retained manual audit of `Bin\`. The CI check is `DesignerSerializationDefaultsTests` in `Krypton.Toolkit.Tests`. | `exclude` |
 | `Invoke-NotificationBarModifiedScreenshot.ps1` | #4557 hosts `Bug4557NotificationBarModifiedDemo` and captures the fresh (blank) and edited (`Modified`) property-grid states | `exclude` |
-| `UnitTest-ButtonSpecCollectionEditorDisplayText.ps1` | #4536 ButtonSpec collection editor lists the designer component name (`buttonSpecAny1`); `Name` edits that name; `UniqueName` stays the persistence key | `include` |
-| `UnitTest-CollectionEditorTaskbar.ps1` | #4547 collection editor dialogs set `ShowInTaskbar` false so the window omits `WS_EX_APPWINDOW` | `include` |
-| `UnitTest-DialogDpiLayout.ps1` | #4465 fixed dialog chrome becomes sizable, oversized windows clamp to the working area, and a long input prompt grows the client | `include` |
-| `UnitTest-KryptonSplitButton.ps1` | #4366 `KryptonSplitButton` always-on splitter, not a `KryptonButton`, `AccessibleRole.SplitButton`, `Values.IsDefault` | `include` |
 | `UnitTest-UnitTestInfrastructure.ps1` | Shared helpers + CI marker discovery smoke assert | `include` |
-| `UnitTest-ThemePreview.ps1` | #3870 `KryptonThemePreview` mock-up size, `AssignGeneratedThumbnail`, `.kthemex` Thumbnail round-trip | `include` |
 | `UnitTest-RibbonDetachable.ps1` | #595 Ribbon detach/reattach lifecycle, floating window, drag-to-reattach support | `include` |
-| `UnitTest-RibbonCaptionPalette.ps1` | #3859 / #4061 ribbon caption chrome (icon, RibbonShape) updates on global palette change without a resize | `include` |
-| `UnitTest-DockingDragTargetHeuristics.ps1` | #3858 Escape cancel + solid first-match priority + docking `FindTarget` removal | `include` |
-| `UnitTest-RadialMenu.ps1` | #4172 radial menu API: defaults, Text/Calendar items, bridge, property sync, PreferRadial, show/close | `include` |
-| `UnitTest-NavigatorTaskbarTabGroups.ps1` | #4129 TabGroup taskbar composites + float taskbar opt-in | `include` |
-| `UnitTest-NavigatorCaptionTabRemerge.ps1` | #925 tear-out / remerge into a single window (in-process; no mouse) | `include` |
-| `UnitTest-AsyncFormApis.ps1` | #4177 async dialog API gating (absent on net472; present on net9+ via `pwsh`) | `include` |
-| `UnitTest-SystemInformationApi.ps1` | #3176 `KryptonSystemInformation` type/API smoke (no UI) | `include` |
+| `UnitTest-AsyncFormApis.ps1` | #4177 async dialog API gating (absent on net472; present on net9+ via `pwsh`) | `exclude` |
 | `Invoke-ColorLivePreviewScreenshot.ps1` | Hosts `KryptonColorButtonDemo` (#4691) and writes light/dark `Documents/PR/4691-color-live-preview-default-*.png` | `exclude` |
 | `Invoke-ColorLivePreviewDemosGallery.ps1` | Hosts the Demos colour-button example and writes `live-preview-light.png` / `live-preview-dark.png` into that project folder | `exclude` |
 | `UnitTest-SystemInformationUi.ps1` | #3176 host the viewer and wait for System Summary rows (WMI) | `include` |
-| `UnitTest-InteractiveToolTips.ps1` | #4192 hosted-control tooltip / HTML helper / NotifyIcon popup API surface | `include` |
 | `UnitTest-TooltipAnimatedGif.ps1` | #4379 tooltip popup plays a multi-frame GIF: two PrintWindow captures must differ | `exclude` |
-| `UnitTest-SplashScreenManager.ps1` | #4180 splash manager API: defaults, Show/SetStatus/Close, Run(steps), throwing step | `include` |
-| `UnitTest-KryptonLogProtect.ps1` | #4270 / #4269 `KryptonLog` redacts `{Password}` before file storage | `include` |
-| `UnitTest-BugReportEmailBody.ps1` | #4271 bug-report email body omits stack traces and SMTP password; `KryptonTextBox` password masking still works | `include` |
-| `UnitTest-CommandLinkArrow.ps1` | #4264 default command-link arrow: helper returns 32x32 image; Windows 7 embedded resource is packaged | `include` |
 | `UnitTest-ResourcesFallback.ps1` | Missing `Krypton.Resources.dll`: Toolkit still loads, control text is readable, palette schema strings resolve, and image accessors draw named fallback glyphs | `include` |
 | `UnitTest-StartupTiming.ps1` | #4249 prints milliseconds for the first `KryptonManager` touch, an optional `-PaletteMode` switch before the form, and a minimal `KryptonForm` until `Shown`, plus whether `Krypton.Themes.dll` loaded at init, inside `Shown`, and after one idle pump | `exclude` |
-| `UnitTest-RibbonOverflowGlyph.ps1` | #4253 overflow glyph: `GetCachedRibbonOverflowImage` 16x16; `ViewLayoutRibbonGroups.IsOverflow` / `DisplayOverflowButton` | `include` |
-| `UnitTest-RibbonTranslations.ps1` | #4369 RibbonTranslations.xml/JSON round-trip plus Auto Discover of `RibbonTranslations.de.xml` | `include` |
-| `UnitTest-ToolkitTranslationsCoverage.ps1` | #4370 stale `ToolkitTranslations.xml` coverage, Merge Missing, tolerant vs strict import, CSV report | `include` |
-| `UnitTest-CustomTranslationsCoverage.ps1` | #4370 custom typed-set coverage, Merge Missing, `ToolkitVersion` stamp, strict import | `include` |
-| `UnitTest-CustomPaletteBasePaletteMode.ps1` | #1870 `KryptonCustomPaletteBase.BasePaletteMode` inherits the builtin colour table; builtin `BasePalette` keeps catalog mode | `include` |
-| `UnitTest-PaletteBinary.ps1` | #2117 custom palette `.kthemex` / `.ktheme` round-trip, `Convert`, `UpgradeXmlToKthemex` / `ConvertFile` (file and `KryptonCustomPaletteBase`), collections, `AddToCollection` / `RemoveFromCollection`, directory collections, and Utilities `FromDirectory` | `include` |
-| `UnitTest-KryptonFormRtl.ps1` | #2103 `KryptonForm` RTL: `ScreenToWindow` stays physical; Close hit-tests on the right in LTR and the left with `RightToLeftLayout`; window region includes both physical left and right chrome | `include` |
-| `UnitTest-WorkspaceRtlLayout.ps1` | #2383 `KryptonWorkspace` logical RTL: horizontal cells pack from the right when both flags are set; nested vertical order is unchanged; XML Children order is stable | `include` |
-| `UnitTest-BorderlessFormCaption.ps1` | #2922 borderless `KryptonForm`: top-level and MDI `Dock.Fill` child have no `WS_CAPTION` after `Show`; `MdiChildActivate` still fires | `include` |
 | `UnitTest-ShowDialogFormChrome.ps1` | #4584 bordered `KryptonForm` applies VisualForm custom chrome on handle create (before `ShowDialog`); Sizable and FixedDialog | `include` |
+| `UnitTest-ThemeCatalog.ps1` | #4230 theme catalog cores, discovery, availability, and export/import, including the hidden `Krypton.Themes.dll` half | `include` |
+| `UnitTest-TreeViewMultiSelect.ps1` | #4326 `KryptonTreeView.MultiSelect` stays independent of `CheckBoxes` | `include` |
+| `UnitTest-VuMeterMusic.ps1` | #4655 Play music and the stereo file move the VU meter demo | `exclude` |
+| `UnitTest-ApplicationUpdaterBannerPulse.ps1` | Banner and pulse manifest parse | `exclude` |
 | `Invoke-ShowDialogFormChromeScreenshot.ps1` | #4584 hosts `Bug4584KryptonFormShowDialogFlickerDemo` and writes host/dialog PNGs plus an open GIF under `Documents/PR/` | `exclude` |
-| `UnitTest-ContextMenuSubMenuImage.ps1` | #4252 Light Gray Office 2007/2010/Microsoft 365 `GetContextMenuSubMenuImage` returns an image; all catalog palettes must not throw | `include` |
-| `UnitTest-TagInput.ps1` | `KryptonTagInput` and `KryptonTagInputControl` API: defaults, add/remove, duplicates, max tags, events, category colours | `include` |
-| `UnitTest-TagInput.ps1` | `KryptonTagInputControl` API: defaults, add/remove, duplicates, max tags, events, category colours | `include` |
-| `UnitTest-ToolStripTextContrast.ps1` | #4373 `ColorTable.ToolStripText` contrasts with `ToolStripGradientBegin` on every catalog theme | `include` |
 | `Start-AsyncFormsDemoHost.ps1` | Hosts `Feature4177AsyncFormsDemo` | n/a |
 | `Start-SplashScreenManagerHost.ps1` | Hosts `Feature4180SplashScreenManagerDemo` (#4180) | n/a |
 | `Start-NavigatorFormIntegrationHost.ps1` | Hosts `NavigatorFormIntegrationDemo` | n/a |
@@ -101,7 +92,6 @@ Default output folder: `Bin\Debug\net472`.
 | `Get-NavigatorTabGroupColourShot.ps1` | Tab-group colour screenshot | n/a |
 | `Start-RadialMenuDemoHost.ps1` | Hosts `RadialMenuDemo` (#4172) | n/a |
 | `Invoke-4412LabelAlternateScreenshot.ps1` | Hosts Normal vs Alternate labels (#4412) and writes `Documents/PR/4412-label-alternate-status-strip-text-demo.png` | `exclude` |
-| `UnitTest-DisabledCaptionGlyph.ps1` | #4413 disabled caption glyph colours and empty close fill for Office 2010 / 2013 / Microsoft 365 | `include` |
 | `Invoke-4413DisabledCaptionScreenshot.ps1` | Hosts `Bug4413DisabledCaptionGlyphDemo` (#4413) and writes `Documents/PR/4413-disabled-caption-glyph-demo.png` | `exclude` |
 | `Invoke-RadialMenuScreenshot.ps1` | Opens radial menu and writes `Documents/PR/4172-radial-menu-native.png` | `exclude` |
 | `Invoke-TimelineScreenshot.ps1` | Hosts `TimelineDemo` (#4218) and writes the default, custom style-colour, vertical, vis-style, and drag PNGs under `Documents/PR/` | `exclude` |
@@ -186,12 +176,10 @@ powershell -NoProfile -ExecutionPolicy Bypass -STA -File .\Scripts\UnitTests\Uni
 
 ## Typical usage (#925 caption tabs)
 
-```powershell
-# In-process CI assert (no live host / mouse)
-dotnet build ".\Source\TestHarnesses\TestForm\TestForm.csproj" -c Debug -f net472
-powershell -NoProfile -ExecutionPolicy Bypass -STA -File .\Scripts\UnitTests\UnitTest-NavigatorCaptionTabRemerge.ps1
+In-process remerge checks are `NavigatorCaptionRemergeTests`. The host and drag scripts remain for a live mouse pass.
 
-# Interactive mouse (optional): host the demo, then drag
+```powershell
+dotnet build ".\Source\TestHarnesses\TestForm\TestForm.csproj" -c Debug -f net472
 powershell -NoProfile -ExecutionPolicy Bypass -STA -File .\Scripts\UnitTests\Start-NavigatorFormIntegrationHost.ps1
 
 $hp = (Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" |
@@ -201,33 +189,12 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\Scripts\UnitTests\Invoke-C
     -HostPid $hp -FromX 200 -FromY 14 -ToX 80 -ToY 14 -Tag join
 ```
 
-## Typical usage (#4129 taskbar tab groups)
-
-```powershell
-dotnet build ".\Source\TestHarnesses\TestForm\TestForm.csproj" -c Debug -f net472
-powershell -NoProfile -ExecutionPolicy Bypass -STA -File .\Scripts\UnitTests\UnitTest-NavigatorTaskbarTabGroups.ps1
-```
 Screenshots from interactive helpers are written under the bin/output directory and are not checked in.
-
-## Typical usage (#4270 / #4269 log protect)
-
-```powershell
-dotnet build ".\Source\TestHarnesses\TestForm\TestForm.csproj" -c Debug -f net472
-powershell -NoProfile -ExecutionPolicy Bypass -STA -File .\Scripts\UnitTests\UnitTest-KryptonLogProtect.ps1
-```
-
-## Typical usage (#4253 ribbon overflow glyph)
-
-```powershell
-dotnet build ".\Source\TestHarnesses\TestForm\TestForm.csproj" -c Debug -f net472
-powershell -NoProfile -ExecutionPolicy Bypass -STA -File .\Scripts\UnitTests\UnitTest-RibbonOverflowGlyph.ps1
-```
 
 ## Typical usage (#4369 ribbon translations)
 
 ```powershell
 dotnet build ".\Source\TestHarnesses\TestForm\TestForm.csproj" -c Debug -f net472
-powershell -NoProfile -ExecutionPolicy Bypass -STA -File .\Scripts\UnitTests\UnitTest-RibbonTranslations.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -STA -File .\Scripts\UnitTests\Invoke-RibbonTranslationsScreenshot.ps1
 ```
 
@@ -250,13 +217,6 @@ powershell -NoProfile -ExecutionPolicy Bypass -STA -File .\Scripts\UnitTests\Inv
 ```powershell
 dotnet build ".\Source\TestHarnesses\TestForm\TestForm.csproj" -c Debug -f net472
 powershell -NoProfile -ExecutionPolicy Bypass -STA -File .\Scripts\UnitTests\Invoke-BackstageFileDoubleClick.ps1
-```
-
-## Typical usage (#4271 bug-report email body)
-
-```powershell
-dotnet build ".\Source\TestHarnesses\TestForm\TestForm.csproj" -c Debug -f net472
-powershell -NoProfile -ExecutionPolicy Bypass -STA -File .\Scripts\UnitTests\UnitTest-BugReportEmailBody.ps1
 ```
 
 ## Typical usage (#4655 VU meter)
@@ -302,7 +262,6 @@ Writes `Documents/PR/1100-scheme-strip-text-*.png` (local PR assets; do not comm
 
 ```powershell
 dotnet build ".\Source\TestHarnesses\TestForm\TestForm.csproj" -c Debug -f net472
-powershell -NoProfile -ExecutionPolicy Bypass -STA -File .\Scripts\UnitTests\UnitTest-RibbonCaptionPalette.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -STA -File .\Scripts\UnitTests\Invoke-RibbonCaptionPaletteScreenshot.ps1
 ```
 
