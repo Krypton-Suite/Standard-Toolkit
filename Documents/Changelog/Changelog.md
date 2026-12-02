@@ -45,6 +45,9 @@
 
 ## 2027-11-xx - Build 2711 (V120 Nightly) - November 2027
 
+- Resolved [#4749](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4749), Release candidate CI does not work properly
+  - Release candidate builds publish the stable package IDs with a `-rc` version instead of a stable version.
+- Resolved [#4761](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4761), Incorrect character in `release-master` workflow
 - Implemented [#4251](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4251), NUnit projects under `Source/Unit Tests` target `net472` and cover Toolkit, Docking, Navigator, Ribbon, Workspace, the utility libraries, WinForms integration, and an LTR/RTL inventory. `dotnet test` the `Krypton.UnitTests.slnx` solution. Tests that need a live pointer are `[Category("InteractiveDesktop")]` and are left out of the default run.
 - Implemented [#4720](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4720), Designer serialization of a fresh toolbox control is checked by `DesignerSerializationDefaultsTests`. A nested storage object that is not at its factory default fails that test.
 - Implemented [#4722](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4722), **[Breaking Change]** Move Krypton Screen Color Picker to `Krypton.Drawing`
