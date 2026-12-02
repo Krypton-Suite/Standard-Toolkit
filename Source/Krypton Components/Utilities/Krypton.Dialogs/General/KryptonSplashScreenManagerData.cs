@@ -7,7 +7,7 @@
  */
 #endregion
 
-namespace Krypton.Toolkit.Utilities;
+namespace Krypton.Dialogs;
 
 /// <summary>
 /// Describes the content and behaviour of a <see cref="KryptonSplashScreenManager"/> splash window.
@@ -67,11 +67,19 @@ public class KryptonSplashScreenManagerData
     public bool ShowCopyright { get; set; }
 
     /// <summary>Gets or sets the application logo drawn above the title.</summary>
-    [Editor(KryptonWinFormsDesignerSdk.ImageEditor, typeof(UITypeEditor))]
+    #if NETFRAMEWORK
+    [Editor("Krypton.Toolkit.KryptonDesignerImageEditor, Krypton.Toolkit", typeof(UITypeEditor))]
+#else
+    [Editor("Krypton.Toolkit.Design.Client.KryptonDesignerImageEditor, Krypton.Toolkit.Design.Client", typeof(UITypeEditor))]
+#endif
     public Image? Logo { get; set; }
 
     /// <summary>Gets or sets the optional background image for the splash client area.</summary>
-    [Editor(KryptonWinFormsDesignerSdk.ImageEditor, typeof(UITypeEditor))]
+#if NETFRAMEWORK
+    [Editor("Krypton.Toolkit.KryptonDesignerImageEditor, Krypton.Toolkit", typeof(UITypeEditor))]
+#else
+    [Editor("Krypton.Toolkit.Design.Client.KryptonDesignerImageEditor, Krypton.Toolkit.Design.Client", typeof(UITypeEditor))]
+#endif
     public Image? BackgroundImage { get; set; }
 
     /// <summary>Gets or sets how <see cref="BackgroundImage"/> is arranged. Defaults to <see cref="ImageLayout.Stretch"/>.</summary>
@@ -127,7 +135,7 @@ public class KryptonSplashScreenManagerData
 
     /// <summary>
     /// Gets or sets a value indicating whether splash status and exception messages are written to
-    /// <see cref="KryptonLog"/> when <see cref="Logger"/> is null. Defaults to <see langword="false"/>.
+    /// <see cref="Toolkit.Utilities.KryptonLog"/> when <see cref="Logger"/> is null. Defaults to <see langword="false"/>.
     /// </summary>
     public bool UseKryptonLog { get; set; }
 
