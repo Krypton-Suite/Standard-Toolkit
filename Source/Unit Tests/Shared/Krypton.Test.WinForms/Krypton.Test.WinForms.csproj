@@ -1,6 +1,0 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
-	<ItemGroup>
-		<ProjectReference Include="..\Krypton.Test.Common\Krypton.Test.Common.csproj" />
-		<ProjectReference Include="..\..\..\Krypton Components\Core\Krypton.Toolkit\Krypton.Toolkit 2022.csproj" />
-	</ItemGroup>
-</Project>
