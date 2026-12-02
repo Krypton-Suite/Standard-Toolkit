@@ -46,9 +46,11 @@
 
 ## 2027-11-xx - Build 2711 (V120 Nightly) - November 2027
 
+- Implemented [#4251](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4251), NUnit projects under `Source/Unit Tests` target `net472` and cover Toolkit, Docking, Navigator, Ribbon, Workspace, the utility libraries, WinForms integration, and an LTR/RTL inventory. `dotnet test` the `Krypton.UnitTests.slnx` solution. Tests that need a live pointer are `[Category("InteractiveDesktop")]` and are left out of the default run.
+- Implemented [#4720](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4720), Designer serialization of a fresh toolbox control is checked by `DesignerSerializationDefaultsTests`. A nested storage object that is not at its factory default fails that test.
 - Implemented [#4722](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4722), **[Breaking Change]** Move Krypton Screen Color Picker to `Krypton.Drawing`
- - `KryptonScreenColorPicker` and `KryptonColorPicker` now live in the `Krypton.Drawing` assembly, which is part of the [Krypton.Standard.Toolkit](https://www.nuget.org/packages/Krypton.Standard.Toolkit) NuGet package. The assembly name and namespace are all changed.
- - Moved `KryptonCustomThemeBuilder` and `KryptonCustomThemeGenerator` to `Krypton.Drawing`. The assembly name and namespace are all changed.
+  - `KryptonScreenColorPicker` and `KryptonColorPicker` now live in the `Krypton.Drawing` assembly, which is part of the [Krypton.Standard.Toolkit](https://www.nuget.org/packages/Krypton.Standard.Toolkit) NuGet package. The assembly name and namespace are all changed.
+  - Moved `KryptonCustomThemeBuilder` and `KryptonCustomThemeGenerator` to `Krypton.Drawing`. The assembly name and namespace are all changed.
 - Resolved [#4768](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4768), Misplaced files
 - Resolved, Unsupported palette states no longer trigger a recursive stack overflow in the accessibility audit.
 - Implemented [#4704](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4704), **[Breaking Change]** Rename `Krypton.Interop` -> `Krypton.Shared`
@@ -227,7 +229,7 @@
   - Opt-in `strictCatalog` on toolkit and `KryptonCustomStrings` import (default remains tolerant).
   - Opt-in auto-translate for Merge Missing (`KryptonStringTranslation.AutoTranslateMissingStrings`, default off). Requires an `IKryptonStringTranslator`; the toolkit does not call a translation service itself. Only keys that were missing are translated.
   - `KryptonCustomStrings.AnalyzeTranslationsFromFile` / `MergeMissingTranslationsToFile`, export `ToolkitVersion` stamp, designer Analyse / Merge Missing verbs, and TestForm coverage UI.
-  - `Scripts/UnitTests/UnitTest-ToolkitTranslationsCoverage.ps1` and `UnitTest-CustomTranslationsCoverage.ps1`.
+  - Coverage is checked by `ToolkitTranslationsCoverageTests` and `CustomTranslationsCoverageTests`.
 - Implemented [#4405](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4405), **[Breaking Change]** Builtin palette family bases now take only a `KryptonColorSchemeBase` constructor (legacy `Color[] schemeColors` overloads removed).
 - Pass a `*_BaseScheme` (or other `KryptonColorSchemeBase`) instead of a raw colour array when subclassing `PaletteMicrosoft365Base`, `PaletteOffice2007Base`, `PaletteVisualStudioBase`, or the VS 2022 Light/Dark bases.
 - `BaseColors` on those family bases is non-nullable; `_ribbonColors` remains a snapshot via `scheme.ToArray()` for paint/ColorTable paths.
