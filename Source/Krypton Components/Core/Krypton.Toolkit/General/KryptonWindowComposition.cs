@@ -304,7 +304,7 @@ public static class KryptonWindowComposition
         {
             if (m.Msg == WM_ERASEBKGND && _binding.Controller.IsBackdropApplied)
             {
-                m.Result = 1;
+                m.Result = (IntPtr)1;
                 return;
             }
 
