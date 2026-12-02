@@ -74,8 +74,8 @@ jobs:
             'Canary' { $channel = 'canary' }
             'gold' { $channel = 'rc' }
             'alpha' { $channel = 'alpha' }
-            'V110' { $channel = 'current' }
-            default { throw "No templates channel for branch '$branch'. Run this workflow from master, canary, gold, alpha, or V110." }
+            'V115' { $channel = 'current' }
+            default { throw "No templates channel for branch '$branch'. Run this workflow from master, canary, gold, alpha, or V115." }
           }
 
           echo "branch=$branch" >> $env:GITHUB_OUTPUT
