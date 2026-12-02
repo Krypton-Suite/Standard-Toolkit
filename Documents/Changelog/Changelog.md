@@ -46,6 +46,7 @@
 
 ## 2027-02-22 - Build 2027 (V115 - Patch 1) - February 2027
 
+- Resolved [#4761](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4761), Incorrect character in `release-master` workflow
 - Version bump `110.xx.xx.xx` -> `115.xx.xx.xx`
 
 =======
