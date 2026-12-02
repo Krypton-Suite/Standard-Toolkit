@@ -31,11 +31,11 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          $disabled = '${{ vars.CANARY_DISABLED }}'
+          $disabled = '${{ vars.CANARY_RELEASE_DISABLED }}'
 
           if ($disabled -eq 'true') {
-            Write-Host "::warning:: Canary Release workflow is currently DISABLED via kill switch (CANARY_DISABLED=true)"
-            Write-Host "To re-enable: Go to Repository Settings -> Secrets and Variables -> Actions -> Variables -> Set LTS_DISABLED to 'false'."
+            Write-Host "::warning:: Canary Release workflow is currently DISABLED via kill switch (CANARY_RELEASE_DISABLED=true)"
+            Write-Host "To re-enable: Go to Repository Settings -> Secrets and Variables -> Actions -> Variables -> Set CANARY_RELEASE_DISABLED to 'false'."
             echo "enabled=false" >> $env:GITHUB_OUTPUT
           } else {
             Write-Host "Canary Release kill switch check has passed, continuing..."
@@ -46,6 +46,28 @@ jobs:
         # Kill switch check
         if: steps.canary_release_kill_switch.outputs.enabled == 'true'
         uses: actions/checkout@v7
+
+      - name: Resolve Krypton source paths
+        id: source_paths
+        if: steps.canary_release_kill_switch.outputs.enabled == 'true'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $componentsRoot = 'Source/Krypton Components'
+          $solution = Join-Path $componentsRoot 'Krypton Toolkit Suite 2022 - VS2022.slnx'
+          if (-not (Test-Path -LiteralPath $solution)) { throw "Krypton Components solution not found: $solution" }
+          $toolkitProject = @(
+            (Join-Path $componentsRoot 'Core/Krypton.Toolkit/Krypton.Toolkit 2022.csproj'),
+            (Join-Path $componentsRoot 'Krypton.Toolkit/Krypton.Toolkit 2022.csproj')
+          ) | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
+          if (-not $toolkitProject) { throw "Krypton.Toolkit project not found under $componentsRoot." }
+          $utilitiesProject = @(
+            (Join-Path $componentsRoot 'Utilities/Krypton.Toolkit.Utilities/Krypton.Toolkit.Utilities.csproj'),
+            (Join-Path $componentsRoot 'Krypton.Toolkit.Utilities/Krypton.Toolkit.Utilities.csproj')
+          ) | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
+          "components_root=$componentsRoot" >> $env:GITHUB_OUTPUT
+          "toolkit_project=$toolkitProject" >> $env:GITHUB_OUTPUT
+          "utilities_project=$utilitiesProject" >> $env:GITHUB_OUTPUT
 
       # .NET 10 required; .NET 11 with preview fallback (NETSDK1045 if only 10.x is selected). .NET 12 when USE_DOTNET_PREVIEW != false.
       - name: Setup .NET (10 and 11)
@@ -164,10 +186,8 @@ jobs:
         if: steps.canary_release_kill_switch.outputs.enabled == 'true'
         shell: pwsh
         run: |
-          $root = $env:GITHUB_WORKSPACE
-          if (-not $root) { $root = (Get-Location).Path }
-          $utilProj = Join-Path $root "Source\Krypton Components\Krypton.Toolkit.Utilities\Krypton.Toolkit.Utilities.csproj"
-          $libDir = Join-Path $root "Source\Krypton Components\Krypton.Toolkit.Utilities\Lib\WebView2"
+          $utilProj = '${{ steps.source_paths.outputs.utilities_project }}'
+          $libDir = Join-Path (Split-Path -Parent $utilProj) 'Lib\WebView2'
           if (-not (Test-Path $utilProj)) { Write-Error "Project not found: $utilProj"; exit 1 }
           if (-not (Test-Path $libDir)) { New-Item -ItemType Directory -Path $libDir -Force }
           $packageId = "Microsoft.Web.WebView2"
@@ -257,72 +277,120 @@ jobs:
         if: steps.canary_release_kill_switch.outputs.enabled == 'true'
         id: push_nuget
         shell: pwsh
+        env:
+          NUGET_API_KEY: ${{ steps.nuget_login.outputs.NUGET_API_KEY }}
+          STANDARD_TOOLKIT_MIN_NUPKG_MB: ${{ vars.STANDARD_TOOLKIT_MIN_NUPKG_MB }}
+          NUGET_PUSH_TIMEOUT_SECONDS: ${{ vars.NUGET_PUSH_TIMEOUT_SECONDS || '300' }}
         run: |
           $ErrorActionPreference = 'Stop'
+
           if ($env:GITHUB_REPOSITORY -ne 'Krypton-Suite/Standard-Toolkit') {
             Write-Warning "NuGet trusted publishing is only configured for Krypton-Suite/Standard-Toolkit - skipping NuGet push"
-            echo "packages_published=false" >> $env:GITHUB_OUTPUT
+            "packages_published=false" >> $env:GITHUB_OUTPUT
+            "packages_processed_successfully=false" >> $env:GITHUB_OUTPUT
             exit 0
           }
 
-          if (-not $env:NUGET_API_KEY) {
-            Write-Error "NuGet trusted publishing did not provide an API key. Set the NUGET_USER secret to the nuget.org profile name."
-            exit 1
+          if ([string]::IsNullOrWhiteSpace($env:NUGET_API_KEY)) {
+            throw "NuGet trusted publishing did not provide an API key. Check the NUGET_USER secret and NuGet trusted-publishing policy."
+          }
+
+          $timeoutSeconds = 0
+          if (-not [int]::TryParse($env:NUGET_PUSH_TIMEOUT_SECONDS, [ref]$timeoutSeconds) -or $timeoutSeconds -le 0) {
+            throw "NUGET_PUSH_TIMEOUT_SECONDS must be a positive integer. Received '$env:NUGET_PUSH_TIMEOUT_SECONDS'."
           }
 
           $packageCandidates = @(
             "artifacts/packages/Canary/*.nupkg",
             "Bin/Packages/Canary/*.nupkg"
           )
-          $packages = @(Get-ChildItem -Path $packageCandidates -ErrorAction SilentlyContinue | Sort-Object FullName -Unique)
-          $publishedAny = $false
-          $repoRoot = if ($null -ne $env:GITHUB_WORKSPACE -and $env:GITHUB_WORKSPACE -ne '') { $env:GITHUB_WORKSPACE } else { (Get-Location).Path }
-          . (Join-Path $repoRoot 'Scripts/CI/StandardToolkitNupkgGuard.ps1')
-          $standardToolkitNupkgSizeGateFailed = $false
+          $packages = @(Get-ChildItem -Path $packageCandidates -File -ErrorAction SilentlyContinue | Sort-Object FullName -Unique)
+          if ($packages.Count -eq 0) {
+            throw "No Canary NuGet packages were found in the expected package directories."
+          }
 
-          if ($packages) {
-            foreach ($package in $packages) {
-              if (-not (Test-StandardToolkitNupkgPushAllowed -Package $package)) {
-                $standardToolkitNupkgSizeGateFailed = $true
-                continue
+          $repoRoot = if (-not [string]::IsNullOrWhiteSpace($env:GITHUB_WORKSPACE)) { $env:GITHUB_WORKSPACE } else { (Get-Location).Path }
+          $guardPath = Join-Path $repoRoot 'Scripts/CI/StandardToolkitNupkgGuard.ps1'
+          if (-not (Test-Path -LiteralPath $guardPath)) {
+            throw "NuGet package guard script was not found: $guardPath"
+          }
+          . $guardPath
+
+          $published = [System.Collections.Generic.List[string]]::new()
+          $skipped = [System.Collections.Generic.List[string]]::new()
+          $failed = [System.Collections.Generic.List[string]]::new()
+          $rejected = [System.Collections.Generic.List[string]]::new()
+
+          foreach ($package in $packages) {
+            if (-not (Test-StandardToolkitNupkgPushAllowed -Package $package)) {
+              $rejected.Add($package.Name)
+              continue
+            }
+
+            Write-Host "Pushing package: $($package.Name)"
+            try {
+              $pushOutput = & dotnet nuget push $package.FullName `
+                --api-key $env:NUGET_API_KEY `
+                --source 'https://api.nuget.org/v3/index.json' `
+                --timeout $timeoutSeconds `
+                --skip-duplicate 2>&1
+              $pushExitCode = $LASTEXITCODE
+              $pushText = ($pushOutput | Out-String).Trim()
+              if ($pushText) { Write-Host $pushText }
+
+              if ($pushExitCode -ne 0) {
+                $failed.Add($package.Name)
+                Write-Warning "NuGet push failed for $($package.Name) with exit code $pushExitCode."
               }
-              Write-Output "Pushing package: $($package.Name)"
-              try {
-                $output = dotnet nuget push "$($package.FullName)" --api-key $env:NUGET_API_KEY --source https://api.nuget.org/v3/index.json --skip-duplicate 2>&1 | Out-String
-                Write-Output $output
-                # Check if package was actually pushed (not skipped)
-                if ($output -notmatch "already exists" -and $output -notmatch "was not pushed") {
-                  $publishedAny = $true
-                  Write-Host "Package $($package.Name) was published"
-                } else {
-                  Write-Host "Package $($package.Name) already exists - skipped"
-                }
-              } catch {
-                Write-Warning "Failed to push $($package.Name): $_"
+              elseif ($pushText -match '(?i)already exists|skipping.*duplicate|was not pushed') {
+                $skipped.Add($package.Name)
+                Write-Host "Package $($package.Name) already exists; duplicate push skipped."
+              }
+              else {
+                $published.Add($package.Name)
+                Write-Host "Package $($package.Name) was published."
               }
             }
-          } else {
-            Write-Output "No NuGet packages found to push"
+            catch {
+              $failed.Add($package.Name)
+              Write-Warning "Failed to execute NuGet push for $($package.Name): $_"
+            }
           }
 
-          if ($standardToolkitNupkgSizeGateFailed) {
-            exit 1
+          $summary = @(
+            '## Canary NuGet Publishing Summary'
+            ''
+            "- Packages discovered: $($packages.Count)"
+            "- Newly published: $($published.Count)"
+            "- Already existed / skipped: $($skipped.Count)"
+            "- Failed: $($failed.Count)"
+            "- Rejected by package-size guard: $($rejected.Count)"
+          )
+          if ($published.Count -gt 0) { $summary += ''; $summary += '### Published'; $summary += ($published | ForEach-Object { "- $_" }) }
+          if ($skipped.Count -gt 0) { $summary += ''; $summary += '### Skipped'; $summary += ($skipped | ForEach-Object { "- $_" }) }
+          if ($failed.Count -gt 0) { $summary += ''; $summary += '### Failed'; $summary += ($failed | ForEach-Object { "- $_" }) }
+          if ($rejected.Count -gt 0) { $summary += ''; $summary += '### Rejected'; $summary += ($rejected | ForEach-Object { "- $_" }) }
+          $summary | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+
+          $allProcessedSuccessfully = ($failed.Count -eq 0 -and $rejected.Count -eq 0)
+          $publishedAny = $published.Count -gt 0
+          "packages_published=$($publishedAny.ToString().ToLowerInvariant())" >> $env:GITHUB_OUTPUT
+          "packages_processed_successfully=$($allProcessedSuccessfully.ToString().ToLowerInvariant())" >> $env:GITHUB_OUTPUT
+
+          if (-not $allProcessedSuccessfully) {
+            throw "One or more Canary NuGet packages failed to publish or were rejected. See the summary above."
           }
-
-          echo "packages_published=$publishedAny" >> $env:GITHUB_OUTPUT
-        env:
-          NUGET_API_KEY: ${{ steps.nuget_login.outputs.NUGET_API_KEY }}
-          STANDARD_TOOLKIT_MIN_NUPKG_MB: ${{ vars.STANDARD_TOOLKIT_MIN_NUPKG_MB }}
-
       - name: Get Version
         # Kill switch check
         if: steps.canary_release_kill_switch.outputs.enabled == 'true'
         id: get_version
         shell: pwsh
+        env:
+          FALLBACK_STABLE_VERSION: ${{ vars.FALLBACK_STABLE_VERSION }}
         run: |
           $ErrorActionPreference = 'Stop'
           $version = $null
-          $proj = 'Source/Krypton Components/Krypton.Toolkit/Krypton.Toolkit 2022.csproj'
+          $proj = '${{ steps.source_paths.outputs.toolkit_project }}'
           $msbuildConfig = 'Canary'
 
           try {
@@ -365,7 +433,11 @@ jobs:
 
           if (-not $version) {
             Write-Warning "Version not found, using fallback."
-            $version = vars.FALLBACK_STABLE_VERSION
+            $version = $env:FALLBACK_STABLE_VERSION
+          }
+
+          if ([string]::IsNullOrWhiteSpace($version) -or $version -notmatch '^[1-9]\d{2,}\.\d+\.\d+\.\d+$') {
+            throw "Could not determine a valid Krypton version. Set FALLBACK_STABLE_VERSION to a valid four-part version."
           }
 
           Write-Host "Final determined version: $version"
@@ -374,18 +446,28 @@ jobs:
 
       - name: Publish Visual Studio templates
         id: publish_templates
-        if: steps.canary_release_kill_switch.outputs.enabled == 'true' && steps.push_nuget.outputs.packages_published == 'True'
+        if: steps.canary_release_kill_switch.outputs.enabled == 'true' && steps.push_nuget.outputs.packages_processed_successfully == 'true'
         uses: ./.github/actions/publish-templates
         with:
           channel: canary
           source-branch: canary
-          release-disabled: ${{ vars.TEMPLATES_RELEASE_DISABLED }}
+          release-disabled: ${{ vars.CANARY_RELEASE_DISABLED }}
 
       - name: Announce Canary Release on Discord
         # Kill switch check
-        if: steps.canary_release_kill_switch.outputs.enabled == 'true' && steps.push_nuget.outputs.packages_published == 'True'
+        if: steps.canary_release_kill_switch.outputs.enabled == 'true' && steps.push_nuget.outputs.packages_published == 'true'
         shell: pwsh
         run: |
+          # Construct Unicode characters at runtime to avoid source encoding problems.
+          $emojiCelebration = [char]::ConvertFromUtf32(0x1F389)
+          $emojiPin         = [char]::ConvertFromUtf32(0x1F4CC)
+          $emojiLink        = [char]::ConvertFromUtf32(0x1F517)
+          $emojiPackage     = [char]::ConvertFromUtf32(0x1F4E6)
+          $emojiPuzzle      = [char]::ConvertFromUtf32(0x1F9E9)
+          $emojiTarget      = [char]::ConvertFromUtf32(0x1F3AF)
+          $emojiDocument    = [char]::ConvertFromUtf32(0x1F4C4)
+          $bullet           = [char]0x2022
+
           if (-not $env:DISCORD_CANARY_ANNOUNCEMENT_WEBHOOK) {
             Write-Warning "DISCORD_CANARY_ANNOUNCEMENT_WEBHOOK not set - skipping Discord notification"
             exit 0
@@ -395,6 +477,7 @@ jobs:
           $shortSha = $sha.Substring(0, [Math]::Min(7, $sha.Length))
           $commitUrl = "$env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY/commit/$sha"
           $templatesUrl = '${{ steps.publish_templates.outputs.release_url }}'.Trim()
+
           if ([string]::IsNullOrWhiteSpace($templatesUrl)) {
             $templatesUrl = (& "$env:GITHUB_WORKSPACE/Scripts/CI/Get-TemplatesReleaseUrl.ps1" -Channel 'canary' | Select-Object -Last 1).ToString().Trim()
           }
@@ -402,38 +485,38 @@ jobs:
           $payload = @{
             embeds = @(
               @{
-                title = "ðŸ¤ Krypton Toolkit Canary Release"
+                title = "$emojiCelebration Krypton Toolkit Canary Release"
                 url = $commitUrl
                 description = "A new canary pre-release is now available for early testing!"
                 color = 16776960
                 fields = @(
                   @{
-                    name = "ðŸ“Œ Version"
+                    name = "$emojiPin Version"
                     value = "``${{ steps.get_version.outputs.version }}``"
                     inline = $true
                   }
                   @{
-                    name = "ðŸ”— Commit"
+                    name = "$emojiLink Commit"
                     value = "[``$shortSha``]($commitUrl)"
                     inline = $true
                   }
                   @{
-                    name = "ðŸ“¦ NuGet Packages"
-                    value = "â€¢ [Krypton.Toolkit.Canary](https://www.nuget.org/packages/Krypton.Toolkit.Canary)`nâ€¢ [Krypton.Ribbon.Canary](https://www.nuget.org/packages/Krypton.Ribbon.Canary)`nâ€¢ [Krypton.Navigator.Canary](https://www.nuget.org/packages/Krypton.Navigator.Canary)`nâ€¢ [Krypton.Workspace.Canary](https://www.nuget.org/packages/Krypton.Workspace.Canary)`nâ€¢ [Krypton.Docking.Canary](https://www.nuget.org/packages/Krypton.Docking.Canary)`nâ€¢ [Krypton.Standard.Toolkit.Canary](https://www.nuget.org/packages/Krypton.Standard.Toolkit.Canary)"
+                    name = "$emojiPackage NuGet Packages"
+                    value = "$bullet [Krypton.Toolkit.Canary](https://www.nuget.org/packages/Krypton.Toolkit.Canary)`n$bullet [Krypton.Ribbon.Canary](https://www.nuget.org/packages/Krypton.Ribbon.Canary)`n$bullet [Krypton.Navigator.Canary](https://www.nuget.org/packages/Krypton.Navigator.Canary)`n$bullet [Krypton.Workspace.Canary](https://www.nuget.org/packages/Krypton.Workspace.Canary)`n$bullet [Krypton.Docking.Canary](https://www.nuget.org/packages/Krypton.Docking.Canary)`n$bullet [Krypton.Standard.Toolkit.Canary](https://www.nuget.org/packages/Krypton.Standard.Toolkit.Canary)"
                     inline = $false
                   }
                   @{
-                    name = "ðŸ§© Visual Studio Templates"
+                    name = "$emojiPuzzle Visual Studio Templates"
                     value = "[Latest templates release]($templatesUrl)"
                     inline = $false
                   }
                   @{
-                    name = "ðŸŽ¯ Target Frameworks"
-                    value = "â€¢ .NET Framework 4.7.2`nâ€¢ .NET Framework 4.8`nâ€¢ .NET Framework 4.8.1`nâ€¢ .NET 10.0`nâ€¢ .NET 11.0"
+                    name = "$emojiTarget Target Frameworks"
+                    value = "$bullet .NET Framework 4.7.2`n$bullet .NET Framework 4.8`n$bullet .NET Framework 4.8.1`n$bullet .NET 10.0`n$bullet .NET 11.0"
                     inline = $false
                   }
                   @{
-                    name = "ðŸ“„ Release Notes"
+                    name = "$emojiDocument Release Notes"
                     value = "[View Changelog](https://github.com/Krypton-Suite/Standard-Toolkit/blob/canary/Documents/Changelog/Changelog.md)"
                     inline = $false
                   }

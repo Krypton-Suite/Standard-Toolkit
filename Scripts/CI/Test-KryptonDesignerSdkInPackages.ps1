@@ -27,9 +27,13 @@ function Get-KryptonToolkitMajorVersionForDesignerSdk {
         $Configuration = 'Release'
     }
 
-    $proj = Join-Path $RepoRoot 'Source/Krypton Components/Krypton.Toolkit/Krypton.Toolkit 2022.csproj'
-    if (-not (Test-Path -LiteralPath $proj)) {
-        Write-Error "Krypton.Toolkit project not found at '$proj'."
+    $projectCandidates = @(
+        'Source/Krypton Components/Core/Krypton.Toolkit/Krypton.Toolkit 2022.csproj',
+        'Source/Krypton Components/Krypton.Toolkit/Krypton.Toolkit 2022.csproj'
+    ) | ForEach-Object { Join-Path $RepoRoot $_ }
+    $proj = $projectCandidates | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
+    if (-not $proj) {
+        Write-Error "Krypton.Toolkit project not found under '$RepoRoot/Source/Krypton Components' (checked Core and legacy layouts)."
     }
 
     $versionProperties = @('LibraryVersion', 'AssemblyVersion', 'Version')
@@ -136,6 +140,7 @@ function Get-DesignerSdkExpectedRelativePaths {
             [void]$server.Add('Krypton.Workspace.Design.dll')
             [void]$server.Add('Krypton.Toolkit.Utilities.Design.dll')
             [void]$server.Add('Krypton.Navigator.Utilities.Design.dll')
+            [void]$server.Add('Krypton.Charting.Design.dll')
             [void]$server.Add('Krypton.Toolkit.Design.Protocol.dll')
         }
         default {
@@ -251,8 +256,12 @@ function Test-KryptonDesignerSdkInPackages {
         }
     }
 
-    $designProject = Join-Path $repoRoot 'Source/Krypton Components/Krypton.Toolkit.Design/Krypton.Toolkit.Design.csproj'
-    if ($SkipIfDesignerSdkProjectMissing -and -not (Test-Path -LiteralPath $designProject)) {
+    $designCandidates = @(
+        'Source/Krypton Components/Design/Krypton.Toolkit.Design/Krypton.Toolkit.Design.csproj',
+        'Source/Krypton Components/Krypton.Toolkit.Design/Krypton.Toolkit.Design.csproj'
+    ) | ForEach-Object { Join-Path $repoRoot $_ }
+    $designProject = $designCandidates | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
+    if ($SkipIfDesignerSdkProjectMissing -and -not $designProject) {
         Write-Host '::notice:: Krypton.Toolkit.Design project not present; skipping NuGet package verification.'
         return
     }
