@@ -374,6 +374,56 @@ jobs:
           . (Join-Path $repoRoot 'Scripts/CI/StandardToolkitNupkgGuard.ps1')
           $standardToolkitNupkgSizeGateFailed = $false
 
+          function Get-ReleaseCandidateNupkgIdentity {
+            param([Parameter(Mandatory = $true)][string]$Path)
+            Add-Type -AssemblyName System.IO.Compression.FileSystem
+            $zip = [System.IO.Compression.ZipFile]::OpenRead($Path)
+            try {
+              $entry = $zip.Entries | Where-Object { $_.FullName -like '*.nuspec' } | Select-Object -First 1
+              if (-not $entry) { throw "No nuspec in $Path" }
+              $stream = $entry.Open()
+              try {
+                $reader = New-Object System.IO.StreamReader($stream)
+                try { $text = $reader.ReadToEnd() }
+                finally { $reader.Dispose() }
+              }
+              finally { $stream.Dispose() }
+            }
+            finally { $zip.Dispose() }
+
+            $xml = New-Object System.Xml.XmlDocument
+            $xml.LoadXml($text)
+            $nsUri = $xml.DocumentElement.NamespaceURI
+            if ([string]::IsNullOrEmpty($nsUri)) {
+              $idNode = $xml.SelectSingleNode('/package/metadata/id')
+              $versionNode = $xml.SelectSingleNode('/package/metadata/version')
+            }
+            else {
+              $nsmgr = New-Object System.Xml.XmlNamespaceManager($xml.NameTable)
+              $nsmgr.AddNamespace('n', $nsUri)
+              $idNode = $xml.SelectSingleNode('/n:package/n:metadata/n:id', $nsmgr)
+              $versionNode = $xml.SelectSingleNode('/n:package/n:metadata/n:version', $nsmgr)
+            }
+            if (-not $idNode -or -not $versionNode) { throw "Nuspec in $Path is missing id or version." }
+            return @{ Id = $idNode.InnerText.Trim(); Version = $versionNode.InnerText.Trim() }
+          }
+
+          $releaseCandidateIdentityFailed = $false
+          foreach ($package in $packages) {
+            if ($package.Extension -ne '.nupkg') { continue }
+            $identity = Get-ReleaseCandidateNupkgIdentity -Path $package.FullName
+            $stableId = $identity.Id -notmatch '\.RC(\.Lite)?$'
+            $rcVersion = $identity.Version -match '-rc$'
+            if ($stableId -and $rcVersion) {
+              Write-Host "Release candidate identity ok: $($identity.Id) $($identity.Version)"
+            }
+            else {
+              Write-Host "::error::Refusing NuGet push of '$($package.Name)': id '$($identity.Id)', version '$($identity.Version)'. Expected a stable package id and a version ending in -rc."
+              $releaseCandidateIdentityFailed = $true
+            }
+          }
+          if ($releaseCandidateIdentityFailed) { exit 1 }
+
           if ($packages) {
             foreach ($package in $packages) {
               if (-not (Test-StandardToolkitNupkgPushAllowed -Package $package)) {
@@ -418,51 +468,27 @@ jobs:
           $msbuildConfig = 'RC'
 
           try {
-            $evaluated = (& dotnet msbuild "$proj" -getProperty:Version -p:Configuration=$msbuildConfig -nologo -v:q).Trim()
+            $evaluated = (& dotnet msbuild "$proj" -getProperty:PackageVersion -p:Configuration=$msbuildConfig -nologo -v:q).Trim()
             if ($evaluated) {
-              if ($evaluated -match '^[1-9]\d{2,}\.\d+\.\d+\.\d+$') {
+              if ($evaluated -match '^[1-9]\d{2,}\.\d+\.\d+\.\d+-rc$') {
                 $version = $evaluated
-                Write-Host "Got version from MSBuild: $version"
+                Write-Host "Got package version from MSBuild: $version"
               } else {
-                Write-Warning "Ignoring unexpected MSBuild version '$evaluated'."
+                Write-Warning "Ignoring unexpected MSBuild package version '$evaluated'."
               }
             }
           } catch {
-            Write-Host "Could not read version from MSBuild: $_"
+            Write-Host "Could not read package version from MSBuild: $_"
           }
 
           if (-not $version) {
-            try {
-              $dllRelativePaths = @(
-                "artifacts/bin/$msbuildConfig/net48/Krypton.Toolkit.dll",
-                "Bin/$msbuildConfig/net48/Krypton.Toolkit.dll"
-              )
-              $dllPath = $null
-              foreach ($p in $dllRelativePaths) {
-                if (Test-Path -LiteralPath $p) { $dllPath = Get-Item -LiteralPath $p; break }
-              }
-              if (-not $dllPath) { throw "Krypton.Toolkit.dll not found under artifacts or Bin." }
-              $assemblyVersion = [System.Reflection.AssemblyName]::GetAssemblyName($dllPath.FullName).Version
-              $assemblyVersionText = $assemblyVersion.ToString()
-              if ($assemblyVersionText -match '^[1-9]\d{2,}\.\d+\.\d+\.\d+$') {
-                $version = $assemblyVersionText
-                Write-Host "Got version from assembly: $version"
-              } else {
-                Write-Warning "Ignoring unexpected assembly version '$assemblyVersionText' from $($dllPath.FullName)."
-              }
-            } catch {
-              Write-Host "Could not read version from assembly: $_"
-            }
-          }
-
-          if (-not $version) {
-            Write-Warning "Version not found, using fallback."
-            $version = "120.27.1.1"
+            Write-Error "Could not determine a release-candidate PackageVersion ending in -rc."
+            exit 1
           }
 
           Write-Host "Final determined version: $version"
           echo "version=$version" >> $env:GITHUB_OUTPUT
-          echo "tag=v$version-rc" >> $env:GITHUB_OUTPUT
+          echo "tag=v$version" >> $env:GITHUB_OUTPUT
 
       - name: Publish Visual Studio templates
         id: publish_templates
@@ -471,7 +497,7 @@ jobs:
         with:
           channel: rc
           source-branch: ${{ github.ref_name }}
-          release-disabled: ${{ vars.TEMPLATES_RELEASE_DISABLED }}
+          release-disabled: ${{ vars.RELEASE_CANDIDATE_RELEASE_DISABLED }}
 
       - name: Announce Release Candidate Release on Discord
         if: steps.rc_release_kill_switch.outputs.enabled == 'true' && steps.push_nuget.outputs.packages_published == 'True'
@@ -500,7 +526,7 @@ jobs:
                 fields = @(
                   @{
                     name = "📌 Version"
-                    value = "``${{ steps.get_version.outputs.version }}-rc``"
+                    value = "``${{ steps.get_version.outputs.version }}``"
                     inline = $true
                   }
                   @{
