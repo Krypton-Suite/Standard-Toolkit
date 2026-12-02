@@ -29,7 +29,7 @@ namespace TestForm
         {
             this.components = new System.ComponentModel.Container();
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(KryptonColorPickerDemo));
-            this.kryptonColorPicker1 = new Krypton.Toolkit.Utilities.KryptonColorPicker(this.components);
+            this.kryptonColorPicker1 = new Krypton.Drawing.KryptonColorPicker(this.components);
             this.colorDialog1 = new System.Windows.Forms.ColorDialog();
             this.kpnlMain = new Krypton.Toolkit.KryptonPanel();
             this.tlpCompare = new System.Windows.Forms.TableLayoutPanel();
@@ -405,7 +405,7 @@ namespace TestForm
 
         #endregion
 
-        private Krypton.Toolkit.Utilities.KryptonColorPicker kryptonColorPicker1;
+        private Krypton.Drawing.KryptonColorPicker kryptonColorPicker1;
         private System.Windows.Forms.ColorDialog colorDialog1;
         private Krypton.Toolkit.KryptonPanel kpnlMain;
         private Krypton.Toolkit.KryptonWrapLabel klblInstructions;
