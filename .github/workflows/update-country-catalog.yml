@@ -1,0 +1,149 @@
+# New BSD 3-Clause License (https://github.com/Krypton-Suite/Standard-Toolkit/blob/master/LICENSE)
+# Modifications by Peter Wagner (aka Wagnerp), Simon Coghlan (aka Smurf-IV), Giduac, tobitege et al. 2026 - 2026. All rights reserved.
+#
+# Regenerates CountryData.g.cs from CLDR and libphonenumber, then opens a pull request into alpha
+# when the catalog changes. GitHub schedules the copy of this file on the default branch (master).
+# The job checks out alpha, where the catalog lives. Flags, WorldMap.bin, and WorldSatellite.jpg
+# stay pinned and are not part of this refresh.
+
+name: Update Country Catalog
+
+on:
+  schedule:
+    # 06:00 UTC on the 1st of each month
+    - cron: '0 6 1 * *'
+  push:
+    branches:
+      - alpha
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Regenerate and test without creating a pull request'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  update-country-catalog:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout alpha
+        uses: actions/checkout@v6
+        with:
+          ref: alpha
+          fetch-depth: 0
+
+      - name: Setup .NET (10)
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Regenerate country catalog
+        shell: pwsh
+        run: |
+          & "${{ github.workspace }}\Scripts\Data\Build-CountryCatalog.ps1"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Test country catalog
+        shell: pwsh
+        run: |
+          dotnet test "${{ github.workspace }}\Source\Unit Tests\Utilities\Krypton.Toolkit.Utilities.Tests\Krypton.Toolkit.Utilities.Tests.csproj" -c Debug --nologo --filter CountryChooser
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Collect catalog result
+        id: catalog
+        shell: pwsh
+        run: |
+          $dryRun = '${{ inputs.dry_run }}' -ieq 'true'
+          $dataDir = Join-Path $env:GITHUB_WORKSPACE 'Source\Krypton Components\Utilities\Krypton.Toolkit.Utilities\Components\Krypton Country Chooser\Data'
+          $generated = Join-Path $dataDir 'CountryData.g.cs'
+          $license = Join-Path $dataDir 'License.libphonenumber.txt'
+          $notice = Join-Path $dataDir 'NOTICE.txt'
+
+          git diff --quiet -- $generated $license
+          $diffCode = $LASTEXITCODE
+          if ($diffCode -gt 1) { exit $diffCode }
+          $changed = $diffCode -eq 1
+
+          $versionMatch = Select-String -LiteralPath $generated -Pattern 'internal const string CldrVersion = "(?<version>[^"]+)"'
+          if ($null -eq $versionMatch) {
+            throw 'CldrVersion was not found in CountryData.g.cs.'
+          }
+
+          $version = $versionMatch.Matches[0].Groups['version'].Value
+          $noticeText = Get-Content -LiteralPath $notice -Raw
+          $noticeCurrent = [regex]::IsMatch($noticeText, ('CLDR\s+' + [regex]::Escape($version) + '(?!\d)'))
+          $stat = ''
+          if ($changed) {
+            $stat = (git diff --stat -- $generated $license | Out-String).Trim()
+          }
+
+          $bodyPath = Join-Path $env:RUNNER_TEMP 'country-catalog-pr.md'
+          $body = @(
+            'Automated refresh of the built-in country catalog from Unicode CLDR and libphonenumber.'
+            ''
+            "- CLDR version: **$version**"
+            '- Base branch: **alpha**'
+            '- Regenerated `CountryData.g.cs` and `License.libphonenumber.txt`.'
+            '- Largest city and population stay on Natural Earth v5.1.2.'
+            '- Flags, world-map outlines, and the satellite image are not part of this refresh.'
+          )
+          if (-not $noticeCurrent) {
+            $body += ''
+            $body += "**NOTICE:** ``Data/NOTICE.txt`` does not name CLDR $version. Update that version in this pull request. Do not rewrite the licence text."
+          }
+
+          $body += ''
+          $body += '*Triggered by the Update Country Catalog workflow.*'
+          ($body -join "`n") | Set-Content -LiteralPath $bodyPath -Encoding utf8NoBOM
+
+          "dry_run=$($dryRun.ToString().ToLower())" >> $env:GITHUB_OUTPUT
+          "changed=$($changed.ToString().ToLower())" >> $env:GITHUB_OUTPUT
+          "cldr_version=$version" >> $env:GITHUB_OUTPUT
+          "notice_current=$($noticeCurrent.ToString().ToLower())" >> $env:GITHUB_OUTPUT
+          "body_path=$bodyPath" >> $env:GITHUB_OUTPUT
+
+          $summary = @(
+            '## Country catalog'
+            ''
+            "- CLDR version: **$version**"
+            "- Files changed: **$($changed.ToString().ToLower())**"
+            "- NOTICE matches this version: **$($noticeCurrent.ToString().ToLower())**"
+            "- Dry run: **$($dryRun.ToString().ToLower())**"
+          )
+          if ($stat) {
+            $summary += ''
+            $summary += '```text'
+            $summary += $stat
+            $summary += '```'
+          }
+
+          ($summary -join "`n") | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Encoding utf8
+
+      - name: Create pull request into alpha
+        if: steps.catalog.outputs.dry_run != 'true' && steps.catalog.outputs.changed == 'true'
+        uses: peter-evans/create-pull-request@v7
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          base: alpha
+          branch: automation/country-catalog
+          delete-branch: true
+          add-paths: |
+            **/CountryData.g.cs
+            **/License.libphonenumber.txt
+          title: "chore: refresh country catalog (CLDR ${{ steps.catalog.outputs.cldr_version }})"
+          commit-message: "Refresh the country catalog from CLDR ${{ steps.catalog.outputs.cldr_version }}"
+          body-path: ${{ steps.catalog.outputs.body_path }}
+
+      - name: No catalog changes
+        if: steps.catalog.outputs.changed != 'true'
+        shell: pwsh
+        run: |
+          if ('${{ steps.catalog.outputs.dry_run }}' -eq 'true') {
+            Write-Host "Dry run: country catalog already matches CLDR ${{ steps.catalog.outputs.cldr_version }}."
+          } else {
+            Write-Host "Country catalog already matches CLDR ${{ steps.catalog.outputs.cldr_version }}."
+          }
