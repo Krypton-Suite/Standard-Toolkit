@@ -1,5 +1,0 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
-	<ItemGroup>
-		<ProjectReference Include="..\..\..\Krypton Components\Utilities\Krypton.Charting\Krypton.Charting.csproj" />
-	</ItemGroup>
-</Project>
