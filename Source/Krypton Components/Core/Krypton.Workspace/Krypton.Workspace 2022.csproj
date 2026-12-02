@@ -54,7 +54,6 @@
          PrivateAssets="all" keeps the unpublished package out of this package's nuspec dependencies (#3908). -->
     <ProjectReference Include="..\..\Shared\Krypton.Shared\Krypton.Shared.csproj" PrivateAssets="all" />
     <ProjectReference Include="..\Krypton.Navigator\Krypton.Navigator 2022.csproj" />
-    <ProjectReference Include="..\Krypton.Toolkit\Krypton.Toolkit 2022.csproj" />
   </ItemGroup>
   <ItemGroup Condition="!$(TargetFramework.StartsWith('net4'))">
     <Compile Remove="Workspace\KryptonWorkspaceDesigner.cs" />
