@@ -4,7 +4,6 @@
 
 ## Table of Contents
 
-- [2027-11-xx - Build 2711 (V120 Nightly) - November 2027](#2027-11-xx---build-2711-v120-nightly---november-2027)
 - [2026-11-30 - Build 2611 (V110 RTM) - November 2026](#2026-11-30---build-2611-v110-rtm---november-2026)
 - [2025-11-24 - Build 2511 (V100 RTM) - November 2025](#2025-11-24---build-2511-v100-rtm---november-2025)
 - [2025-06-23 - Build 2506 (Version 95 - Patch 7) - June 2025](#2025-06-23---build-2506-version-95---patch-7---june-2025)
@@ -46,6 +45,18 @@
 
 ## 2027-11-xx - Build 2711 (V120 Nightly) - November 2027
 
+- Implemented [#4251](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4251), NUnit projects under `Source/Unit Tests` target `net472` and cover Toolkit, Docking, Navigator, Ribbon, Workspace, the utility libraries, WinForms integration, and an LTR/RTL inventory. `dotnet test` the `Krypton.UnitTests.slnx` solution. Tests that need a live pointer are `[Category("InteractiveDesktop")]` and are left out of the default run.
+- Implemented [#4720](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4720), Designer serialization of a fresh toolbox control is checked by `DesignerSerializationDefaultsTests`. A nested storage object that is not at its factory default fails that test.
+- Implemented [#4722](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4722), **[Breaking Change]** Move Krypton Screen Color Picker to `Krypton.Drawing`
+  - `KryptonScreenColorPicker` and `KryptonColorPicker` now live in the `Krypton.Drawing` assembly, which is part of the [Krypton.Standard.Toolkit](https://www.nuget.org/packages/Krypton.Standard.Toolkit) NuGet package. The assembly name and namespace are all changed.
+  - Moved `KryptonCustomThemeBuilder` and `KryptonCustomThemeGenerator` to `Krypton.Drawing`. The assembly name and namespace are all changed.
+- Resolved [#4768](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4768), Misplaced files
+- Resolved, Unsupported palette states no longer trigger a recursive stack overflow in the accessibility audit.
+- Implemented [#4704](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4704), **[Breaking Change]** Rename `Krypton.Interop` -> `Krypton.Shared`
+  - `Krypton.Interop` is now `Krypton.Shared`. The assembly name and namespace are all changed.
+- Implemented, `Krypton.Graphs` and `Krypton.Graphs.Design` ship inside the [Krypton.Standard.Toolkit](https://www.nuget.org/packages/Krypton.Standard.Toolkit) package. `Krypton.Graphs` is not a separate NuGet package.
+- Implemented [#4700](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4700), **[Breaking Change]** Library projects now live under `Source/Krypton Components/Core`, `Design`, and `Utilities`. NuGet package ids, namespaces, and assembly names are unchanged. A `ProjectReference` that pointed at `Source/Krypton Components/Krypton.<Project>` must insert `Core`, `Design`, or `Utilities`.
+  - GitHub workflows now resolve both the legacy V105/V115 project paths and the V120+ Core/Design/Utilities layout.
 - Resolved, Nightly aggregate packages now use the shared signing key and no longer require a missing project-local icon.
 - Resolved [#4701](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4701), Visual Studio build issues
   - Visual Studio builds no longer fail with missing `Krypton.Toolkit.Utilities` and `Krypton.Dialogs` assemblies.
@@ -95,6 +106,9 @@
   - A download that drops or is cancelled stays on the progress window so it can be resumed or started again. The whole file is still checked before it is applied.
   - Release notes open in their own window, Remind later asks for a date or skips that version, and the progress window can show file name, size, speed, and time remaining.
   - The update manifest can limit how many days Remind later offers, and can allow or block postpone, skip, resume, and retry. A critical package blocks postpone unless `allowPostpone` is true and blocks skip unless `allowSkip` is true. `allowRetry` false hides Restart.
+  - Download progress can use a transfer-speed graph instead of a progress bar. Set `KryptonApplicationUpdater.ProgressDisplay`, or override per package with JSON `progressDisplay` (`progressBar` / `transferSpeedGraph`). `TransferSpeedGraph` hosts `KryptonTransferProgressPanel` (speed chart plus optional progress chart); size and ETA stay in Details.
+  - `KryptonTransferProgressPanel` is a public Toolbox composite (`SetProgress` / `AddSample`, `ShowProgressGraph`, `ProgressSampleMode` Auto/Percent/Bytes, `ChartLayout` SideBySide/DualSeries). Progress colours use `PaletteElement.TransferProgressGraph` / `SchemeBaseColors.TransferProgressGraph*` across Toolkit and Themes palettes.
+  - `KryptonTransferDualGraph` paints speed and optional progress as two series on one chart (independent Y scales; speed colours from `TransferSpeedGraph`, progress from `TransferProgressGraph`). Panel `ChartLayout.DualSeries` hosts it; updater keeps SideBySide by default.
   - The update manifest can add an optional banner (text, colours or gradient, image URL) on the prompt and notes windows, and an optional pulsing form border on the prompt, notes, and progress windows.
   - To use, you will need to download the [Krypton.Standard.Toolkit](https://www.nuget.org/packages/Krypton.Standard.Toolkit) NuGet package, as this control is part of the `Krypton.Toolkit.Utilities` assembly.
 - Implemented [#3806](https://github.com/Krypton-Suite/Standard-Toolkit/issues/3806), Windows XP Themes
@@ -125,7 +139,6 @@
 - Removed support for .NET 8 and 9
 - Version bump `115.xx.xx.xxx` to `120.xx.xx.xxx`
 
-=======
 
 ## 2026-11-30 - Build 2611 (V110 RTM) - November 2026
 
@@ -214,7 +227,7 @@
   - Opt-in `strictCatalog` on toolkit and `KryptonCustomStrings` import (default remains tolerant).
   - Opt-in auto-translate for Merge Missing (`KryptonStringTranslation.AutoTranslateMissingStrings`, default off). Requires an `IKryptonStringTranslator`; the toolkit does not call a translation service itself. Only keys that were missing are translated.
   - `KryptonCustomStrings.AnalyzeTranslationsFromFile` / `MergeMissingTranslationsToFile`, export `ToolkitVersion` stamp, designer Analyse / Merge Missing verbs, and TestForm coverage UI.
-  - `Scripts/UnitTests/UnitTest-ToolkitTranslationsCoverage.ps1` and `UnitTest-CustomTranslationsCoverage.ps1`.
+  - Coverage is checked by `ToolkitTranslationsCoverageTests` and `CustomTranslationsCoverageTests`.
 - Implemented [#4405](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4405), **[Breaking Change]** Builtin palette family bases now take only a `KryptonColorSchemeBase` constructor (legacy `Color[] schemeColors` overloads removed).
 - Pass a `*_BaseScheme` (or other `KryptonColorSchemeBase`) instead of a raw colour array when subclassing `PaletteMicrosoft365Base`, `PaletteOffice2007Base`, `PaletteVisualStudioBase`, or the VS 2022 Light/Dark bases.
 - `BaseColors` on those family bases is non-nullable; `_ribbonColors` remains a snapshot via `scheme.ToArray()` for paint/ColorTable paths.
