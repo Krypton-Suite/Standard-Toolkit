@@ -112,7 +112,9 @@ jobs:
               'Navigator Utilities': 'area:navigator-utilities',
               'Ribbon Utilities': 'area:ribbon-utilities',
               'Workspace Utilities': 'area:workspace-utilities',
-              'Workspace': 'area:workspace'
+              'Workspace': 'area:workspace',
+              'CI/CD': 'area:ci/cd',
+              'Documentation': 'area:documentation',
             };
             
             // Fetch all labels from the repository to find exact matches (handles emojis)
