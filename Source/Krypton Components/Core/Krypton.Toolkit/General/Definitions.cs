@@ -5330,3 +5330,117 @@ public enum KryptonColorLivePreviewAction
 }
 
 #endregion
+
+#region Enum WindowBackdropType
+
+/// <summary>
+/// Material applied to a top-level window through Windows composition.
+/// </summary>
+public enum WindowBackdropType
+{
+    /// <summary>No composition material. The form keeps its palette background.</summary>
+    None = 0,
+
+    /// <summary>
+    /// Legacy Acrylic via the compatibility accent policy.
+    /// Honours <see cref="AcrylicValues.AcrylicColor"/> and <see cref="AcrylicValues.TintOpacityPercent"/> where the operating system supports that policy.
+    /// </summary>
+    Acrylic = 1,
+
+    /// <summary>Windows 11 Mica (<c>DWMSBT_MAINWINDOW</c>). Windows owns the material; tint and opacity are not applied.</summary>
+    Mica = 2,
+
+    /// <summary>Windows 11 Mica Alt (<c>DWMSBT_TABBEDWINDOW</c>). Windows owns the material; tint and opacity are not applied.</summary>
+    MicaAlt = 3,
+
+    /// <summary>Windows 11 Desktop Acrylic (<c>DWMSBT_TRANSIENTWINDOW</c>). Windows owns the material; tint and opacity are not applied.</summary>
+    DesktopAcrylic = 4
+}
+
+#endregion
+
+#region Enum WindowCompositionBackend
+
+/// <summary>
+/// Native implementation chosen for a <see cref="WindowBackdropType"/>.
+/// </summary>
+public enum WindowCompositionBackend
+{
+    /// <summary>No native composition call.</summary>
+    None = 0,
+
+    /// <summary>Windows 11 <c>DWMWA_SYSTEMBACKDROP_TYPE</c>.</summary>
+    SystemBackdrop = 1,
+
+    /// <summary>Windows 10 <c>SetWindowCompositionAttribute</c> Acrylic accent policy.</summary>
+    LegacyAcrylic = 2
+}
+
+#endregion
+
+#region Enum WindowCompositionFallback
+
+/// <summary>
+/// Why a requested material was not applied, or <see cref="None"/> when the request was honoured.
+/// A solid palette fill used when composition is unavailable is not Acrylic or Mica.
+/// </summary>
+public enum WindowCompositionFallback
+{
+    /// <summary>The request was applied, or no material was requested.</summary>
+    None = 0,
+
+    /// <summary>The operating system is older than Windows 10 and has no Acrylic or Mica API.</summary>
+    UnsupportedOperatingSystem = 1,
+
+    /// <summary>This Windows 10 or Windows 11 build does not support the requested material.</summary>
+    UnsupportedBuild = 2,
+
+    /// <summary>The native call returned a failure code.</summary>
+    NativeCallFailed = 3,
+
+    /// <summary>The window has no handle yet, or the handle has been destroyed.</summary>
+    NoWindowHandle = 4
+}
+
+#endregion
+
+#region Enum CaptionComposition
+
+/// <summary>
+/// How the custom caption relates to a window backdrop.
+/// </summary>
+public enum CaptionComposition
+{
+    /// <summary>Caption composition was not requested, or the backdrop is not applied.</summary>
+    NotRequested = 0,
+
+    /// <summary>The caption stays the opaque Krypton chrome blit.</summary>
+    OpaqueChrome = 1,
+
+    /// <summary>The caption band is left unpainted so the backdrop can show behind caption content.</summary>
+    BackdropCaption = 2
+}
+
+#endregion
+
+#region Enum WindowTitleBarTheme
+
+/// <summary>
+/// Immersive title-bar setting. This is independent of <see cref="WindowBackdropType"/>.
+/// </summary>
+public enum WindowTitleBarTheme
+{
+    /// <summary>Do not change <c>DWMWA_USE_IMMERSIVE_DARK_MODE</c>.</summary>
+    Unchanged = 0,
+
+    /// <summary>Request a light immersive title bar.</summary>
+    Light = 1,
+
+    /// <summary>Request a dark immersive title bar.</summary>
+    Dark = 2,
+
+    /// <summary>Choose light or dark from the current palette surface luminance.</summary>
+    MatchPalette = 3
+}
+
+#endregion
