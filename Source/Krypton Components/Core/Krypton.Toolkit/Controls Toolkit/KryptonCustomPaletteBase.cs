@@ -2208,14 +2208,25 @@ public class KryptonCustomPaletteBase : PaletteBase
     public string Import(string filename) => Import(filename, true);
 
     /// <summary>
-    /// Import palette settings from the specified file (<c>.kthemex</c> XML, <c>.xml</c>, or a KPLT container).
+    /// Import palette settings from the specified file (<c>.kthemex</c> XML, <c>.xml</c>, or a KPLT container)
+    /// or from a folder that contains one palette file.
     /// </summary>
-    /// <param name="filename">Filename to load.</param>
+    /// <param name="filename">Filename or palette folder to load.</param>
     /// <param name="silent">True, silent mode provides user interface feedback from the palette import process. No messages when false.</param>
     /// <returns>Full path of imported filename; otherwise empty string.</returns>
     /// <exception>Thrown if failure to import</exception>
     public string Import(string filename, bool silent)
     {
+        if (!string.IsNullOrWhiteSpace(filename) && Directory.Exists(filename))
+        {
+            return ImportFromDirectory(filename, themeName: null, silent);
+        }
+
+        if (!string.IsNullOrWhiteSpace(filename) && KryptonPaletteFile.IsDirectoryArchive(filename))
+        {
+            return ImportFromDirectoryArchive(filename, themeName: null, silent);
+        }
+
         var resolved = KryptonPaletteFile.PromptLegacyXmlUpgrade(filename, silent);
         if (resolved == null)
         {
@@ -2288,14 +2299,25 @@ public class KryptonCustomPaletteBase : PaletteBase
     public string Import(string filename, string themeName) => Import(filename, themeName, true);
 
     /// <summary>
-    /// Import one named theme from a <c>.ktheme</c> pack (or a single-theme file whose name matches).
+    /// Import one named theme from a <c>.ktheme</c> pack, a palette folder, or a single-theme file whose name matches.
+    /// A folder theme name is the relative path used by <see cref="KryptonPaletteFile.GetThemeNames"/>, with <c>/</c> separators.
     /// </summary>
-    /// <param name="filename">Filename to load.</param>
-    /// <param name="themeName">Theme name in the collection. Comparison is case-insensitive.</param>
+    /// <param name="filename">Filename or palette folder to load.</param>
+    /// <param name="themeName">Theme name in the collection or folder. Comparison is case-insensitive.</param>
     /// <param name="silent">True, silent mode provides user interface feedback from the palette import process. No messages when false.</param>
     /// <returns>Full path of imported filename; otherwise empty string.</returns>
     public string Import(string filename, string themeName, bool silent)
     {
+        if (!string.IsNullOrWhiteSpace(filename) && Directory.Exists(filename))
+        {
+            return ImportFromDirectory(filename, themeName, silent);
+        }
+
+        if (!string.IsNullOrWhiteSpace(filename) && KryptonPaletteFile.IsDirectoryArchive(filename))
+        {
+            return ImportFromDirectoryArchive(filename, themeName, silent);
+        }
+
         if (string.IsNullOrWhiteSpace(themeName))
         {
             return Import(filename, silent);
@@ -2413,6 +2435,9 @@ public class KryptonCustomPaletteBase : PaletteBase
     /// Import a palette - with auto upgrade - from the specified stream.
     /// Older XML (and compressed-XML <c>.ktheme</c>) is raised to
     /// <see cref="SharedStaticConstants.CURRENT_SUPPORTED_PALETTE_VERSION"/> before import.
+    /// A KPLT container older than <see cref="KryptonPaletteFile.ContainerVersion"/> is imported
+    /// in memory through that version's reader. The source is not rewritten;
+    /// use <see cref="KryptonPaletteFile.UpgradeContainer(string)"/> to re-save the file.
     /// Native <c>.ktheme</c> must already be the current schema.
     /// </summary>
     /// <param name="stream">Stream that contains XML or a KPLT container. Needs to have settable <c>Position</c>.</param>
@@ -2424,6 +2449,15 @@ public class KryptonCustomPaletteBase : PaletteBase
             // Prevent lots of redraw events until all loading completes
             SuspendUpdates();
 
+            // A directory archive is a folder of the original files, not one palette payload.
+            if (KryptonPaletteBinaryPersistence.TryGetContainerVersion(stream, out var archiveVersion)
+                && archiveVersion == KryptonPaletteFile.DirectoryArchiveVersion)
+            {
+                var files = KryptonPaletteBinaryPersistence.ReadDirectoryArchive(stream, out _);
+                KryptonPaletteFile.ImportArchivePayload(this, files, themeName: null);
+                return;
+            }
+
             // Raise older XML (and compressed-XML .ktheme) to the current schema before import.
             // Do not wait for ImportFromXmlDocument to throw: that path used to show the
             // version-mismatch dialog and swallow the exception, so Convert wrote an empty palette.
@@ -2431,6 +2465,16 @@ public class KryptonCustomPaletteBase : PaletteBase
                 && schemaVersion < SharedStaticConstants.CURRENT_SUPPORTED_PALETTE_VERSION)
             {
                 ImportUpgradedXml(stream, schemaVersion);
+                return;
+            }
+
+            // Older container, current schema: the version's reader imports it. The file is not rewritten.
+            // Idle while ContainerVersion is 1 (version 0 is rejected; version 1 is current).
+            if (KryptonPaletteBinaryPersistence.TryGetContainerVersion(stream, out var containerVersion)
+                && containerVersion >= 1
+                && containerVersion < KryptonPaletteFile.ContainerVersion)
+            {
+                ImportFromStream(stream);
                 return;
             }
 
@@ -3670,6 +3714,79 @@ public class KryptonCustomPaletteBase : PaletteBase
         CueHintText.PopulateFromBase(PaletteState.Normal);
 
         return null;
+    }
+
+    private string ImportFromDirectoryArchive(string archivePath, string? themeName, bool silent)
+    {
+        var temp = KryptonPaletteFile.MaterializeDirectoryArchive(archivePath);
+        try
+        {
+            ImportFromDirectory(temp, themeName, silent: true);
+            if (!silent)
+            {
+                var label = string.IsNullOrWhiteSpace(themeName)
+                    ? archivePath
+                    : archivePath + @" (" + themeName + @")";
+                KryptonMessageBox.Show($"Import from file '{label}' completed.",
+                    @"Palette Import",
+                    KryptonMessageBoxButtons.OK, KryptonMessageBoxIcon.Information);
+            }
+
+            return Path.GetFullPath(archivePath);
+        }
+        catch (Exception ex)
+        {
+            if (!silent)
+            {
+                KryptonMessageBox.Show($"Import from file '{archivePath}' failed.\n\n Error:{ex.Message}",
+                    @"Palette Import",
+                    KryptonMessageBoxButtons.OK,
+                    KryptonMessageBoxIcon.Error);
+            }
+
+            throw;
+        }
+        finally
+        {
+            KryptonPaletteFile.DeleteMaterializedDirectory(temp);
+        }
+    }
+
+    private string ImportFromDirectory(string directory, string? themeName, bool silent)
+    {
+        string ret;
+        try
+        {
+            SuspendUpdates();
+            ret = KryptonPaletteFile.ImportDirectoryPackage(this, directory, themeName);
+            if (!silent)
+            {
+                var label = string.IsNullOrWhiteSpace(themeName)
+                    ? directory
+                    : directory + @" (" + themeName + @")";
+                KryptonMessageBox.Show($"Import from file '{label}' completed.",
+                    @"Palette Import",
+                    KryptonMessageBoxButtons.OK, KryptonMessageBoxIcon.Information);
+            }
+        }
+        catch (Exception ex)
+        {
+            if (!silent)
+            {
+                KryptonMessageBox.Show($"Import from file '{directory}' failed.\n\n Error:{ex.Message}",
+                    @"Palette Import",
+                    KryptonMessageBoxButtons.OK,
+                    KryptonMessageBoxIcon.Error);
+            }
+
+            throw;
+        }
+        finally
+        {
+            ResumeUpdates();
+        }
+
+        return ret;
     }
 
     private object? ImportFromFile([DisallowNull] object? parameter)

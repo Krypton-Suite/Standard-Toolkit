@@ -267,6 +267,24 @@ powershell -NoProfile -ExecutionPolicy Bypass -STA -File .\Scripts\UnitTests\Inv
 
 Writes `Documents/PR/3859-ribbon-caption-palette-*.png` (local PR assets; do not commit).
 
+## Typical usage (#4719 KPLT container version)
+
+```powershell
+dotnet build ".\Source\TestHarnesses\TestForm\TestForm.csproj" -c Debug -f net472
+powershell -NoProfile -ExecutionPolicy Bypass -STA -File .\Scripts\UnitTests\Invoke-PaletteContainerVersionScreenshot.ps1
+```
+
+Writes `Documents/PR/4719-kplt-container-version-light.png` and `…-dark.png` (local PR assets; do not commit). The form includes Extract .ktheme to folder….
+
+## Typical usage (theme collection editor)
+
+```powershell
+dotnet build ".\Source\TestHarnesses\TestForm\TestForm.csproj" -c Debug -f net472
+powershell -NoProfile -ExecutionPolicy Bypass -STA -File .\Scripts\UnitTests\Invoke-ThemeCollectionEditorScreenshot.ps1
+```
+
+Writes `Documents/PR/ktheme-collection-editor-light.png` and `…-dark.png` (local PR assets; do not commit). The capture is the `KryptonThemeCollectionEditor` window opened from `ThemeCollectionEditorDemo`.
+
 ## Typical usage (#4483 dark mode themes)
 
 ```powershell

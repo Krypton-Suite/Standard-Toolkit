@@ -17,15 +17,23 @@ public static partial class KryptonPaletteFile
 {
     /// <summary>
     /// Returns the collection display name stored in the KPLT header of a kind-2 <c>.ktheme</c>.
-    /// Single-theme files, XML, and <c>.kthemex</c> return empty.
+    /// A multi-theme folder returns that folder's name. Single-theme files, single-theme folders,
+    /// XML, and <c>.kthemex</c> return empty.
     /// </summary>
-    /// <param name="path">Existing palette file.</param>
-    /// <returns>Header name, or empty when the file is not a collection.</returns>
+    /// <param name="path">Existing palette file, or a folder of palette files.</param>
+    /// <returns>Header or folder name, or empty when the path is not a collection.</returns>
     public static string GetCollectionName(string path)
     {
         ThrowHelper.ThrowIfNullOrWhiteSpace(path);
 
         RejectJsonPalettePath(path, nameof(path));
+        if (Directory.Exists(path))
+        {
+            return ListDirectoryThemes(path).Count > 1
+                ? DirectoryDisplayName(path)
+                : string.Empty;
+        }
+
         using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
         return KryptonPaletteBinaryPersistence.GetCollectionDisplayName(stream);
     }
@@ -194,6 +202,66 @@ public static partial class KryptonPaletteFile
         finally
         {
             DisposePalettes(palettes);
+        }
+    }
+
+    /// <summary>
+    /// Rewrites a kind-2 collection so themes are stored in <paramref name="themeNames"/> order.
+    /// The header name is unchanged. A directory archive is rejected.
+    /// </summary>
+    /// <param name="collectionPath">Existing kind-2 <c>.ktheme</c> collection.</param>
+    /// <param name="themeNames">Every theme name exactly once.</param>
+    /// <returns>The full collection path.</returns>
+    public static string ReorderCollection(string collectionPath, IReadOnlyList<string> themeNames)
+    {
+        ThrowHelper.ThrowIfNullOrWhiteSpace(collectionPath);
+        ThrowHelper.ThrowIfNull(themeNames);
+        RejectJsonPalettePath(collectionPath, nameof(collectionPath));
+        EnsureCollectionDestination(collectionPath);
+
+        if (!File.Exists(collectionPath))
+        {
+            throw new FileNotFoundException(@"Palette collection file was not found.", collectionPath);
+        }
+
+        if (IsDirectoryArchive(collectionPath))
+        {
+            ThrowHelper.ThrowArgumentException(@"File is a directory archive. Reorder its stored files with ReorderDirectoryArchive.", nameof(collectionPath));
+        }
+
+        if (!IsCollection(collectionPath))
+        {
+            ThrowHelper.ThrowArgumentException(@"File is not a multi-theme .ktheme collection.", nameof(collectionPath));
+        }
+
+        var palettes = new List<KryptonCustomPaletteBase>();
+        var ordered = new List<KryptonCustomPaletteBase>();
+        try
+        {
+            var collectionName = LoadDestinationPalettes(collectionPath, palettes);
+            if (themeNames.Count != palettes.Count)
+            {
+                ThrowHelper.ThrowArgumentException(@"Theme order must list every theme exactly once.", nameof(themeNames));
+            }
+
+            for (var i = 0; i < themeNames.Count; i++)
+            {
+                var index = FindPaletteIndex(palettes, themeNames[i]);
+                if (index < 0)
+                {
+                    ThrowHelper.ThrowArgumentException(@"Theme order must list every theme exactly once.", nameof(themeNames));
+                }
+
+                ordered.Add(palettes[index]);
+                palettes.RemoveAt(index);
+            }
+
+            return ExportCollection(collectionPath, ordered, ignoreDefaults: false, collectionName);
+        }
+        finally
+        {
+            DisposePalettes(palettes);
+            DisposePalettes(ordered);
         }
     }
 

@@ -55,6 +55,28 @@ public static partial class KryptonPaletteFile
     public const string ContainerMagic = @"KPLT";
 
     /// <summary>
+    /// Container version written into single-theme and kind-2 KPLT <c>.ktheme</c> files.
+    /// </summary>
+    /// <remarks>
+    /// Same value as <see cref="SharedStaticConstants.DEFAULT_THEME_PALETTE_CONTAINER_VERSION"/>.
+    /// This is not the palette schema version (<see cref="SharedStaticConstants.CURRENT_SUPPORTED_PALETTE_VERSION"/>).
+    /// Do not raise the shared constant unless that layout is incompatible with version 1 readers.
+    /// The thumbnail catalog (<see cref="ThumbnailCatalogMagic"/>) is a trailing section and does not require a bump.
+    /// Directory archives are <see cref="DirectoryArchiveVersion"/>. Readers accept 1 through that version.
+    /// <see cref="UpgradeContainer(string)"/> leaves a version 1 file and a directory archive unchanged.
+    /// </remarks>
+    public const int ContainerVersion = SharedStaticConstants.DEFAULT_THEME_PALETTE_CONTAINER_VERSION;
+
+    /// <summary>
+    /// Container version written by <c>ExportCollectionFromDirectory</c> when it stores the original palette files.
+    /// </summary>
+    /// <remarks>
+    /// Same value as <see cref="SharedStaticConstants.DIRECTORY_ARCHIVE_CONTAINER_VERSION"/>.
+    /// Readers accept versions 1 through this value. Single-theme and kind-2 writers still emit <see cref="ContainerVersion"/>.
+    /// </remarks>
+    public const int DirectoryArchiveVersion = SharedStaticConstants.DIRECTORY_ARCHIVE_CONTAINER_VERSION;
+
+    /// <summary>
     /// Chooses a persist format from a file path. <c>.kthemex</c> and <c>.xml</c> map to
     /// <see cref="KryptonPaletteFileFormat.Xml"/>; <c>.ktheme</c> maps to the optional native
     /// persist stream.
@@ -263,10 +285,11 @@ public static partial class KryptonPaletteFile
     }
 
     /// <summary>
-    /// Returns the theme names stored in a palette file. A single-theme file yields one name
-    /// (possibly empty). A <c>.ktheme</c> collection yields every named theme.
+    /// Returns the theme names stored in a palette file, or the relative theme names in a palette folder.
+    /// A single-theme file yields one name (possibly empty). A <c>.ktheme</c> collection yields every named theme.
+    /// A directory uses the same <c>/</c> names as <c>ExportCollectionFromDirectory</c>.
     /// </summary>
-    /// <param name="path">Existing <c>.xml</c>, <c>.kthemex</c>, or KPLT <c>.ktheme</c> file.</param>
+    /// <param name="path">Existing <c>.xml</c>, <c>.kthemex</c>, or KPLT <c>.ktheme</c> file, or a folder of those files.</param>
     /// <returns>Theme names in file order.</returns>
     // ToDo V120 LTS: Drop .xml from this remark; GetThemeNames still reads .kthemex XML content.
     public static string[] GetThemeNames(string path)
@@ -274,6 +297,18 @@ public static partial class KryptonPaletteFile
         ThrowHelper.ThrowIfNullOrWhiteSpace(path);
 
         RejectJsonPalettePath(path, nameof(path));
+        if (Directory.Exists(path))
+        {
+            var themes = ListDirectoryThemes(path);
+            var names = new string[themes.Count];
+            for (var i = 0; i < themes.Count; i++)
+            {
+                names[i] = themes[i].ThemeName;
+            }
+
+            return names;
+        }
+
         using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
         return KryptonPaletteBinaryPersistence.GetThemeNames(stream);
     }
@@ -292,14 +327,33 @@ public static partial class KryptonPaletteFile
     /// <summary>
     /// Returns preview images stored for each theme, in the same order as <see cref="GetThemeNames"/>.
     /// Missing previews are <see langword="null"/>. The caller disposes non-null images.
+    /// A directory returns one image per relative theme name.
     /// </summary>
-    /// <param name="path">Existing palette file.</param>
+    /// <param name="path">Existing palette file, or a folder of palette files.</param>
     /// <returns>One slot per theme name.</returns>
     public static Image?[] GetThemeThumbnails(string path)
     {
         ThrowHelper.ThrowIfNullOrWhiteSpace(path);
 
         RejectJsonPalettePath(path, nameof(path));
+        if (Directory.Exists(path))
+        {
+            return GetDirectoryThemeThumbnails(path);
+        }
+
+        if (IsDirectoryArchive(path))
+        {
+            var temp = MaterializeDirectoryArchive(path);
+            try
+            {
+                return GetDirectoryThemeThumbnails(temp);
+            }
+            finally
+            {
+                DeleteMaterializedDirectory(temp);
+            }
+        }
+
         if (IsCollection(path))
         {
             using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
@@ -324,16 +378,23 @@ public static partial class KryptonPaletteFile
     }
 
     /// <summary>
-    /// Returns whether <paramref name="path"/> is a multi-theme KPLT collection (payload kind 2).
+    /// Returns whether <paramref name="path"/> is a multi-theme KPLT collection (payload kind 2),
+    /// or a folder whose theme list has more than one entry.
     /// Single-theme <c>.ktheme</c>, <c>.kthemex</c>, and XML files return <see langword="false"/>.
+    /// A folder that contains one palette file is not a collection.
     /// </summary>
-    /// <param name="path">Existing palette file.</param>
-    /// <returns><see langword="true"/> when the file is a named theme collection.</returns>
+    /// <param name="path">Existing palette file, or a folder of palette files.</param>
+    /// <returns><see langword="true"/> when the file or folder is a named theme collection.</returns>
     public static bool IsCollection(string path)
     {
         ThrowHelper.ThrowIfNullOrWhiteSpace(path);
 
         RejectJsonPalettePath(path, nameof(path));
+        if (Directory.Exists(path))
+        {
+            return ListDirectoryThemes(path).Count > 1;
+        }
+
         using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
         return KryptonPaletteBinaryPersistence.IsCollection(stream);
     }
