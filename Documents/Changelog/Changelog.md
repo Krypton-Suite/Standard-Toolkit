@@ -46,6 +46,9 @@
 
 ## 2027-11-xx - Build 2711 (V120 Nightly) - November 2027
 
+- Implemented [#4746](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4746), To 'Kryptonise' `KryptonDateTimelineItem` editor
+  - The date-timeline and step-timeline item collection editors use the Krypton designer dialog (themed list, property grid, and buttons).
+  - To use, you will need to download the [Krypton.Standard.Toolkit](https://www.nuget.org/packages/Krypton.Standard.Toolkit) NuGet package, as these controls are part of the `Krypton.Charting` assembly.
 - Implemented [#4721](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4721), Window composition for Mica, Mica Alt, and Desktop Acrylic on Windows 11 22H2 (build 22621) and later, and legacy Acrylic on Windows 10 1803 (build 17134) and later, including Windows 11 21H2. `KryptonForm.Backdrop` selects the material. `KryptonAcrylicPanel` paints a simulated in-app surface (tint percent, opacity percent, optional grain, optional hover) and is not desktop Acrylic. `ExtendBackdropIntoCaption` can leave the custom caption band unpainted while a backdrop is applied. Windows 7, Windows 8, and Windows 10 before 1803 keep the normal palette background. See also [#218](https://github.com/Krypton-Suite/Standard-Toolkit/issues/218), [#1273](https://github.com/Krypton-Suite/Standard-Toolkit/issues/1273), and discussion [#1269](https://github.com/Krypton-Suite/Standard-Toolkit/discussions/1269).
 - Resolved, VS 2026 package builds now pass the .NET 11 exclusion through restore and pack phases.
 - Resolved [#4749](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4749), Release candidate CI does not work properly
