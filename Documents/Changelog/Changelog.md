@@ -52,6 +52,7 @@
   - Set `KryptonWorldMap.Values.ShowSatellite` or `KryptonCountryChooser.Values.MapShowSatellite` to draw a natural-colour satellite image (land, ocean, and ice). Both default to false. Country borders stay on top, and political colours are not drawn while the satellite image is on.
   - Set `KryptonWorldMap.Values.AllowZoom` or `KryptonCountryChooser.Values.MapAllowZoom` to zoom with the mouse wheel, the + / − buttons, and the `+` / `−` keys while the pointer is over the map. Double-click a country to frame it. Drag, or the arrow keys while zoomed in, to pan. Both default to false, so the map stays on the whole world. `0` or the `1` button returns to that view. The drop-down search box and country list still receive those keys.
   - To use, you will need to download the [Krypton.Standard.Toolkit](https://www.nuget.org/packages/Krypton.Standard.Toolkit) NuGet package, as this control is part of the `Krypton.Toolkit.Utilities` assembly.
+- Resolved, VS 2026 package builds now pass the .NET 11 exclusion through restore and pack phases.
 - Resolved [#4749](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4749), Release candidate CI does not work properly
   - Release candidate builds publish the stable package IDs with a `-rc` version instead of a stable version.
 - Resolved [#4761](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4761), Incorrect character in `release-master` workflow
