@@ -9,7 +9,7 @@
     "gold",
     "prerelease",
     "V105-LTS",
-    "V110"
+    "V115"
   ],
   "longLivedHeadBranches": [
     "master",
@@ -21,7 +21,7 @@
     "gold",
     "prerelease",
     "V105-LTS",
-    "V110"
+    "V115"
   ],
   "syncGithubFromMasterTargets": [
     "alpha",
@@ -29,7 +29,7 @@
     "gold",
     "prerelease",
     "V105-LTS",
-    "V110"
+    "V115"
   ],
   "rules": [
     {
