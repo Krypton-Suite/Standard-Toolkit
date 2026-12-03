@@ -14,7 +14,8 @@
 .EXAMPLE
     powershell -NoProfile -ExecutionPolicy Bypass -STA -File .\Scripts\UnitTests\UnitTest-DesignerSerializationDefaults.ps1
 #>
-# UnitTest-CI: include
+# UnitTest-CI: exclude
+# NUnit replacement: Krypton.Toolkit.Tests.DesignerSerializationDefaultsTests (passed locally). This script stays for a manual Bin\ audit.
 [CmdletBinding()]
 param(
     [string]$Configuration = 'Debug',
@@ -197,15 +198,18 @@ public static class DesignerDefaultAudit
 '@
 
 foreach ($name in @(
-        'Krypton.Interop.dll',
+        'Krypton.Shared.dll',
         'Krypton.Toolkit.dll',
+        'Krypton.Drawing.dll',
         'Krypton.Themes.dll',
         'Krypton.Ribbon.dll',
         'Krypton.Navigator.dll',
         'Krypton.Workspace.dll',
         'Krypton.Docking.dll',
         'Krypton.Toolkit.Utilities.dll',
-        'Krypton.Navigator.Utilities.dll'
+        'Krypton.Navigator.Utilities.dll',
+        'Krypton.Charting.dll',
+        'Krypton.Gauges.dll'
     )) {
     $path = Join-Path $bin $name
     if (Test-Path -LiteralPath $path) {

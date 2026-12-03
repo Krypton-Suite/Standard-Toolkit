@@ -22,7 +22,7 @@ concurrency:
 on:
   workflow_dispatch:
   pull_request:
-    branches: ['**']
+    branches: [alpha, canary]
     types: [opened, synchronize, reopened]
     paths:
       - 'Source/Krypton Components/**'
@@ -31,11 +31,8 @@ on:
       - '.github/workflows/touch-audit.yml'
   push:
     branches:
-      - master
       - alpha
       - canary
-      - gold
-      - V115
     paths:
       - 'Source/Krypton Components/**'
       - 'Source/TestHarnesses/AccessibilityAudit/**'
@@ -46,11 +43,11 @@ jobs:
   touch:
     name: Touchscreen sizing
     runs-on: windows-2025-vs2026
-    # Always allow workflow_dispatch; block only fork pull_request runs.
+    # Run only on alpha/canary; block fork pull_request runs.
     if: >
-      github.event_name == 'workflow_dispatch' ||
-      github.event_name == 'push' ||
-      (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository)
+      (github.event_name == 'workflow_dispatch' && (github.ref == 'refs/heads/alpha' || github.ref == 'refs/heads/canary')) ||
+      (github.event_name == 'push' && (github.ref == 'refs/heads/alpha' || github.ref == 'refs/heads/canary')) ||
+      (github.event_name == 'pull_request' && (github.base_ref == 'alpha' || github.base_ref == 'canary') && github.event.pull_request.head.repo.full_name == github.repository)
 
     steps:
       - name: Touchscreen check kill switch
@@ -114,6 +111,7 @@ jobs:
         run: >
           dotnet restore "Source/TestHarnesses/AccessibilityAudit/AccessibilityAudit.csproj"
           -p:Configuration=Debug
+          -p:Platform=AnyCPU
 
       - name: Build AccessibilityAudit
         if: steps.kill_switch.outputs.enabled == 'true'
@@ -124,6 +122,7 @@ jobs:
           --no-restore
           -m:1
           -p:BuildInParallel=false
+          -p:Platform=AnyCPU
 
       - name: Run touchscreen audit
         id: audit

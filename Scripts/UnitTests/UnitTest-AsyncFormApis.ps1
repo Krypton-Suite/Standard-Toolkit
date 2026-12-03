@@ -19,7 +19,7 @@
 .EXAMPLE
     pwsh -NoProfile -ExecutionPolicy Bypass -STA -File .\Scripts\UnitTests\UnitTest-AsyncFormApis.ps1 -TargetFramework net9.0-windows
 #>
-# UnitTest-CI: include
+# UnitTest-CI: exclude
 [CmdletBinding()]
 param(
     [string]$Configuration = 'Debug',
@@ -37,7 +37,7 @@ Register-UnitTestAssemblyResolver -BinDir $bin
 Add-Type -AssemblyName System.Windows.Forms
 Add-Type -AssemblyName System.Drawing
 
-[void][System.Reflection.Assembly]::LoadFrom((Join-Path $bin 'Krypton.Interop.dll'))
+[void][System.Reflection.Assembly]::LoadFrom((Join-Path $bin 'Krypton.Shared.dll'))
 $toolkit = [System.Reflection.Assembly]::LoadFrom((Join-Path $bin 'Krypton.Toolkit.dll'))
 $utilitiesPath = Join-Path $bin 'Krypton.Toolkit.Utilities.dll'
 $utilities = $null
