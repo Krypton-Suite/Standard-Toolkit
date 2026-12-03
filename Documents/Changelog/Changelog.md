@@ -46,6 +46,7 @@
 
 ## 2027-11-xx - Build 2711 (V120 Nightly) - November 2027
 
+- Resolved, VS 2026 package builds now pass the .NET 11 exclusion through restore and pack phases.
 - Resolved [#4749](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4749), Release candidate CI does not work properly
   - Release candidate builds publish the stable package IDs with a `-rc` version instead of a stable version.
 - Resolved [#4761](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4761), Incorrect character in `release-master` workflow
