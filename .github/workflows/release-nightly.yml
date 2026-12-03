@@ -21,7 +21,7 @@
 # A transient OIDC failure skips the NuGet push instead of failing the nightly. Package pushes retry with backoff.
 # nuget.org needs a policy for this workflow file, Krypton-Suite/Standard-Toolkit, environment production.
 
-name: Nightly Release
+name: Release (Nightly)
 
 permissions:
   contents: write
@@ -40,12 +40,12 @@ on:
         type: boolean
 
 jobs:
-  nightly:
+  release-nightly:
     runs-on: windows-2025-vs2026
     environment: production  # Requires approval before publishing
 
     concurrency:
-      group: nightly-alpha
+      group: nightly-release
       cancel-in-progress: true
 
     steps:
