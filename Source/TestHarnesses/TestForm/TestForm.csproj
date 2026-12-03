@@ -306,6 +306,12 @@
       <DependentUpon>KryptonAnalogueGaugeDemo.cs</DependentUpon>
       <LogicalName>TestForm.KryptonAnalogueGaugeDemo.resources</LogicalName>
     </EmbeddedResource>
+    <Compile Update="KryptonToolkit\Feature\AcrylicMicaCompositionDemo.Designer.cs">
+      <DependentUpon>AcrylicMicaCompositionDemo.cs</DependentUpon>
+    </Compile>
+    <EmbeddedResource Update="KryptonToolkit\Feature\AcrylicMicaCompositionDemo.resx">
+      <DependentUpon>AcrylicMicaCompositionDemo.cs</DependentUpon>
+    </EmbeddedResource>
     <Compile Update="KryptonToolkit\Feature\FormClientBackColorDemo.Designer.cs">
       <DependentUpon>FormClientBackColorDemo.cs</DependentUpon>
     </Compile>
@@ -342,12 +348,6 @@
       <Generator>ResXFileCodeGenerator</Generator>
       <LastGenOutput>Resources.Designer.cs</LastGenOutput>
     </EmbeddedResource>
-  </ItemGroup>
-
-  <ItemGroup>
-    <Content Include="invoices.xml">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </Content>
   </ItemGroup>
 
   <ItemGroup>

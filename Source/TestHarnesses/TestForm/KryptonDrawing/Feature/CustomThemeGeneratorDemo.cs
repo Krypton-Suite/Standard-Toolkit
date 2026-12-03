@@ -70,7 +70,7 @@ public partial class CustomThemeGeneratorDemo : KryptonForm
             seed.Primary.R, seed.Primary.G, seed.Primary.B);
 
         kchkSecondary.Checked = seed.Secondary.HasValue;
-        Color secondary = seed.Secondary ?? CustomThemeColorMath.Analogous(seed.Primary, 30f);
+        Color secondary = seed.Secondary ?? AnalogousHue(seed.Primary, 30f);
         kbtnSecondary.SelectedColor = secondary;
         kbtnSecondary.Enabled = kchkSecondary.Checked;
 
@@ -300,5 +300,66 @@ public partial class CustomThemeGeneratorDemo : KryptonForm
 
         _suppressEvents = false;
         GenerateAndApply(register: false);
+    }
+
+    private static Color AnalogousHue(Color primary, float hueOffsetDegrees)
+    {
+        float hue = primary.GetHue() + hueOffsetDegrees;
+        while (hue < 0f)
+        {
+            hue += 360f;
+        }
+
+        while (hue >= 360f)
+        {
+            hue -= 360f;
+        }
+
+        float saturation = primary.GetSaturation();
+        float brightness = primary.GetBrightness();
+        int sector = (int)(hue / 60f) % 6;
+        float fraction = (hue / 60f) - (int)(hue / 60f);
+        float v = brightness;
+        float p = v * (1f - saturation);
+        float q = v * (1f - (fraction * saturation));
+        float t = v * (1f - ((1f - fraction) * saturation));
+        float red;
+        float green;
+        float blue;
+        switch (sector)
+        {
+            case 0:
+                red = v;
+                green = t;
+                blue = p;
+                break;
+            case 1:
+                red = q;
+                green = v;
+                blue = p;
+                break;
+            case 2:
+                red = p;
+                green = v;
+                blue = t;
+                break;
+            case 3:
+                red = p;
+                green = q;
+                blue = v;
+                break;
+            case 4:
+                red = t;
+                green = p;
+                blue = v;
+                break;
+            default:
+                red = v;
+                green = p;
+                blue = q;
+                break;
+        }
+
+        return Color.FromArgb(primary.A, (int)(red * 255f), (int)(green * 255f), (int)(blue * 255f));
     }
 }
