@@ -1,4 +1,4 @@
-﻿:: Last updated: Monday 14th September, 2026 @ 11:00
+﻿:: Last updated: Thursday 3rd December, 2026
 
 @echo off
 
@@ -17,7 +17,7 @@ goto selectvsversion
 :selectvsversion
 cls
 
-@echo Welcome to the Krypton Toolkit Build system, version: 4.0.
+@echo Welcome to the Krypton Toolkit Build system, version: 4.1.
 @echo Please select the Visual Studio toolset to target.
 echo:
 @echo ==============================================================================================
@@ -120,10 +120,11 @@ echo 5. Debug project
 echo 6. NuGet Tools
 echo 7. Create Archives (ZIP/TAR)
 echo 8. WebView2 SDK Tools
-echo 9. Change Visual Studio target
-echo 10. End
+echo 9. Run unit tests
+echo 10. Change Visual Studio target
+echo 11. End
 echo:
-set /p answer="Enter number (1 - 10): "
+set /p answer="Enter number (1 - 11): "
 if "%answer%"=="1" (goto cleanproject)
 if "%answer%"=="2" (goto buildproject)
 if "%answer%"=="3" (goto createnugetpackages)
@@ -132,8 +133,9 @@ if "%answer%"=="5" (goto debugproject)
 if "%answer%"=="6" (goto nugettools)
 if "%answer%"=="7" (goto createarchives)
 if "%answer%"=="8" (goto webview2tools)
-if "%answer%"=="9" (goto selectvsversion)
-if "%answer%"=="10" (goto exitbuildsystem)
+if "%answer%"=="9" (goto unittestmenu)
+if "%answer%"=="10" (goto selectvsversion)
+if "%answer%"=="11" (goto exitbuildsystem)
 
 @echo Invalid input, please try again.
 
@@ -1052,3 +1054,130 @@ dotnet run --project "%REPO_ROOT%Source\TestHarnesses\TestForm\TestForm.csproj" 
 pause
 
 goto debugmenu
+
+:: ===================================================================================================
+
+:unittestmenu
+cls
+
+echo Unit tests ^(Debug, net472^)
+echo NUnit runs the suite. Option 7 builds TestForm, then runs the CI PowerShell assert scripts.
+echo:
+echo 1. Run all NUnit tests
+echo 2. Run all NUnit tests except InteractiveDesktop
+echo 3. Run RightToLeft tests
+echo 4. Run Integration tests
+echo 5. Run Toolkit tests
+echo 6. Run designer serialization defaults
+echo 7. Run CI PowerShell assert scripts
+echo 8. Go back to main menu
+echo:
+set /p answer="Enter number (1 - 8): "
+if "%answer%"=="1" (goto runallnunit)
+if "%answer%"=="2" (goto runnunitexceptinteractivedesktop)
+if "%answer%"=="3" (goto runrighttolefttests)
+if "%answer%"=="4" (goto runintegrationtests)
+if "%answer%"=="5" (goto runtoolkittests)
+if "%answer%"=="6" (goto rundesignerserializationtests)
+if "%answer%"=="7" (goto runpowershellunittests)
+if "%answer%"=="8" (goto mainmenu)
+
+@echo Invalid input, please try again.
+
+pause
+
+goto unittestmenu
+
+:runallnunit
+cls
+
+echo Running all NUnit tests ^(Debug, net472^)...
+set "UNITTEST_PROJECT=%REPO_ROOT%Source\Unit Tests\Krypton.UnitTests.slnx"
+set "UNITTEST_FILTER="
+goto invokedotnettest
+
+:runnunitexceptinteractivedesktop
+cls
+
+echo Running NUnit tests except InteractiveDesktop ^(Debug, net472^)...
+set "UNITTEST_PROJECT=%REPO_ROOT%Source\Unit Tests\Krypton.UnitTests.slnx"
+set "UNITTEST_FILTER=TestCategory!=InteractiveDesktop"
+goto invokedotnettest
+
+:runrighttolefttests
+cls
+
+echo Running RightToLeft tests ^(Debug, net472^)...
+set "UNITTEST_PROJECT=%REPO_ROOT%Source\Unit Tests\Krypton.UnitTests.slnx"
+set "UNITTEST_FILTER=TestCategory=RightToLeft"
+goto invokedotnettest
+
+:runintegrationtests
+cls
+
+echo Running Integration tests ^(Debug, net472^)...
+set "UNITTEST_PROJECT=%REPO_ROOT%Source\Unit Tests\Krypton.UnitTests.slnx"
+set "UNITTEST_FILTER=TestCategory=Integration"
+goto invokedotnettest
+
+:runtoolkittests
+cls
+
+echo Running Toolkit tests ^(Debug, net472^)...
+set "UNITTEST_PROJECT=%REPO_ROOT%Source\Unit Tests\Core\Krypton.Toolkit.Tests\Krypton.Toolkit.Tests.csproj"
+set "UNITTEST_FILTER="
+goto invokedotnettest
+
+:rundesignerserializationtests
+cls
+
+echo Running designer serialization defaults ^(Debug, net472^)...
+set "UNITTEST_PROJECT=%REPO_ROOT%Source\Unit Tests\Core\Krypton.Toolkit.Tests\Krypton.Toolkit.Tests.csproj"
+set "UNITTEST_FILTER=FullyQualifiedName~DesignerSerializationDefaultsTests"
+goto invokedotnettest
+
+:invokedotnettest
+echo.
+if "%UNITTEST_FILTER%"=="" (
+    dotnet test "%UNITTEST_PROJECT%" -c Debug -f net472 --nologo
+) else (
+    dotnet test "%UNITTEST_PROJECT%" -c Debug -f net472 --nologo --filter "%UNITTEST_FILTER%"
+)
+set "UNITTEST_EC=%errorlevel%"
+echo.
+if not "%UNITTEST_EC%"=="0" (
+    echo Unit tests failed. Exit code: %UNITTEST_EC%
+) else (
+    echo Unit tests passed.
+)
+pause
+goto unittestmenu
+
+:runpowershellunittests
+cls
+
+echo Building TestForm ^(Debug, net472^) for the PowerShell assert scripts...
+echo.
+dotnet build "%REPO_ROOT%Source\TestHarnesses\TestForm\TestForm.csproj" -c Debug -f net472 --nologo
+set "UNITTEST_EC=%errorlevel%"
+if not "%UNITTEST_EC%"=="0" (
+    echo.
+    echo TestForm build failed. Exit code: %UNITTEST_EC%
+    echo PowerShell assert scripts were not run.
+    pause
+    goto unittestmenu
+)
+
+echo.
+echo Running CI PowerShell assert scripts...
+echo.
+powershell -NoProfile -ExecutionPolicy Bypass -File "%REPO_ROOT%Scripts\UnitTests\Invoke-AllUnitTests.ps1" -Strict
+set "UNITTEST_EC=%errorlevel%"
+echo.
+if not "%UNITTEST_EC%"=="0" (
+    echo PowerShell assert scripts failed. Exit code: %UNITTEST_EC%
+) else (
+    echo PowerShell assert scripts passed.
+)
+pause
+goto unittestmenu

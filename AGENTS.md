@@ -302,7 +302,7 @@ When startup or a hot path is the task, time it before and after. Reuse `Scripts
 - Run sample app:
   - `dotnet run --project ".\Source\TestHarnesses\TestForm\TestForm.csproj" -c Debug`
 - Build script entry points, only when explicitly instructed:
-  - `.\run.cmd` launches the interactive menu and lets you choose `Scripts\VS2022` or `Scripts\Current` (VS 2026).
+  - `.\run.cmd` launches the interactive menu and lets you choose `Scripts\VS2022` or `Scripts\Current` (VS 2026). **Run unit tests** runs the NUnit suite (`Krypton.UnitTests.slnx`, Debug, `net472`, including category filters) and, after a TestForm build, `Scripts\UnitTests\Invoke-AllUnitTests.ps1 -Strict`.
   - Direct VS2022 presets: `.\Scripts\VS2022\build-stable.cmd`, `.\Scripts\VS2022\build-canary.cmd`, `.\Scripts\VS2022\build-nightly.cmd`, `.\Scripts\VS2022\build-release-candidate.cmd`.
   - Direct VS2026 presets: `.\Scripts\Current\build-stable.cmd`, `.\Scripts\Current\build-canary.cmd`, `.\Scripts\Current\build-nightly.cmd`, `.\Scripts\Current\build-release-candidate.cmd`.
   - Build scripts locate MSBuild via `Scripts\Common\find-msbuild.cmd` (`vswhere.exe`, then standard install paths). Profiles: `2019`, `2022`, `current` (newest VS major 18+), or a pinned major (`18`, `19`, …). `Scripts\Current\` uses `current`. Override with `MSBUILDPATH` or `MSBUILD_PATH` pointing at `MSBuild\Current\Bin`.
