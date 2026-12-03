@@ -1,4 +1,14 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+	<TargetFramework>net10.0-windows</TargetFramework>
+	<UseWindowsForms>true</UseWindowsForms>
+	<LangVersion>latest</LangVersion>
+	<ImplicitUsings>enable</ImplicitUsings>
+	<Nullable>enable</Nullable>
+	<IsPackable>false</IsPackable>
+  </PropertyGroup>
+
 	<ItemGroup>
 		<ProjectReference Include="..\..\Shared\Krypton.Test.Common\Krypton.Test.Common.csproj" />
 		<ProjectReference Include="..\..\..\Krypton Components\Core\Krypton.Toolkit\Krypton.Toolkit 2022.csproj" />
@@ -15,7 +25,7 @@
 		<ProjectReference Include="..\..\..\Krypton Components\Shared\Krypton.Shared\Krypton.Shared.csproj" />
 	</ItemGroup>
 
-	<ItemGroup>
+	  <ItemGroup>
 		<Reference Include="System.Design" />
 	</ItemGroup>
 </Project>

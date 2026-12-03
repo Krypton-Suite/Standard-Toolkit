@@ -258,6 +258,13 @@ public class KryptonForm : VisualForm,
 	private PaletteBackStyle? _mdiPanelStyle;
 	private int _foundRibbonOffset = -1;
 	private readonly KryptonPanel _internalKryptonPanel;
+	private WindowBackdropType _backdrop;
+	private WindowTitleBarTheme _titleBarTheme;
+	private bool _extendBackdropIntoCaption;
+	private bool _suppressClientBackdropFill;
+	private bool _applyingComposition;
+	private bool _clientDrawCaptured;
+	private InheritBool _clientDrawBeforeBackdrop;
 	// Compensate for Windows 11 outer accent border by shrinking the window region slightly
 	private Rectangle _lastGripClientRect = Rectangle.Empty;
 	private Timer? _clickTimer;
@@ -292,6 +299,113 @@ public class KryptonForm : VisualForm,
 	private Rectangle _snappedBounds;
 	private const int SnapLayoutHoverDelayMs = 400;
 	private const int SnapLayoutDismissDelayMs = 250;
+
+	#endregion
+
+	#region Window composition
+
+	/// <summary>
+	/// Gets or sets the window composition material.
+	/// <see cref="WindowBackdropType.None"/> leaves the palette background in place.
+	/// </summary>
+	[Category(@"Visuals")]
+	[Description(@"Window composition material. None keeps the palette background. Mica and Desktop Acrylic require Windows 11 22H2 or later.")]
+	[DefaultValue(WindowBackdropType.None)]
+	public WindowBackdropType Backdrop
+	{
+		get => _backdrop;
+		set
+		{
+			if (_backdrop == value)
+			{
+				return;
+			}
+
+			_backdrop = value;
+			SyncAcrylicEnabledFromBackdrop();
+			ApplyWindowComposition();
+		}
+	}
+
+	/// <summary>
+	/// Gets a value indicating whether <see cref="Backdrop"/> can be provided on this operating system.
+	/// <see cref="WindowBackdropType.None"/> is always supported.
+	/// </summary>
+	[Browsable(false)]
+	[DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+	public bool IsBackdropSupported =>
+		WindowCompositionPolicy.Select(WindowCompositionEnvironment.Current, _backdrop).IsSupported;
+
+	/// <summary>
+	/// Gets a value indicating whether the native call for <see cref="Backdrop"/> was accepted.
+	/// A <see langword="true"/> result does not prove the material is visible.
+	/// </summary>
+	[Browsable(false)]
+	[DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+	public bool IsBackdropApplied => KryptonWindowComposition.IsApplied(this);
+
+	/// <summary>
+	/// Gets the latest composition result, including the backend, fallback, and native code.
+	/// </summary>
+	[Browsable(false)]
+	[DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+	public WindowCompositionDiagnostics CompositionDiagnostics => KryptonWindowComposition.GetDiagnostics(this);
+
+	/// <summary>
+	/// Gets or sets a value indicating whether custom chrome should leave the caption band unpainted
+	/// while a backdrop is applied. The default keeps the opaque Krypton caption.
+	/// </summary>
+	[Category(@"Visuals")]
+	[Description(@"When true and a backdrop is applied, the caption band is not covered by the opaque chrome blit.")]
+	[DefaultValue(false)]
+	public bool ExtendBackdropIntoCaption
+	{
+		get => _extendBackdropIntoCaption;
+		set
+		{
+			if (_extendBackdropIntoCaption == value)
+			{
+				return;
+			}
+
+			_extendBackdropIntoCaption = value;
+			ApplyWindowComposition();
+			PerformNeedPaint(false);
+		}
+	}
+
+	/// <summary>
+	/// Gets or sets the immersive title-bar request. This is not changed just because a backdrop is enabled.
+	/// </summary>
+	[Category(@"Visuals")]
+	[Description(@"Immersive title-bar light or dark request. Unchanged leaves the system attribute alone.")]
+	[DefaultValue(WindowTitleBarTheme.Unchanged)]
+	public WindowTitleBarTheme TitleBarTheme
+	{
+		get => _titleBarTheme;
+		set
+		{
+			if (_titleBarTheme == value)
+			{
+				return;
+			}
+
+			_titleBarTheme = value;
+			ApplyWindowComposition();
+		}
+	}
+
+	private bool ShouldSerializeBackdrop() => _backdrop != WindowBackdropType.None;
+
+	private void ResetBackdrop() => Backdrop = WindowBackdropType.None;
+
+	private bool ShouldSerializeExtendBackdropIntoCaption() => _extendBackdropIntoCaption;
+
+	private void ResetExtendBackdropIntoCaption() => ExtendBackdropIntoCaption = false;
+
+	private bool ShouldSerializeTitleBarTheme() => _titleBarTheme != WindowTitleBarTheme.Unchanged;
+
+	private void ResetTitleBarTheme() => TitleBarTheme = WindowTitleBarTheme.Unchanged;
 
 	#endregion
 
@@ -418,6 +532,7 @@ public class KryptonForm : VisualForm,
 		KryptonManager.GlobalPaletteChanged += OnGlobalPaletteChanged;
 		KryptonManager.GlobalTouchscreenSupportChanged += OnGlobalTouchscreenSupportChanged;
 		SystemEvents.UserPreferenceChanged += OnFormClientUserPreferenceChanged;
+		AcrylicValues.Changed += OnAcrylicValuesChanged;
 
 		// Sync internal panel style + form/panel BackColor (or SystemColors.Control when disabled).
 		ApplyFormClientThemeBackColor();
@@ -676,6 +791,8 @@ public class KryptonForm : VisualForm,
 			KryptonManager.SnapLayoutValues.ModeChanged -= OnSnapLayoutModeChanged;
 			KryptonManager.GlobalTouchscreenSupportChanged -= OnGlobalTouchscreenSupportChanged;
 			SystemEvents.UserPreferenceChanged -= OnFormClientUserPreferenceChanged;
+			AcrylicValues.Changed -= OnAcrylicValuesChanged;
+			KryptonWindowComposition.Clear(this);
 			KryptonSnapGroupRegistry.Unregister(this);
 			DismissSnapAssistPopup();
 
@@ -2589,6 +2706,8 @@ public class KryptonForm : VisualForm,
 				host.SyncMdiClientEdgeForBorderlessFillChildren();
 			}
 		}
+
+		ApplyWindowComposition();
 	}
 
 	/// <inheritdoc />
@@ -2984,6 +3103,54 @@ public class KryptonForm : VisualForm,
 		CheckViewLayout();
 		SyncCaptionChromeHosts();
 		PerformViewPaint(g, bounds);
+	}
+
+	/// <inheritdoc />
+	protected override bool WantsBackdropCaptionBlit(Padding borders) =>
+		borders.Top > 0
+		&& borders.Left >= 0
+		&& ExtendBackdropIntoCaption
+		&& KryptonWindowComposition.WantsBackdropCaption(this);
+
+	/// <inheritdoc />
+	protected override bool PaintBackdropCaption(IntPtr windowDc, Rectangle windowBounds)
+	{
+		if (Renderer == null || windowDc == IntPtr.Zero)
+		{
+			return false;
+		}
+
+		bool previous = _drawHeading.DrawCanvas;
+		_drawHeading.DrawCanvas = false;
+		try
+		{
+			using (Graphics g = Graphics.FromHdc(windowDc))
+			{
+				using (var context = new RenderContext(this, g, windowBounds, Renderer))
+				{
+					_headingFixedSize.Render(context);
+				}
+			}
+
+			return true;
+		}
+		catch (Exception)
+		{
+			return false;
+		}
+		finally
+		{
+			_drawHeading.DrawCanvas = previous;
+		}
+	}
+
+	/// <inheritdoc />
+	protected override void OnBackdropCaptionBlitResult(bool succeeded)
+	{
+		if (!succeeded)
+		{
+			KryptonWindowComposition.ReportCaptionFallback(this);
+		}
 	}
 
 	/// <summary>
@@ -4399,10 +4566,150 @@ public class KryptonForm : VisualForm,
 		SyncMdiClientEdgeForBorderlessFillChildren();
 	}
 
+	private void OnAcrylicValuesChanged(object? sender, EventArgs e)
+	{
+		if (_applyingComposition)
+		{
+			return;
+		}
+
+		if (AcrylicValues.EnableAcrylic)
+		{
+			if (_backdrop != WindowBackdropType.Acrylic)
+			{
+				Backdrop = WindowBackdropType.Acrylic;
+				return;
+			}
+		}
+		else if (_backdrop == WindowBackdropType.Acrylic)
+		{
+			Backdrop = WindowBackdropType.None;
+			return;
+		}
+
+		ApplyWindowComposition();
+	}
+
+	private void SyncAcrylicEnabledFromBackdrop()
+	{
+		bool enable = _backdrop == WindowBackdropType.Acrylic;
+		if (AcrylicValues.EnableAcrylic == enable)
+		{
+			return;
+		}
+
+		_applyingComposition = true;
+		try
+		{
+			AcrylicValues.EnableAcrylic = enable;
+		}
+		finally
+		{
+			_applyingComposition = false;
+		}
+	}
+
+	private void ApplyWindowComposition()
+	{
+		if (_applyingComposition || IsDisposed)
+		{
+			return;
+		}
+
+		_applyingComposition = true;
+		try
+		{
+			bool macPalette = GetResolvedPalette() is PaletteMacOSBase;
+			if (_backdrop != WindowBackdropType.None && IsHandleCreated)
+			{
+				if (macPalette)
+				{
+					ClearMacWindowEffects();
+				}
+				else
+				{
+					// Drop a leftover accent blur without touching frame margins on a normal palette.
+					PI.Dwm.Windows10EnableBlurBehind(Handle, false, Color.Empty);
+				}
+			}
+
+			var request = new WindowBackdropRequest
+			{
+				Backdrop = _backdrop,
+				TintColor = AcrylicValues.AcrylicColor,
+				TintOpacityPercent = AcrylicValues.TintOpacityPercent,
+				TitleBarTheme = _titleBarTheme,
+				ExtendIntoCaption = _extendBackdropIntoCaption
+			};
+
+			KryptonWindowComposition.TryApply(this, request);
+			WindowCompositionDiagnostics diagnostics = KryptonWindowComposition.GetDiagnostics(this);
+			if (_backdrop != WindowBackdropType.None && macPalette)
+			{
+				diagnostics.NoteMacOsAccentOverridden();
+			}
+
+			bool showMaterial = diagnostics.IsApplied
+								&& diagnostics.Backend != WindowCompositionBackend.None;
+			SetClientBackdropSuppressed(showMaterial);
+
+			if (_backdrop == WindowBackdropType.None)
+			{
+				ApplyMacOSFormWindowEffectsIfNeeded();
+			}
+		}
+		finally
+		{
+			_applyingComposition = false;
+		}
+	}
+
+	private void SetClientBackdropSuppressed(bool suppress)
+	{
+		if (_internalKryptonPanel == null)
+		{
+			return;
+		}
+
+		if (suppress)
+		{
+			if (!_clientDrawCaptured)
+			{
+				_clientDrawBeforeBackdrop = _internalKryptonPanel.StateCommon.Draw;
+				_clientDrawCaptured = true;
+			}
+
+			_suppressClientBackdropFill = true;
+			_internalKryptonPanel.StateCommon.Draw = InheritBool.False;
+			if (_internalKryptonPanel.BackColor != Color.Transparent)
+			{
+				_internalKryptonPanel.BackColor = Color.Transparent;
+			}
+
+			_internalKryptonPanel.Invalidate();
+			return;
+		}
+
+		if (!_suppressClientBackdropFill && !_clientDrawCaptured)
+		{
+			return;
+		}
+
+		_suppressClientBackdropFill = false;
+		if (_clientDrawCaptured)
+		{
+			_internalKryptonPanel.StateCommon.Draw = _clientDrawBeforeBackdrop;
+			_clientDrawCaptured = false;
+		}
+
+		ApplyFormClientThemeBackColor();
+	}
+
 	/// <summary>
 	/// Syncs the internal panel style and form/panel <see cref="Control.BackColor"/> with the
 	/// effective <see cref="PanelStyle"/> when <see cref="KryptonManager.UseKryptonColorsOnForm"/>
 	/// is enabled; otherwise uses <see cref="SystemColors.Control"/> (issue #4685).
+	/// While a backdrop is applied the panel does not draw its own fill, and this method leaves that choice in place.
 	/// </summary>
 	private void ApplyFormClientThemeBackColor()
 	{
@@ -4415,6 +4722,16 @@ public class KryptonForm : VisualForm,
 		if (_internalKryptonPanel.PanelBackStyle != style)
 		{
 			_internalKryptonPanel.PanelBackStyle = style;
+		}
+
+		if (_suppressClientBackdropFill)
+		{
+			if (_internalKryptonPanel.StateCommon.Draw != InheritBool.False)
+			{
+				_internalKryptonPanel.StateCommon.Draw = InheritBool.False;
+			}
+
+			return;
 		}
 
 		Color back;
@@ -4831,6 +5148,11 @@ public class KryptonForm : VisualForm,
 
 	private void ApplyMacOSFormWindowEffectsIfNeeded()
 	{
+		// A requested backdrop owns the accent policy. Do not put macOS blur back on top of it.
+		if (_backdrop != WindowBackdropType.None)
+		{
+			return;
+		}
 		if (GetResolvedPalette() is PaletteMacOSBase macPalette)
 		{
 			MacOSFormChromeHelper.ApplyWindowEffects(this, macPalette);
@@ -4949,6 +5271,7 @@ public class KryptonForm : VisualForm,
 			case UserPreferenceCategory.General:
 				ApplyFormClientThemeBackColor();
 				ApplyMdiClientThemeBackColor();
+				ApplyWindowComposition();
 				break;
 		}
 	}
@@ -4967,6 +5290,7 @@ public class KryptonForm : VisualForm,
 
 			ApplyFormClientThemeBackColor();
 			ApplyMdiClientThemeBackColor();
+			ApplyWindowComposition();
 
 			// Ensure sizing grip updates with theme
 			RecalcNonClient();
