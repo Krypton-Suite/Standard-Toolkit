@@ -5,7 +5,7 @@
 
 	<PropertyGroup>
 		<RootFolder>$(MSBuildProjectDirectory)</RootFolder>
-		<Configuration>ReleaseCandidate</Configuration>
+		<Configuration>RC</Configuration>
 		<ReleaseCandidateBuildPath>..\Bin\ReleaseCandidate\Zips</ReleaseCandidateBuildPath>
 		<ReleaseCandidateZipName>Krypton-ReleaseCandidate</ReleaseCandidateZipName>
 	</PropertyGroup>
@@ -34,7 +34,7 @@
 
 	<Target Name="CleanPackages">
 		<ItemGroup>
-			<NugetPkgs Include="..\Bin\Packages\ReleaseCandidate\*.nupkg" />
+			<NugetPkgs Include="..\Bin\Packages\RC\*.nupkg" />
 		</ItemGroup>
 		<Delete Files="@(NugetPkgs)" />
 	</Target>
@@ -43,7 +43,7 @@
 
 	<Target Name="Push">
 		<ItemGroup>
-			<NugetPkgs Include="..\Bin\Packages\ReleaseCandidate\*.$(LibraryVersion).nupkg" />
+			<NugetPkgs Include="..\Bin\Packages\RC\*.$(LibraryVersion)-rc.nupkg" />
 		</ItemGroup>
 		<Exec Command="nuget.exe push %(NugetPkgs.Identity)" />
 	</Target>
@@ -53,17 +53,17 @@
 			<StringDate>$([System.DateTime]::Now.ToString('yyyyMMdd'))</StringDate>
 		</PropertyGroup>
 		<ItemGroup>
-			<DebugApplicationFiles Include="..\Bin\ReleaseCandidate\**\*.*" Exclude="..\Bin\ReleaseCandidate\*vshost.exe*;..\Bin\ReleaseCandidate\**\*.json;..\Bin\ReleaseCandidate\**\*.pdb" />
+			<DebugApplicationFiles Include="..\Bin\RC\**\*.*" Exclude="..\Bin\RC\*vshost.exe*;..\Bin\RC\**\*.json;..\Bin\RC\**\*.pdb" />
 		</ItemGroup>
 		<MakeDir Directories="$(ReleaseCandidateBuildPath)"/>
 
 		<!-- Using 7-Zip for ZIP creation (compatible with all MSBuild versions) -->
-		<Exec Command="7z.exe a -tzip &quot;$(ReleaseCandidateBuildPath)\$(ReleaseCandidateZipName)_$(StringDate).zip&quot; &quot;..\Bin\ReleaseCandidate\*&quot; -x!*.json -x!*.pdb"
+		<Exec Command="7z.exe a -tzip &quot;$(ReleaseCandidateBuildPath)\$(ReleaseCandidateZipName)_$(StringDate).zip&quot; &quot;..\Bin\RC\*&quot; -x!*.json -x!*.pdb"
 		      Condition="Exists('C:\Program Files\7-Zip\7z.exe')"
 		      WorkingDirectory="$(ReleaseCandidateBuildPath)" />
 
 		<!-- Fallback: Using PowerShell Compress-Archive if 7-Zip not available -->
-		<Exec Command="powershell.exe -Command &quot;Get-ChildItem '..\Bin\ReleaseCandidate\*' -Recurse | Where-Object {$_.Extension -notin '.json','.pdb'} | Compress-Archive -DestinationPath '$(ReleaseCandidateBuildPath)\$(ReleaseCandidateZipName)_$(StringDate).zip' -Force&quot;"
+		<Exec Command="powershell.exe -Command &quot;Get-ChildItem '..\Bin\RC\*' -Recurse | Where-Object {$_.Extension -notin '.json','.pdb'} | Compress-Archive -DestinationPath '$(ReleaseCandidateBuildPath)\$(ReleaseCandidateZipName)_$(StringDate).zip' -Force&quot;"
 		      Condition="!Exists('C:\Program Files\7-Zip\7z.exe')" />
 	</Target>
 
@@ -72,12 +72,12 @@
 			<StringDate>$([System.DateTime]::Now.ToString('yyyyMMdd'))</StringDate>
 		</PropertyGroup>
 		<ItemGroup>
-			<DebugApplicationFiles Include="..\Bin\ReleaseCandidate\**\*.*" Exclude="..\Bin\ReleaseCandidate\*vshost.exe*;..\Bin\ReleaseCandidate\**\*.json;..\Bin\ReleaseCandidate\**\*.pdb" />
+			<DebugApplicationFiles Include="..\Bin\RC\**\*.*" Exclude="..\Bin\RC\*vshost.exe*;..\Bin\RC\**\*.json;..\Bin\RC\**\*.pdb" />
 		</ItemGroup>
 		<MakeDir Directories="$(ReleaseCandidateBuildPath)"/>
 
 		<!-- Method 1: Using 7-Zip if available (recommended for Windows) -->
-		<Exec Command="7z.exe a -ttar &quot;$(ReleaseCandidateBuildPath)\$(ReleaseCandidateZipName)_$(StringDate).tar&quot; &quot;..\Bin\ReleaseCandidate\*&quot; -x!*.json -x!*.pdb"
+		<Exec Command="7z.exe a -ttar &quot;$(ReleaseCandidateBuildPath)\$(ReleaseCandidateZipName)_$(StringDate).tar&quot; &quot;..\Bin\RC\*&quot; -x!*.json -x!*.pdb"
 		      Condition="Exists('C:\Program Files\7-Zip\7z.exe')"
 		      WorkingDirectory="$(ReleaseCandidateBuildPath)" />
 		<Exec Command="7z.exe a -tgzip &quot;$(ReleaseCandidateBuildPath)\$(ReleaseCandidateZipName)_$(StringDate).tar.gz&quot; &quot;$(ReleaseCandidateBuildPath)\$(ReleaseCandidateZipName)_$(StringDate).tar&quot;"
@@ -87,11 +87,11 @@
 		        Condition="Exists('C:\Program Files\7-Zip\7z.exe')" />
 
 		<!-- Method 2: Using PowerShell tar command (Windows 10/11) -->
-		<Exec Command="powershell.exe -Command tar -czf &quot;$(ReleaseCandidateBuildPath)\$(ReleaseCandidateZipName)_$(StringDate)_ps.tar.gz&quot; -C &quot;..\Bin\ReleaseCandidate&quot; . --exclude=*.json --exclude=*.pdb"
+		<Exec Command="powershell.exe -Command tar -czf &quot;$(ReleaseCandidateBuildPath)\$(ReleaseCandidateZipName)_$(StringDate)_ps.tar.gz&quot; -C &quot;..\Bin\RC&quot; . --exclude=*.json --exclude=*.pdb"
 		      Condition="Exists('C:\Windows\System32\tar.exe')" />
 
 		<!-- Method 3: Using Git Bash tar if available -->
-		<Exec Command="&quot;C:\Program Files\Git\bin\bash.exe&quot; -c &quot;cd ../Bin/ReleaseCandidate &amp;&amp; tar -czf &quot;$(ReleaseCandidateBuildPath)/$(ReleaseCandidateZipName)_$(StringDate)_git.tar.gz&quot; * --exclude=*.json --exclude=*.pdb&quot;"
+		<Exec Command="&quot;C:\Program Files\Git\bin\bash.exe&quot; -c &quot;cd ../Bin/RC &amp;&amp; tar -czf &quot;$(ReleaseCandidateBuildPath)/$(ReleaseCandidateZipName)_$(StringDate)_git.tar.gz&quot; * --exclude=*.json --exclude=*.pdb&quot;"
 		      Condition="Exists('C:\Program Files\Git\bin\bash.exe')" />
 	</Target>
 

@@ -19,7 +19,7 @@
 .EXAMPLE
     pwsh -NoProfile -ExecutionPolicy Bypass -STA -File .\Scripts\UnitTests\UnitTest-AsyncFormApis.ps1 -TargetFramework net9.0-windows
 #>
-# UnitTest-CI: include
+# UnitTest-CI: exclude
 [CmdletBinding()]
 param(
     [string]$Configuration = 'Debug',

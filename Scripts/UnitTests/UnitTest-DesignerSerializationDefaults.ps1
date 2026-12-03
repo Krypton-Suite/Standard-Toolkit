@@ -14,7 +14,8 @@
 .EXAMPLE
     powershell -NoProfile -ExecutionPolicy Bypass -STA -File .\Scripts\UnitTests\UnitTest-DesignerSerializationDefaults.ps1
 #>
-# UnitTest-CI: include
+# UnitTest-CI: exclude
+# NUnit replacement: Krypton.Toolkit.Tests.DesignerSerializationDefaultsTests (passed locally). This script stays for a manual Bin\ audit.
 [CmdletBinding()]
 param(
     [string]$Configuration = 'Debug',

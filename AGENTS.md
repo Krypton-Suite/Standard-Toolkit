@@ -232,15 +232,15 @@ Prefer the existing factory helpers on the shared palette/values types rather th
 
 #### Validate
 
-After adding or changing a Toolbox `Component`, a `Storage` subclass, or constructor palette/values stamping, run:
+After adding or changing a Toolbox `Component`, a `Storage` subclass, or constructor palette/values stamping, run the NUnit fixture:
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -STA -File .\Scripts\UnitTests\UnitTest-DesignerSerializationDefaults.ps1
+dotnet test ".\Source\Unit Tests\Core\Krypton.Toolkit.Tests\Krypton.Toolkit.Tests.csproj" -c Debug -f net472 --filter "FullyQualifiedName~DesignerSerializationDefaultsTests"
 ```
 
-The script fails when **any** instantiated toolbox component has a Content node with `IsDefault == false`. There is no core-control whitelist. Focused checks also cover easy factory mistakes: ribbon empty back colours, progress-bar green, scrollbar border colour, menu-bar background, and a fresh notification bar that becomes **Modified** only after an edit. Leaf noise (`DataBindings`, `Owner`, `Capacity`, and the rest of `SkipLeaf`) is skipped. Do not add `Font`, `Orientation`, or `RowMargin` to that list to hide a real Krypton property.
+`DesignerSerializationDefaultsTests` fails when **any** instantiated toolbox component has a Content node with `IsDefault == false`. There is no core-control whitelist. Focused checks also cover easy factory mistakes: ribbon empty back colours, progress-bar green, scrollbar border colour, menu-bar background, and a fresh notification bar that becomes **Modified** only after an edit. Leaf noise (`DataBindings`, `Owner`, `Capacity`, and the rest of `SkipLeaf`) is skipped. Do not add `Font`, `Orientation`, or `RowMargin` to that list to hide a real Krypton property.
 
-GitHub Actions runs that script on pull requests and pushes that touch toolbox source: `.github/workflows/designer-serialization-defaults.yml`. The Unit Tests workflow runs it as well, because the script is marked `UnitTest-CI: include`.
+`Scripts/UnitTests/UnitTest-DesignerSerializationDefaults.ps1` is the retained manual audit against `Bin\`. Its marker is `exclude`. GitHub Actions runs the NUnit fixture on pull requests and pushes that touch toolbox source: `.github/workflows/designer-serialization-defaults.yml`.
 
 WinForms base properties whose `[DefaultValue]` lives on `System.Windows.Forms` (tool-strip font, panel orientation, image lists, dialog icons) can stay bold when a Krypton constructor sets a different value. Do not shadow the public property to silence them. Fix Krypton-owned properties with the factory helpers above.
 
@@ -897,17 +897,30 @@ Commit, push, or open a Demos pull request only when the user explicitly asks. W
 
 ## Testing Guidelines
 
-- No formal xUnit/NUnit suite. Validate changes via `TestForm` scenarios, harnesses under `Source/TestHarnesses`, and PowerShell helpers under `Scripts/UnitTests/` (see **Unit Test Scripts**)
+The automated suite is NUnit only. Do not add xUnit or MSTest projects. Test Explorer in the Visual Studio 2022 solution discovers `Source/Unit Tests`. Every test and helper project targets `net472` only, so it binds to the assembly Full MSBuild actually builds.
+
+```powershell
+dotnet test ".\Source\Unit Tests\Krypton.UnitTests.slnx" -c Debug -f net472
+dotnet test ".\Source\Unit Tests\Core\Krypton.Toolkit.Tests\Krypton.Toolkit.Tests.csproj" -c Debug -f net472
+dotnet test ".\Source\Unit Tests\Krypton.UnitTests.slnx" -c Debug -f net472 --filter "TestCategory=RightToLeft"
+dotnet test ".\Source\Unit Tests\Integration\Krypton.WinForms.Integration.Tests\Krypton.WinForms.Integration.Tests.csproj" -c Debug -f net472 --filter "TestCategory!=InteractiveDesktop"
+```
+
+- Categories are `Unit`, `Integration`, `RightToLeft`, and `InteractiveDesktop`. CI runs WinForms and LTR/RTL with `TestCategory!=InteractiveDesktop`. An `InteractiveDesktop` test needs a pointer or a live drag and is excluded from the default run, not treated as passed.
+- Projects that load WinForms set `[assembly: Apartment(ApartmentState.STA)]`. Create controls on the test thread and dispose them in `finally` or with `using`. Do not use `Thread.Sleep`. `KryptonTestFixture` restores `KryptonManager.CurrentGlobalPaletteMode` after each test.
+- To debug, open `Source/Krypton Components/Krypton Toolkit Suite 2022 - VS2022.slnx`, build Debug, and use Test Explorer. Breakpoints bind in the test project. The adapter is NUnit3TestAdapter.
+- A new public control in Toolkit, Navigator, Ribbon, Workspace, or Docking needs a row in `Source/Unit Tests/RightToLeft/COMPLIANCE.md`. A control with a public parameterless constructor that can be parented is `Pass` for the shared contract in `InventoryDirectionTests` (resolved `RightToLeft`, `PerformLayout`, and `DrawToBitmap` matching the client size). That pass is not a claim that chrome is mirrored. Forms, grid editing controls, scrollbar skins, `KryptonWebBrowser`, and types with no public parameterless constructor are `NotApplicable`, with the reason in Notes. `Fail` stays available for a confirmed wrong-bounds, wrong-hit, or clipped-content defect. Do not describe the matrix as complete RTL compliance.
+- `TestForm`, harnesses under `Source/TestHarnesses`, and the PowerShell scripts under `Scripts/UnitTests/` stay. The scripts are diagnostic. They are not a second test framework (see **Unit Test Scripts**).
 - When fixing a bug, add/adjust a minimal repro in `TestForm` or a harness and describe manual steps in the PR
 - When completing a **feature**, add or append a comprehensive demo in `TestForm` per **TestForm Demos** (include Krypton vs WinForms comparison where appropriate; do not overwrite an existing demo), and a consumer example in [Standard-Toolkit-Demos](https://github.com/Krypton-Suite/Standard-Toolkit-Demos) (clone into the parent directory if missing; see **Standard-Toolkit-Demos**)
 - When completing a bug fix or feature, update `Documents/Changelog/Changelog.md` per **Changelog** in this file; if the change is breaking, also update `README.md` per **Breaking Changes (README)**
 - For UI-visible changes, capture screenshots per **UI Screenshots / GIFs** into the local `Documents/PR/` description; do not leave the template placeholder, and do not upload the images or GIFs to GitHub
 - For completed bug fixes and features, capture a build-log screenshot per **Build Log Screenshot** into the local `Documents/PR/` description; do not leave the template placeholder, and do not upload the image to GitHub
-- When adding or changing a Toolbox control, `Storage` subclass, or constructor palette/values stamping, run `Scripts/UnitTests/UnitTest-DesignerSerializationDefaults.ps1`. Every toolbox component must stay free of designer **Modified** storage (see **Designer Serialization Defaults**)
+- When adding or changing a Toolbox control, a `Storage` subclass, or constructor palette/values stamping, run `DesignerSerializationDefaultsTests`. Every toolbox component must stay free of designer **Modified** storage (see **Designer Serialization Defaults**)
 
 ## Unit Test Scripts
 
-Use `Scripts/UnitTests/` for PowerShell scripts that drive or inspect a Debug `TestForm` build (host a demo form, synthesise mouse input, capture screenshots, probe non-client geometry). These complement manual `TestForm` checks; they are not a substitute for a demo and are not run by CI unless explicitly wired later.
+Use `Scripts/UnitTests/` for PowerShell scripts that drive or inspect a Debug `TestForm` build (host a demo form, synthesise mouse input, capture screenshots, probe non-client geometry). These complement NUnit. They are diagnostic helpers, not a second framework. `Invoke-AllUnitTests.ps1 -Strict` still runs every `UnitTest-*.ps1` marked `include`. Delete an assertion script once an NUnit fixture covering the same assertions has passed locally. Leave it `include` while any assertion is still only in PowerShell. The classification is in `Scripts/UnitTests/README.md`.
 
 ### When to create or update
 
@@ -922,8 +935,8 @@ Use `Scripts/UnitTests/` for PowerShell scripts that drive or inspect a Debug `T
 - Host WinForms demos with `-STA` when the script calls `Application.Run`.
 - Keep scripts focused on one scenario (host, drag, remerge, probe, …).
 - PR / demo window captures: call `Save-UnitTestWindowPng` from `UnitTestCommon.ps1` (PrintWindow of the HWND). Do not bare `CopyFromScreen` after only `Activate` — Cursor/IDE occlusion captures the wrong window (see **UI Screenshots / GIFs**).
-- Existing #925 helpers: `Start-NavigatorFormIntegrationHost.ps1`, `Invoke-CaptionTabDrag.ps1`, `UnitTest-NavigatorCaptionTabRemerge.ps1`, `Get-NavigatorCaptionTabProbe.ps1`.
-- Existing #4325 / #4559 helper: `UnitTest-DesignerSerializationDefaults.ps1` (`include`) — every parameterless Toolbox construct must not report nested `Modified` storage. Focused checks cover factory colours, strings, and a fresh ribbon notification bar (see **Designer Serialization Defaults**).
+- Existing #925 helpers: `Start-NavigatorFormIntegrationHost.ps1`, `Invoke-CaptionTabDrag.ps1`, `Get-NavigatorCaptionTabProbe.ps1`. In-process remerge checks are `NavigatorCaptionRemergeTests`.
+- Existing #4325 / #4559 helper: `UnitTest-DesignerSerializationDefaults.ps1` (`exclude`) — retained manual audit of `Bin\`. The primary check is `DesignerSerializationDefaultsTests` (see **Designer Serialization Defaults**).
 - Existing #593 pack helper: `Scripts/CI/Test-KryptonDesignerSdkInPackages.ps1` — after Pack, modern lib folders must contain `Design/WinForms` assemblies and must not leak `Microsoft.WinForms.Designer.SDK.dll` (see **WinForms Designer Extensibility SDK**).
 
 ## UI Screenshots / GIFs
