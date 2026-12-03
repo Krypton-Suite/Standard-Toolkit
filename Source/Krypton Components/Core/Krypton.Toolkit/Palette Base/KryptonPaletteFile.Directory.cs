@@ -67,8 +67,8 @@ public static partial class KryptonPaletteFile
     {
         var normalised = NormalizeCollectionThemeName(themeName);
         return string.IsNullOrEmpty(normalised)
-            ? Array.Empty<string>()
-            : normalised.Split(new[] { CollectionPathSeparator }, StringSplitOptions.RemoveEmptyEntries);
+            ? []
+            : normalised.Split([CollectionPathSeparator], StringSplitOptions.RemoveEmptyEntries);
     }
 
     /// <summary>
@@ -141,7 +141,7 @@ public static partial class KryptonPaletteFile
     {
         if (string.IsNullOrWhiteSpace(directory) || !Directory.Exists(directory))
         {
-            return Array.Empty<string>();
+            return [];
         }
 
         var option = searchSubdirectories ? SearchOption.AllDirectories : SearchOption.TopDirectoryOnly;
@@ -151,7 +151,7 @@ public static partial class KryptonPaletteFile
         // ToDo V120 LTS: Stop scanning *.xml once XmlExtension is removed.
         AddPaletteFiles(files, directory, @"*." + XmlExtension, includeXml, option);
         files.Sort(StringComparer.OrdinalIgnoreCase);
-        return files.ToArray();
+        return [.. files];
     }
 
     /// <summary>
@@ -212,8 +212,8 @@ public static partial class KryptonPaletteFile
             }
         }
 
-        return new KryptonPaletteDirectoryUpgradeResult(converted.ToArray(), sources.ToArray(), skipped.ToArray(),
-            errors.ToArray());
+        return new KryptonPaletteDirectoryUpgradeResult([.. converted], [.. sources], [.. skipped],
+            [.. errors]);
     }
 
     private static bool IsKryptonPaletteXmlFile(string path)
@@ -292,7 +292,7 @@ public static partial class KryptonPaletteFile
             : collectionName;
         using (var stream = new FileStream(destinationPath, FileMode.Create, FileAccess.Write, FileShare.None))
         {
-            KryptonPaletteBinaryPersistence.WriteDirectoryArchive(stream, headerName, stored.ToArray());
+            KryptonPaletteBinaryPersistence.WriteDirectoryArchive(stream, headerName, [.. stored]);
         }
 
         return destFull;
@@ -571,7 +571,7 @@ public static partial class KryptonPaletteFile
     {
         EnsureDirectoryArchive(archivePath);
         var files = ReadArchiveFiles(archivePath, out _);
-        return RewriteDirectoryArchive(archivePath, displayName ?? string.Empty, files.ToList());
+        return RewriteDirectoryArchive(archivePath, displayName ?? string.Empty, [.. files]);
     }
 
     /// <summary>
@@ -656,7 +656,7 @@ public static partial class KryptonPaletteFile
         return Path.GetFullPath(destinationFile);
     }
 
-    private static void EnsureDirectoryArchive(string archivePath)
+    private static void EnsureDirectoryArchive(string? archivePath)
     {
         if (!IsDirectoryArchive(archivePath))
         {
@@ -672,10 +672,16 @@ public static partial class KryptonPaletteFile
             || string.Equals(extension, @"." + XmlExtension, StringComparison.OrdinalIgnoreCase);
     }
 
-    private static KryptonPaletteBinaryPersistence.DirectoryArchiveFile[] ReadArchiveFiles(string archivePath, out string displayName)
+    private static KryptonPaletteBinaryPersistence.DirectoryArchiveFile[] ReadArchiveFiles(string? archivePath, out string displayName)
     {
-        using var stream = new FileStream(archivePath, FileMode.Open, FileAccess.Read, FileShare.Read);
-        return KryptonPaletteBinaryPersistence.ReadDirectoryArchive(stream, out displayName);
+        if (archivePath != null)
+        {
+            using var stream = new FileStream(archivePath, FileMode.Open, FileAccess.Read, FileShare.Read);
+            return KryptonPaletteBinaryPersistence.ReadDirectoryArchive(stream, out displayName);
+        }
+
+        displayName = string.Empty;
+        return [];
     }
 
     private static int FindArchiveFile(List<KryptonPaletteBinaryPersistence.DirectoryArchiveFile> files, string relativePath)
@@ -691,18 +697,18 @@ public static partial class KryptonPaletteFile
         return -1;
     }
 
-    private static string RewriteDirectoryArchive(string archivePath,
+    private static string RewriteDirectoryArchive(string? archivePath,
         string? displayName,
         List<KryptonPaletteBinaryPersistence.DirectoryArchiveFile> files)
     {
-        var fullPath = Path.GetFullPath(archivePath);
+        var fullPath = Path.GetFullPath(archivePath!);
         var directory = Path.GetDirectoryName(fullPath) ?? string.Empty;
         var tempPath = Path.Combine(directory, Path.GetFileNameWithoutExtension(fullPath) + @"." + Guid.NewGuid().ToString(@"N") + @"." + BinaryExtension);
         try
         {
             using (var stream = new FileStream(tempPath, FileMode.Create, FileAccess.Write, FileShare.None))
             {
-                KryptonPaletteBinaryPersistence.WriteDirectoryArchive(stream, displayName, files.ToArray());
+                KryptonPaletteBinaryPersistence.WriteDirectoryArchive(stream, displayName, [.. files]);
             }
 
             File.Replace(tempPath, fullPath, destinationBackupFileName: null);
@@ -1005,7 +1011,7 @@ public static partial class KryptonPaletteFile
         var segments = SplitCollectionThemePath(themeName);
         if (segments.Length == 0)
         {
-            segments = new[] { @"Palette" };
+            segments = [@"Palette"];
         }
 
         var invalid = Path.GetInvalidFileNameChars();
