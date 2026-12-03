@@ -242,15 +242,13 @@ internal partial class VisualKryptonThemeCollectionEditorForm : KryptonForm
             return;
         }
 
-        using var dialog = new KryptonOpenFileDialog
-        {
-            CheckFileExists = true,
-            CheckPathExists = true,
-            DefaultExt = KryptonPaletteFile.Extension,
-            Filter = KryptonPaletteFile.DialogFilter,
-            Multiselect = true,
-            Title = _strings.AddThemesTitle
-        };
+        using var dialog = new KryptonOpenFileDialog();
+        dialog.CheckFileExists = true;
+        dialog.CheckPathExists = true;
+        dialog.DefaultExt = KryptonPaletteFile.Extension;
+        dialog.Filter = KryptonPaletteFile.DialogFilter;
+        dialog.Multiselect = true;
+        dialog.Title = _strings.AddThemesTitle;
         var directory = InitialDirectory(path);
         if (!string.IsNullOrWhiteSpace(directory))
         {

@@ -277,7 +277,7 @@ public static partial class KryptonPaletteFile
             return false;
         }
 
-        var extension = pathOrExtension!.IndexOf('.') >= 0
+        var extension = pathOrExtension.IndexOf('.') >= 0
             ? Path.GetExtension(pathOrExtension)
             : @"." + pathOrExtension;
 
@@ -360,21 +360,19 @@ public static partial class KryptonPaletteFile
             return KryptonPaletteBinaryPersistence.GetCollectionThemeThumbnails(stream);
         }
 
-        using (var palette = new KryptonCustomPaletteBase())
+        using var palette = new KryptonCustomPaletteBase();
+        using (var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read))
         {
-            using (var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read))
-            {
-                palette.ImportWithUpgrade(stream);
-            }
-
-            var images = new Image?[1];
-            if (palette.Thumbnail != null)
-            {
-                images[0] = new Bitmap(palette.Thumbnail);
-            }
-
-            return images;
+            palette.ImportWithUpgrade(stream);
         }
+
+        var images = new Image?[1];
+        if (palette.Thumbnail != null)
+        {
+            images[0] = new Bitmap(palette.Thumbnail);
+        }
+
+        return images;
     }
 
     /// <summary>
@@ -385,7 +383,7 @@ public static partial class KryptonPaletteFile
     /// </summary>
     /// <param name="path">Existing palette file, or a folder of palette files.</param>
     /// <returns><see langword="true"/> when the file or folder is a named theme collection.</returns>
-    public static bool IsCollection(string path)
+    public static bool IsCollection(string? path)
     {
         ThrowHelper.ThrowIfNullOrWhiteSpace(path);
 
@@ -459,7 +457,7 @@ public static partial class KryptonPaletteFile
             return false;
         }
 
-        var extension = pathOrExtension!.IndexOf('.') >= 0
+        var extension = pathOrExtension.IndexOf('.') >= 0
             ? Path.GetExtension(pathOrExtension)
             : @"." + pathOrExtension;
 
@@ -604,21 +602,18 @@ public static partial class KryptonPaletteFile
         var iconPath = Path.Combine(folder, @"PaletteDesignerVerb.ico");
         try
         {
-            using (var icon = Icon.ExtractAssociatedIcon(executable))
+            using var icon = Icon.ExtractAssociatedIcon(executable);
+            if (icon != null)
             {
-                if (icon != null)
-                {
-                    using (var stream = new FileStream(iconPath, FileMode.Create, FileAccess.Write, FileShare.Read))
-                    {
-                        icon.Save(stream);
-                    }
+                using var stream = new FileStream(iconPath, FileMode.Create, FileAccess.Write, FileShare.Read);
+                icon.Save(stream);
 
-                    return iconPath;
-                }
+                return iconPath;
             }
         }
-        catch (Exception)
+        catch (Exception  e)
         {
+            KryptonExceptionHandler.CaptureException(e);
         }
 
         return ExtractShellIconFile();
@@ -664,7 +659,7 @@ public static partial class KryptonPaletteFile
     {
         using (var extKey = Registry.CurrentUser.CreateSubKey(@"Software\Classes\." + extensionWithoutDot))
         {
-            extKey?.SetValue(null, progId);
+            extKey.SetValue(null, progId);
         }
 
         using (var progKey = Registry.CurrentUser.CreateSubKey(@"Software\Classes\" + progId))

@@ -44,7 +44,7 @@ public static partial class KryptonPaletteFile
     /// <param name="collectionPath">Existing <c>.ktheme</c> collection.</param>
     /// <param name="collectionName">New display name. May be empty.</param>
     /// <returns>The full collection path.</returns>
-    public static string SetCollectionName(string collectionPath, string? collectionName)
+    public static string SetCollectionName(string? collectionPath, string? collectionName)
     {
         ThrowHelper.ThrowIfNullOrWhiteSpace(collectionPath);
         RejectJsonPalettePath(collectionPath, nameof(collectionPath));
@@ -93,11 +93,11 @@ public static partial class KryptonPaletteFile
     /// </param>
     /// <param name="replaceExisting"><see langword="true"/> to overwrite a theme with the same name.</param>
     /// <returns>The full collection path.</returns>
-    public static string AddToCollection(string collectionPath, string sourcePath, string? themeName, bool replaceExisting)
+    public static string AddToCollection(string? collectionPath, string sourcePath, string? themeName, bool replaceExisting)
     {
         ThrowHelper.ThrowIfNullOrWhiteSpace(collectionPath);
         ThrowHelper.ThrowIfNullOrWhiteSpace(sourcePath);
-        return AddToCollectionCore(collectionPath, new[] { new CollectionAddRequest(sourcePath, themeName) }, replaceExisting);
+        return AddToCollectionCore(collectionPath, [new CollectionAddRequest(sourcePath, themeName)], replaceExisting);
     }
 
     /// <summary>
@@ -116,7 +116,7 @@ public static partial class KryptonPaletteFile
         foreach (var sourcePath in sourcePaths)
         {
             ThrowHelper.ThrowIfNullOrWhiteSpace(sourcePath);
-            requests.Add(new CollectionAddRequest(sourcePath!, themeName: null));
+            requests.Add(new CollectionAddRequest(sourcePath, themeName: null));
         }
 
         if (requests.Count == 0)
@@ -143,7 +143,7 @@ public static partial class KryptonPaletteFile
         RejectJsonPalettePath(collectionPath, nameof(collectionPath));
         EnsureCollectionDestination(collectionPath);
 
-        if (string.IsNullOrWhiteSpace(palette!.GetPaletteName()))
+        if (string.IsNullOrWhiteSpace(palette.GetPaletteName()))
         {
             ThrowHelper.ThrowArgumentException(@"The palette must have a name (SetPaletteName).", nameof(palette));
         }
@@ -168,7 +168,7 @@ public static partial class KryptonPaletteFile
     /// <param name="collectionPath">Existing <c>.ktheme</c> collection or single-theme file that is a collection of one after promotion.</param>
     /// <param name="themeName">Collection theme name to remove (ordinal ignore-case).</param>
     /// <returns>The full collection path.</returns>
-    public static string RemoveFromCollection(string collectionPath, string themeName)
+    public static string RemoveFromCollection(string? collectionPath, string themeName)
     {
         ThrowHelper.ThrowIfNullOrWhiteSpace(collectionPath);
         ThrowHelper.ThrowIfNullOrWhiteSpace(themeName);
@@ -212,7 +212,7 @@ public static partial class KryptonPaletteFile
     /// <param name="collectionPath">Existing kind-2 <c>.ktheme</c> collection.</param>
     /// <param name="themeNames">Every theme name exactly once.</param>
     /// <returns>The full collection path.</returns>
-    public static string ReorderCollection(string collectionPath, IReadOnlyList<string> themeNames)
+    public static string ReorderCollection(string? collectionPath, IReadOnlyList<string> themeNames)
     {
         ThrowHelper.ThrowIfNullOrWhiteSpace(collectionPath);
         ThrowHelper.ThrowIfNull(themeNames);
@@ -413,21 +413,21 @@ public static partial class KryptonPaletteFile
             var names = GetThemeNames(sourcePath);
             if (!string.IsNullOrWhiteSpace(themeName))
             {
-                var match = FindThemeName(names, themeName!);
+                var match = FindThemeName(names, themeName);
                 if (match == null)
                 {
                     ThrowHelper.ThrowArgumentException($@"Theme '{themeName}' was not found in '{sourcePath}'.", nameof(themeName));
                 }
 
-                names = new[] { match };
+                names = [match];
             }
 
-            for (var i = 0; i < names.Length; i++)
+            foreach (var t in names)
             {
                 var palette = new KryptonCustomPaletteBase();
                 try
                 {
-                    palette.Import(sourcePath, names[i], silent: true);
+                    palette.Import(sourcePath, t, silent: true);
                     palettes.Add(palette);
                 }
                 catch
@@ -461,7 +461,7 @@ public static partial class KryptonPaletteFile
                 name = Path.GetFileNameWithoutExtension(sourcePath);
             }
 
-            single.SetPaletteName(name!.Trim());
+            single.SetPaletteName(name.Trim());
             palettes.Add(single);
         }
         catch
@@ -473,12 +473,10 @@ public static partial class KryptonPaletteFile
 
     private static void EnsureReadablePaletteFile(string path)
     {
-        using (var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read))
+        using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
+        if (!KryptonPaletteBinaryPersistence.TryGetSchemaVersion(stream, out _))
         {
-            if (!KryptonPaletteBinaryPersistence.TryGetSchemaVersion(stream, out _))
-            {
-                ThrowHelper.ThrowArgumentException($@"'{path}' is not a Krypton palette file.", nameof(path));
-            }
+            ThrowHelper.ThrowArgumentException($@"'{path}' is not a Krypton palette file.", nameof(path));
         }
     }
 
@@ -498,7 +496,7 @@ public static partial class KryptonPaletteFile
             ThrowHelper.ThrowArgumentException(@"Each named palette must have a name (SetPaletteName).", nameof(incoming));
         }
 
-        var index = FindPaletteIndex(palettes, name!);
+        var index = FindPaletteIndex(palettes, name);
         if (index < 0)
         {
             palettes.Add(incoming);
@@ -534,11 +532,11 @@ public static partial class KryptonPaletteFile
 
     private static string? FindThemeName(string[] names, string themeName)
     {
-        for (var i = 0; i < names.Length; i++)
+        foreach (var t in names)
         {
-            if (string.Equals(names[i], themeName, StringComparison.OrdinalIgnoreCase))
+            if (string.Equals(t, themeName, StringComparison.OrdinalIgnoreCase))
             {
-                return names[i];
+                return t;
             }
         }
 
@@ -547,11 +545,11 @@ public static partial class KryptonPaletteFile
 
     private static void DisposePalettes(List<KryptonCustomPaletteBase> palettes, KryptonCustomPaletteBase? keep = null)
     {
-        for (var i = 0; i < palettes.Count; i++)
+        foreach (var t in palettes)
         {
-            if (!ReferenceEquals(palettes[i], keep))
+            if (!ReferenceEquals(t, keep))
             {
-                palettes[i].Dispose();
+                t.Dispose();
             }
         }
 

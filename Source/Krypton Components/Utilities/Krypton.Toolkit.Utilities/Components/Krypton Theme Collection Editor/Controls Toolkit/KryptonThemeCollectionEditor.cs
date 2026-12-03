@@ -64,7 +64,7 @@ public class KryptonThemeCollectionEditor : Component
     [Category(@"Data")]
     [DefaultValue(@"")]
     [Description(@"Path of the .ktheme collection to edit.")]
-    public string CollectionPath
+    public string? CollectionPath
     {
         get => OpenForm?.CollectionPath ?? _collectionPath;
         set
@@ -113,7 +113,7 @@ public class KryptonThemeCollectionEditor : Component
     /// </summary>
     [Browsable(false)]
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-    public IReadOnlyList<string> Items => OpenForm?.ItemKeys() ?? Array.Empty<string>();
+    public IReadOnlyList<string> Items => OpenForm?.ItemKeys() ?? [];
 
     /// <summary>
     /// Gets whether this component has been disposed.
@@ -301,7 +301,7 @@ public class KryptonThemeCollectionEditor : Component
         {
             var form = _form;
             _form = null;
-            if (form != null && !form.IsDisposed)
+            if (form is { IsDisposed: false })
             {
                 form.Close();
             }
@@ -310,7 +310,7 @@ public class KryptonThemeCollectionEditor : Component
         base.Dispose(disposing);
     }
 
-    private string RequirePath()
+    private string? RequirePath()
     {
         var path = CollectionPath;
         if (string.IsNullOrWhiteSpace(path))
@@ -322,7 +322,7 @@ public class KryptonThemeCollectionEditor : Component
     }
 
     private VisualKryptonThemeCollectionEditorForm? OpenForm =>
-        _form != null && !_form.IsDisposed ? _form : null;
+        _form is { IsDisposed: false } ? _form : null;
 
     private VisualKryptonThemeCollectionEditorForm EnsureForm()
     {
@@ -356,121 +356,5 @@ public class KryptonThemeCollectionEditor : Component
         }
 
         return form;
-    }
-}
-
-/// <summary>
-/// File operations shared by <see cref="KryptonThemeCollectionEditor"/> and its window.
-/// </summary>
-internal static class KryptonThemeCollectionOperations
-{
-    internal static bool AddFile(string collectionPath, string sourcePath, IWin32Window? owner, KryptonThemeCollectionEditorStrings strings)
-    {
-        if (KryptonPaletteFile.IsDirectoryArchive(collectionPath))
-        {
-            return AddArchive(collectionPath, sourcePath, owner, strings);
-        }
-
-        try
-        {
-            KryptonPaletteFile.AddToCollection(collectionPath, sourcePath, themeName: null, replaceExisting: false);
-            return true;
-        }
-        catch (ArgumentException ex) when (IsDuplicate(ex))
-        {
-            if (!Confirm(owner, ex.Message + Environment.NewLine + Environment.NewLine + strings.ReplaceExistingTheme, strings.DuplicateThemeTitle))
-            {
-                return false;
-            }
-
-            KryptonPaletteFile.AddToCollection(collectionPath, sourcePath, themeName: null, replaceExisting: true);
-            return true;
-        }
-    }
-
-    internal static void Remove(string collectionPath, string key)
-    {
-        if (KryptonPaletteFile.IsDirectoryArchive(collectionPath))
-        {
-            KryptonPaletteFile.RemoveFromDirectoryArchive(collectionPath, key);
-            return;
-        }
-
-        KryptonPaletteFile.RemoveFromCollection(collectionPath, key);
-    }
-
-    internal static string Extract(string collectionPath, string destinationDirectory) =>
-        KryptonPaletteFile.ExportCollectionToDirectory(collectionPath, destinationDirectory);
-
-    internal static void Reorder(string collectionPath, IReadOnlyList<string> keys)
-    {
-        if (KryptonPaletteFile.IsDirectoryArchive(collectionPath))
-        {
-            KryptonPaletteFile.ReorderDirectoryArchive(collectionPath, keys);
-            return;
-        }
-
-        KryptonPaletteFile.ReorderCollection(collectionPath, keys);
-    }
-
-    internal static void SetName(string collectionPath, string name, VisualKryptonThemeCollectionEditorForm? form)
-    {
-        if (string.IsNullOrWhiteSpace(collectionPath) || !File.Exists(collectionPath))
-        {
-            form?.SetNameText(name);
-            return;
-        }
-
-        if (KryptonPaletteFile.IsDirectoryArchive(collectionPath))
-        {
-            KryptonPaletteFile.SetDirectoryArchiveName(collectionPath, name);
-        }
-        else if (KryptonPaletteFile.IsCollection(collectionPath))
-        {
-            KryptonPaletteFile.SetCollectionName(collectionPath, name);
-        }
-        else
-        {
-            form?.SetNameText(name);
-            return;
-        }
-
-        form?.SetNameText(name);
-        form?.Reload();
-    }
-
-    private static bool AddArchive(string archivePath, string sourcePath, IWin32Window? owner, KryptonThemeCollectionEditorStrings strings)
-    {
-        var relativePath = Path.GetFileName(sourcePath);
-        try
-        {
-            KryptonPaletteFile.AddToDirectoryArchive(archivePath, sourcePath, relativePath, replaceExisting: false);
-            return true;
-        }
-        catch (ArgumentException ex) when (IsDuplicate(ex))
-        {
-            if (!Confirm(owner, ex.Message + Environment.NewLine + Environment.NewLine + strings.ReplaceExistingFile, strings.DuplicateArchiveFileTitle))
-            {
-                return false;
-            }
-
-            KryptonPaletteFile.AddToDirectoryArchive(archivePath, sourcePath, relativePath, replaceExisting: true);
-            return true;
-        }
-    }
-
-    private static bool Confirm(IWin32Window? owner, string message, string title)
-    {
-        var result = owner is null
-            ? KryptonMessageBox.Show(message, title, KryptonMessageBoxButtons.YesNo, KryptonMessageBoxIcon.Question)
-            : KryptonMessageBox.Show(owner, message, title, KryptonMessageBoxButtons.YesNo, KryptonMessageBoxIcon.Question);
-        return result == DialogResult.Yes;
-    }
-
-    private static bool IsDuplicate(Exception ex)
-    {
-        var message = ex.GetBaseException().Message;
-        return message.IndexOf(@"Duplicate palette name", StringComparison.OrdinalIgnoreCase) >= 0
-            || message.IndexOf(@"Duplicate archive path", StringComparison.OrdinalIgnoreCase) >= 0;
     }
 }

@@ -49,7 +49,7 @@ public static partial class KryptonPaletteFile
             return string.Empty;
         }
 
-        var normalised = relativePath!.Trim().Replace('\\', CollectionPathSeparator);
+        var normalised = relativePath.Trim().Replace('\\', CollectionPathSeparator);
         while (normalised.IndexOf(@"//", StringComparison.Ordinal) >= 0)
         {
             normalised = normalised.Replace(@"//", @"/");
@@ -308,7 +308,7 @@ public static partial class KryptonPaletteFile
     /// <param name="destinationDirectory">Folder to create or fill. A directory source is rejected.</param>
     /// <returns>The full destination directory.</returns>
     /// <exception cref="ArgumentException">The source is a directory, is missing, or a theme name is not a legal path.</exception>
-    public static string ExportCollectionToDirectory(string sourcePath, string destinationDirectory)
+    public static string ExportCollectionToDirectory(string? sourcePath, string destinationDirectory)
     {
         ThrowHelper.ThrowIfNullOrWhiteSpace(sourcePath);
         ThrowHelper.ThrowIfNullOrWhiteSpace(destinationDirectory);
@@ -373,7 +373,7 @@ public static partial class KryptonPaletteFile
     /// </summary>
     /// <param name="path">File to test. A missing file or a folder returns <see langword="false"/>.</param>
     /// <returns><see langword="true"/> when the file is a directory archive.</returns>
-    public static bool IsDirectoryArchive(string path)
+    public static bool IsDirectoryArchive(string? path)
     {
         if (string.IsNullOrWhiteSpace(path) || Directory.Exists(path) || !File.Exists(path))
         {
@@ -468,7 +468,7 @@ public static partial class KryptonPaletteFile
     /// <param name="relativePath">Stored path. The source file name is used when this is empty.</param>
     /// <param name="replaceExisting"><see langword="true"/> to overwrite a stored file with the same path.</param>
     /// <returns>The full archive path.</returns>
-    public static string AddToDirectoryArchive(string archivePath, string sourcePath, string? relativePath, bool replaceExisting)
+    public static string AddToDirectoryArchive(string? archivePath, string sourcePath, string? relativePath, bool replaceExisting)
     {
         EnsureDirectoryArchive(archivePath);
         ThrowHelper.ThrowIfNullOrWhiteSpace(sourcePath);
@@ -513,7 +513,7 @@ public static partial class KryptonPaletteFile
     /// <param name="archivePath">Existing directory archive.</param>
     /// <param name="relativePath">Stored relative path, including the extension.</param>
     /// <returns>The full archive path.</returns>
-    public static string RemoveFromDirectoryArchive(string archivePath, string relativePath)
+    public static string RemoveFromDirectoryArchive(string? archivePath, string relativePath)
     {
         EnsureDirectoryArchive(archivePath);
         var storedPath = NormalizeCollectionThemeName(relativePath);
@@ -567,7 +567,7 @@ public static partial class KryptonPaletteFile
     /// <param name="archivePath">Existing directory archive.</param>
     /// <param name="displayName">New header name. May be empty.</param>
     /// <returns>The full archive path.</returns>
-    public static string SetDirectoryArchiveName(string archivePath, string? displayName)
+    public static string SetDirectoryArchiveName(string? archivePath, string? displayName)
     {
         EnsureDirectoryArchive(archivePath);
         var files = ReadArchiveFiles(archivePath, out _);
@@ -581,7 +581,7 @@ public static partial class KryptonPaletteFile
     /// <param name="archivePath">Existing directory archive.</param>
     /// <param name="relativePaths">Every stored path exactly once, including extensions.</param>
     /// <returns>The full archive path.</returns>
-    public static string ReorderDirectoryArchive(string archivePath, IReadOnlyList<string> relativePaths)
+    public static string ReorderDirectoryArchive(string? archivePath, IReadOnlyList<string> relativePaths)
     {
         EnsureDirectoryArchive(archivePath);
         ThrowHelper.ThrowIfNull(relativePaths);
