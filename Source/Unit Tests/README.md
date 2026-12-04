@@ -44,6 +44,8 @@ dotnet test ".\Source\Unit Tests\Krypton.UnitTests.slnx" -c Debug -f net472 --fi
 dotnet test ".\Source\Unit Tests\Integration\Krypton.WinForms.Integration.Tests\Krypton.WinForms.Integration.Tests.csproj" -c Debug -f net472 --filter "TestCategory!=InteractiveDesktop"
 ```
 
+`run.cmd` → **Run unit tests** runs these same Debug `net472` commands: the full solution, `TestCategory!=InteractiveDesktop`, RightToLeft, Integration, Toolkit only, and `DesignerSerializationDefaultsTests`.
+
 ## Debugging
 
 Open the VS2022 suite solution, build Debug, and use Test Explorer. The adapter is NUnit3TestAdapter. A breakpoint in a test method binds when that test runs. Projects that construct controls are marked `[assembly: Apartment(ApartmentState.STA)]`.

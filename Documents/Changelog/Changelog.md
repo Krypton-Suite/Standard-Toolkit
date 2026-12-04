@@ -145,6 +145,7 @@
 - Removed support for .NET 8 and 9
 - Version bump `115.xx.xx.xxx` to `120.xx.xx.xxx`
 
+=======
 
 ## 2026-11-30 - Build 2611 (V110 RTM) - November 2026
 

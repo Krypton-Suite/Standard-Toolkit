@@ -158,6 +158,8 @@ dotnet build ".\Source\TestHarnesses\TestForm\TestForm.csproj" -c Debug -f net47
 powershell -NoProfile -ExecutionPolicy Bypass -File .\Scripts\UnitTests\Invoke-AllUnitTests.ps1 -Strict
 ```
 
+`run.cmd` → **Run unit tests** → **Run CI PowerShell assert scripts** builds TestForm (Debug, `net472`) and then runs that command. The same menu runs the NUnit suite.
+
 The invoker prints `[PASS]` / `[FAIL]` / `[SKIP]` banners and a summary table. On GitHub Actions it also writes the Actions job summary and `::notice` / `::error` annotations.
 
 **GitHub (on demand):** Actions → **Unit Tests** → **Run workflow**, or:
