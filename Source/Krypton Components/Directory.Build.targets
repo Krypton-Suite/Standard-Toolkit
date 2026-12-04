@@ -146,7 +146,7 @@
 				27 = Minor - Year of release
 				01 = Build - Month of release
 				1 = Revision - Day of release (day of year)
-				-rc = Release candidate of the stable package identity (gold branch)
+				-rc = prerelease version on the *.RC package id (gold branch)
 				-->
 				<LibraryVersion>120.$(Minor).$(Build).$(Revision)</LibraryVersion>
 				<!--https://learn.microsoft.com/en-us/nuget/concepts/package-versioning?tabs=semver20sort#pre-release-versions-->
@@ -229,29 +229,31 @@
 	<Choose>
 		<When Condition="'$(Configuration)' == 'Canary'">
 			<PropertyGroup>
-				<PackageId Condition="'$(TFMs)' == 'all' And '$(PackageId)' != ''">$(PackageId).Canary</PackageId>
-
-
-				<Description Condition="'$(TFMs)' == 'all'">An update to Component factory's krypton toolkit to support .NET Framework 4.7.2 - 4.8.1 and .NET 10 - 12. $(Description) This package supports all .NET Framework versions starting .NET Framework 4.6.2 - 4.8.1 and .NET 10 - 12. Also, all libraries are included targeting each specific framework version for performance purposes. To view all of the standard toolkit package latest version information, please visit: https://github.com/Krypton-Suite/Krypton-Toolkit-Suite-Version-Dashboard/blob/main/Documents/Modules/Standard/Krypton-Toolkit-Suite-Standard-Modules.md To find out what's new, please visit: https://github.com/Krypton-Suite/Standard-Toolkit/blob/canary/Documents/Changelog/Changelog.md This package is for those who want to try out the latest features before deployment.</Description>
+				<!-- Canary has no lite package id. Suffix from Configuration so Pack still
+				     emits *.Canary when TFMs was not forwarded (issue #4838). -->
+				<PackageId Condition="'$(PackageId)' != ''">$(PackageId).Canary</PackageId>
+				<Description Condition="'$(PackageId)' != ''">An update to Component factory's krypton toolkit to support .NET Framework 4.7.2 - 4.8.1 and .NET 10 - 12. $(Description) This package supports all .NET Framework versions starting .NET Framework 4.6.2 - 4.8.1 and .NET 10 - 12. Also, all libraries are included targeting each specific framework version for performance purposes. To view all of the standard toolkit package latest version information, please visit: https://github.com/Krypton-Suite/Krypton-Toolkit-Suite-Version-Dashboard/blob/main/Documents/Modules/Standard/Krypton-Toolkit-Suite-Standard-Modules.md To find out what's new, please visit: https://github.com/Krypton-Suite/Standard-Toolkit/blob/canary/Documents/Changelog/Changelog.md This package is for those who want to try out the latest features before deployment.</Description>
 			</PropertyGroup>
 		</When>
 
 		<When Condition="'$(Configuration)' == 'Nightly'">
 			<PropertyGroup>
-				<PackageId Condition="'$(TFMs)' == 'all' And '$(PackageId)' != ''">$(PackageId).Nightly</PackageId>
-
-				<Description Condition="'$(TFMs)' == 'all'">An update to Component factory's krypton toolkit to support .NET Framework 4.7.2 - 4.8.1 and .NET 10 - 12. $(Description) This package supports all .NET Framework versions starting .NET Framework 4.6.2 - 4.8.1 and .NET 10 - 12. Also, all libraries are included targeting each specific framework version for performance purposes. To view all of the standard toolkit package latest version information, please visit: https://github.com/Krypton-Suite/Krypton-Toolkit-Suite-Version-Dashboard/blob/main/Documents/Modules/Standard/Krypton-Toolkit-Suite-Standard-Modules.md To find out what's new, please visit: https://github.com/Krypton-Suite/Standard-Toolkit/blob/alpha/Documents/Changelog/Changelog.md This package is for those who want to try out the latest cutting edge features before deployment.</Description>
+				<!-- Nightly has no lite package id. Suffix from Configuration so Pack still
+				     emits *.Nightly when TFMs was not forwarded (issue #4838). -->
+				<PackageId Condition="'$(PackageId)' != ''">$(PackageId).Nightly</PackageId>
+				<Description Condition="'$(PackageId)' != ''">An update to Component factory's krypton toolkit to support .NET Framework 4.7.2 - 4.8.1 and .NET 10 - 12. $(Description) This package supports all .NET Framework versions starting .NET Framework 4.6.2 - 4.8.1 and .NET 10 - 12. Also, all libraries are included targeting each specific framework version for performance purposes. To view all of the standard toolkit package latest version information, please visit: https://github.com/Krypton-Suite/Krypton-Toolkit-Suite-Version-Dashboard/blob/main/Documents/Modules/Standard/Krypton-Toolkit-Suite-Standard-Modules.md To find out what's new, please visit: https://github.com/Krypton-Suite/Standard-Toolkit/blob/alpha/Documents/Changelog/Changelog.md This package is for those who want to try out the latest cutting edge features before deployment.</Description>
 			</PropertyGroup>
 		</When>
 
 		<When Condition="'$(Configuration)' == 'RC' Or '$(Configuration)' == 'ReleaseCandidate'">
 			<PropertyGroup>
-				<PackageId Condition="'$(TFMs)' == 'lite' And '$(PackageId)' != ''">$(PackageId).Lite</PackageId>
+				<!-- Directory.Build.props defaults an unset TFMs to lite for this configuration, so a plain RC build is *.RC.Lite.
+				     PackAll passes TFMs=all and produces *.RC. Distinct ids so the two nupkgs do not overwrite each other. -->
+				<PackageId Condition="'$(TFMs)' == 'lite' And '$(PackageId)' != ''">$(PackageId).RC.Lite</PackageId>
+				<Description Condition="'$(TFMs)' == 'lite' And '$(PackageId)' != ''">An update to Component factory's krypton toolkit to support .NET Framework 4.8 - 4.8.1 and .NET 10 - 12. $(Description) This package supports all .NET Framework versions starting .NET Framework 4.8 - 4.8.1, .NET 10 - 12. Also, all libraries are included targeting each specific framework version for performance purposes. To view all of the standard toolkit package latest version information, please visit: https://github.com/Krypton-Suite/Krypton-Toolkit-Suite-Version-Dashboard/blob/main/Documents/Modules/Standard/Krypton-Toolkit-Suite-Standard-Modules.md To find out what's new, please visit: https://github.com/Krypton-Suite/Standard-Toolkit/blob/gold/Documents/Changelog/Changelog.md This is the lite release-candidate package (id ends in .RC.Lite). Include prerelease packages to install it.</Description>
 
-				<Description Condition="'$(TFMs)' == 'lite'">An update to Component factory's krypton toolkit to support .NET Framework 4.8 - 4.8.1 and .NET 10 - 12. $(Description) This package supports all .NET Framework versions starting .NET Framework 4.8 - 4.8.1, .NET 10 - 12. Also, all libraries are included targeting each specific framework version for performance purposes. To view all of the standard toolkit package latest version information, please visit: https://github.com/Krypton-Suite/Krypton-Toolkit-Suite-Version-Dashboard/blob/main/Documents/Modules/Standard/Krypton-Toolkit-Suite-Standard-Modules.md To find out what's new, please visit: https://github.com/Krypton-Suite/Standard-Toolkit/blob/gold/Documents/Changelog/Changelog.md This is a release candidate of the stable package. Include prerelease packages to consume it; the matching stable version replaces it at GA.</Description>
-
-				<PackageId Condition="'$(TFMs)' == 'all' And '$(PackageId)' != ''">$(PackageId)</PackageId>
-				<Description Condition="'$(TFMs)' == 'all'">An update to Component factory's krypton toolkit to support .NET Framework 4.7.2 - 4.8.1 and .NET 10 - 12. $(Description) This package supports all .NET Framework versions starting .NET Framework 4.6.2 - 4.8.1 and .NET 10 - 12. Also, all libraries are included targeting each specific framework version for performance purposes. To view all of the standard toolkit package latest version information, please visit: https://github.com/Krypton-Suite/Krypton-Toolkit-Suite-Version-Dashboard/blob/main/Documents/Modules/Standard/Krypton-Toolkit-Suite-Standard-Modules.md To find out what's new, please visit: https://github.com/Krypton-Suite/Standard-Toolkit/blob/gold/Documents/Changelog/Changelog.md This is a release candidate of the stable package. Include prerelease packages to consume it; the matching stable version replaces it at GA.</Description>
+				<PackageId Condition="'$(TFMs)' != 'lite' And '$(PackageId)' != ''">$(PackageId).RC</PackageId>
+				<Description Condition="'$(TFMs)' != 'lite' And '$(PackageId)' != ''">An update to Component factory's krypton toolkit to support .NET Framework 4.7.2 - 4.8.1 and .NET 10 - 12. $(Description) This package supports all .NET Framework versions starting .NET Framework 4.6.2 - 4.8.1 and .NET 10 - 12. Also, all libraries are included targeting each specific framework version for performance purposes. To view all of the standard toolkit package latest version information, please visit: https://github.com/Krypton-Suite/Krypton-Toolkit-Suite-Version-Dashboard/blob/main/Documents/Modules/Standard/Krypton-Toolkit-Suite-Standard-Modules.md To find out what's new, please visit: https://github.com/Krypton-Suite/Standard-Toolkit/blob/gold/Documents/Changelog/Changelog.md This is the release-candidate package (id ends in .RC). Include prerelease packages to install it.</Description>
 			</PropertyGroup>
 		</When>
 
