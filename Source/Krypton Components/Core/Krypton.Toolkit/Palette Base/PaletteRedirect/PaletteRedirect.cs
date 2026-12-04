@@ -1211,6 +1211,21 @@ public class PaletteRedirect : PaletteBase, IGlobalId
 
     #endregion
 
+    #region SpellCheck
+    /// <summary>
+    /// Gets the colour of the spelling wave.
+    /// </summary>
+    /// <returns>Colour value.</returns>
+    public override Color GetSpellCheckSpellingColor() => _target!.GetSpellCheckSpellingColor();
+
+    /// <summary>
+    /// Gets the colour of the grammar mark.
+    /// </summary>
+    /// <returns>Colour value.</returns>
+    public override Color GetSpellCheckGrammarColor() => _target!.GetSpellCheckGrammarColor();
+
+    #endregion
+
     #region ColorTable
 
     /// <summary>

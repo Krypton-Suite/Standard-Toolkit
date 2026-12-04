@@ -291,6 +291,12 @@
     <Compile Update="KryptonToolkit\Feature\WinFormsDesignerSdkDemo.Designer.cs">
       <DependentUpon>WinFormsDesignerSdkDemo.cs</DependentUpon>
     </Compile>
+    <Compile Update="KryptonUtilities\Feature\KryptonSpellCheckerDemo.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="KryptonUtilities\Feature\KryptonSpellCheckerDemo.Designer.cs">
+      <DependentUpon>KryptonSpellCheckerDemo.cs</DependentUpon>
+    </Compile>
   </ItemGroup>
 
   <ItemGroup>

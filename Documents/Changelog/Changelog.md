@@ -46,6 +46,10 @@
 
 ## 2027-11-xx - Build 2711 (V120 Nightly) - November 2027
 
+- Implemented [#4750](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4750), `KryptonSpellChecker` checks spelling as you type, on demand, or for validation. Spelling uses the Windows proofing languages installed on the machine. Grammar stays off until you set an endpoint. Personal and custom word lists are application files and do not change the Windows user dictionary.
+  - Custom dictionaries load from a `.kdic` word list or a Hunspell `.dic` with its matching `.aff`. Inflected forms from those affix rules are accepted. Spelling waves are drawn on a plain text box, a closed combo, and idle grid cells.
+  - Spelling waves and grammar marks take their colours from the palette. `SpellCheck.Spelling` and `SpellCheck.Grammar` on a custom palette override the theme. An empty colour inherits the base palette.
+  - To use, you will need to download the [Krypton.Standard.Toolkit](https://www.nuget.org/packages/Krypton.Standard.Toolkit) NuGet package, as this control is part of the `Krypton.Toolkit.Utilities` assembly.
 - Implemented [#4746](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4746), To 'Kryptonise' `KryptonDateTimelineItem` editor
   - The date-timeline and step-timeline item collection editors use the Krypton designer dialog (themed list, property grid, and buttons).
   - To use, you will need to download the [Krypton.Standard.Toolkit](https://www.nuget.org/packages/Krypton.Standard.Toolkit) NuGet package, as these controls are part of the `Krypton.Charting` assembly.

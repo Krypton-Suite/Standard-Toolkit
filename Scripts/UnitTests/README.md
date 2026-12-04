@@ -288,6 +288,15 @@ powershell -NoProfile -ExecutionPolicy Bypass -STA -File .\Scripts\UnitTests\Inv
 
 Writes `Documents/PR/ktheme-collection-editor-folder-light.png` and `…-folder-dark.png` (local PR assets; do not commit). The capture is the `KryptonThemeCollectionEditor` window opened from `ThemeCollectionEditorDemo`, inside the sample `Office` folder.
 
+## Typical usage (#4750 spell checker)
+
+```powershell
+dotnet build ".\Source\TestHarnesses\TestForm\TestForm.csproj" -c Debug -f net472
+powershell -NoProfile -ExecutionPolicy Bypass -STA -File .\Scripts\UnitTests\Invoke-SpellCheckerScreenshot.ps1
+```
+
+Writes `Documents/PR/4750-krypton-spell-checker-default-light.png`, `…-dark.png`, and `4750-krypton-spell-checker-build.png` (local PR assets; do not commit).
+
 ## Typical usage (#4483 dark mode themes)
 
 ```powershell
