@@ -69,6 +69,7 @@
     <File Path="../../Documents/Changelog/Changelog.md" />
   </Folder>
   <Folder Name="/Solution Items/Documentation/Development/">
+    <File Path="../../Documents/Changelog/Changelog.md" />
     <File Path="../../Documents/Development/Development-Workflow.md" />
     <File Path="../../Documents/Development/How to Manage Using Statements.md" />
     <File Path="../../Documents/Development/How-to-Build.md" />

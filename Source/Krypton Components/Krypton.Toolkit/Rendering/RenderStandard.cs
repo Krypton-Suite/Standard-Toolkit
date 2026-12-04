@@ -1402,12 +1402,11 @@ public class RenderStandard : RenderBase
 		if (standard.DrawShortText)
 		{
 			using var hint = new GraphicsTextHint(context.Graphics, standard.ShortTextHint);
-			// Constrain drawing to the provided display rectangle
-			Rectangle shortTextRectToDraw = Rectangle.Intersect(standard.ShortTextRect, displayRect);
-			if (shortTextRectToDraw.IsEmpty)
-			{
-				shortTextRectToDraw = standard.ShortTextRect;
-			}
+
+			// Keep the layout rectangle. TextRenderer is top-aligned, so intersecting a
+			// centered block that is taller than the client moves the origin down (#4767).
+			Rectangle shortTextRectToDraw = standard.ShortTextRect;
+			using Clipping? displayClip = ClipTextOutsideDisplay(context.Graphics, shortTextRectToDraw, displayRect);
 
 			// Get the rectangle to use when dealing with gradients
 			Rectangle gradientRect = context.GetAlignedRectangle(palette.GetContentShortTextColorAlign(state), shortTextRectToDraw);
@@ -1480,12 +1479,10 @@ public class RenderStandard : RenderBase
 		if (standard.DrawLongText)
 		{
 			using var hint = new GraphicsTextHint(context.Graphics, standard.LongTextHint);
-			// Constrain drawing to the provided display rectangle
-			Rectangle longTextRectToDraw = Rectangle.Intersect(standard.LongTextRect, displayRect);
-			if (longTextRectToDraw.IsEmpty)
-			{
-				longTextRectToDraw = standard.LongTextRect;
-			}
+
+			// Same origin rule as short text: clip the client, do not shrink the layout rectangle (#4767).
+			Rectangle longTextRectToDraw = standard.LongTextRect;
+			using Clipping? displayClip = ClipTextOutsideDisplay(context.Graphics, longTextRectToDraw, displayRect);
 
 			// Get the rectangle to use when dealing with gradients
 			Rectangle gradientRect = context.GetAlignedRectangle(palette.GetContentLongTextColorAlign(state), longTextRectToDraw);
@@ -1563,6 +1560,23 @@ public class RenderStandard : RenderBase
 			// Use window forms provided helper class for drawing
 			ControlPaint.DrawFocusRectangle(context.Graphics, displayRect);
 		}
+	}
+
+	/// <summary>
+	/// Clips to <paramref name="displayRect"/> when <paramref name="textRect"/> extends outside it.
+	/// </summary>
+	/// <remarks>
+	/// Horizontal text is top-aligned inside the layout rectangle. Shrinking that rectangle
+	/// to the client would move the origin and shift a centered multi-line block downward.
+	/// </remarks>
+	private static Clipping? ClipTextOutsideDisplay(Graphics graphics, Rectangle textRect, Rectangle displayRect)
+	{
+		if (textRect.Width <= 0 || textRect.Height <= 0 || displayRect.Contains(textRect))
+		{
+			return null;
+		}
+
+		return new Clipping(graphics, displayRect);
 	}
 
 	/// <summary>
@@ -3160,10 +3174,10 @@ public class RenderStandard : RenderBase
 			ThrowHelper.ThrowArgumentNullException(nameof(paletteContent));
 		}
 
-        (Color outline, Color fill) = DropDownArrowGlyphColors.Resolve(context, paletteContent, state);
+		(Color outline, Color fill) = DropDownArrowGlyphColors.Resolve(context, paletteContent, state);
 
-        DropDownArrowGlyphCache.Draw(context.Graphics, cellRect, outline, fill, DropDownArrowGlyphDirection.Up, context.Control);
-    }
+		DropDownArrowGlyphCache.Draw(context.Graphics, cellRect, outline, fill, DropDownArrowGlyphDirection.Up, context.Control);
+	}
 
 	/// <summary>
 	/// Draw a numeric down button image appropriate for an input control.
@@ -3192,10 +3206,10 @@ public class RenderStandard : RenderBase
 			ThrowHelper.ThrowArgumentNullException(nameof(paletteContent));
 		}
 
-        (Color outline, Color fill) = DropDownArrowGlyphColors.Resolve(context, paletteContent, state);
+		(Color outline, Color fill) = DropDownArrowGlyphColors.Resolve(context, paletteContent, state);
 
-        DropDownArrowGlyphCache.Draw(context.Graphics, cellRect, outline, fill, DropDownArrowGlyphDirection.Down, context.Control);
-    }
+		DropDownArrowGlyphCache.Draw(context.Graphics, cellRect, outline, fill, DropDownArrowGlyphDirection.Down, context.Control);
+	}
 
 	/// <summary>
 	/// Draw a drop-down grid appropriate for an input control.
@@ -3734,7 +3748,7 @@ public class RenderStandard : RenderBase
 				break;
 
 			case PaletteRibbonShape.Office2010:
-            case PaletteRibbonShape.OSXAqua:
+			case PaletteRibbonShape.OSXAqua:
 			case PaletteRibbonShape.MacOS:
 			{
 				using var darkBrush = new LinearGradientBrush(
