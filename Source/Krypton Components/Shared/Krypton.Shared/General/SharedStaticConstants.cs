@@ -69,6 +69,25 @@ public class SharedStaticConstants
     /// <summary>The required toolbar image count</summary>
     public const int REQUIRED_TOOLBAR_IMAGE_COUNT = 14;
 
-    /// <summary>The default theme palette container version</summary>
+    /// <summary>
+    /// Container version written into single-theme and kind-2 KPLT <c>.ktheme</c> files.
+    /// </summary>
+    /// <remarks>
+    /// This is the KPLT envelope version, not <see cref="CURRENT_SUPPORTED_PALETTE_VERSION"/> (the XML palette schema)
+    /// and not the trailing thumbnail-catalog version. Do not raise it unless that layout is incompatible with
+    /// version 1 readers. The optional <c>KPTH</c> thumbnail catalog is a trailing section and does not require a bump.
+    /// A directory archive uses <see cref="DIRECTORY_ARCHIVE_CONTAINER_VERSION"/> instead.
+    /// <c>KryptonPaletteFile.ContainerVersion</c> is this value.
+    /// </remarks>
     public const int DEFAULT_THEME_PALETTE_CONTAINER_VERSION = 1;
+
+    /// <summary>
+    /// Container version written when a folder of palette files is stored as a directory archive.
+    /// Readers accept versions 1 through this value. A higher value is newer than this toolkit.
+    /// Single-theme and kind-2 writers stay on <see cref="DEFAULT_THEME_PALETTE_CONTAINER_VERSION"/>.
+    /// </summary>
+    /// <remarks>
+    /// <c>KryptonPaletteFile.DirectoryArchiveVersion</c> is this value. Version 1 readers cannot parse the archive.
+    /// </remarks>
+    public const int DIRECTORY_ARCHIVE_CONTAINER_VERSION = 2;
 }
