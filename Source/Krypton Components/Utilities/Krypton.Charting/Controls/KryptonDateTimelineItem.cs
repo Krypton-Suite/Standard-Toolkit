@@ -381,9 +381,9 @@ public class KryptonDateTimelineItemCollection : Collection<KryptonDateTimelineI
 }
 
 /// <summary>
-/// Collection editor for <see cref="KryptonDateTimelineItem"/> instances.
+/// Krypton-themed collection editor for <see cref="KryptonDateTimelineItem"/> instances.
 /// </summary>
-public class KryptonDateTimelineItemCollectionEditor : CollectionEditor
+public class KryptonDateTimelineItemCollectionEditor : KryptonDesignerStandardCollectionEditor
 {
     /// <summary>
     /// Initialize a new instance of the <see cref="KryptonDateTimelineItemCollectionEditor"/> class.

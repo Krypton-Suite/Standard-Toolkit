@@ -20,6 +20,8 @@ namespace TestForm;
 /// Use <see cref="KryptonCustomPaletteBase.UpgradeXmlToKthemex(string, bool)"/> (or
 /// <see cref="KryptonPaletteFile.UpgradeXmlToKthemex(string)"/>) to rewrite <c>.xml</c> as <c>.kthemex</c>.
 /// Use <see cref="KryptonPaletteFile.UpgradeXmlToKthemexFromDirectory(string, bool)"/> to convert a folder.
+/// <see cref="KryptonPaletteFile.ContainerVersion"/> is the KPLT version written into <c>.ktheme</c> files.
+/// <see cref="KryptonPaletteFile.UpgradeContainer(string)"/> re-saves an older container and leaves a current file unchanged.
 /// </summary>
 public sealed class PaletteBinaryDemo : KryptonForm
 {
@@ -53,12 +55,13 @@ public sealed class PaletteBinaryDemo : KryptonForm
         {
             Dock = DockStyle.Top,
             AutoSize = false,
-            Height = 148,
+            Height = 200,
             Text =
                 @"How to test issue #2117:" + Environment.NewLine +
                 @"1) Pick an extra Krypton.Themes palette, populate from it, then Export .kthemex (XML). Optionally export native .ktheme or compressed-XML .ktheme. Prefer .kthemex over legacy .xml." + Environment.NewLine +
                 @"2) Open the .kthemex file in a text editor — it is the KryptonPalette XML document. Import each file and confirm the sample header follows the theme." + Environment.NewLine +
-                @"3) Import file… warns on legacy .xml and offers to upgrade to .kthemex before applying. Upgrade .xml to .kthemex… uses KryptonCustomPaletteBase.UpgradeXmlToKthemex. Upgrade folder .xml to .kthemex… uses UpgradeXmlToKthemexFromDirectory. Convert XML to .kthemex… uses ConvertFile. Export .ktheme collection stores several named themes. Collection folder to .ktheme stores a directory tree (relative / paths). Edit .ktheme collection… opens KryptonPaletteCollectionEditor to add .kthemex files and remove named themes. Selecting an .xml theme in the combo/tree/list also shows the upgrade warning. This demo registers per-user Explorer icons only; run Palette Designer once to add the Open verb (double-click) for the current Windows user."
+                @"3) Import file… warns on legacy .xml and offers to upgrade to .kthemex before applying. Upgrade .xml to .kthemex… uses KryptonCustomPaletteBase.UpgradeXmlToKthemex. Upgrade folder .xml to .kthemex… uses UpgradeXmlToKthemexFromDirectory. Convert XML to .kthemex… uses ConvertFile. Export .ktheme collection stores several named themes. Collection folder to .ktheme stores the original files in a version 2 archive (relative / paths). Edit .ktheme collection… opens KryptonPaletteCollectionEditor to add .kthemex files and remove named themes. Selecting an .xml theme in the combo/tree/list also shows the upgrade warning. This demo registers per-user Explorer icons only; run Palette Designer once to add the Open verb (double-click) for the current Windows user." + Environment.NewLine +
+                @"4) Issue #4719: KPLT container version is " + KryptonPaletteFile.ContainerVersion + @". Export a .ktheme, then Upgrade .ktheme container…. A file already at that version is left unchanged. Collection folder to .ktheme… writes a version " + KryptonPaletteFile.DirectoryArchiveVersion + @" archive of the original files. Extract .ktheme to folder… copies those files back."
         };
 
         _lblStatus = new KryptonWrapLabel
@@ -66,7 +69,7 @@ public sealed class PaletteBinaryDemo : KryptonForm
             Dock = DockStyle.Top,
             AutoSize = false,
             Height = 36,
-            Text = @"Status: pick an extra Krypton.Themes palette, populate, then export/import."
+            Text = @"Status: KPLT container version is " + KryptonPaletteFile.ContainerVersion + @". Export a .ktheme, then upgrade the container."
         };
 
         var buttonPanel = new FlowLayoutPanel
@@ -112,6 +115,9 @@ public sealed class PaletteBinaryDemo : KryptonForm
         var btnExportCompressed = new KryptonButton { Text = @"Export compressed-XML .ktheme", AutoSize = true };
         btnExportCompressed.Click += (_, _) => Export(KryptonPaletteFileFormat.PaletteCompressedXml, @"sample-xml.ktheme");
 
+        var btnUpgradeContainer = new KryptonButton { Text = @"Upgrade .ktheme container...", AutoSize = true };
+        btnUpgradeContainer.Click += (_, _) => UpgradeContainerFile();
+
         var btnExportXml = new KryptonButton { Text = @"Export XML", AutoSize = true };
         // ToDo V120 LTS: Remove the Export XML (.xml) button; keep Export .kthemex.
         btnExportXml.Click += (_, _) => Export(KryptonPaletteFileFormat.Xml, @"sample.xml");
@@ -134,6 +140,9 @@ public sealed class PaletteBinaryDemo : KryptonForm
         var btnCollectionFolder = new KryptonButton { Text = @"Collection folder to .ktheme...", AutoSize = true };
         btnCollectionFolder.Click += (_, _) => ExportCollectionFromFolder();
 
+        var btnExtractFolder = new KryptonButton { Text = @"Extract .ktheme to folder...", AutoSize = true };
+        btnExtractFolder.Click += (_, _) => ExtractCollectionToFolder();
+
         var btnLoadPackTheme = new KryptonButton { Text = @"Load collection theme", AutoSize = true };
         btnLoadPackTheme.Click += (_, _) => LoadPackTheme();
 
@@ -151,6 +160,7 @@ public sealed class PaletteBinaryDemo : KryptonForm
         buttonPanel.Controls.Add(btnExportKthemex);
         buttonPanel.Controls.Add(btnExportBinary);
         buttonPanel.Controls.Add(btnExportCompressed);
+        buttonPanel.Controls.Add(btnUpgradeContainer);
         buttonPanel.Controls.Add(btnExportXml);
         buttonPanel.Controls.Add(btnImport);
         buttonPanel.Controls.Add(btnConvert);
@@ -158,6 +168,7 @@ public sealed class PaletteBinaryDemo : KryptonForm
         buttonPanel.Controls.Add(btnUpgradeXmlFolder);
         buttonPanel.Controls.Add(btnExportCollection);
         buttonPanel.Controls.Add(btnCollectionFolder);
+        buttonPanel.Controls.Add(btnExtractFolder);
         buttonPanel.Controls.Add(_cboPackTheme);
         buttonPanel.Controls.Add(btnLoadPackTheme);
         buttonPanel.Controls.Add(btnEditCollection);
@@ -295,8 +306,14 @@ public sealed class PaletteBinaryDemo : KryptonForm
         _lastDirectory = Path.GetDirectoryName(dialog.FileName) ?? _lastDirectory;
         _palette.Export(dialog.FileName, ignoreDefaults: true, silent: true, format);
         var info = new FileInfo(dialog.FileName);
-        Log($@"Exported {format} → {dialog.FileName} ({info.Length:N0} bytes).");
-        _lblStatus.Text = $@"Status: exported {format} ({info.Length:N0} bytes).";
+        var containerNote = string.Empty;
+        if (KryptonPaletteFile.TryGetContainerVersion(dialog.FileName, out var containerVersion))
+        {
+            containerNote = $@" KPLT container version {containerVersion}.";
+        }
+
+        Log($@"Exported {format} → {dialog.FileName} ({info.Length:N0} bytes).{containerNote}");
+        _lblStatus.Text = $@"Status: exported {format} ({info.Length:N0} bytes).{containerNote}";
         RefreshFileSelectors();
     }
 
@@ -426,6 +443,50 @@ public sealed class PaletteBinaryDemo : KryptonForm
             Log($@"Upgrade .xml failed: {ex.Message}");
             _lblStatus.Text = @"Status: upgrade failed.";
             KryptonMessageBox.Show(this, ex.Message, @"Palette Upgrade", KryptonMessageBoxButtons.OK, KryptonMessageBoxIcon.Error);
+        }
+    }
+
+    private void UpgradeContainerFile()
+    {
+        using var open = new OpenFileDialog
+        {
+            Title = @"Upgrade KPLT .ktheme container",
+            Filter = @"Krypton theme containers (*.ktheme)|*.ktheme|All files (*.*)|*.*",
+            DefaultExt = KryptonPaletteFile.BinaryExtension,
+            InitialDirectory = _lastDirectory ?? string.Empty,
+            CheckFileExists = true
+        };
+
+        if (open.ShowDialog(this) != DialogResult.OK)
+        {
+            return;
+        }
+
+        _lastDirectory = Path.GetDirectoryName(open.FileName) ?? _lastDirectory;
+
+        try
+        {
+            var before = File.ReadAllBytes(open.FileName);
+            var hadVersion = KryptonPaletteFile.TryGetContainerVersion(open.FileName, out var versionBefore);
+            var destination = KryptonPaletteFile.UpgradeContainer(open.FileName);
+            var after = File.ReadAllBytes(destination);
+            var unchanged = before.SequenceEqual(after);
+            KryptonPaletteFile.TryGetContainerVersion(destination, out var versionAfter);
+            var versionText = hadVersion
+                ? $@"version {versionBefore} → {versionAfter}"
+                : $@"version {versionAfter}";
+            var outcome = unchanged
+                ? @"left unchanged (already the current container version)"
+                : @"rewritten to the current container version";
+            Log($@"Upgrade container {open.FileName}: {versionText}, {outcome}.");
+            _lblStatus.Text = $@"Status: KPLT {versionText}, {outcome}.";
+            RefreshFileSelectors();
+        }
+        catch (Exception ex)
+        {
+            Log($@"Upgrade container failed: {ex.Message}");
+            _lblStatus.Text = @"Status: container upgrade failed.";
+            KryptonMessageBox.Show(this, ex.Message, @"Palette Container", KryptonMessageBoxButtons.OK, KryptonMessageBoxIcon.Error);
         }
     }
 
@@ -568,6 +629,59 @@ public sealed class PaletteBinaryDemo : KryptonForm
         catch (Exception ex)
         {
             Log($@"Folder pack failed: {ex.Message}");
+            KryptonMessageBox.Show(this, ex.Message, @"Palette Collection", KryptonMessageBoxButtons.OK, KryptonMessageBoxIcon.Error);
+        }
+    }
+
+    private void ExtractCollectionToFolder()
+    {
+        using var open = new OpenFileDialog
+        {
+            Title = @"Extract .ktheme to folder",
+            Filter = KryptonPaletteFile.DialogFilter,
+            DefaultExt = KryptonPaletteFile.BinaryExtension,
+            CheckFileExists = true,
+            InitialDirectory = _lastDirectory ?? string.Empty
+        };
+
+        if (open.ShowDialog(this) != DialogResult.OK)
+        {
+            return;
+        }
+
+        using var folder = new FolderBrowserDialog
+        {
+            Description = @"Select the folder to write one .kthemex per theme.",
+            ShowNewFolderButton = true
+        };
+        if (!string.IsNullOrWhiteSpace(_lastDirectory))
+        {
+            folder.SelectedPath = _lastDirectory;
+        }
+
+        if (folder.ShowDialog(this) != DialogResult.OK)
+        {
+            return;
+        }
+
+        var destinationFolder = folder.SelectedPath ?? string.Empty;
+        if (string.IsNullOrWhiteSpace(destinationFolder))
+        {
+            return;
+        }
+
+        try
+        {
+            var destination = KryptonPaletteFile.ExportCollectionToDirectory(open.FileName, destinationFolder);
+            _lastDirectory = destination;
+            var names = KryptonPaletteFile.GetThemeNames(destination);
+            Log($@"Extracted '{open.FileName}' ({names.Length} themes) → {destination}.");
+            _lblStatus.Text = $@"Status: extracted {names.Length} themes to a folder.";
+            RefreshFileSelectors();
+        }
+        catch (Exception ex)
+        {
+            Log($@"Extract to folder failed: {ex.Message}");
             KryptonMessageBox.Show(this, ex.Message, @"Palette Collection", KryptonMessageBoxButtons.OK, KryptonMessageBoxIcon.Error);
         }
     }

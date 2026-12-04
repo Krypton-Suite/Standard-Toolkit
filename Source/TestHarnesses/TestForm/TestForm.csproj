@@ -127,6 +127,15 @@
     <EmbeddedResource Update="KryptonCharting\Feature\TimelineDemo.resx">
       <DependentUpon>TimelineDemo.cs</DependentUpon>
     </EmbeddedResource>
+    <Compile Update="KryptonCharting\Bugs\Bug4746DateTimelineCollectionEditorDemo.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="KryptonCharting\Bugs\Bug4746DateTimelineCollectionEditorDemo.Designer.cs">
+      <DependentUpon>Bug4746DateTimelineCollectionEditorDemo.cs</DependentUpon>
+    </Compile>
+    <EmbeddedResource Update="KryptonCharting\Bugs\Bug4746DateTimelineCollectionEditorDemo.resx">
+      <DependentUpon>Bug4746DateTimelineCollectionEditorDemo.cs</DependentUpon>
+    </EmbeddedResource>
     <Compile Update="KryptonUtilities\Feature\LoadingCircleDemo.cs" />
     <Compile Update="KryptonUtilities\Feature\LoadingCircleDemo.Designer.cs">
       <DependentUpon>LoadingCircleDemo.cs</DependentUpon>
