@@ -49,6 +49,43 @@ jobs:
       cancel-in-progress: true
 
     steps:
+      # Scheduling diagnostics: this runs only after GitHub has dispatched the workflow.
+      - name: Scheduling Diagnostics
+        id: scheduling_diagnostics
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $startedUtc = [DateTime]::UtcNow
+          $schedule = '42 23 * * *'
+          $eventName = $env:GITHUB_EVENT_NAME
+          $ref = $env:GITHUB_REF
+          $runUrl = "$env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY/actions/runs/$env:GITHUB_RUN_ID"
+
+          Write-Host "========== NIGHTLY SCHEDULING DIAGNOSTICS =========="
+          Write-Host "Repository:       $env:GITHUB_REPOSITORY"
+          Write-Host "Workflow:         $env:GITHUB_WORKFLOW"
+          Write-Host "Workflow ref:     $ref"
+          Write-Host "Event:            $eventName"
+          Write-Host "Schedule (UTC):   $schedule"
+          Write-Host "Run ID:           $env:GITHUB_RUN_ID"
+          Write-Host "Run attempt:      $env:GITHUB_RUN_ATTEMPT"
+          Write-Host "Actor:            $env:GITHUB_ACTOR"
+          Write-Host "Run URL:          $runUrl"
+          Write-Host "Started (UTC):    $($startedUtc.ToString('o'))"
+          Write-Host "Scheduled runs are dispatched from the repository's default branch."
+          if ($eventName -eq 'schedule') {
+            Write-Host 'Dispatch result:  GitHub successfully created a schedule event for this run.'
+          } elseif ($eventName -eq 'workflow_dispatch') {
+            Write-Host 'Dispatch result:  Manual run; this does not prove schedule dispatch is working.'
+          } else {
+            Write-Warning "Unexpected trigger event: $eventName"
+          }
+          Write-Host "===================================================="
+
+          "event_name=$eventName" >> $env:GITHUB_OUTPUT
+          "started_utc=$($startedUtc.ToString('o'))" >> $env:GITHUB_OUTPUT
+          "run_url=$runUrl" >> $env:GITHUB_OUTPUT
+
       # Nightly Release kill switch
       - name: Nightly Release Kill Switch Check
         id: nightly_release_kill_switch
