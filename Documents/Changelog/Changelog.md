@@ -46,6 +46,8 @@
 
 ## 2027-11-xx - Build 2711 (V120 Nightly) - November 2027
 
+- Resolved [#4767](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4767), Text shifted on buttons
+  - Multi-line text on a rounded `KryptonButton` stays vertically centered as corner rounding increases.
 - Implemented [#4746](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4746), To 'Kryptonise' `KryptonDateTimelineItem` editor
   - The date-timeline and step-timeline item collection editors use the Krypton designer dialog (themed list, property grid, and buttons).
   - To use, you will need to download the [Krypton.Standard.Toolkit](https://www.nuget.org/packages/Krypton.Standard.Toolkit) NuGet package, as these controls are part of the `Krypton.Charting` assembly.
