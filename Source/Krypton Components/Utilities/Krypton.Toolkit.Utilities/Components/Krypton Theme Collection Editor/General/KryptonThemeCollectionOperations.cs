@@ -14,16 +14,24 @@ namespace Krypton.Toolkit.Utilities;
 /// </summary>
 internal static class KryptonThemeCollectionOperations
 {
-    internal static bool AddFile(string? collectionPath, string sourcePath, IWin32Window? owner, KryptonThemeCollectionEditorStrings strings)
+    internal static bool AddFile(string? collectionPath, string sourcePath, IWin32Window? owner, KryptonThemeCollectionEditorStrings strings) =>
+        AddFile(collectionPath, sourcePath, owner, strings, relativeFolder: null);
+
+    /// <summary>
+    /// Adds <paramref name="sourcePath"/> under <paramref name="relativeFolder"/> when that folder is open.
+    /// A null or empty folder stores the file at the top, which is what <see cref="KryptonThemeCollectionEditor.AddFile"/> uses.
+    /// </summary>
+    internal static bool AddFile(string? collectionPath, string sourcePath, IWin32Window? owner, KryptonThemeCollectionEditorStrings strings, string? relativeFolder)
     {
         if (KryptonPaletteFile.IsDirectoryArchive(collectionPath))
         {
-            return AddArchive(collectionPath, sourcePath, owner, strings);
+            return AddArchive(collectionPath, sourcePath, owner, strings, relativeFolder);
         }
 
+        var themeName = CollectionThemeName(relativeFolder, sourcePath);
         try
         {
-            KryptonPaletteFile.AddToCollection(collectionPath, sourcePath, themeName: null, replaceExisting: false);
+            KryptonPaletteFile.AddToCollection(collectionPath, sourcePath, themeName, replaceExisting: false);
             return true;
         }
         catch (ArgumentException ex) when (IsDuplicate(ex))
@@ -33,7 +41,7 @@ internal static class KryptonThemeCollectionOperations
                 return false;
             }
 
-            KryptonPaletteFile.AddToCollection(collectionPath, sourcePath, themeName: null, replaceExisting: true);
+            KryptonPaletteFile.AddToCollection(collectionPath, sourcePath, themeName, replaceExisting: true);
             return true;
         }
     }
@@ -89,9 +97,9 @@ internal static class KryptonThemeCollectionOperations
         form?.Reload();
     }
 
-    private static bool AddArchive(string? archivePath, string sourcePath, IWin32Window? owner, KryptonThemeCollectionEditorStrings strings)
+    private static bool AddArchive(string? archivePath, string sourcePath, IWin32Window? owner, KryptonThemeCollectionEditorStrings strings, string? relativeFolder)
     {
-        var relativePath = Path.GetFileName(sourcePath);
+        var relativePath = StoredArchivePath(relativeFolder, Path.GetFileName(sourcePath));
         try
         {
             KryptonPaletteFile.AddToDirectoryArchive(archivePath, sourcePath, relativePath, replaceExisting: false);
@@ -108,6 +116,24 @@ internal static class KryptonThemeCollectionOperations
             return true;
         }
     }
+
+    private static string? CollectionThemeName(string? relativeFolder, string sourcePath)
+    {
+        if (string.IsNullOrWhiteSpace(relativeFolder) || KryptonPaletteFile.IsCollection(sourcePath))
+        {
+            return null;
+        }
+
+        var stem = Path.GetFileNameWithoutExtension(sourcePath);
+        return string.IsNullOrWhiteSpace(stem)
+            ? null
+            : KryptonPaletteFile.CombineCollectionThemePath(relativeFolder, stem);
+    }
+
+    private static string StoredArchivePath(string? relativeFolder, string fileName) =>
+        string.IsNullOrWhiteSpace(relativeFolder)
+            ? fileName
+            : KryptonPaletteFile.CombineCollectionThemePath(relativeFolder, fileName);
 
     private static bool Confirm(IWin32Window? owner, string message, string title)
     {

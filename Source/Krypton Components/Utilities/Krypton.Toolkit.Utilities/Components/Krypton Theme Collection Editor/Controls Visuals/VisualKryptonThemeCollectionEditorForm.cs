@@ -11,7 +11,8 @@ namespace Krypton.Toolkit.Utilities;
 
 /// <summary>
 /// Modeless manager for a <c>.ktheme</c> collection. A kind-2 pack lists theme names.
-/// A version 2 directory archive lists the stored files. <see cref="ThemeEditRequested"/> asks the host to open the selected theme.
+/// A version 2 directory archive lists the stored files. Double-click a folder to open it, or <c>..</c> to return to the parent.
+/// <see cref="ThemeEditRequested"/> asks the host to open the selected theme.
 /// </summary>
 [ToolboxItem(false)]
 internal partial class VisualKryptonThemeCollectionEditorForm : KryptonForm
@@ -19,8 +20,31 @@ internal partial class VisualKryptonThemeCollectionEditorForm : KryptonForm
     private const string ReorderFormat = @"Krypton.ThemeCollectionReorder";
 
     private readonly KryptonThemeCollectionEditorStrings _strings;
+    private string _currentFolder = string.Empty;
+    private string _trackedCollectionPath = string.Empty;
+    private int _fileCount;
     private bool _refreshing;
     private bool _droppedInside;
+
+    private enum ThemeRowKind
+    {
+        Parent,
+        Folder,
+        File
+    }
+
+    private sealed class ThemeRow
+    {
+        internal ThemeRow(ThemeRowKind kind, string key)
+        {
+            Kind = kind;
+            Key = key ?? string.Empty;
+        }
+
+        internal ThemeRowKind Kind { get; }
+
+        internal string Key { get; }
+    }
 
     /// <summary>
     /// Raised when the user asks to edit a theme. Set <see cref="KryptonThemeCollectionEditEventArgs.Cancel"/> when the theme is not opened.
@@ -72,22 +96,36 @@ internal partial class VisualKryptonThemeCollectionEditorForm : KryptonForm
     internal void SetNameText(string name) => ktxtCollectionName.Text = name ?? string.Empty;
 
     /// <summary>
-    /// Gets the selected theme name or stored path.
+    /// Gets the selected theme name or stored path. A folder row and the parent row return null.
     /// </summary>
     internal string? SelectedKey => SelectedThemeName();
 
     /// <summary>
-    /// Gets the listed theme names or stored paths.
+    /// Gets the file keys visible in the open folder, in list order.
     /// </summary>
     internal string[] ItemKeys()
     {
-        var keys = new string[klvThemes.Items.Count];
-        for (var i = 0; i < keys.Length; i++)
+        var keys = new List<string>();
+        for (var i = 0; i < klvThemes.Items.Count; i++)
         {
-            keys[i] = ItemKey(klvThemes.Items[i]);
+            var key = FileKey(klvThemes.Items[i]);
+            if (!string.IsNullOrEmpty(key))
+            {
+                keys.Add(key!);
+            }
         }
 
-        return keys;
+        return keys.ToArray();
+    }
+
+    /// <summary>
+    /// Opens <paramref name="folder"/> in the list. An empty value returns to the top.
+    /// </summary>
+    /// <param name="folder">Stored folder path, using <c>/</c>. May be empty.</param>
+    internal void ShowFolder(string? folder)
+    {
+        _currentFolder = KryptonPaletteFile.NormalizeCollectionThemeName(folder);
+        RefreshThemes();
     }
 
     /// <summary>
@@ -316,7 +354,15 @@ internal partial class VisualKryptonThemeCollectionEditorForm : KryptonForm
 
     private void klvThemes_ItemActivate(object? sender, EventArgs e)
     {
-        EditSelectedTheme();
+        var row = SelectedRow();
+        if (row == null || row.Kind == ThemeRowKind.File)
+        {
+            EditSelectedTheme();
+            return;
+        }
+
+        _currentFolder = row.Kind == ThemeRowKind.Parent ? ParentFolder(_currentFolder) : row.Key;
+        RefreshThemes();
     }
 
     private void klvThemes_SelectedIndexChanged(object? sender, EventArgs e)
@@ -517,7 +563,7 @@ internal partial class VisualKryptonThemeCollectionEditorForm : KryptonForm
     {
         try
         {
-            return KryptonThemeCollectionOperations.AddFile(collectionPath, sourcePath, this, _strings);
+            return KryptonThemeCollectionOperations.AddFile(collectionPath, sourcePath, this, _strings, _currentFolder);
         }
         catch (Exception ex)
         {
@@ -536,6 +582,7 @@ internal partial class VisualKryptonThemeCollectionEditorForm : KryptonForm
         _refreshing = true;
         try
         {
+            SyncFolderWithCollection();
             var selectedName = SelectedThemeName();
             imageListLarge.Images.Clear();
             imageListSmall.Images.Clear();
@@ -544,6 +591,8 @@ internal partial class VisualKryptonThemeCollectionEditorForm : KryptonForm
             var path = CollectionPath;
             if (string.IsNullOrWhiteSpace(path) || !File.Exists(path))
             {
+                _fileCount = 0;
+                _currentFolder = string.Empty;
                 if (!ktxtCollectionName.Focused && !string.IsNullOrWhiteSpace(path) && string.IsNullOrWhiteSpace(ktxtCollectionName.Text))
                 {
                     ktxtCollectionName.Text = Path.GetFileNameWithoutExtension(path);
@@ -585,12 +634,51 @@ internal partial class VisualKryptonThemeCollectionEditorForm : KryptonForm
                     thumbs = new Image?[names.Length];
                 }
 
+                _fileCount = names.Length;
+                _currentFolder = NearestExistingFolder(names, _currentFolder);
                 try
                 {
-                    var badgeIndex = -1;
+                    var folderImage = AddNavigationIcon(up: false);
+                    var parentImage = AddNavigationIcon(up: true);
+                    var folders = new List<string>();
+                    var files = new List<int>();
                     for (var i = 0; i < names.Length; i++)
                     {
-                        var preview = i < thumbs.Length ? thumbs[i] : null;
+                        var relative = RelativeChild(names[i], _currentFolder);
+                        if (relative == null)
+                        {
+                            continue;
+                        }
+
+                        var slash = relative.IndexOf(KryptonPaletteFile.CollectionPathSeparator);
+                        if (slash < 0)
+                        {
+                            files.Add(i);
+                            continue;
+                        }
+
+                        var segment = relative.Substring(0, slash);
+                        if (!ContainsFolder(folders, segment))
+                        {
+                            folders.Add(segment);
+                        }
+                    }
+
+                    if (!string.IsNullOrEmpty(_currentFolder))
+                    {
+                        klvThemes.Items.Add(CreateParentItem(parentImage));
+                    }
+
+                    for (var i = 0; i < folders.Count; i++)
+                    {
+                        klvThemes.Items.Add(CreateFolderItem(folders[i], folderImage));
+                    }
+
+                    var badgeIndex = -1;
+                    for (var i = 0; i < files.Count; i++)
+                    {
+                        var nameIndex = files[i];
+                        var preview = nameIndex < thumbs.Length ? thumbs[nameIndex] : null;
                         int imageIndex;
                         if (preview == null)
                         {
@@ -606,7 +694,7 @@ internal partial class VisualKryptonThemeCollectionEditorForm : KryptonForm
                             imageIndex = AddThemeIcons(preview);
                         }
 
-                        var item = CreateThemeItem(names[i]);
+                        var item = CreateFileItem(names[nameIndex]);
                         item.ImageIndex = imageIndex;
                         klvThemes.Items.Add(item);
                     }
@@ -624,14 +712,29 @@ internal partial class VisualKryptonThemeCollectionEditorForm : KryptonForm
                 {
                     for (var i = 0; i < klvThemes.Items.Count; i++)
                     {
-                        var itemName = klvThemes.Items[i].Tag as string;
-                        if (string.Equals(itemName, selectedName, StringComparison.OrdinalIgnoreCase))
+                        if (string.Equals(FileKey(klvThemes.Items[i]), selectedName, StringComparison.OrdinalIgnoreCase))
                         {
                             klvThemes.Items[i].Selected = true;
                             klvThemes.Items[i].Focused = true;
                             restored = true;
                             break;
                         }
+                    }
+                }
+
+                if (!restored)
+                {
+                    for (var i = 0; i < klvThemes.Items.Count; i++)
+                    {
+                        if (string.IsNullOrEmpty(FileKey(klvThemes.Items[i])))
+                        {
+                            continue;
+                        }
+
+                        klvThemes.Items[i].Selected = true;
+                        klvThemes.Items[i].Focused = true;
+                        restored = true;
+                        break;
                     }
                 }
 
@@ -644,15 +747,10 @@ internal partial class VisualKryptonThemeCollectionEditorForm : KryptonForm
                 kbtnSaveName.Enabled = archive || KryptonPaletteFile.IsCollection(path);
                 kbtnExtract.Enabled = true;
                 UpdateSelectionButtons();
-                if (archive)
-                {
-                    SetStatus(string.Format(_strings.ArchiveFileCountFormat, names.Length));
-                }
-                else
-                {
-                    var kind = KryptonPaletteFile.IsCollection(path) ? _strings.CollectionKindCollection : _strings.CollectionKindSingle;
-                    SetStatus(string.Format(_strings.ThemeCountFormat, names.Length, kind));
-                }
+                var detail = archive
+                    ? string.Format(_strings.ArchiveFileCountFormat, names.Length)
+                    : string.Format(_strings.ThemeCountFormat, names.Length, KryptonPaletteFile.IsCollection(path) ? _strings.CollectionKindCollection : _strings.CollectionKindSingle);
+                SetBrowseStatus(detail);
             }
             catch (Exception ex)
             {
@@ -714,11 +812,14 @@ internal partial class VisualKryptonThemeCollectionEditorForm : KryptonForm
             return;
         }
 
-        var key = ItemKey(item);
-        if (string.IsNullOrWhiteSpace(key) || string.IsNullOrWhiteSpace(CollectionPath) || !File.Exists(CollectionPath))
+        var row = item.Tag as ThemeRow;
+        if (row == null || row.Kind != ThemeRowKind.File || string.IsNullOrWhiteSpace(row.Key)
+            || string.IsNullOrWhiteSpace(CollectionPath) || !File.Exists(CollectionPath))
         {
             return;
         }
+
+        var key = row.Key;
 
         string? tempDirectory = null;
         try
@@ -851,9 +952,9 @@ internal partial class VisualKryptonThemeCollectionEditorForm : KryptonForm
         {
             _droppedInside = true;
             var sourceKey = e.Data.GetData(ReorderFormat) as string;
-            if (!string.IsNullOrWhiteSpace(sourceKey))
+            if (!string.IsNullOrWhiteSpace(sourceKey) && TryFileInsert(e, out var insertAt))
             {
-                ReorderTo(sourceKey!, DropIndex(e));
+                ReorderTo(sourceKey!, insertAt);
             }
 
             return;
@@ -876,16 +977,15 @@ internal partial class VisualKryptonThemeCollectionEditorForm : KryptonForm
         if (e.Data != null && e.Data.GetDataPresent(ReorderFormat))
         {
             var sourceKey = e.Data.GetData(ReorderFormat) as string;
-            var sourceIndex = IndexOfKey(sourceKey);
-            var dropIndex = DropIndex(e);
-            if (sourceIndex < 0 || klvThemes.Items.Count < 2 || IsSameSlot(sourceIndex, dropIndex, klvThemes.Items.Count))
+            var sourceIndex = IndexOfFile(sourceKey);
+            if (sourceIndex < 0 || CountFileRows() < 2 || !TryFileInsert(e, out var insertAt) || insertAt == sourceIndex || insertAt == sourceIndex + 1)
             {
                 e.Effect = DragDropEffects.None;
                 return;
             }
 
             e.Effect = DragDropEffects.Move;
-            SetStatus(MoveStatus(sourceKey!, sourceIndex, dropIndex));
+            SetStatus(MoveStatus(sourceKey!, sourceIndex, insertAt));
             return;
         }
 
@@ -966,46 +1066,57 @@ internal partial class VisualKryptonThemeCollectionEditorForm : KryptonForm
             || string.Equals(extension, @"." + KryptonPaletteFile.XmlExtension, StringComparison.OrdinalIgnoreCase);
     }
 
-    private void ReorderTo(string sourceKey, int dropIndex)
+    private void ReorderTo(string sourceKey, int insertAt)
     {
         var path = CollectionPath;
-        if (string.IsNullOrWhiteSpace(path) || !File.Exists(path) || klvThemes.Items.Count < 2)
+        if (string.IsNullOrWhiteSpace(path) || !File.Exists(path) || CountFileRows() < 2)
         {
             return;
         }
 
-        var keys = new List<string>(klvThemes.Items.Count);
+        var visible = VisibleFileKeys();
         var sourceIndex = -1;
-        for (var i = 0; i < klvThemes.Items.Count; i++)
+        for (var i = 0; i < visible.Count; i++)
         {
-            var key = ItemKey(klvThemes.Items[i]);
-            if (string.Equals(key, sourceKey, StringComparison.OrdinalIgnoreCase))
+            if (string.Equals(visible[i], sourceKey, StringComparison.OrdinalIgnoreCase))
             {
                 sourceIndex = i;
+                break;
             }
-
-            keys.Add(key);
         }
 
-        if (sourceIndex < 0 || IsSameSlot(sourceIndex, dropIndex, keys.Count))
+        if (sourceIndex < 0)
         {
             return;
         }
 
-        var insertAt = dropIndex > sourceIndex ? dropIndex - 1 : dropIndex;
+        if (insertAt > sourceIndex)
+        {
+            insertAt--;
+        }
+
+        if (insertAt == sourceIndex)
+        {
+            return;
+        }
+
         if (insertAt < 0)
         {
             insertAt = 0;
         }
 
-        if (insertAt > keys.Count - 1)
+        if (insertAt > visible.Count - 1)
         {
-            insertAt = keys.Count - 1;
+            insertAt = visible.Count - 1;
         }
 
-        var moving = keys[sourceIndex];
-        keys.RemoveAt(sourceIndex);
-        keys.Insert(insertAt, moving);
+        var moving = visible[sourceIndex];
+        visible.RemoveAt(sourceIndex);
+        visible.Insert(insertAt, moving);
+        var all = KryptonPaletteFile.IsDirectoryArchive(path)
+            ? KryptonPaletteFile.GetDirectoryArchiveFiles(path)
+            : KryptonPaletteFile.GetThemeNames(path);
+        var keys = MergeFolderOrder(all, _currentFolder, visible);
 
         try
         {
@@ -1052,44 +1163,70 @@ internal partial class VisualKryptonThemeCollectionEditorForm : KryptonForm
         return index;
     }
 
-    private string MoveStatus(string sourceKey, int sourceIndex, int dropIndex)
+    private string MoveStatus(string sourceKey, int sourceIndex, int insertAt)
     {
-        var insertAt = dropIndex > sourceIndex ? dropIndex - 1 : dropIndex;
-        var neighborIndex = insertAt < sourceIndex ? insertAt : insertAt + 1;
-        if (neighborIndex < 0 || neighborIndex >= klvThemes.Items.Count)
+        var adjusted = insertAt > sourceIndex ? insertAt - 1 : insertAt;
+        var neighborIndex = adjusted < sourceIndex ? adjusted : adjusted + 1;
+        var files = VisibleFileKeys();
+        if (neighborIndex < 0 || neighborIndex >= files.Count)
         {
             return string.Format(_strings.MoveToEndFormat, sourceKey);
         }
 
-        return string.Format(_strings.MoveBeforeFormat, sourceKey, ItemKey(klvThemes.Items[neighborIndex]));
+        return string.Format(_strings.MoveBeforeFormat, sourceKey, files[neighborIndex]);
     }
 
-    private static bool IsSameSlot(int sourceIndex, int dropIndex, int count)
+    private bool TryFileInsert(DragEventArgs e, out int insertAt)
     {
-        if (dropIndex < 0)
+        insertAt = 0;
+        var list = klvThemes.ListView;
+        var point = list.PointToClient(new Point(e.X, e.Y));
+        var hit = list.HitTest(point);
+        if (hit.Item != null)
         {
-            dropIndex = 0;
+            var row = hit.Item.Tag as ThemeRow;
+            if (row == null || row.Kind != ThemeRowKind.File)
+            {
+                return false;
+            }
         }
 
-        if (dropIndex > count)
-        {
-            dropIndex = count;
-        }
-
-        var insertAt = dropIndex > sourceIndex ? dropIndex - 1 : dropIndex;
-        return insertAt == sourceIndex;
+        insertAt = FileInsertIndex(DropIndex(e));
+        return true;
     }
 
-    private int IndexOfKey(string? key)
+    private int FileInsertIndex(int dropIndex)
+    {
+        var fileCount = 0;
+        for (var i = 0; i < klvThemes.Items.Count; i++)
+        {
+            if (string.IsNullOrEmpty(FileKey(klvThemes.Items[i])))
+            {
+                continue;
+            }
+
+            if (dropIndex <= i)
+            {
+                return fileCount;
+            }
+
+            fileCount++;
+        }
+
+        return fileCount;
+    }
+
+    private int IndexOfFile(string? key)
     {
         if (string.IsNullOrWhiteSpace(key))
         {
             return -1;
         }
 
-        for (var i = 0; i < klvThemes.Items.Count; i++)
+        var files = VisibleFileKeys();
+        for (var i = 0; i < files.Count; i++)
         {
-            if (string.Equals(ItemKey(klvThemes.Items[i]), key, StringComparison.OrdinalIgnoreCase))
+            if (string.Equals(files[i], key, StringComparison.OrdinalIgnoreCase))
             {
                 return i;
             }
@@ -1098,7 +1235,40 @@ internal partial class VisualKryptonThemeCollectionEditorForm : KryptonForm
         return -1;
     }
 
-    private static string ItemKey(ListViewItem item) => item.Tag as string ?? item.Text;
+    private int CountFileRows()
+    {
+        var count = 0;
+        for (var i = 0; i < klvThemes.Items.Count; i++)
+        {
+            if (!string.IsNullOrEmpty(FileKey(klvThemes.Items[i])))
+            {
+                count++;
+            }
+        }
+
+        return count;
+    }
+
+    private List<string> VisibleFileKeys()
+    {
+        var keys = new List<string>();
+        for (var i = 0; i < klvThemes.Items.Count; i++)
+        {
+            var key = FileKey(klvThemes.Items[i]);
+            if (!string.IsNullOrEmpty(key))
+            {
+                keys.Add(key!);
+            }
+        }
+
+        return keys;
+    }
+
+    private static string? FileKey(ListViewItem item)
+    {
+        var row = item.Tag as ThemeRow;
+        return row != null && row.Kind == ThemeRowKind.File ? row.Key : null;
+    }
 
     private static Image?[] ThumbnailsForArchiveFiles(string archivePath, string[] files)
     {
@@ -1147,9 +1317,9 @@ internal partial class VisualKryptonThemeCollectionEditorForm : KryptonForm
 
     private void UpdateSelectionButtons()
     {
-        var hasSelection = !string.IsNullOrWhiteSpace(SelectedThemeName());
-        kbtnEdit.Enabled = hasSelection;
-        kbtnRemove.Enabled = hasSelection && klvThemes.Items.Count > 1;
+        var hasFile = !string.IsNullOrWhiteSpace(SelectedThemeName());
+        kbtnEdit.Enabled = hasFile;
+        kbtnRemove.Enabled = hasFile && _fileCount > 1;
     }
 
     private string? RequireCollectionPath(bool createIfMissing)
@@ -1235,40 +1405,64 @@ internal partial class VisualKryptonThemeCollectionEditorForm : KryptonForm
 
     private string? SelectedThemeName()
     {
+        var row = SelectedRow();
+        return row != null && row.Kind == ThemeRowKind.File ? row.Key : null;
+    }
+
+    private ThemeRow? SelectedRow()
+    {
         if (klvThemes.SelectedItems.Count == 0)
         {
             return null;
         }
 
-        var selected = klvThemes.SelectedItems[0];
-        return selected.Tag as string ?? selected.Text;
+        return klvThemes.SelectedItems[0].Tag as ThemeRow;
     }
 
-    private static ListViewItem CreateThemeItem(string themeName)
+    private ListViewItem CreateParentItem(int imageIndex)
+    {
+        var parent = ParentFolder(_currentFolder);
+        var target = string.IsNullOrEmpty(parent)
+            ? Path.GetFileName(CollectionPath)
+            : KryptonPaletteFile.ToDisplayPath(parent);
+        var item = new ListViewItem(_strings.ParentItem)
+        {
+            Tag = new ThemeRow(ThemeRowKind.Parent, parent),
+            ImageIndex = imageIndex,
+            ToolTipText = string.Format(_strings.ParentTooltipFormat, target)
+        };
+        item.SubItems.Add(string.IsNullOrEmpty(parent) ? string.Empty : KryptonPaletteFile.ToDisplayPath(parent));
+        return item;
+    }
+
+    private ListViewItem CreateFolderItem(string segment, int imageIndex)
+    {
+        var full = KryptonPaletteFile.CombineCollectionThemePath(_currentFolder, segment);
+        var item = new ListViewItem(segment)
+        {
+            Tag = new ThemeRow(ThemeRowKind.Folder, full),
+            ImageIndex = imageIndex,
+            ToolTipText = KryptonPaletteFile.ToDisplayPath(full)
+        };
+        item.SubItems.Add(string.Empty);
+        return item;
+    }
+
+    private static ListViewItem CreateFileItem(string themeName)
     {
         var normalised = KryptonPaletteFile.NormalizeCollectionThemeName(themeName);
         var slash = normalised.LastIndexOf(KryptonPaletteFile.CollectionPathSeparator);
-        string theme;
-        string folder;
-        if (slash <= 0)
+        var theme = slash < 0
+            ? (string.IsNullOrEmpty(normalised) ? themeName : normalised)
+            : normalised.Substring(slash + 1);
+        var item = new ListViewItem(string.IsNullOrEmpty(theme) ? themeName : theme)
         {
-            theme = string.IsNullOrEmpty(normalised) ? themeName : normalised;
-            folder = string.Empty;
-        }
-        else
-        {
-            folder = KryptonPaletteFile.ToDisplayPath(normalised.Substring(0, slash));
-            theme = normalised.Substring(slash + 1);
-        }
-
-        var item = new ListViewItem(theme)
-        {
-            Tag = themeName,
+            Tag = new ThemeRow(ThemeRowKind.File, themeName),
             ToolTipText = string.IsNullOrEmpty(normalised)
                 ? themeName
                 : KryptonPaletteFile.ToDisplayPath(normalised)
         };
-        item.SubItems.Add(folder);
+        item.SubItems.Add(string.Empty);
         return item;
     }
 
@@ -1306,6 +1500,198 @@ internal partial class VisualKryptonThemeCollectionEditorForm : KryptonForm
     private void SetStatus(string text)
     {
         klblStatus.Text = text;
+    }
+
+    private void SetBrowseStatus(string detail)
+    {
+        if (string.IsNullOrEmpty(_currentFolder))
+        {
+            SetStatus(detail);
+            return;
+        }
+
+        SetStatus(string.Format(_strings.OpenFolderStatusFormat, KryptonPaletteFile.ToDisplayPath(_currentFolder), detail));
+    }
+
+    private void SyncFolderWithCollection()
+    {
+        var path = CollectionPath;
+        if (string.Equals(path, _trackedCollectionPath, StringComparison.OrdinalIgnoreCase))
+        {
+            return;
+        }
+
+        _currentFolder = string.Empty;
+        _trackedCollectionPath = path;
+    }
+
+    private int AddNavigationIcon(bool up)
+    {
+        var index = imageListLarge.Images.Count;
+        using (var large = DrawNavigationIcon(up, imageListLarge.ImageSize))
+        using (var small = DrawNavigationIcon(up, imageListSmall.ImageSize))
+        {
+            imageListLarge.Images.Add(large);
+            imageListSmall.Images.Add(small);
+            _ = imageListLarge.Handle;
+            _ = imageListSmall.Handle;
+        }
+
+        return index;
+    }
+
+    private static Bitmap DrawNavigationIcon(bool up, Size size)
+    {
+        var bitmap = new Bitmap(size.Width, size.Height, PixelFormat.Format32bppArgb);
+        using (var graphics = Graphics.FromImage(bitmap))
+        {
+            graphics.SmoothingMode = SmoothingMode.AntiAlias;
+            graphics.Clear(Color.Transparent);
+            if (up)
+            {
+                DrawUpArrow(graphics, size);
+            }
+            else
+            {
+                DrawFolder(graphics, size);
+            }
+        }
+
+        return bitmap;
+    }
+
+    private static void DrawFolder(Graphics graphics, Size size)
+    {
+        var left = Math.Max(1, size.Width / 10);
+        var top = Math.Max(1, size.Height / 6);
+        var tabWidth = Math.Max(2, size.Width / 3);
+        var tabHeight = Math.Max(2, size.Height / 6);
+        var bodyTop = top + tabHeight;
+        var bodyWidth = Math.Max(2, size.Width - (left * 2));
+        var bodyHeight = Math.Max(2, size.Height - bodyTop - top);
+        var tab = new Rectangle(left, top, tabWidth, tabHeight);
+        var body = new Rectangle(left, bodyTop, bodyWidth, bodyHeight);
+        using (var brush = new SolidBrush(Color.FromArgb(232, 176, 64)))
+        using (var edge = new Pen(Color.FromArgb(168, 112, 24)))
+        {
+            graphics.FillRectangle(brush, tab);
+            graphics.DrawRectangle(edge, tab);
+            graphics.FillRectangle(brush, body);
+            graphics.DrawRectangle(edge, body);
+        }
+    }
+
+    private static void DrawUpArrow(Graphics graphics, Size size)
+    {
+        var mid = size.Width / 2;
+        var head = Math.Max(2, size.Width / 5);
+        var shaft = Math.Max(1, size.Width / 8);
+        var top = Math.Max(1, size.Height / 6);
+        var neck = size.Height / 2;
+        var bottom = size.Height - Math.Max(1, size.Height / 5);
+        var points = new[]
+        {
+            new Point(mid, top),
+            new Point(mid + head, neck),
+            new Point(mid + shaft, neck),
+            new Point(mid + shaft, bottom),
+            new Point(mid - shaft, bottom),
+            new Point(mid - shaft, neck),
+            new Point(mid - head, neck)
+        };
+        using (var brush = new SolidBrush(Color.FromArgb(30, 110, 190)))
+        {
+            graphics.FillPolygon(brush, points);
+        }
+    }
+
+    private static string ParentFolder(string folder)
+    {
+        var normalised = KryptonPaletteFile.NormalizeCollectionThemeName(folder);
+        var slash = normalised.LastIndexOf(KryptonPaletteFile.CollectionPathSeparator);
+        return slash < 0 ? string.Empty : normalised.Substring(0, slash);
+    }
+
+    private static string NearestExistingFolder(string[] names, string folder)
+    {
+        var current = KryptonPaletteFile.NormalizeCollectionThemeName(folder);
+        while (!string.IsNullOrEmpty(current) && !FolderContains(names, current))
+        {
+            current = ParentFolder(current);
+        }
+
+        return current;
+    }
+
+    private static bool FolderContains(string[] names, string folder)
+    {
+        var prefix = KryptonPaletteFile.NormalizeCollectionThemeName(folder) + KryptonPaletteFile.CollectionPathSeparator;
+        for (var i = 0; i < names.Length; i++)
+        {
+            if (KryptonPaletteFile.NormalizeCollectionThemeName(names[i]).StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static string? RelativeChild(string key, string folder)
+    {
+        var normalised = KryptonPaletteFile.NormalizeCollectionThemeName(key);
+        var current = KryptonPaletteFile.NormalizeCollectionThemeName(folder);
+        if (string.IsNullOrEmpty(current))
+        {
+            return normalised;
+        }
+
+        var prefix = current + KryptonPaletteFile.CollectionPathSeparator;
+        if (!normalised.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+        {
+            return null;
+        }
+
+        return normalised.Substring(prefix.Length);
+    }
+
+    private static bool ContainsFolder(List<string> folders, string segment)
+    {
+        for (var i = 0; i < folders.Count; i++)
+        {
+            if (string.Equals(folders[i], segment, StringComparison.OrdinalIgnoreCase))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static bool IsDirectFile(string key, string folder)
+    {
+        var relative = RelativeChild(key, folder);
+        return relative != null && relative.IndexOf(KryptonPaletteFile.CollectionPathSeparator) < 0;
+    }
+
+    private static List<string> MergeFolderOrder(string[] all, string folder, IReadOnlyList<string> visibleOrder)
+    {
+        var merged = new List<string>(all.Length);
+        var next = 0;
+        for (var i = 0; i < all.Length; i++)
+        {
+            if (IsDirectFile(all[i], folder) && next < visibleOrder.Count)
+            {
+                merged.Add(visibleOrder[next]);
+                next++;
+            }
+            else
+            {
+                merged.Add(all[i]);
+            }
+        }
+
+        return merged;
     }
 
     private void ShowError(Exception ex, string title)

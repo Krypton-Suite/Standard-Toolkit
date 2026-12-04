@@ -102,14 +102,14 @@ public class KryptonThemeCollectionEditor : Component
     }
 
     /// <summary>
-    /// Gets the selected theme name or stored relative path. Empty when the window is closed or nothing is selected.
+    /// Gets the selected theme name or stored relative path. Null when the window is closed, nothing is selected, or the selection is a folder.
     /// </summary>
     [Browsable(false)]
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public string? SelectedItem => OpenForm?.SelectedKey;
 
     /// <summary>
-    /// Gets the theme names or stored paths in list order. Empty when the window is closed.
+    /// Gets the file keys in the open folder, in list order. Empty when the window is closed.
     /// </summary>
     [Browsable(false)]
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
@@ -148,7 +148,14 @@ public class KryptonThemeCollectionEditor : Component
     public void Show(IWin32Window? owner)
     {
         var form = EnsureForm();
-        form.ShowCollection(CollectionPath);
+        // The new window's text is still empty, so the property getter would hide the path set before Show.
+        var path = form.CollectionPath;
+        if (string.IsNullOrWhiteSpace(path))
+        {
+            path = _collectionPath;
+        }
+
+        form.ShowCollection(path);
         if (!form.Visible)
         {
             if (owner is null)

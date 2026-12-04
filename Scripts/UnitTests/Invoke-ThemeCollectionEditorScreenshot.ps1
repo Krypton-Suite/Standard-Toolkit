@@ -3,8 +3,9 @@
     Captures KryptonThemeCollectionEditor in the light and dark baseline themes.
 
 .DESCRIPTION
-    Hosts TestForm.ThemeCollectionEditorDemo, opens the sample version 2 archive,
-    and writes PrintWindow PNGs of the collection editor. Local PR assets; do not commit.
+    Hosts TestForm.ThemeCollectionEditorDemo, opens the sample version 2 archive
+    inside the Office folder, and writes PrintWindow PNGs of the collection editor.
+    Local PR assets; do not commit.
 
     # UnitTest-CI: exclude
 
@@ -29,8 +30,8 @@ if (-not $OutputDirectory) {
 }
 
 $themes = @(
-    @{ Mode = 'Microsoft365Blue'; File = 'ktheme-collection-editor-light.png' },
-    @{ Mode = 'Microsoft365BlackDarkMode'; File = 'ktheme-collection-editor-dark.png' }
+    @{ Mode = 'Microsoft365Blue'; File = 'ktheme-collection-editor-folder-light.png' },
+    @{ Mode = 'Microsoft365BlackDarkMode'; File = 'ktheme-collection-editor-folder-dark.png' }
 )
 
 Register-UnitTestAssemblyResolver -BinDir $bin
@@ -71,6 +72,13 @@ foreach ($theme in $themes) {
         throw 'KryptonThemeCollectionEditor did not open.'
     }
 
+    $flags = [System.Reflection.BindingFlags]::Instance -bor [System.Reflection.BindingFlags]::NonPublic
+    $showFolder = $editor.GetType().GetMethod('ShowFolder', $flags)
+    if (-not $showFolder) {
+        throw 'ShowFolder was not found on the collection editor.'
+    }
+
+    [void]$showFolder.Invoke($editor, @('Office'))
     $editor.StartPosition = [System.Windows.Forms.FormStartPosition]::Manual
     $editor.Location = New-Object System.Drawing.Point 80, 80
     $editor.TopMost = $true

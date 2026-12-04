@@ -47,8 +47,9 @@
 ## 2027-11-xx - Build 2711 (V120 Nightly) - November 2027
 
 - Implemented, `KryptonThemeCollectionEditor` manages a `.ktheme` collection: add, remove, rename, extract, reorder, drop files in, and drag a theme out.
-  - To use, you will need to download the [Krypton.Standard.Toolkit](https://www.nuget.org/packages/Krypton.Standard.Toolkit) NuGet package, as this control is part of the `Krypton.Toolkit.Utilities` assembly.
   - Drop the component on a form or call `Show` / `ShowDialog`. `AddFile`, `Remove`, `CollectionName`, `Extract`, `Reorder`, and `Refresh` edit the file and reload an open window. `Strings` localises the window.
+  - Double-click a folder in the list to open it. The `..` row steps back to the parent. Add and drop while a folder is open store the new file in that folder.
+  - To use, you will need to download the [Krypton.Standard.Toolkit](https://www.nuget.org/packages/Krypton.Standard.Toolkit) NuGet package, as this control is part of the `Krypton.Toolkit.Utilities` assembly.
 - Implemented [#4719](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4719), KPLT `.ktheme` files expose a container version (`KryptonPaletteFile.ContainerVersion`, currently 1), separate from the palette schema version. `TryGetContainerVersion` reads it. `UpgradeContainer` re-saves an older container at the current version and leaves a file that is already current unchanged.
   - A folder of palette files is a theme package for the same list and import calls as a `.ktheme` file (`GetThemeNames`, `IsCollection`, `GetCollectionName`, `GetThemeThumbnails`, and `Import`). A version 1 collection extracted with `ExportCollectionToDirectory` is written back as one `.kthemex` per theme.
   - `ExportCollectionFromDirectory` stores the original palette files and their relative paths inside a version 2 `.ktheme` archive. `ExportCollectionToDirectory` copies those files back. Single-theme files and kind-2 collections are still written as container version 1. Listing and import use the same `/` theme names as a folder.

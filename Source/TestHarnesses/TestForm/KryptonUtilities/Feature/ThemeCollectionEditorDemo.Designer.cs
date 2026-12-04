@@ -52,7 +52,7 @@ namespace TestForm
             this.kwlblInfo.Location = new System.Drawing.Point(16, 16);
             this.kwlblInfo.Name = "kwlblInfo";
             this.kwlblInfo.Size = new System.Drawing.Size(688, 72);
-            this.kwlblInfo.Text = "KryptonThemeCollectionEditor (Krypton.Toolkit.Utilities) manages a .ktheme collection. Open sample archive creates a version 2 archive of Lime.xml and Orange.xml. Add, remove, rename, extract, change the view, drop files in, drag rows to reorder, or drag a row out. Hold Shift while dragging out to also remove it.";
+            this.kwlblInfo.Text = "KryptonThemeCollectionEditor (Krypton.Toolkit.Utilities) manages a .ktheme collection. Open sample archive creates a version 2 archive of Lime.xml and Orange.xml. Double-click the Office folder to open it, then double-click .. to go back. Add, remove, rename, extract, change the view, drop files in, drag rows to reorder, or drag a row out. Hold Shift while dragging out to also remove it. Add and drop inside a folder store the file there.";
             //
             // kbtnOpen
             //

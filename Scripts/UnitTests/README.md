@@ -283,7 +283,7 @@ dotnet build ".\Source\TestHarnesses\TestForm\TestForm.csproj" -c Debug -f net47
 powershell -NoProfile -ExecutionPolicy Bypass -STA -File .\Scripts\UnitTests\Invoke-ThemeCollectionEditorScreenshot.ps1
 ```
 
-Writes `Documents/PR/ktheme-collection-editor-light.png` and `…-dark.png` (local PR assets; do not commit). The capture is the `KryptonThemeCollectionEditor` window opened from `ThemeCollectionEditorDemo`.
+Writes `Documents/PR/ktheme-collection-editor-folder-light.png` and `…-folder-dark.png` (local PR assets; do not commit). The capture is the `KryptonThemeCollectionEditor` window opened from `ThemeCollectionEditorDemo`, inside the sample `Office` folder.
 
 ## Typical usage (#4483 dark mode themes)
 

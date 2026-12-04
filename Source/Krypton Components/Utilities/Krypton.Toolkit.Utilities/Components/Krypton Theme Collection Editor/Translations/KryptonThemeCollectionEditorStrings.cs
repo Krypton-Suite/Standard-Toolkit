@@ -80,6 +80,9 @@ public class KryptonThemeCollectionEditorStrings : GlobalId
     private const string DefaultMovedFormat = @"Moved '{0}'.";
     private const string DefaultMoveToEndFormat = @"Move '{0}' to the end.";
     private const string DefaultMoveBeforeFormat = @"Move '{0}'. '{1}' will sit after it.";
+    private const string DefaultParentItem = @"..";
+    private const string DefaultParentTooltipFormat = @"Up to {0}.";
+    private const string DefaultOpenFolderStatusFormat = @"{0} - {1}";
 
     /// <summary>Initializes a new instance of the <see cref="KryptonThemeCollectionEditorStrings"/> class.</summary>
     public KryptonThemeCollectionEditorStrings() => Reset();
@@ -155,7 +158,10 @@ public class KryptonThemeCollectionEditorStrings : GlobalId
         && ReorderTitle == DefaultReorderTitle
         && MovedFormat == DefaultMovedFormat
         && MoveToEndFormat == DefaultMoveToEndFormat
-        && MoveBeforeFormat == DefaultMoveBeforeFormat;
+        && MoveBeforeFormat == DefaultMoveBeforeFormat
+        && ParentItem == DefaultParentItem
+        && ParentTooltipFormat == DefaultParentTooltipFormat
+        && OpenFolderStatusFormat == DefaultOpenFolderStatusFormat;
 
     /// <summary>Resets all strings to defaults.</summary>
     public void Reset()
@@ -225,6 +231,9 @@ public class KryptonThemeCollectionEditorStrings : GlobalId
         MovedFormat = DefaultMovedFormat;
         MoveToEndFormat = DefaultMoveToEndFormat;
         MoveBeforeFormat = DefaultMoveBeforeFormat;
+        ParentItem = DefaultParentItem;
+        ParentTooltipFormat = DefaultParentTooltipFormat;
+        OpenFolderStatusFormat = DefaultOpenFolderStatusFormat;
     }
 
     /// <summary>Gets the combined collection-file dialog filter.</summary>
@@ -620,4 +629,22 @@ public class KryptonThemeCollectionEditorStrings : GlobalId
     [Category(@"Visuals")]
     [DefaultValue(DefaultMoveBeforeFormat)]
     public string MoveBeforeFormat { get; set; }
+
+    /// <summary>Gets or sets the parent-folder row. Double-click returns to the folder above.</summary>
+    [Localizable(true)]
+    [Category(@"Visuals")]
+    [DefaultValue(DefaultParentItem)]
+    public string ParentItem { get; set; }
+
+    /// <summary>Gets or sets the parent-row tooltip. <c>{0}</c> is the folder above, or the collection file name at the top.</summary>
+    [Localizable(true)]
+    [Category(@"Visuals")]
+    [DefaultValue(DefaultParentTooltipFormat)]
+    public string ParentTooltipFormat { get; set; }
+
+    /// <summary>Gets or sets the status while a folder is open. <c>{0}</c> is the folder and <c>{1}</c> is the collection summary.</summary>
+    [Localizable(true)]
+    [Category(@"Visuals")]
+    [DefaultValue(DefaultOpenFolderStatusFormat)]
+    public string OpenFolderStatusFormat { get; set; }
 }

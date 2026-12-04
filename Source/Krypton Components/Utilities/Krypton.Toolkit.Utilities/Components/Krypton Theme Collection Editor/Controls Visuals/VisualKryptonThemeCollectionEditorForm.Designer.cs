@@ -28,6 +28,7 @@ namespace Krypton.Toolkit.Utilities
         private void InitializeComponent()
         {
             this.components = new System.ComponentModel.Container();
+            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(VisualKryptonThemeCollectionEditorForm));
             this.kpnlMain = new Krypton.Toolkit.KryptonPanel();
             this.tlpMain = new System.Windows.Forms.TableLayoutPanel();
             this.tlpPath = new System.Windows.Forms.TableLayoutPanel();
@@ -59,6 +60,7 @@ namespace Krypton.Toolkit.Utilities
             this.tlpPath.SuspendLayout();
             this.tlpName.SuspendLayout();
             this.tlpThemes.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.kcmbView)).BeginInit();
             this.tlpButtons.SuspendLayout();
             this.SuspendLayout();
             // 
@@ -216,7 +218,7 @@ namespace Krypton.Toolkit.Utilities
             this.kcmbView.DropDownWidth = 160;
             this.kcmbView.Location = new System.Drawing.Point(541, 3);
             this.kcmbView.Name = "kcmbView";
-            this.kcmbView.Size = new System.Drawing.Size(154, 21);
+            this.kcmbView.Size = new System.Drawing.Size(154, 20);
             this.kcmbView.TabIndex = 1;
             // 
             // klvThemes
@@ -229,11 +231,11 @@ namespace Krypton.Toolkit.Utilities
             this.klvThemes.HeaderStyle = System.Windows.Forms.ColumnHeaderStyle.Nonclickable;
             this.klvThemes.HideSelection = false;
             this.klvThemes.LargeImageList = this.imageListLarge;
-            this.klvThemes.Location = new System.Drawing.Point(3, 99);
+            this.klvThemes.Location = new System.Drawing.Point(3, 107);
             this.klvThemes.MultiSelect = false;
             this.klvThemes.Name = "klvThemes";
             this.klvThemes.ShowItemToolTips = true;
-            this.klvThemes.Size = new System.Drawing.Size(698, 294);
+            this.klvThemes.Size = new System.Drawing.Size(698, 286);
             this.klvThemes.SmallImageList = this.imageListSmall;
             this.klvThemes.TabIndex = 5;
             this.klvThemes.View = System.Windows.Forms.View.Details;
@@ -285,7 +287,6 @@ namespace Krypton.Toolkit.Utilities
             // 
             // kbtnExtract
             // 
-            this.kbtnExtract.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Top)));
             this.kbtnExtract.Enabled = false;
             this.kbtnExtract.Location = new System.Drawing.Point(3, 3);
             this.kbtnExtract.Name = "kbtnExtract";
@@ -346,15 +347,19 @@ namespace Krypton.Toolkit.Utilities
             this.klblStatus.TabIndex = 4;
             this.klblStatus.Values.Text = "Choose a .ktheme collection, then add .kthemex files.";
             // 
-            // KryptonThemeCollectionEditor
+            // VisualKryptonThemeCollectionEditorForm
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.CancelButton = this.kbtnClose;
             this.ClientSize = new System.Drawing.Size(720, 480);
             this.Controls.Add(this.kpnlMain);
+            this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.Fixed3D;
+            this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
+            this.MaximizeBox = false;
+            this.MinimizeBox = false;
             this.MinimumSize = new System.Drawing.Size(640, 420);
-            this.Name = "KryptonThemeCollectionEditor";
+            this.Name = "VisualKryptonThemeCollectionEditorForm";
             this.ShowInTaskbar = false;
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
             this.Text = "Manage .ktheme collection";
@@ -369,6 +374,7 @@ namespace Krypton.Toolkit.Utilities
             this.tlpName.PerformLayout();
             this.tlpThemes.ResumeLayout(false);
             this.tlpThemes.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.kcmbView)).EndInit();
             this.tlpButtons.ResumeLayout(false);
             this.ResumeLayout(false);
 
