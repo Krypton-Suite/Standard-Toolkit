@@ -120,3 +120,4 @@ No production renderer was changed. The directional tests that ran did not show 
 | VisualPopupToolTip | Krypton.Toolkit | RightToLeft | No | No | No | No | No | No | NotApplicable | No public parameterless constructor, so the shared fixture does not construct it. |
 | VisualRibbonFloatingWindow | Krypton.Ribbon | RightToLeft | No | No | No | No | No | No | NotApplicable | Owned window or popup. The shared fixture does not parent forms. |
 | VScrollSkin | Krypton.Toolkit | RightToLeft | No | No | No | No | No | No | NotApplicable | Scrollbar skin. It is not a standalone host. |
+| KryptonAcrylicPanel | Krypton.Toolkit | RightToLeft | Yes | Yes | Yes | Yes | Yes | Yes | Pass | Shared directional contract; inherits and resolves RightToLeft correctly. |

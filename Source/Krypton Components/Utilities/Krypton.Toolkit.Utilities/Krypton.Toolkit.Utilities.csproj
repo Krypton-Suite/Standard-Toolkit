@@ -162,6 +162,10 @@
 	    <ManifestResourceName>Krypton.Toolkit.Utilities.%(Filename)</ManifestResourceName>
 	    <LogicalName>Krypton.Toolkit.Utilities.%(Filename).resources</LogicalName>
 	  </EmbeddedResource>
+	  <EmbeddedResource Update="Components\Krypton Theme Collection Editor\Controls Visuals\VisualKryptonThemeCollectionEditorForm.resx">
+	    <ManifestResourceName>Krypton.Toolkit.Utilities.%(Filename)</ManifestResourceName>
+	    <LogicalName>Krypton.Toolkit.Utilities.%(Filename).resources</LogicalName>
+	  </EmbeddedResource>
 	</ItemGroup>
 
 	<ItemGroup>

@@ -2,4 +2,7 @@
 	<ItemGroup>
 		<ProjectReference Include="..\..\..\Krypton Components\Utilities\Krypton.Charting\Krypton.Charting.csproj" />
 	</ItemGroup>
+	<ItemGroup>
+		<Reference Include="System.Design" />
+	</ItemGroup>
 </Project>

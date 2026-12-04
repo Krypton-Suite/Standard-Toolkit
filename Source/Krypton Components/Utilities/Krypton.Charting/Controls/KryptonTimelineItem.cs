@@ -310,9 +310,9 @@ public class KryptonTimelineItemCollection : Collection<KryptonTimelineItem>
 }
 
 /// <summary>
-/// Collection editor for <see cref="KryptonTimelineItem"/> instances.
+/// Krypton-themed collection editor for <see cref="KryptonTimelineItem"/> instances.
 /// </summary>
-public class KryptonTimelineItemCollectionEditor : CollectionEditor
+public class KryptonTimelineItemCollectionEditor : KryptonDesignerStandardCollectionEditor
 {
     /// <summary>
     /// Initialize a new instance of the <see cref="KryptonTimelineItemCollectionEditor"/> class.
