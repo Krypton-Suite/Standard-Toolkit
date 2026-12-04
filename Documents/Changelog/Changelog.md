@@ -49,6 +49,16 @@
 - Implemented [#4746](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4746), To 'Kryptonise' `KryptonDateTimelineItem` editor
   - The date-timeline and step-timeline item collection editors use the Krypton designer dialog (themed list, property grid, and buttons).
   - To use, you will need to download the [Krypton.Standard.Toolkit](https://www.nuget.org/packages/Krypton.Standard.Toolkit) NuGet package, as these controls are part of the `Krypton.Charting` assembly.
+- Implemented, `KryptonThemeCollectionEditor` manages a `.ktheme` collection: add, remove, rename, extract, reorder, drop files in, and drag a theme out.
+  - Drop the component on a form or call `Show` / `ShowDialog`. `AddFile`, `Remove`, `CollectionName`, `Extract`, `Reorder`, and `Refresh` edit the file and reload an open window. `Strings` localises the window.
+  - Double-click a folder in the list to open it. The `..` row steps back to the parent. Add and drop while a folder is open store the new file in that folder.
+  - To use, you will need to download the [Krypton.Standard.Toolkit](https://www.nuget.org/packages/Krypton.Standard.Toolkit) NuGet package, as this control is part of the `Krypton.Toolkit.Utilities` assembly.
+- Implemented [#4719](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4719), KPLT `.ktheme` files expose a container version (`KryptonPaletteFile.ContainerVersion`, currently 1), separate from the palette schema version. `TryGetContainerVersion` reads it. `UpgradeContainer` re-saves an older container at the current version and leaves a file that is already current unchanged.
+  - A folder of palette files is a theme package for the same list and import calls as a `.ktheme` file (`GetThemeNames`, `IsCollection`, `GetCollectionName`, `GetThemeThumbnails`, and `Import`). A version 1 collection extracted with `ExportCollectionToDirectory` is written back as one `.kthemex` per theme.
+  - `ExportCollectionFromDirectory` stores the original palette files and their relative paths inside a version 2 `.ktheme` archive. `ExportCollectionToDirectory` copies those files back. Single-theme files and kind-2 collections are still written as container version 1. Listing and import use the same `/` theme names as a folder.
+  - A version 2 `.ktheme` directory archive can be edited in place. `GetDirectoryArchiveFiles`, `AddToDirectoryArchive`, `RemoveFromDirectoryArchive`, `ReplaceDirectoryArchiveFile`, and `SetDirectoryArchiveName` change one stored file or the display name and leave the other files unchanged.
+  - `ReorderDirectoryArchive` and `ReorderCollection` change the stored order of a version 2 `.ktheme` archive or a kind-2 collection. An archive reorder keeps each file’s bytes. `ReorderCollection` refuses a directory archive.
+  - `ExportDirectoryArchiveFile` copies one stored file out of a version 2 `.ktheme` archive. The archive is left unchanged.
 - Implemented [#4721](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4721), Window composition for Mica, Mica Alt, and Desktop Acrylic on Windows 11 22H2 (build 22621) and later, and legacy Acrylic on Windows 10 1803 (build 17134) and later, including Windows 11 21H2. `KryptonForm.Backdrop` selects the material. `KryptonAcrylicPanel` paints a simulated in-app surface (tint percent, opacity percent, optional grain, optional hover) and is not desktop Acrylic. `ExtendBackdropIntoCaption` can leave the custom caption band unpainted while a backdrop is applied. Windows 7, Windows 8, and Windows 10 before 1803 keep the normal palette background. See also [#218](https://github.com/Krypton-Suite/Standard-Toolkit/issues/218), [#1273](https://github.com/Krypton-Suite/Standard-Toolkit/issues/1273), and discussion [#1269](https://github.com/Krypton-Suite/Standard-Toolkit/discussions/1269).
 - Resolved, VS 2026 package builds now pass the .NET 11 exclusion through restore and pack phases.
 - Resolved [#4749](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4749), Release candidate CI does not work properly
@@ -148,6 +158,7 @@
 - Removed support for .NET 8 and 9
 - Version bump `115.xx.xx.xxx` to `120.xx.xx.xxx`
 
+=======
 
 ## 2026-11-30 - Build 2611 (V110 RTM) - November 2026
 
