@@ -1,0 +1,85 @@
+# New BSD 3-Clause License (https://github.com/Krypton-Suite/Standard-Toolkit/blob/master/LICENSE)
+# Nightly schedule diagnostics for Krypton-Suite/Standard-Toolkit.
+#
+# Run manually from Actions -> Nightly Schedule Diagnostics -> Run workflow.
+# This workflow is intentionally independent of Release (Nightly), so it can
+# inspect schedule dispatch even when the release workflow itself never starts.
+
+name: Nightly Schedule Diagnostics
+
+on:
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  diagnose:
+    name: Diagnose nightly schedule configuration and history
+    runs-on: ubuntu-latest
+    steps:
+      - name: Inspect repository, workflow and recent scheduled runs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          repo="$GITHUB_REPOSITORY"
+          workflow_file=".github/workflows/release-nightly.yml"
+
+          echo "## Nightly schedule diagnostic" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+
+          repo_json="$(gh api "repos/$repo")"
+          default_branch="$(jq -r '.default_branch' <<< "$repo_json")"
+          echo "- Repository: \`$repo\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Default branch: \`$default_branch\`" >> "$GITHUB_STEP_SUMMARY"
+
+          workflow_json="$(gh api "repos/$repo/actions/workflows/release-nightly.yml")"
+          workflow_id="$(jq -r '.id' <<< "$workflow_json")"
+          workflow_state="$(jq -r '.state' <<< "$workflow_json")"
+          workflow_path="$(jq -r '.path' <<< "$workflow_json")"
+          echo "- Workflow ID: \`$workflow_id\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Workflow path: \`$workflow_path\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Workflow state: \`$workflow_state\`" >> "$GITHUB_STEP_SUMMARY"
+
+          file_json="$(gh api "repos/$repo/contents/$workflow_file?ref=$default_branch")"
+          file_content="$(jq -r '.content' <<< "$file_json" | tr -d '\n' | base64 --decode)"
+          cron_line="$(grep -E '^[[:space:]]*-[[:space:]]*cron:' <<< "$file_content" | head -n 1 || true)"
+          echo "- Schedule declaration: \`${cron_line:-NOT FOUND}\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+
+          runs_json="$(gh api --paginate "repos/$repo/actions/workflows/$workflow_id/runs?event=schedule&per_page=30" | jq -s '[.[] | .workflow_runs[]] | unique_by(.id) | sort_by(.created_at) | reverse')"
+          run_count="$(jq 'length' <<< "$runs_json")"
+          echo "### Recent scheduled runs (up to 30)" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "| Created (UTC) | Status | Conclusion | Run |" >> "$GITHUB_STEP_SUMMARY"
+          echo "|---|---|---|---|" >> "$GITHUB_STEP_SUMMARY"
+          jq -r '.[] | "| \(.created_at) | \(.status) | \(.conclusion // "—") | [#\(.run_number)](\(.html_url)) |"' <<< "$runs_json" >> "$GITHUB_STEP_SUMMARY"
+
+          latest_created="$(jq -r '.[0].created_at // "none"' <<< "$runs_json")"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Scheduled runs found: **$run_count**" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Latest scheduled run: \`$latest_created\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+
+          if [[ "$workflow_state" != "active" ]]; then
+            echo "::error::Release (Nightly) workflow state is '$workflow_state', not active."
+            exit 1
+          fi
+          if [[ "$cron_line" != *"42 23 * * *"* ]]; then
+            echo "::warning::Expected cron '42 23 * * *' was not found in the default-branch workflow file."
+          fi
+          if [[ "$run_count" -eq 0 ]]; then
+            echo "::warning::No scheduled runs were returned for Release (Nightly)."
+          fi
+
+          {
+            echo "### Interpretation"
+            echo ""
+            echo "- Scheduled workflows are read from the repository's **default branch**. Confirm that the intended workflow file is present there."
+            echo "- A manual \`workflow_dispatch\` run does not demonstrate that GitHub's scheduler dispatched the workflow."
+            echo "- If the latest scheduled run exists, inspect its status/conclusion and the run URL. If no recent run exists, investigate the default-branch file, workflow state and GitHub schedule dispatch."
+          } >> "$GITHUB_STEP_SUMMARY"
