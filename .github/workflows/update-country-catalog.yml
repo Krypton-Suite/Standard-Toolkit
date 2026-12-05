@@ -31,7 +31,7 @@ jobs:
     runs-on: windows-latest
     steps:
       - name: Checkout alpha
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           ref: alpha
           fetch-depth: 0
