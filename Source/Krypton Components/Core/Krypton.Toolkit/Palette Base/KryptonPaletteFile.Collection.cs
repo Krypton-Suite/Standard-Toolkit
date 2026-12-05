@@ -461,7 +461,7 @@ public static partial class KryptonPaletteFile
                 name = Path.GetFileNameWithoutExtension(sourcePath);
             }
 
-            single.SetPaletteName(name.Trim());
+            single.SetPaletteName(name?.Trim());
             palettes.Add(single);
         }
         catch

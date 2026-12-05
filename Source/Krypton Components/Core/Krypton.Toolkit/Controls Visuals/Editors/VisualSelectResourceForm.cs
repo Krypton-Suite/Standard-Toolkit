@@ -398,6 +398,10 @@ internal partial class VisualSelectResourceForm : KryptonForm
             PanelBackStyle = PaletteBackStyle.PanelClient;
         }
 
+        [Description(@"The image to preview.")]
+        [Category(@"Appearance")]
+        [DefaultValue(null)]
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public Image? Image
         {
             get => _image;
@@ -525,7 +529,7 @@ internal partial class VisualSelectResourceForm : KryptonForm
         var rootTypeName = string.Empty;
         Assembly? rootAssembly = null;
         if (_context.GetService(typeof(IDesignerHost)) is IDesignerHost host
-            && host.RootComponent?.GetType() is Type rootType)
+            && host.RootComponent?.GetType() is { } rootType)
         {
             rootTypeName = rootType.Name;
             rootAssembly = rootType.Assembly;
@@ -659,7 +663,7 @@ internal partial class VisualSelectResourceForm : KryptonForm
         }
         finally
         {
-            (reader as IDisposable)?.Dispose();
+            reader?.Dispose();
         }
     }
 
@@ -681,7 +685,7 @@ internal partial class VisualSelectResourceForm : KryptonForm
         {
             foreach (var project in activeProjects)
             {
-                if (project is not null && TryGetProperty(project, @"ProjectItems") is object items)
+                if (project is not null && TryGetProperty(project, @"ProjectItems") is { } items)
                 {
                     projectItemLists.Add(items);
                 }
@@ -689,12 +693,12 @@ internal partial class VisualSelectResourceForm : KryptonForm
         }
 
         if (projectItemLists.Count == 0
-            && TryGetProperty(dte, @"Solution") is object solution
-            && TryGetProperty(solution, @"Projects") is object projects)
+            && TryGetProperty(dte, @"Solution") is { } solution
+            && TryGetProperty(solution, @"Projects") is { } projects)
         {
             foreach (var project in EnumerateComItems(projects))
             {
-                if (TryGetProperty(project, @"ProjectItems") is object items)
+                if (TryGetProperty(project, @"ProjectItems") is { } items)
                 {
                     projectItemLists.Add(items);
                 }
@@ -746,7 +750,7 @@ internal partial class VisualSelectResourceForm : KryptonForm
         foreach (var item in EnumerateComItems(projectItems))
         {
             var path = TryGetProjectItemPath(item);
-            if (path is string resxPath
+            if (path is { } resxPath
                 && resxPath.EndsWith(@".resx", StringComparison.OrdinalIgnoreCase))
             {
                 var fileName = Path.GetFileName(resxPath);
@@ -761,7 +765,7 @@ internal partial class VisualSelectResourceForm : KryptonForm
                 }
             }
 
-            if (TryGetProperty(item, @"ProjectItems") is object children)
+            if (TryGetProperty(item, @"ProjectItems") is { } children)
             {
                 CollectResxPaths(children, rootTypeName, projectResxPaths, formResxPaths, depth + 1);
             }
