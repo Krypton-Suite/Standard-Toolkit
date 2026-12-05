@@ -232,7 +232,7 @@ runs:
           - Project template (`Krypton Ribbon WinForms App`)
           - Bundle archive with all templates and documentation
 
-          Project templates reference the NuGet package for this channel (`Krypton.Standard.Toolkit`, `.Canary`, or `.Nightly`).
+          Project templates reference the NuGet package for this channel (`Krypton.Standard.Toolkit`, `.Canary`, `.Nightly`, or `.RC`).
 
           Source branch: `${{ steps.channel.outputs.branch }}`
           Version: `${{ steps.channel.outputs.vsix_version }}`
