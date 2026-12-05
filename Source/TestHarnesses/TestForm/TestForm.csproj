@@ -108,14 +108,14 @@
     <Compile Update="KryptonGauges\Feature\KryptonAnalogueGaugeDemo.Designer.cs">
       <DependentUpon>KryptonAnalogueGaugeDemo.cs</DependentUpon>
     </Compile>
-    <Compile Update="KryptonUtilities\Feature\KryptonTagInputControlDemo.cs">
+    <Compile Update="KryptonToolkitUtilities\Feature\KryptonTagInputControlDemo.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Update="KryptonUtilities\Feature\KryptonTagInputControlDemo.Designer.cs">
+    <Compile Update="KryptonToolkitUtilities\Feature\KryptonTagInputControlDemo.Designer.cs">
       <DependentUpon>KryptonTagInputControlDemo.cs</DependentUpon>
     </Compile>
-    <Compile Update="KryptonUtilities\Feature\KryptonSearchBoxPerformanceDemo.cs" />
-    <Compile Update="KryptonUtilities\Feature\KryptonSearchBoxPerformanceDemo.Designer.cs">
+    <Compile Update="KryptonToolkitUtilities\Feature\KryptonSearchBoxPerformanceDemo.cs" />
+    <Compile Update="KryptonToolkitUtilities\Feature\KryptonSearchBoxPerformanceDemo.Designer.cs">
       <DependentUpon>KryptonSearchBoxPerformanceDemo.cs</DependentUpon>
     </Compile>
     <Compile Update="KryptonCharting\Feature\TimelineDemo.cs">
@@ -136,20 +136,20 @@
     <EmbeddedResource Update="KryptonCharting\Bugs\Bug4746DateTimelineCollectionEditorDemo.resx">
       <DependentUpon>Bug4746DateTimelineCollectionEditorDemo.cs</DependentUpon>
     </EmbeddedResource>
-    <Compile Update="KryptonUtilities\Feature\LoadingCircleDemo.cs" />
-    <Compile Update="KryptonUtilities\Feature\LoadingCircleDemo.Designer.cs">
+    <Compile Update="KryptonToolkitUtilities\Feature\LoadingCircleDemo.cs" />
+    <Compile Update="KryptonToolkitUtilities\Feature\LoadingCircleDemo.Designer.cs">
       <DependentUpon>LoadingCircleDemo.cs</DependentUpon>
     </Compile>
-    <Compile Update="KryptonUtilities\Feature\ApplicationUpdaterDemo.cs">
+    <Compile Update="KryptonToolkitUtilities\Feature\ApplicationUpdaterDemo.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Update="KryptonUtilities\Feature\ApplicationUpdaterDemo.Designer.cs">
+    <Compile Update="KryptonToolkitUtilities\Feature\ApplicationUpdaterDemo.Designer.cs">
       <DependentUpon>ApplicationUpdaterDemo.cs</DependentUpon>
     </Compile>
-    <Compile Update="KryptonUtilities\Feature\CommandLinkButtons.cs">
+    <Compile Update="KryptonToolkitUtilities\Feature\CommandLinkButtons.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Update="KryptonUtilities\Feature\CommandLinkButtons.Designer.cs">
+    <Compile Update="KryptonToolkitUtilities\Feature\CommandLinkButtons.Designer.cs">
       <DependentUpon>CommandLinkButtons.cs</DependentUpon>
     </Compile>
     <Compile Update="KryptonToolkit\Feature\KryptonTaskDialogDemo\KryptonTaskDialogDemoForm.Designer.cs">
@@ -201,25 +201,25 @@
     <Compile Update="KryptonToolkit\Bugs\Bug3661KryptonContextMenuOverflowDemo.Designer.cs">
       <DependentUpon>Bug3661KryptonContextMenuOverflowDemo.cs</DependentUpon>
     </Compile>
-    <Compile Update="KryptonComboBoxUserControlDemo.cs">
+    <Compile Update="KryptonToolkitUtilities\Feature\KryptonComboBoxUserControlDemo.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Update="KryptonTreeComboBoxDemo.cs">
+    <Compile Update="KryptonToolkitUtilities\Feature\KryptonTreeComboBoxDemo.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Update="KryptonCheckedListComboBoxDemo.cs">
+    <Compile Update="KryptonToolkitUtilities\Feature\KryptonCheckedListComboBoxDemo.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Update="KryptonMultiColumnComboBoxDemo.cs">
+    <Compile Update="KryptonToolkitUtilities\Feature\KryptonMultiColumnComboBoxDemo.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Update="KryptonDropZoneDemo.cs">
+    <Compile Update="KryptonToolkitUtilities\Feature\KryptonDropZoneDemo.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Update="KryptonDropZoneDemo.Designer.cs">
+    <Compile Update="KryptonToolkitUtilities\Feature\KryptonDropZoneDemo.Designer.cs">
       <DependentUpon>KryptonDropZoneDemo.cs</DependentUpon>
     </Compile>
-    <Compile Update="Feature3851RenderingDpiDemo.cs">
+    <Compile Update="KryptonRibbon\Feature\Feature3851RenderingDpiDemo.cs">
       <SubType>Form</SubType>
     </Compile>
     <Compile Update="KryptonRibbon\Feature\RibbonTranslationsDemo.Designer.cs">
@@ -240,7 +240,7 @@
     <Compile Update="KryptonToolkit\Feature\BorderlessMdiHostDemo.Designer.cs">
       <DependentUpon>BorderlessMdiHostDemo.cs</DependentUpon>
     </Compile>
-    <Compile Update="Feature3851RenderingDpiDemo.Designer.cs">
+    <Compile Update="KryptonRibbon\Feature\Feature3851RenderingDpiDemo.Designer.cs">
       <DependentUpon>Feature3851RenderingDpiDemo.cs</DependentUpon>
     </Compile>
     <Compile Update="KryptonDrawing\Feature\KryptonSVGPictureBoxDemo.cs">
@@ -294,10 +294,10 @@
   </ItemGroup>
 
   <ItemGroup>
-    <EmbeddedResource Update="KryptonUtilities\Feature\CommandLinkButtons.resx">
+    <EmbeddedResource Update="KryptonToolkitUtilities\Feature\CommandLinkButtons.resx">
       <DependentUpon>CommandLinkButtons.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Update="KryptonUtilities\Feature\ApplicationUpdaterDemo.resx">
+    <EmbeddedResource Update="KryptonToolkitUtilities\Feature\ApplicationUpdaterDemo.resx">
       <DependentUpon>ApplicationUpdaterDemo.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Update="KryptonToolkit\Bugs\Bug3381KryptonButtonRoundedTextCenteringDemo.resx">
@@ -382,10 +382,8 @@
   <ItemGroup>
     <Folder Include="KryptonDrawing\Bugs\" />
     <Folder Include="KryptonDialogs\Bugs\" />
-    <Folder Include="KryptonGraphs\Feature\" />
     <Folder Include="KryptonNavigator\Bugs\" />
-    <Folder Include="KryptonNavigator\Feature\" />
-    <Folder Include="KryptonUtilities\Bugs\" />
+    <Folder Include="KryptonToolkitUtilities\Bugs\" />
     <Folder Include="KryptonWorkspace\Bugs\" />
   </ItemGroup>
 
