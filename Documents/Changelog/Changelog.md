@@ -46,6 +46,10 @@
 
 ## 2027-11-xx - Build 2711 (V120 Nightly) - November 2027
 
+- Implemented [#4725](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4725), `KryptonDateRangePicker` selects an inclusive start and end date, with optional times, presets, and Apply / Cancel.
+  - The closed editor shows the committed range. The popup edits a draft and commits it only when you choose Apply. Cancel, Escape, and a click outside leave the committed range unchanged.
+  - Bind `Value` with formatting left on and `Binding.DataSourceNullValue` set to null. An empty selection then stays null instead of throwing when the form opens.
+  - Type a range in the closed editor and press Enter. The month grid and the month and year presets follow the current culture's calendar. Weekend emphasis follows that culture unless `WeekendDays` is set. `KryptonOffsetDateRangePreset` stores a custom day offset in the designer. Day cells are exposed from the picker while the popup is open.
 - Implemented [#2551](https://github.com/Krypton-Suite/Standard-Toolkit/issues/2551), Clean up `TestForm` project
 - Resolved, **[Breaking Change]** Release candidate NuGet packages use the `*.RC` and `*.RC.Lite` package ids. The version still ends in `-rc`. Install `Krypton.Toolkit.RC` instead of a prerelease of the stable `Krypton.Toolkit` id. Lite packs use `Krypton.Toolkit.RC.Lite`.
 - Resolved [#4838](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4838), Nightly workflow reports wrong package names

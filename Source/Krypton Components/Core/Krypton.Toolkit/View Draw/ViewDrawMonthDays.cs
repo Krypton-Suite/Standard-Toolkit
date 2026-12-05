@@ -107,8 +107,8 @@ public class ViewDrawMonthDays : ViewLeaf,
         {
             _month = value;
 
-            // Begin with the day before the required month
-            _firstDay = new DateTime(value.Year, value.Month, 1);
+            // Begin with the day before the required month.
+            _firstDay = KryptonCalendarMath.MonthStart(_calendar.DisplayCalendar, value);
             _firstDay -= TIMESPAN_1DAY;
 
             // Move backwards until we hit the starting day of the week
@@ -168,7 +168,7 @@ public class ViewDrawMonthDays : ViewLeaf,
             {
                 if (pt.Y > ClientRectangle.Bottom)
                 {
-                    retDate = _month.AddMonths(1).AddDays(-1);
+                    retDate = KryptonCalendarMath.MonthEnd(_calendar.DisplayCalendar, _month);
                 }
                 else
                 {
@@ -280,7 +280,7 @@ public class ViewDrawMonthDays : ViewLeaf,
                 var index = (j * WEEKDAYS) + i;
 
                 // Define text to be drawn
-                _drawText = actualDisplayDate.Day.ToString();
+                _drawText = KryptonCalendarMath.DayText(_calendar.DisplayCalendar, actualDisplayDate);
 
                 if (_dayMementos[index] != null)
                 {
@@ -300,11 +300,11 @@ public class ViewDrawMonthDays : ViewLeaf,
                 else
                 {
                     _calendar.SetFocusOverride(false);
-                    _calendar.SetBoldedOverride(BoldedDate(actualDisplayDate));
+                    _calendar.SetBoldedOverride(BoldedDate(actualDisplayDate) || IsWeekend(actualDisplayDate));
                     _calendar.SetTodayOverride(_months.ShowTodayCircle && (actualDisplayDate == todayDate));
 
                     // If the day is not actually in the month we are drawing
-                    if (actualDisplayDate.Month != _month.Month)
+                    if (!InDisplayMonth(actualDisplayDate))
                     {
                         // If we need to show this day but disabled
                         if (((j < 3) && _firstMonth) || ((j > 3) && _lastMonth))
@@ -333,6 +333,11 @@ public class ViewDrawMonthDays : ViewLeaf,
                             {
                                 paletteState = PaletteState.CheckedNormal;
                                 paletteTriple = _calendar.OverrideCheckedNormal;
+                                if (IsEmphasisedEndpoint(actualDisplayDate, selectStart, selectEnd))
+                                {
+                                    paletteState = PaletteState.CheckedPressed;
+                                    paletteTriple = _calendar.OverrideCheckedPressed;
+                                }
                             }
                         }
                         else
@@ -446,11 +451,11 @@ public class ViewDrawMonthDays : ViewLeaf,
                     else
                     {
                         _calendar.SetFocusOverride(false);
-                        _calendar.SetBoldedOverride(BoldedDate(actualDisplayDate));
+                        _calendar.SetBoldedOverride(BoldedDate(actualDisplayDate) || IsWeekend(actualDisplayDate));
                         _calendar.SetTodayOverride(_months.ShowTodayCircle && (actualDisplayDate == todayDate));
 
                         // If the day is not actually in the month we are drawing
-                        if (actualDisplayDate.Month != _month.Month)
+                        if (!InDisplayMonth(actualDisplayDate))
                         {
                             // If we need to show this day but disabled
                             if (((j < 3) && _firstMonth) || ((j > 3) && _lastMonth))
@@ -479,6 +484,11 @@ public class ViewDrawMonthDays : ViewLeaf,
                                 {
                                     paletteState = PaletteState.CheckedNormal;
                                     paletteTriple = _calendar.OverrideCheckedNormal;
+                                    if (IsEmphasisedEndpoint(actualDisplayDate, selectStart, selectEnd))
+                                    {
+                                        paletteState = PaletteState.CheckedPressed;
+                                        paletteTriple = _calendar.OverrideCheckedPressed;
+                                    }
                                 }
                             }
                             else
@@ -509,6 +519,11 @@ public class ViewDrawMonthDays : ViewLeaf,
                             context?.Renderer.RenderStandardBorder.DrawBorder(context, drawRectCell, paletteTriple.PaletteBorder, VisualOrientation.Top, paletteState);
                         }
 
+                        if (context != null)
+                        {
+                            DrawEndpointBar(context, drawRectCell, paletteTriple, paletteState, isRtl, actualDisplayDate, selectStart, selectEnd);
+                        }
+
                         // Do we need to draw the content?
                         if (paletteTriple.PaletteContent!.GetContentDraw(paletteState) == InheritBool.True)
                         {
@@ -535,6 +550,58 @@ public class ViewDrawMonthDays : ViewLeaf,
         }
     }
     #endregion
+
+    internal void CollectCurrentMonthDays(List<KryptonMonthDayCell> cells)
+    {
+        for (int index = 0; index < DAYS; index++)
+        {
+            DateTime date = _firstDay.AddDays(index);
+            if (InDisplayMonth(date) && !_dayRects[index].IsEmpty)
+            {
+                cells.Add(new KryptonMonthDayCell(date, _dayRects[index]));
+            }
+        }
+    }
+
+    private bool InDisplayMonth(DateTime date) =>
+        KryptonCalendarMath.SameMonth(_calendar.DisplayCalendar, date, _month);
+
+    private bool IsWeekend(DateTime date) =>
+        _calendar.EmphasiseWeekends && _calendar.WeekendDays.Includes(date.DayOfWeek);
+
+    private bool IsEmphasisedEndpoint(DateTime date, DateTime selectStart, DateTime selectEnd) =>
+        _calendar.EmphasiseSelectionEnds
+        && selectStart.Date != selectEnd.Date
+        && (date.Date == selectStart.Date || date.Date == selectEnd.Date);
+
+    private void DrawEndpointBar(RenderContext context,
+        Rectangle cell,
+        IPaletteTriple triple,
+        PaletteState state,
+        bool isRtl,
+        DateTime date,
+        DateTime selectStart,
+        DateTime selectEnd)
+    {
+        if (!IsEmphasisedEndpoint(date, selectStart, selectEnd) || !InDisplayMonth(date))
+        {
+            return;
+        }
+
+        Color color = triple.PaletteBorder!.GetBorderColor1(state);
+        if (color.IsEmpty || color.A == 0)
+        {
+            color = triple.PaletteContent!.GetContentShortTextColor1(state);
+        }
+
+        int thickness = Math.Max(2, cell.Width / 8);
+        bool isStart = date.Date == selectStart.Date;
+        int x = isStart
+            ? (isRtl ? cell.Right - thickness : cell.Left)
+            : (isRtl ? cell.Left : cell.Right - thickness);
+        using var brush = new SolidBrush(color);
+        context.Graphics.FillRectangle(brush, new Rectangle(x, cell.Top, thickness, cell.Height));
+    }
 
     #region IContentValues
     /// <summary>

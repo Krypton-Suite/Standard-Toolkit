@@ -61,6 +61,7 @@ public partial class StartScreen : KryptonForm
 	/// </summary>
 	private void AddButtons()
 	{
+		CreateButton<KryptonDateRangePickerDemo>("4725 Date Range Picker", "Issue #4725: inclusive start and end, presets, optional time, min/max, empty selection, binding, and the event log. Apply commits the draft. Cancel, Escape, and a click outside discard it.");
 		CreateButton<AcrylicMicaCompositionDemo>("4721 Acrylic and Mica", "Issue #4721: window Mica, Mica Alt, Desktop Acrylic, and legacy Acrylic, plus simulated panels, a vertical pane, hover, a transient surface, caption opt-in, and diagnostics. Unsupported materials explain the fallback.");
 		CreateButton<FormClientBackColorDemo>("4685 Form Client BackColor", "Issue #4685: UseKryptonColorsOnForm syncs Form/internal-panel BackColor to PanelStyle. Manager.PanelStyle is the default; form PanelStyle Inherit keeps it, or pick a local override. Off uses SystemColors.Control. MDI client uses separate Manager/Form MdiPanelStyle (default PanelAlternate) — open via Borderless Form Demo MDI host. Compare native WinForms inheritance with a Krypton panel.");
 		CreateButton<FileOperationProgressDemo>("4672 File operation dialogs", "Issue #4672: Krypton.Dialogs copy, move, rename, recycle, and permanent-delete progress. Name conflict offers Replace, Skip, or Keep both. Large copy stays open for Pause and Cancel. Explorer's own copy window is not used.");
