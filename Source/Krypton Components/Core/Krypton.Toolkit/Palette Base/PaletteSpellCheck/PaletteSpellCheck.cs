@@ -18,6 +18,7 @@ public class PaletteSpellCheck : Storage
     private readonly PaletteBase _inherit;
     private Color _spelling;
     private Color _grammar;
+    private Color _contextual;
 
     /// <summary>
     /// Initialize a new instance of the <see cref="PaletteSpellCheck"/> class.
@@ -30,6 +31,7 @@ public class PaletteSpellCheck : Storage
         NeedPaint = needPaint;
         _spelling = SharedStaticVariables.EMPTY_COLOR;
         _grammar = SharedStaticVariables.EMPTY_COLOR;
+        _contextual = SharedStaticVariables.EMPTY_COLOR;
     }
 
     /// <summary>
@@ -39,7 +41,8 @@ public class PaletteSpellCheck : Storage
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public override bool IsDefault =>
         _spelling == SharedStaticVariables.EMPTY_COLOR &&
-        _grammar == SharedStaticVariables.EMPTY_COLOR;
+        _grammar == SharedStaticVariables.EMPTY_COLOR &&
+        _contextual == SharedStaticVariables.EMPTY_COLOR;
 
     /// <summary>
     /// Copies the base palette colours into this storage.
@@ -48,6 +51,7 @@ public class PaletteSpellCheck : Storage
     {
         Spelling = GetSpellCheckSpellingColor();
         Grammar = GetSpellCheckGrammarColor();
+        Contextual = GetSpellCheckContextualColor();
     }
 
     /// <summary>
@@ -109,4 +113,34 @@ public class PaletteSpellCheck : Storage
     public Color GetSpellCheckGrammarColor() => _grammar != SharedStaticVariables.EMPTY_COLOR
         ? _grammar
         : _inherit.GetSpellCheckGrammarColor();
+
+    /// <summary>
+    /// Gets or sets the colour of the contextual spelling wave. <see cref="Color.Empty"/> inherits the base palette.
+    /// </summary>
+    [KryptonPersist(false)]
+    [Category(@"Visuals")]
+    [Description(@"Colour of the contextual spelling wave. Empty inherits the base palette.")]
+    [KryptonDefaultColor]
+    [RefreshProperties(RefreshProperties.All)]
+    public Color Contextual
+    {
+        get => _contextual;
+        set
+        {
+            if (_contextual != value)
+            {
+                _contextual = value;
+                PerformNeedPaint(false);
+            }
+        }
+    }
+
+    /// <summary>Resets <see cref="Contextual"/> to inherit the base palette.</summary>
+    public void ResetContextual() => Contextual = SharedStaticVariables.EMPTY_COLOR;
+
+    /// <summary>Gets the contextual-wave colour, using the base palette when <see cref="Contextual"/> is empty.</summary>
+    /// <returns>The colour used to draw a contextual spelling wave.</returns>
+    public Color GetSpellCheckContextualColor() => _contextual != SharedStaticVariables.EMPTY_COLOR
+        ? _contextual
+        : _inherit.GetSpellCheckContextualColor();
 }

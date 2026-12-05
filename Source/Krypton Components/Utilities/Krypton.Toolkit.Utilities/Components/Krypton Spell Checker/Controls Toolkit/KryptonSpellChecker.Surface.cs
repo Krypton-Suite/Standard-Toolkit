@@ -87,7 +87,11 @@ public partial class KryptonSpellChecker
     private KryptonContextMenuItems BuildSuggestionGroup(SpellBinding binding, SpellCheckIssue issue)
     {
         var group = new KryptonContextMenuItems();
-        string heading = issue.Kind == SpellCheckKind.Spelling ? _strings.Spelling : _strings.Grammar;
+        string heading = issue.Kind == SpellCheckKind.Spelling
+            ? _strings.Spelling
+            : issue.Kind == SpellCheckKind.Contextual
+                ? _strings.Contextual
+                : _strings.Grammar;
         group.Items.Add(new KryptonContextMenuHeading(heading));
         if (issue.Suggestions.Count == 0)
         {
@@ -108,10 +112,14 @@ public partial class KryptonSpellChecker
         }
 
         group.Items.Add(new KryptonContextMenuSeparator());
-        if (issue.Kind == SpellCheckKind.Spelling)
+        if (issue.Kind == SpellCheckKind.Spelling || issue.Kind == SpellCheckKind.Contextual)
         {
             group.Items.Add(new KryptonContextMenuItem(_strings.Ignore, (sender, args) => IgnoreOnce(binding.Control, issue)));
             group.Items.Add(new KryptonContextMenuItem(_strings.IgnoreAll, (sender, args) => IgnoreWord(binding.Control, issue.Text, issue.Culture)));
+        }
+
+        if (issue.Kind == SpellCheckKind.Spelling)
+        {
             group.Items.Add(new KryptonContextMenuItem(_strings.AddToPersonalDictionary, (sender, args) => AddToPersonalDictionary(issue.Text, issue.Culture)));
             group.Items.Add(new KryptonContextMenuItem(_strings.AddToCustomDictionary, (sender, args) => AddToCustomDictionary(issue.Text, issue.Culture)));
         }
@@ -417,7 +425,7 @@ public partial class KryptonSpellChecker
             var issues = new List<SpellCheckIssue>();
             for (int n = 0; n < result.Issues.Count; n++)
             {
-                if (result.Issues[n].Kind == SpellCheckKind.Spelling)
+                if (result.Issues[n].Kind == SpellCheckKind.Spelling || result.Issues[n].Kind == SpellCheckKind.Contextual)
                 {
                     issues.Add(result.Issues[n]);
                 }

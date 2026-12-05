@@ -11,7 +11,7 @@ namespace Krypton.Toolkit.Utilities;
 
 /// <summary>
 /// COM definitions for the Windows 8 spelling API (<c>ISpellChecker</c>).
-/// Only <c>Check</c> and <c>Suggest</c> are called. <c>Add</c> and <c>Ignore</c> are not declared so they cannot update the Windows user dictionary.
+/// <c>ComprehensiveCheck</c> supplies contextual errors. The methods between <c>Suggest</c> and <c>ComprehensiveCheck</c> are declared so that call sits in the right COM slot. Do not call <c>Add</c>, <c>Ignore</c>, or <c>AutoCorrect</c>; they update the Windows user dictionary.
 /// </summary>
 internal static class WindowsSpellCheckerNative
 {
@@ -97,6 +97,40 @@ internal interface ISpellChecker
 
     [PreserveSig]
     int Suggest([MarshalAs(UnmanagedType.LPWStr)] string word, out ISpellEnumString suggestions);
+
+    // The following slots keep ComprehensiveCheck at its real vtable index. Do not call them.
+    [PreserveSig]
+    int Add([MarshalAs(UnmanagedType.LPWStr)] string word);
+
+    [PreserveSig]
+    int Ignore([MarshalAs(UnmanagedType.LPWStr)] string word);
+
+    [PreserveSig]
+    int AutoCorrect([MarshalAs(UnmanagedType.LPWStr)] string from, [MarshalAs(UnmanagedType.LPWStr)] string to);
+
+    [PreserveSig]
+    int GetOptionValue([MarshalAs(UnmanagedType.LPWStr)] string optionId, out byte value);
+
+    [PreserveSig]
+    int get_OptionIds(out ISpellEnumString value);
+
+    [PreserveSig]
+    int get_Id(out IntPtr value);
+
+    [PreserveSig]
+    int get_LocalizedName(out IntPtr value);
+
+    [PreserveSig]
+    int add_SpellCheckerChanged(IntPtr handler, out uint eventCookie);
+
+    [PreserveSig]
+    int remove_SpellCheckerChanged(uint eventCookie);
+
+    [PreserveSig]
+    int GetOptionDescription([MarshalAs(UnmanagedType.LPWStr)] string optionId, out IntPtr value);
+
+    [PreserveSig]
+    int ComprehensiveCheck([MarshalAs(UnmanagedType.LPWStr)] string text, out IEnumSpellingError errors);
 }
 
 [ComImport]

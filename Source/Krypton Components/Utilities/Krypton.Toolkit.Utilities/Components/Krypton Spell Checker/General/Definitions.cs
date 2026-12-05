@@ -64,7 +64,10 @@ public enum SpellCheckKind
     Style = 4,
 
     /// <summary>A diagnostic the component does not classify further.</summary>
-    Other = 5
+    Other = 5,
+
+    /// <summary>A correctly spelled word used in the wrong context.</summary>
+    Contextual = 6
 }
 
 #endregion

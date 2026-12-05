@@ -79,7 +79,7 @@ internal static class SpellCheckAdorner
 
             using (var pen = new Pen(MarkColor(adapter.Control, issue.Kind), 1f))
             {
-                if (issue.Kind == SpellCheckKind.Spelling)
+                if (issue.Kind == SpellCheckKind.Spelling || issue.Kind == SpellCheckKind.Contextual)
                 {
                     DrawWave(graphics, pen, start.X, x2, y);
                 }
@@ -115,9 +115,12 @@ internal static class SpellCheckAdorner
             return SystemColors.WindowFrame;
         }
 
+        GlobalSpellCheckValues settings = GlobalSpellCheckValues.Default;
         Color chosen = kind == SpellCheckKind.Spelling
-            ? GlobalSpellCheckValues.Default.Spelling
-            : GlobalSpellCheckValues.Default.Grammar;
+            ? settings.Spelling
+            : kind == SpellCheckKind.Contextual
+                ? settings.Contextual
+                : settings.Grammar;
         if (!chosen.IsEmpty)
         {
             return chosen;
@@ -126,7 +129,9 @@ internal static class SpellCheckAdorner
         PaletteBase palette = PaletteFor(control);
         return kind == SpellCheckKind.Spelling
             ? palette.GetSpellCheckSpellingColor()
-            : palette.GetSpellCheckGrammarColor();
+            : kind == SpellCheckKind.Contextual
+                ? palette.GetSpellCheckContextualColor()
+                : palette.GetSpellCheckGrammarColor();
     }
 
     private static PaletteBase PaletteFor(Control control)
@@ -213,7 +218,7 @@ internal static class SpellCheckAdorner
 
             using (var pen = new Pen(MarkColor(owner, issue.Kind), 1f))
             {
-                if (issue.Kind == SpellCheckKind.Spelling)
+                if (issue.Kind == SpellCheckKind.Spelling || issue.Kind == SpellCheckKind.Contextual)
                 {
                     DrawWave(graphics, pen, x1, x2, y);
                 }

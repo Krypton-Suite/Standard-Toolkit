@@ -134,7 +134,12 @@ internal sealed class WindowsSpellCheckProvider : ISpellCheckProvider, IDisposab
                 }
 
                 string slice = text.Substring(piece.Start, piece.Length);
-                int hr = checker.Check(slice, out IEnumSpellingError errors);
+                int hr = checker.ComprehensiveCheck(slice, out IEnumSpellingError errors);
+                if (WindowsSpellCheckerNative.Failed(hr) || errors == null)
+                {
+                    hr = checker.Check(slice, out errors);
+                }
+
                 if (WindowsSpellCheckerNative.Failed(hr) || errors == null)
                 {
                     return new SpellCheckProviderResult(issues, false, false);
@@ -238,8 +243,12 @@ internal sealed class WindowsSpellCheckProvider : ISpellCheckProvider, IDisposab
                     AppendSuggestions(checker, word, suggestionLimit, suggestions);
                 }
 
+                // A known replacement is a contextual error (a real word in the wrong place). Other actions stay ordinary spelling.
+                SpellCheckKind kind = action == WindowsSpellCheckerNative.CORRECTIVE_ACTION_REPLACE
+                    ? SpellCheckKind.Contextual
+                    : SpellCheckKind.Spelling;
                 issues.Add(new SpellCheckIssue(
-                    SpellCheckKind.Spelling,
+                    kind,
                     index,
                     span,
                     word,

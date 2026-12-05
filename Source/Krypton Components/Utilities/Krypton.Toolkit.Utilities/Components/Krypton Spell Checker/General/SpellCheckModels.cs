@@ -231,14 +231,32 @@ public sealed class SpellCheckResult
         }
     }
 
-    /// <summary>Gets a value indicating that at least one non-spelling diagnostic was returned.</summary>
+    /// <summary>Gets a value indicating that at least one grammar diagnostic was returned. Contextual spelling is not grammar.</summary>
     public bool HasGrammarIssues
     {
         get
         {
             for (int i = 0; i < Issues.Count; i++)
             {
-                if (Issues[i].Kind != SpellCheckKind.Spelling)
+                SpellCheckKind kind = Issues[i].Kind;
+                if (kind != SpellCheckKind.Spelling && kind != SpellCheckKind.Contextual)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+    }
+
+    /// <summary>Gets a value indicating that at least one contextual spelling diagnostic was returned.</summary>
+    public bool HasContextualIssues
+    {
+        get
+        {
+            for (int i = 0; i < Issues.Count; i++)
+            {
+                if (Issues[i].Kind == SpellCheckKind.Contextual)
                 {
                     return true;
                 }

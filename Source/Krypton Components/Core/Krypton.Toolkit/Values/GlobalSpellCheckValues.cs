@@ -21,6 +21,7 @@ public class GlobalSpellCheckValues : GlobalId
     private bool _controllerMissing;
     private Color _spelling = Color.Empty;
     private Color _grammar = Color.Empty;
+    private Color _contextual = Color.Empty;
 
     /// <summary>
     /// Gets the single application-wide spell checking settings object.
@@ -119,6 +120,23 @@ public class GlobalSpellCheckValues : GlobalId
 
     private void ResetGrammar() => Grammar = Color.Empty;
 
+    /// <summary>
+    /// Gets or sets the contextual spelling-wave colour. <see cref="Color.Empty"/> uses the palette colour.
+    /// </summary>
+    /// <remarks>High contrast still draws with <see cref="SystemColors.WindowFrame"/>.</remarks>
+    [Category(@"Spell Checking")]
+    [Description(@"Colour of the contextual spelling wave. Empty uses the palette colour.")]
+    [KryptonDefaultColor]
+    public Color Contextual
+    {
+        get => _contextual;
+        set => SetColor(ref _contextual, value);
+    }
+
+    private bool ShouldSerializeContextual() => _contextual != Color.Empty;
+
+    private void ResetContextual() => Contextual = Color.Empty;
+
     /// <inheritdoc />
     public override string ToString() => !IsDefault ? @"Modified" : string.Empty;
 
@@ -129,7 +147,8 @@ public class GlobalSpellCheckValues : GlobalId
     public bool IsDefault => !(ShouldSerializeEnabled() ||
                                ShouldSerializeLanguage() ||
                                ShouldSerializeSpelling() ||
-                               ShouldSerializeGrammar());
+                               ShouldSerializeGrammar() ||
+                               ShouldSerializeContextual());
 
     /// <summary>Restores every setting to its default.</summary>
     public void Reset()
@@ -138,6 +157,7 @@ public class GlobalSpellCheckValues : GlobalId
         ResetLanguage();
         ResetSpelling();
         ResetGrammar();
+        ResetContextual();
     }
 
     private void SetColor(ref Color field, Color value)

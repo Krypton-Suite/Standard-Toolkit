@@ -24,6 +24,7 @@ public class KryptonSpellCheckerStrings : GlobalId
     private const string DEFAULT_RECHECK = @"Recheck";
     private const string DEFAULT_SPELLING = @"Spelling";
     private const string DEFAULT_GRAMMAR = @"Grammar";
+    private const string DEFAULT_CONTEXTUAL = @"Contextual spelling";
 
     /// <summary>Initializes strings to their defaults.</summary>
     public KryptonSpellCheckerStrings() => Reset();
@@ -42,7 +43,8 @@ public class KryptonSpellCheckerStrings : GlobalId
         AddToCustomDictionary == DEFAULT_ADD_CUSTOM &&
         Recheck == DEFAULT_RECHECK &&
         Spelling == DEFAULT_SPELLING &&
-        Grammar == DEFAULT_GRAMMAR;
+        Grammar == DEFAULT_GRAMMAR &&
+        Contextual == DEFAULT_CONTEXTUAL;
 
     /// <summary>Shown when a misspelled word has no suggestions.</summary>
     [Category(@"Appearance")]
@@ -92,6 +94,12 @@ public class KryptonSpellCheckerStrings : GlobalId
     [DefaultValue(DEFAULT_GRAMMAR)]
     public string Grammar { get; set; } = DEFAULT_GRAMMAR;
 
+    /// <summary>Heading for a contextual spelling suggestion.</summary>
+    [Category(@"Appearance")]
+    [Description(@"Heading for a contextual spelling suggestion.")]
+    [DefaultValue(DEFAULT_CONTEXTUAL)]
+    public string Contextual { get; set; } = DEFAULT_CONTEXTUAL;
+
     /// <summary>Restores the factory strings.</summary>
     public void Reset()
     {
@@ -103,5 +111,6 @@ public class KryptonSpellCheckerStrings : GlobalId
         Recheck = DEFAULT_RECHECK;
         Spelling = DEFAULT_SPELLING;
         Grammar = DEFAULT_GRAMMAR;
+        Contextual = DEFAULT_CONTEXTUAL;
     }
 }

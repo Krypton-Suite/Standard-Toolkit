@@ -307,7 +307,7 @@ public class KryptonCustomPaletteBase : PaletteBase
     /// </summary>
     [KryptonPersist]
     [Category(@"Visuals")]
-    [Description(@"Colours for the spelling wave and the grammar mark.")]
+    [Description(@"Colours for the spelling wave, the contextual wave, and the grammar mark.")]
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
     public PaletteSpellCheck SpellCheck { get; }
 
@@ -324,6 +324,12 @@ public class KryptonCustomPaletteBase : PaletteBase
     /// </summary>
     /// <returns>Colour value.</returns>
     public override Color GetSpellCheckGrammarColor() => SpellCheck.GetSpellCheckGrammarColor();
+
+    /// <summary>
+    /// Gets the colour of the contextual spelling wave.
+    /// </summary>
+    /// <returns>Colour value.</returns>
+    public override Color GetSpellCheckContextualColor() => SpellCheck.GetSpellCheckContextualColor();
 
     #endregion
 

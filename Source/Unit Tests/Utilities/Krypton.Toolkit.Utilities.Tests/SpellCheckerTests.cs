@@ -759,6 +759,7 @@ public class SpellCheckerTests
         Assert.That(palette.SpellCheck.IsDefault, Is.True);
         Assert.That(palette.GetSpellCheckSpellingColor().ToArgb(), Is.EqualTo(Color.FromArgb(196, 32, 32).ToArgb()));
         Assert.That(palette.GetSpellCheckGrammarColor().ToArgb(), Is.EqualTo(Color.FromArgb(30, 90, 180).ToArgb()));
+        Assert.That(palette.GetSpellCheckContextualColor().ToArgb(), Is.EqualTo(Color.FromArgb(0, 64, 220).ToArgb()));
 
         palette.SpellCheck.Spelling = Color.FromArgb(0, 220, 0);
         Assert.That(palette.SpellCheck.IsDefault, Is.False);
@@ -780,6 +781,40 @@ public class SpellCheckerTests
         checker.SetSpellCheckEnabled(text, true);
         Wait(checker.CheckAsync(text));
         Assert.That(HasGreen(text), Is.True);
+    }
+
+    [Test]
+    public void Contextual_PaintsABlueWave_AndADictionaryDoesNotHideIt()
+    {
+        var spelling = new FakeSpelling
+        {
+            Flag = (text, culture) =>
+            {
+                int index = text.IndexOf("their", StringComparison.OrdinalIgnoreCase);
+                if (index < 0)
+                {
+                    return new List<SpellCheckIssue>();
+                }
+
+                return new List<SpellCheckIssue>
+                {
+                    new SpellCheckIssue(SpellCheckKind.Contextual, index, 5, "their", culture, "Fake", new[] { new SpellCheckSuggestion("there") }, string.Empty)
+                };
+            }
+        };
+        using var host = new SpellHost();
+        using var checker = Create(spelling);
+        checker.AddToCustomDictionary("their", EnUs);
+        var text = new TextBox { Text = "their", Width = 180, Location = new Point(8, 8) };
+        host.Form.Controls.Add(text);
+        checker.RegisterAdapter(control => control == text ? new PlainTextAdapter(text) : null);
+        checker.SetSpellCheckEnabled(text, true);
+        SpellCheckResult result = Wait(checker.CheckAsync(text));
+        Assert.That(result.HasContextualIssues, Is.True);
+        Assert.That(result.HasSpellingIssues, Is.False);
+        Assert.That(result.HasGrammarIssues, Is.False);
+        Assert.That(HasBlue(text), Is.True);
+        Assert.That(HasWave(text), Is.False);
     }
 
     [Test]

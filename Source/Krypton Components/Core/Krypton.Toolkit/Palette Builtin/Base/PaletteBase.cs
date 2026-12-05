@@ -1988,6 +1988,12 @@ public abstract class PaletteBase : Component
     /// <returns>Colour value.</returns>
     public virtual Color GetSpellCheckGrammarColor() => Color.FromArgb(30, 90, 180);
 
+    /// <summary>
+    /// Gets the colour of the contextual spelling wave.
+    /// </summary>
+    /// <returns>Colour value.</returns>
+    public virtual Color GetSpellCheckContextualColor() => Color.FromArgb(0, 64, 220);
+
     #endregion
 
     #region GetPaletteTextHotkeyPrefix

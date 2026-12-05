@@ -163,7 +163,8 @@ internal static class SpellCheckPipeline
             return false;
         }
 
-        AddIssues(issues, providerResult.Issues, slice.Start + rangeOffset, sliceText, slice.Culture, provider.Id, SpellCheckKind.Spelling);
+        // Keep the provider kind. ComprehensiveCheck marks a contextual error separately from a misspelling.
+        AddIssues(issues, providerResult.Issues, slice.Start + rangeOffset, sliceText, slice.Culture, provider.Id, null);
         return true;
     }
 
@@ -323,15 +324,18 @@ internal static class SpellCheckPipeline
         for (int i = issues.Count - 1; i >= 0; i--)
         {
             SpellCheckIssue issue = issues[i];
-            if (issue.Kind != SpellCheckKind.Spelling)
+            if (issue.Kind != SpellCheckKind.Spelling && issue.Kind != SpellCheckKind.Contextual)
             {
                 continue;
             }
 
+            // A contextual error is a real word, so a dictionary must not hide it.
+            bool acceptedByDictionary = issue.Kind == SpellCheckKind.Spelling &&
+                                        (Listed(run.Personal, issue) ||
+                                         Listed(run.Custom, issue) ||
+                                         (run.CustomAccepts != null && run.CustomAccepts(issue.Text, issue.Culture)));
             if (IsIgnoredOnce(run.IgnoredOnce, issue) ||
-                Listed(run.Personal, issue) ||
-                Listed(run.Custom, issue) ||
-                (run.CustomAccepts != null && run.CustomAccepts(issue.Text, issue.Culture)) ||
+                acceptedByDictionary ||
                 Listed(run.SessionIgnored, issue) ||
                 Listed(run.ControlIgnored, issue))
             {

@@ -1224,6 +1224,12 @@ public class PaletteRedirect : PaletteBase, IGlobalId
     /// <returns>Colour value.</returns>
     public override Color GetSpellCheckGrammarColor() => _target!.GetSpellCheckGrammarColor();
 
+    /// <summary>
+    /// Gets the colour of the contextual spelling wave.
+    /// </summary>
+    /// <returns>Colour value.</returns>
+    public override Color GetSpellCheckContextualColor() => _target!.GetSpellCheckContextualColor();
+
     #endregion
 
     #region ColorTable
