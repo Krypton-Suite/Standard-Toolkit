@@ -109,10 +109,10 @@ To find out more about the differences between `Nightly`, `Canary`, `RC` and `St
 
 ### Installing Pre-Release Versions
 
-Release candidates use the **stable** package IDs (`Krypton.Toolkit`, `Krypton.Standard.Toolkit`, …) with a `-rc` version suffix, published from the `gold` branch. Include prerelease packages to install them, for example:
+Release candidates use the `*.RC` package IDs (`Krypton.Toolkit.RC`, `Krypton.Standard.Toolkit.RC`, …) with a `-rc` version suffix, published from the `gold` branch. The lite pack is `*.RC.Lite`. Include prerelease packages to install them, for example:
 
 ```text
-dotnet add package Krypton.Toolkit --prerelease
+dotnet add package Krypton.Toolkit.RC --prerelease
 ```
 
 To find out how to install `Canary` or `Nightly` versions (separate package IDs), please check out this [article](https://krypton-suite.github.io/Standard-Toolkit-Online-Help/Source/Help/Output/articles/Support/HowtoInstallPreReleasePackages.html).
@@ -161,6 +161,8 @@ There are list of changes that have occurred during the development of the V120.
 
 * Implemented [#4748](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4748), **[Breaking Change]** Move the Krypton splash screen to `Krypton.Dialogs`
   * `KryptonSplashScreenManager`, `KryptonSplashScreenManagerData`, and `KryptonSplashStep` now live in the `Krypton.Dialogs` assembly, which is part of the [Krypton.Standard.Toolkit](https://www.nuget.org/packages/Krypton.Standard.Toolkit) NuGet package. The assembly name and namespace are all changed.
+* Resolved, **[Breaking Change]** Release candidate NuGet packages use `*.RC` and `*.RC.Lite` package ids. The version still ends in `-rc`. They are no longer prereleases of the stable package id.
+ * Change a prerelease `PackageReference` from `Krypton.Toolkit` to `Krypton.Toolkit.RC`. Lite packs use `Krypton.Toolkit.RC.Lite`. The same suffix applies to the other suite package ids (`Krypton.Ribbon.RC`, `Krypton.Navigator.RC`, `Krypton.Workspace.RC`, `Krypton.Docking.RC`, `Krypton.Standard.Toolkit.RC`).
 * Implemented [#4722](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4722), **[Breaking Change]** Move Krypton Screen Color Picker to `Krypton.Drawing`
  * `KryptonScreenColorPicker` and `KryptonColorPicker` now live in the `Krypton.Drawing` assembly, which is part of the [Krypton.Standard.Toolkit](https://www.nuget.org/packages/Krypton.Standard.Toolkit) NuGet package. The assembly name and namespace are all changed.
  * Moved `KryptonCustomThemeBuilder` and `KryptonCustomThemeGenerator` to `Krypton.Drawing`. The assembly name and namespace are all changed.

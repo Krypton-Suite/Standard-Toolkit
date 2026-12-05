@@ -48,6 +48,9 @@
 
 - Implemented [#4748](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4748), **[Breaking Change]** Move the Krypton splash screen to `Krypton.Dialogs`
   - `KryptonSplashScreenManager`, `KryptonSplashScreenManagerData`, and `KryptonSplashStep` now live in the `Krypton.Dialogs` assembly, which is part of the [Krypton.Standard.Toolkit](https://www.nuget.org/packages/Krypton.Standard.Toolkit) NuGet package. The assembly name and namespace are all changed. 
+- Resolved, **[Breaking Change]** Release candidate NuGet packages use the `*.RC` and `*.RC.Lite` package ids. The version still ends in `-rc`. Install `Krypton.Toolkit.RC` instead of a prerelease of the stable `Krypton.Toolkit` id. Lite packs use `Krypton.Toolkit.RC.Lite`.
+- Resolved [#4838](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4838), Nightly workflow reports wrong package names
+  - Nightly and Canary NuGet packages keep the `.Nightly` and `.Canary` package ids when they are packed, so the nightly workflow can push `Krypton.Toolkit.Nightly` instead of the stable `Krypton.Toolkit` id.
 - Implemented [#4746](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4746), To 'Kryptonise' `KryptonDateTimelineItem` editor
   - The date-timeline and step-timeline item collection editors use the Krypton designer dialog (themed list, property grid, and buttons).
   - To use, you will need to download the [Krypton.Standard.Toolkit](https://www.nuget.org/packages/Krypton.Standard.Toolkit) NuGet package, as these controls are part of the `Krypton.Charting` assembly.
