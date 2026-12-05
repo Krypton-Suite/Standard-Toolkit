@@ -14,9 +14,12 @@ namespace Krypton.Toolkit;
 /// </summary>
 /// <remarks>
 /// Container layout (little-endian):
-/// magic (4 ASCII bytes "KPLT"), container version (uint16, currently 1),
-/// payload kind (uint16: 0 = Deflate XML, 1 = native persist, 2 = named theme collection),
-/// palette schema version (int32), name length (uint16) + UTF-8 name, then payload bytes.
+/// magic (4 ASCII bytes "KPLT"), container version (uint16), then a version-specific remainder.
+/// Version 1 (<see cref="KryptonPaletteFile.ContainerVersion"/>): payload kind (uint16: 0 = Deflate XML,
+/// 1 = native persist, 2 = named theme collection), palette schema version (int32), name length (uint16) + UTF-8 name,
+/// then payload bytes.
+/// Version <see cref="KryptonPaletteFile.DirectoryArchiveVersion"/> is a directory archive (kind 3): folder display name,
+/// then the original palette files and their relative <c>/</c> paths. Single-theme and kind-2 writers stay on version 1.
 /// Kind 2 payload: uint16 count, then count entries of (uint16 name length + UTF-8 name,
 /// uint16 inner kind, int32 payload length, payload bytes). Optional trailing catalog:
 /// ASCII "KPTH", uint16 catalog version, int32 byte length, then that many bytes
@@ -25,10 +28,12 @@ namespace Krypton.Toolkit;
 /// </remarks>
 internal static class KryptonPaletteBinaryPersistence
 {
-    internal const ushort CurrentContainerVersion = 1;
+    internal const ushort CurrentContainerVersion = KryptonPaletteFile.ContainerVersion;
+    internal const ushort HighestContainerVersion = KryptonPaletteFile.DirectoryArchiveVersion;
     internal const ushort KindCompressedXml = 0;
     internal const ushort KindNative = 1;
     internal const ushort KindCollection = 2;
+    internal const ushort KindDirectoryArchive = 3;
     internal const ushort ThumbnailCatalogVersion = 1;
 
     private static readonly byte[] ThumbnailCatalogMagicBytes = Encoding.ASCII.GetBytes(@"KPTH");
@@ -138,6 +143,12 @@ internal static class KryptonPaletteBinaryPersistence
                 case SniffedKind.Container:
                 {
                     var header = ReadContainerHeader(stream);
+                    if (header.Kind == KindDirectoryArchive)
+                    {
+                        var files = ReadArchivePayload(stream);
+                        return KryptonPaletteFile.ThemeNamesForArchivePayload(files);
+                    }
+
                     if (header.Kind == KindCollection)
                     {
                         var entries = ReadCollectionEntries(stream);
@@ -437,6 +448,12 @@ internal static class KryptonPaletteBinaryPersistence
             }
 
             var header = ReadContainerHeader(stream);
+            if (header.Kind == KindDirectoryArchive)
+            {
+                var files = ReadArchivePayload(stream);
+                return KryptonPaletteFile.ArchiveHasMultipleThemes(files);
+            }
+
             return header.Kind == KindCollection;
         }
         finally
@@ -472,6 +489,12 @@ internal static class KryptonPaletteBinaryPersistence
             }
 
             var header = ReadContainerHeader(stream);
+            if (header.Kind == KindDirectoryArchive)
+            {
+                var files = ReadArchivePayload(stream);
+                return KryptonPaletteFile.ArchiveHasMultipleThemes(files) ? header.Name : string.Empty;
+            }
+
             return header.Kind == KindCollection ? header.Name : string.Empty;
         }
         finally
@@ -760,18 +783,9 @@ internal static class KryptonPaletteBinaryPersistence
 
     private static void ImportContainer(KryptonCustomPaletteBase palette, Stream stream, string? themeName)
     {
+        // ReadContainerHeader rejects version 0 and anything newer than HighestContainerVersion.
+        // Version 1 is the single-theme and kind-2 layout. Version 2 is the directory archive.
         var header = ReadContainerHeader(stream);
-        if (header.ContainerVersion < 1)
-        {
-            ThrowHelper.ThrowArgumentException($@"Palette container version '{header.ContainerVersion}' is not supported.", nameof(stream));
-        }
-
-        if (header.ContainerVersion > CurrentContainerVersion)
-        {
-            ThrowHelper.ThrowArgumentException(
-                $@"Palette container version '{header.ContainerVersion}' is newer than this toolkit ({CurrentContainerVersion}).",
-                nameof(stream));
-        }
 
         switch (header.Kind)
         {
@@ -799,6 +813,9 @@ internal static class KryptonPaletteBinaryPersistence
                 break;
             case KindCollection:
                 ImportCollection(palette, stream, themeName, header.SchemaVersion);
+                break;
+            case KindDirectoryArchive:
+                KryptonPaletteFile.ImportArchivePayload(palette, ReadArchivePayload(stream), themeName);
                 break;
             default:
                 ThrowHelper.ThrowArgumentException($@"Unknown palette payload kind '{header.Kind}'.", nameof(stream));
@@ -1014,27 +1031,253 @@ internal static class KryptonPaletteBinaryPersistence
         }
     }
 
+    /// <summary>
+    /// Reads the KPLT container version without consuming the stream.
+    /// </summary>
+    /// <returns>
+    /// <see langword="true"/> when the stream starts with <see cref="KryptonPaletteFile.ContainerMagic"/> and a version
+    /// <see langword="ushort"/> could be read. The version is returned even when this toolkit cannot import it.
+    /// <see langword="false"/> for XML, unrecognised data, a truncated header, or a stream that cannot seek.
+    /// </returns>
+    internal static bool TryGetContainerVersion(Stream stream, out int containerVersion)
+    {
+        containerVersion = 0;
+        ThrowHelper.ThrowIfNull(stream);
+
+        if (!stream.CanSeek)
+        {
+            return false;
+        }
+
+        var position = stream.Position;
+        try
+        {
+            if (Sniff(stream) != SniffedKind.Container)
+            {
+                return false;
+            }
+
+            using var reader = new BinaryReader(stream, Encoding.UTF8, leaveOpen: true);
+            var magic = reader.ReadBytes(4);
+            if (!IsContainerMagic(magic))
+            {
+                return false;
+            }
+
+            containerVersion = reader.ReadUInt16();
+            return true;
+        }
+        catch (EndOfStreamException)
+        {
+            containerVersion = 0;
+            return false;
+        }
+        finally
+        {
+            stream.Position = position;
+        }
+    }
+
+    /// <summary>
+    /// Reads the payload kind of a supported KPLT container. The stream must seek.
+    /// </summary>
+    internal static ushort ReadContainerKind(Stream stream)
+    {
+        ThrowHelper.ThrowIfNull(stream);
+
+        if (Sniff(stream) != SniffedKind.Container)
+        {
+            ThrowHelper.ThrowArgumentException(@"Unrecognised palette file. Expected XML or a KPLT container.", nameof(stream));
+        }
+
+        return ReadContainerHeader(stream).Kind;
+    }
+
+    private static bool IsContainerMagic(byte[] magic) =>
+        magic.Length == 4
+        && magic[0] == MagicBytes[0]
+        && magic[1] == MagicBytes[1]
+        && magic[2] == MagicBytes[2]
+        && magic[3] == MagicBytes[3];
+
+    private static void EnsureSupportedContainerVersion(ushort containerVersion, string paramName)
+    {
+        if (containerVersion < 1)
+        {
+            ThrowHelper.ThrowArgumentException(
+                $@"Palette container version '{containerVersion}' is not supported.",
+                paramName);
+        }
+
+        if (containerVersion > HighestContainerVersion)
+        {
+            ThrowHelper.ThrowArgumentException(
+                $@"Palette container version '{containerVersion}' is newer than this toolkit ({HighestContainerVersion}).",
+                paramName);
+        }
+    }
+
     private static ContainerHeader ReadContainerHeader(Stream stream)
     {
         using var reader = new BinaryReader(stream, Encoding.UTF8, leaveOpen: true);
         var magic = reader.ReadBytes(4);
-        if (magic.Length != 4
-            || magic[0] != MagicBytes[0]
-            || magic[1] != MagicBytes[1]
-            || magic[2] != MagicBytes[2]
-            || magic[3] != MagicBytes[3])
+        if (!IsContainerMagic(magic))
         {
             ThrowHelper.ThrowArgumentException(@"Palette container magic is missing or invalid.", nameof(stream));
         }
 
         var containerVersion = reader.ReadUInt16();
+        EnsureSupportedContainerVersion(containerVersion, nameof(stream));
+        return ReadVersionedHeader(reader, containerVersion, nameof(stream));
+    }
+
+    /// <summary>
+    /// Version 1 is the single-theme and kind-2 layout. Version 2 is the directory archive.
+    /// A later bump adds a case here and keeps these readers.
+    /// </summary>
+    private static ContainerHeader ReadVersionedHeader(BinaryReader reader, ushort containerVersion, string paramName)
+    {
+        switch (containerVersion)
+        {
+            case 1:
+                return ReadVersion1Remainder(reader, containerVersion, paramName);
+            case KryptonPaletteFile.DirectoryArchiveVersion:
+                return ReadVersion2Remainder(reader, containerVersion, paramName);
+            default:
+                ThrowHelper.ThrowArgumentException(
+                    $@"Palette container version '{containerVersion}' is not supported.",
+                    paramName);
+                return default;
+        }
+    }
+
+    private static ContainerHeader ReadVersion2Remainder(BinaryReader reader, ushort containerVersion, string paramName)
+    {
+        var kind = reader.ReadUInt16();
+        if (kind != KindDirectoryArchive)
+        {
+            ThrowHelper.ThrowArgumentException(
+                $@"Palette container version '{containerVersion}' kind '{kind}' is not supported.",
+                paramName);
+        }
+
+        var nameLength = reader.ReadUInt16();
+        var nameBytes = nameLength == 0 ? Array.Empty<byte>() : reader.ReadBytes(nameLength);
+        if (nameBytes.Length != nameLength)
+        {
+            ThrowHelper.ThrowArgumentException(@"Palette container name is truncated.", paramName);
+        }
+
+        var name = nameLength == 0 ? string.Empty : Encoding.UTF8.GetString(nameBytes);
+        return new ContainerHeader(containerVersion, kind, schemaVersion: 0, name);
+    }
+
+    internal readonly struct DirectoryArchiveFile
+    {
+        internal string RelativePath { get; }
+        internal byte[] Bytes { get; }
+
+        internal DirectoryArchiveFile(string relativePath, byte[] bytes)
+        {
+            RelativePath = relativePath;
+            Bytes = bytes;
+        }
+    }
+
+    internal static void WriteDirectoryArchive(Stream stream, string? displayName, DirectoryArchiveFile[] files)
+    {
+        ThrowHelper.ThrowIfNull(stream);
+        ThrowHelper.ThrowIfNull(files);
+
+        var nameBytes = Encoding.UTF8.GetBytes(displayName ?? string.Empty);
+        if (nameBytes.Length > ushort.MaxValue)
+        {
+            ThrowHelper.ThrowArgumentException(@"Collection name is too long to store in a KPLT container.", nameof(displayName));
+        }
+
+        using var writer = new BinaryWriter(stream, Encoding.UTF8, leaveOpen: true);
+        writer.Write(MagicBytes);
+        writer.Write((ushort)KryptonPaletteFile.DirectoryArchiveVersion);
+        writer.Write(KindDirectoryArchive);
+        writer.Write((ushort)nameBytes.Length);
+        writer.Write(nameBytes);
+        writer.Write((uint)files.Length);
+        for (var i = 0; i < files.Length; i++)
+        {
+            var pathBytes = Encoding.UTF8.GetBytes(files[i].RelativePath ?? string.Empty);
+            if (pathBytes.Length > ushort.MaxValue)
+            {
+                ThrowHelper.ThrowArgumentException(@"Palette path is too long to store in a KPLT container.", nameof(files));
+            }
+
+            writer.Write((ushort)pathBytes.Length);
+            writer.Write(pathBytes);
+            writer.Write((uint)files[i].Bytes.Length);
+            writer.Write(files[i].Bytes);
+        }
+
+        writer.Flush();
+    }
+
+    internal static DirectoryArchiveFile[] ReadDirectoryArchive(Stream stream, out string displayName)
+    {
+        ThrowHelper.ThrowIfNull(stream);
+        var header = ReadContainerHeader(stream);
+        if (header.Kind != KindDirectoryArchive)
+        {
+            ThrowHelper.ThrowArgumentException(@"File is not a directory archive.", nameof(stream));
+        }
+
+        displayName = header.Name;
+        return ReadArchivePayload(stream);
+    }
+
+    private static DirectoryArchiveFile[] ReadArchivePayload(Stream stream)
+    {
+        using var reader = new BinaryReader(stream, Encoding.UTF8, leaveOpen: true);
+        var count = reader.ReadUInt32();
+        if (count > int.MaxValue)
+        {
+            ThrowHelper.ThrowArgumentException(@"Directory archive contains too many files.", nameof(stream));
+        }
+
+        var files = new DirectoryArchiveFile[count];
+        for (var i = 0; i < files.Length; i++)
+        {
+            var pathLength = reader.ReadUInt16();
+            var pathBytes = pathLength == 0 ? Array.Empty<byte>() : reader.ReadBytes(pathLength);
+            if (pathBytes.Length != pathLength)
+            {
+                ThrowHelper.ThrowArgumentException(@"Directory archive path is truncated.", nameof(stream));
+            }
+
+            var size = reader.ReadUInt32();
+            if (size > int.MaxValue)
+            {
+                ThrowHelper.ThrowArgumentException(@"Directory archive file is too large.", nameof(stream));
+            }
+
+            var bytes = size == 0 ? Array.Empty<byte>() : reader.ReadBytes((int)size);
+            if (bytes.Length != size)
+            {
+                ThrowHelper.ThrowArgumentException(@"Directory archive file is truncated.", nameof(stream));
+            }
+
+            files[i] = new DirectoryArchiveFile(Encoding.UTF8.GetString(pathBytes), bytes);
+        }
+
+        return files;
+    }
+
+    private static ContainerHeader ReadVersion1Remainder(BinaryReader reader, ushort containerVersion, string paramName)
+    {
         var kind = reader.ReadUInt16();
         var schemaVersion = reader.ReadInt32();
         var nameLength = reader.ReadUInt16();
         var nameBytes = nameLength == 0 ? Array.Empty<byte>() : reader.ReadBytes(nameLength);
         if (nameBytes.Length != nameLength)
         {
-            ThrowHelper.ThrowArgumentException(@"Palette container name is truncated.", nameof(stream));
+            ThrowHelper.ThrowArgumentException(@"Palette container name is truncated.", paramName);
         }
 
         var name = nameLength == 0 ? string.Empty : Encoding.UTF8.GetString(nameBytes);

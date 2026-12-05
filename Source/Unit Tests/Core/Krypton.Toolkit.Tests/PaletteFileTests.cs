@@ -514,18 +514,63 @@ public class PaletteFileTests : KryptonTestFixture
 
         var dirCollection = Path.Combine(temp.Path, "palettes.ktheme");
         KryptonPaletteFile.ExportCollectionFromDirectory(dirCollection, treeRoot);
-        Assert.That(KryptonPaletteFile.IsCollection(dirCollection), Is.True, "ExportCollectionFromDirectory writes a kind-2 collection");
+        Assert.That(KryptonPaletteFile.IsCollection(dirCollection), Is.True, "A multi-file directory archive is a collection");
+        Assert.That(KryptonPaletteFile.TryGetContainerVersion(dirCollection, out var archiveVersion), Is.True, "A directory archive is a KPLT container");
+        Assert.That(archiveVersion, Is.EqualTo(KryptonPaletteFile.DirectoryArchiveVersion), "ExportCollectionFromDirectory writes container version 2");
+        Assert.That(KryptonPaletteFile.GetCollectionName(dirCollection), Is.EqualTo("Palettes"), "A multi-file archive collection name is the folder name");
         Assert.That(KryptonPaletteFile.IsCollectionThemePath("Office Themes/2013/Access 2013"), Is.True, "IsCollectionThemePath is true for a / path");
         var dirNames = KryptonPaletteFile.GetThemeNames(dirCollection);
         Assert.That(dirNames, Does.Contain("Office Themes/2013/Access 2013"), "Directory pack names include Office Themes/2013/Access 2013");
         Assert.That(dirNames, Does.Contain("Other/Hazel"), "Directory pack names include Other/Hazel");
 
+        var folderNames = KryptonPaletteFile.GetThemeNames(treeRoot);
+        Assert.That(folderNames, Is.EqualTo(dirNames), "GetThemeNames on the source folder matches the packed .ktheme");
+        Assert.That(KryptonPaletteFile.IsCollection(treeRoot), Is.True, "A folder with more than one theme is a collection");
+        Assert.That(KryptonPaletteFile.GetCollectionName(treeRoot), Is.EqualTo("Palettes"), "A multi-theme folder's collection name is the folder name");
+        var folderThumbs = KryptonPaletteFile.GetThemeThumbnails(treeRoot);
+        try
+        {
+            Assert.That(folderThumbs, Has.Length.EqualTo(folderNames.Length), "GetThemeThumbnails returns one image per folder theme");
+        }
+        finally
+        {
+            for (var i = 0; i < folderThumbs.Length; i++)
+            {
+                folderThumbs[i]?.Dispose();
+            }
+        }
+
+        using (var fromFolder = new KryptonCustomPaletteBase())
+        {
+            fromFolder.Import(treeRoot, "Office Themes/2013/Access 2013", true);
+            AssertLime(fromFolder, "Import of the folder plus the Access path restores the lime marker");
+        }
+
+        AssertMessageContains(
+            () =>
+            {
+                using var many = new KryptonCustomPaletteBase();
+                many.Import(treeRoot, true);
+            },
+            "multiple themes",
+            "Import of a multi-theme folder without a name throws");
+
+        var singleRoot = Path.Combine(temp.Path, "Single");
+        Directory.CreateDirectory(singleRoot);
+        File.Copy(Path.Combine(otherDir, "Hazel.xml"), Path.Combine(singleRoot, "Hazel.xml"));
+        Assert.That(KryptonPaletteFile.IsCollection(singleRoot), Is.False, "A folder with one palette file is not a collection");
+        Assert.That(KryptonPaletteFile.GetCollectionName(singleRoot), Is.Empty, "A single-theme folder has no collection name");
+
         using (var fromDirPack = new KryptonCustomPaletteBase())
         {
             fromDirPack.Import(dirCollection, "Office Themes/2013/Access 2013", true);
             AssertLime(fromDirPack, "Import path-named collection theme restores Access 2013");
-            Assert.That(fromDirPack.GetPaletteName(), Is.EqualTo("Office Themes/2013/Access 2013"), "Import path-named collection theme sets the palette name");
+            Assert.That(fromDirPack.GetPaletteName(), Is.EqualTo("Access 2013"), "Import of an archived file keeps the name stored in that file");
         }
+
+        var archiveBefore = File.ReadAllBytes(dirCollection);
+        Assert.That(KryptonPaletteFile.UpgradeContainer(dirCollection), Is.EqualTo(Path.GetFullPath(dirCollection)), "UpgradeContainer returns the archive path");
+        Assert.That(File.ReadAllBytes(dirCollection).SequenceEqual(archiveBefore), Is.True, "UpgradeContainer leaves a directory archive unchanged");
 
         var scanned = KryptonPaletteFileThemeItem.FromDirectory(temp.Path);
         Assert.That(scanned.Length, Is.GreaterThanOrEqualTo(2), "FromDirectory finds palette files in the temp folder");
@@ -542,6 +587,212 @@ public class PaletteFileTests : KryptonTestFixture
         var packAccess = fromPackScan.Where(item => item.ThemeName == "Office Themes/2013/Access 2013").ToArray();
         Assert.That(packAccess, Has.Length.EqualTo(1), "FromDirectory rebuilds path-named collection themes");
         Assert.That(packAccess[0].TreePath, Is.EqualTo("Office Themes/2013/Access 2013"), "Pack theme TreePath matches the stored / path");
+
+        var extracted = Path.Combine(temp.Path, "extracted");
+        Directory.CreateDirectory(extracted);
+        File.WriteAllText(Path.Combine(extracted, "keep.txt"), "stay");
+        KryptonPaletteFile.ExportCollectionToDirectory(dirCollection, extracted);
+        var extractedAccess = Path.Combine(extracted, "Office Themes", "2013", "Access 2013.xml");
+        Assert.That(File.Exists(extractedAccess), Is.True, "Extract recreates Office Themes/2013/Access 2013.xml");
+        Assert.That(File.Exists(Path.Combine(extracted, "Other", "Hazel.xml")), Is.True, "Extract recreates Other/Hazel.xml");
+        Assert.That(File.ReadAllBytes(extractedAccess).SequenceEqual(File.ReadAllBytes(Path.Combine(officeDir, "Access 2013.xml"))), Is.True, "Extract restores the original Access file bytes");
+        Assert.That(File.ReadAllText(Path.Combine(extracted, "keep.txt")), Is.EqualTo("stay"), "Extract leaves unrelated files in the destination");
+        Assert.That(KryptonPaletteFile.GetThemeNames(extracted), Is.EqualTo(dirNames), "Extracted folder theme names match the packed .ktheme");
+
+        using (var fromExtracted = new KryptonCustomPaletteBase())
+        {
+            fromExtracted.Import(extractedAccess, true);
+            AssertLime(fromExtracted, "Import of the extracted Access file restores the lime marker");
+        }
+
+        var singleArchive = Path.Combine(temp.Path, "single.ktheme");
+        KryptonPaletteFile.ExportCollectionFromDirectory(singleArchive, singleRoot);
+        Assert.That(KryptonPaletteFile.TryGetContainerVersion(singleArchive, out var singleVersion), Is.True);
+        Assert.That(singleVersion, Is.EqualTo(KryptonPaletteFile.DirectoryArchiveVersion), "A one-file folder is still a version 2 archive");
+        Assert.That(KryptonPaletteFile.IsCollection(singleArchive), Is.False, "A one-file archive is not a collection");
+        Assert.That(KryptonPaletteFile.GetCollectionName(singleArchive), Is.Empty, "A one-file archive has no collection name");
+
+        AssertMessageContains(
+            () => KryptonPaletteFile.ExportCollectionToDirectory(treeRoot, Path.Combine(temp.Path, "rejected")),
+            "palette folder",
+            "ExportCollectionToDirectory rejects a directory source");
+    }
+
+    [Test]
+    public void DirectoryArchive_AddReplaceRemoveAndRename_KeepOtherFileBytes()
+    {
+        using var temp = new TempDirectory();
+        var treeRoot = Path.Combine(temp.Path, "Palettes");
+        var officeDir = Path.Combine(treeRoot, "Office Themes", "2013");
+        Directory.CreateDirectory(officeDir);
+        Directory.CreateDirectory(Path.Combine(treeRoot, "Other"));
+
+        var accessPath = Path.Combine(officeDir, "Access 2013.xml");
+        var hazelPath = Path.Combine(treeRoot, "Other", "Hazel.xml");
+        using (var access = CreateMarked("Access 2013", Color.Lime))
+        {
+            access.Export(accessPath, true, true);
+        }
+
+        using (var hazel = CreateMarked("Hazel", Color.Orange))
+        {
+            hazel.Export(hazelPath, true, true);
+        }
+
+        var archive = Path.Combine(temp.Path, "palettes.ktheme");
+        KryptonPaletteFile.ExportCollectionFromDirectory(archive, treeRoot);
+        var hazelBytes = File.ReadAllBytes(hazelPath);
+        Assert.That(KryptonPaletteFile.IsDirectoryArchive(archive), Is.True, "Folder pack is a directory archive");
+
+        var extraPath = Path.Combine(temp.Path, "Third.xml");
+        using (var extra = CreateMarked("Third", Color.Blue))
+        {
+            extra.Export(extraPath, true, true);
+        }
+
+        KryptonPaletteFile.AddToDirectoryArchive(archive, extraPath, @"Extra/Third.xml", replaceExisting: false);
+        Assert.That(KryptonPaletteFile.GetDirectoryArchiveFiles(archive), Does.Contain(@"Extra/Third.xml"), "Add stores the relative path");
+        AssertMessageContains(
+            () => KryptonPaletteFile.AddToDirectoryArchive(archive, extraPath, @"Extra/Third.xml", replaceExisting: false),
+            "Duplicate archive path",
+            "Add rejects a duplicate archive path");
+
+        var replacementPath = Path.Combine(temp.Path, "replacement.xml");
+        using (var replacement = CreateMarked("Replaced", Color.Red))
+        {
+            replacement.Export(replacementPath, true, true);
+        }
+
+        KryptonPaletteFile.ReplaceDirectoryArchiveFile(archive, @"Office Themes/2013/Access 2013.xml", replacementPath);
+        var extracted = Path.Combine(temp.Path, "extracted");
+        KryptonPaletteFile.ExportCollectionToDirectory(archive, extracted);
+        Assert.That(
+            File.ReadAllBytes(Path.Combine(extracted, "Office Themes", "2013", "Access 2013.xml")).SequenceEqual(File.ReadAllBytes(replacementPath)),
+            Is.True,
+            "Replace writes the new file bytes");
+        Assert.That(
+            File.ReadAllBytes(Path.Combine(extracted, "Other", "Hazel.xml")).SequenceEqual(hazelBytes),
+            Is.True,
+            "Replace leaves the other stored file unchanged");
+
+        Assert.That(
+            KryptonPaletteFile.TryResolveDirectoryArchiveTheme(archive, "Other/Hazel", out var hazelRelative, out var hazelWhole),
+            Is.True,
+            "Resolve finds the Hazel theme");
+        Assert.That(hazelRelative, Is.EqualTo(@"Other/Hazel.xml"), "Resolve returns the stored path");
+        Assert.That(hazelWhole, Is.True, "A single-theme stored file is the whole file");
+
+        KryptonPaletteFile.RemoveFromDirectoryArchive(archive, @"Extra/Third.xml");
+        Assert.That(KryptonPaletteFile.GetDirectoryArchiveFiles(archive), Does.Not.Contain(@"Extra/Third.xml"), "Remove drops the stored file");
+        KryptonPaletteFile.SetDirectoryArchiveName(archive, "Renamed");
+        Assert.That(KryptonPaletteFile.GetCollectionName(archive), Is.EqualTo("Renamed"), "Rename changes the archive display name");
+
+        KryptonPaletteFile.RemoveFromDirectoryArchive(archive, @"Office Themes/2013/Access 2013.xml");
+        Assert.That(KryptonPaletteFile.IsCollection(archive), Is.False, "A one-file archive is not a collection");
+        AssertMessageContains(
+            () => KryptonPaletteFile.RemoveFromDirectoryArchive(archive, @"Other/Hazel.xml"),
+            "last file",
+            "Remove rejects the last stored file");
+        KryptonPaletteFile.ExportCollectionToDirectory(archive, Path.Combine(temp.Path, "left"));
+        Assert.That(
+            File.ReadAllBytes(Path.Combine(temp.Path, "left", "Other", "Hazel.xml")).SequenceEqual(hazelBytes),
+            Is.True,
+            "The untouched file is still the original bytes");
+    }
+
+    [Test]
+    public void Reorder_ArchiveKeepsBytes_AndKind2KeepsColours()
+    {
+        using var temp = new TempDirectory();
+        var treeRoot = Path.Combine(temp.Path, "Palettes");
+        var officeDir = Path.Combine(treeRoot, "Office Themes", "2013");
+        Directory.CreateDirectory(officeDir);
+        Directory.CreateDirectory(Path.Combine(treeRoot, "Other"));
+
+        var accessPath = Path.Combine(officeDir, "Access 2013.xml");
+        var hazelPath = Path.Combine(treeRoot, "Other", "Hazel.xml");
+        using (var access = CreateMarked("Access 2013", Color.Lime))
+        {
+            access.Export(accessPath, true, true);
+        }
+
+        using (var hazel = CreateMarked("Hazel", Color.Orange))
+        {
+            hazel.Export(hazelPath, true, true);
+        }
+
+        var archive = Path.Combine(temp.Path, "palettes.ktheme");
+        KryptonPaletteFile.ExportCollectionFromDirectory(archive, treeRoot);
+        var accessBytes = File.ReadAllBytes(accessPath);
+        var hazelBytes = File.ReadAllBytes(hazelPath);
+        KryptonPaletteFile.ReorderDirectoryArchive(archive, new[]
+        {
+            @"Other/Hazel.xml",
+            @"Office Themes/2013/Access 2013.xml"
+        });
+        Assert.That(KryptonPaletteFile.GetDirectoryArchiveFiles(archive), Is.EqualTo(new[]
+        {
+            @"Other/Hazel.xml",
+            @"Office Themes/2013/Access 2013.xml"
+        }), "Reorder writes the stored paths in the requested order");
+        AssertMessageContains(
+            () => KryptonPaletteFile.ReorderCollection(archive, new[] { "Hazel", "Access 2013" }),
+            "directory archive",
+            "ReorderCollection refuses a directory archive");
+
+        var extracted = Path.Combine(temp.Path, "extracted");
+        KryptonPaletteFile.ExportCollectionToDirectory(archive, extracted);
+        Assert.That(File.ReadAllBytes(Path.Combine(extracted, "Other", "Hazel.xml")).SequenceEqual(hazelBytes), Is.True, "Reorder leaves Hazel bytes unchanged");
+        Assert.That(File.ReadAllBytes(Path.Combine(extracted, "Office Themes", "2013", "Access 2013.xml")).SequenceEqual(accessBytes), Is.True, "Reorder leaves Access bytes unchanged");
+
+        using var packLime = CreateMarked("Pack-Lime", Color.Lime);
+        using var packOrange = CreateMarked("Pack-Orange", Color.Orange);
+        var kind2 = Path.Combine(temp.Path, "kind2.ktheme");
+        KryptonPaletteFile.ExportCollection(kind2, new[] { packLime, packOrange }, ignoreDefaults: true, collectionName: "kind2");
+        KryptonPaletteFile.ReorderCollection(kind2, new[] { "Pack-Orange", "Pack-Lime" });
+        Assert.That(KryptonPaletteFile.GetThemeNames(kind2), Is.EqualTo(new[] { "Pack-Orange", "Pack-Lime" }), "ReorderCollection writes theme names in the requested order");
+        Assert.That(KryptonPaletteFile.GetCollectionName(kind2), Is.EqualTo("kind2"), "ReorderCollection keeps the header name");
+        using (var imported = new KryptonCustomPaletteBase())
+        {
+            imported.Import(kind2, "Pack-Lime", silent: true);
+            AssertLime(imported, "ReorderCollection still imports Pack-Lime");
+        }
+    }
+
+    [Test]
+    public void ExportDirectoryArchiveFile_WritesOneFileAndLeavesTheArchive()
+    {
+        using var temp = new TempDirectory();
+        var treeRoot = Path.Combine(temp.Path, "Palettes");
+        var officeDir = Path.Combine(treeRoot, "Office Themes", "2013");
+        Directory.CreateDirectory(officeDir);
+        Directory.CreateDirectory(Path.Combine(treeRoot, "Other"));
+
+        var accessPath = Path.Combine(officeDir, "Access 2013.xml");
+        var hazelPath = Path.Combine(treeRoot, "Other", "Hazel.xml");
+        using (var access = CreateMarked("Access 2013", Color.Lime))
+        {
+            access.Export(accessPath, true, true);
+        }
+
+        using (var hazel = CreateMarked("Hazel", Color.Orange))
+        {
+            hazel.Export(hazelPath, true, true);
+        }
+
+        var archive = Path.Combine(temp.Path, "palettes.ktheme");
+        KryptonPaletteFile.ExportCollectionFromDirectory(archive, treeRoot);
+        var before = File.ReadAllBytes(archive);
+        var destination = Path.Combine(temp.Path, "one");
+        var written = KryptonPaletteFile.ExportDirectoryArchiveFile(archive, @"Office Themes/2013/Access 2013.xml", destination);
+        Assert.That(written, Is.EqualTo(Path.Combine(destination, "Office Themes", "2013", "Access 2013.xml")), "Export writes the stored relative path");
+        Assert.That(File.ReadAllBytes(written).SequenceEqual(File.ReadAllBytes(accessPath)), Is.True, "Export writes the original file bytes");
+        Assert.That(File.Exists(Path.Combine(destination, "Other", "Hazel.xml")), Is.False, "Export does not write the other stored file");
+        Assert.That(File.ReadAllBytes(archive).SequenceEqual(before), Is.True, "Export leaves the archive bytes unchanged");
+        AssertMessageContains(
+            () => KryptonPaletteFile.ExportDirectoryArchiveFile(archive, @"Missing.xml", destination),
+            "was not found",
+            "Export rejects a path that is not stored");
     }
 
     [Test]
@@ -560,6 +811,92 @@ public class PaletteFileTests : KryptonTestFixture
         using var fromExtra = new KryptonCustomPaletteBase();
         fromExtra.Import(extraPath, true);
         AssertLime(fromExtra, "Themes extra-mode .kthemex import restores StatusStripGradientBegin");
+    }
+
+    [Test]
+    public void ContainerVersion_Readout_UpgradeIsIdempotent_AndRejectsOutOfRange()
+    {
+        Assert.That(KryptonPaletteFile.ContainerVersion, Is.EqualTo(SharedStaticConstants.DEFAULT_THEME_PALETTE_CONTAINER_VERSION), "ContainerVersion is the shared constant");
+        Assert.That(KryptonPaletteFile.ContainerVersion, Is.EqualTo(1), "Writers still emit container version 1");
+        Assert.That(KryptonPaletteFile.DirectoryArchiveVersion, Is.EqualTo(SharedStaticConstants.DIRECTORY_ARCHIVE_CONTAINER_VERSION), "DirectoryArchiveVersion is the shared constant");
+        Assert.That(KryptonPaletteFile.DirectoryArchiveVersion, Is.EqualTo(2), "Directory archives are container version 2");
+
+        using var temp = new TempDirectory();
+        var nativePath = Path.Combine(temp.Path, "native.ktheme");
+        var compressedPath = Path.Combine(temp.Path, "compressed.ktheme");
+        var collectionPath = Path.Combine(temp.Path, "themes.ktheme");
+        var xmlPath = Path.Combine(temp.Path, "palette.kthemex");
+
+        using (var native = CreateMarked("2117-roundtrip", Color.Lime))
+        {
+            native.Export(nativePath, true, true, KryptonPaletteFileFormat.PaletteBinary);
+            native.Export(compressedPath, true, true, KryptonPaletteFileFormat.PaletteCompressedXml);
+            native.Export(xmlPath, true, true, KryptonPaletteFileFormat.Xml);
+        }
+
+        using var packLime = CreateMarked("Pack-Lime", Color.Lime);
+        using var packOrange = CreateMarked("Pack-Orange", Color.Orange);
+        KryptonPaletteFile.ExportCollection(
+            collectionPath,
+            new[] { packLime, packOrange },
+            ignoreDefaults: true,
+            collectionName: "2117-pack");
+
+        AssertCurrentContainer(nativePath);
+        AssertCurrentContainer(compressedPath);
+        AssertCurrentContainer(collectionPath);
+
+        Assert.That(KryptonPaletteFile.TryGetContainerVersion(xmlPath, out var xmlVersion), Is.False, ".kthemex is not a KPLT container");
+        Assert.That(xmlVersion, Is.EqualTo(0), "TryGetContainerVersion clears the version for non-containers");
+
+        using (var imported = new KryptonCustomPaletteBase())
+        using (var stream = File.OpenRead(nativePath))
+        {
+            imported.ImportWithUpgrade(stream);
+            AssertLime(imported, "ImportWithUpgrade of a current native .ktheme restores StatusStripGradientBegin");
+            Assert.That(imported.GetPaletteName(), Is.EqualTo("2117-roundtrip"), "ImportWithUpgrade of a current native .ktheme restores the palette name");
+        }
+
+        PatchContainerVersion(nativePath, 0);
+        Assert.That(KryptonPaletteFile.TryGetContainerVersion(nativePath, out var zero), Is.True, "Version 0 is still a KPLT header");
+        Assert.That(zero, Is.EqualTo(0));
+        AssertMessageContains(
+            () => KryptonPaletteFile.UpgradeContainer(nativePath),
+            "is not supported",
+            "UpgradeContainer rejects container version 0");
+
+        PatchContainerVersion(nativePath, 3);
+        Assert.That(KryptonPaletteFile.TryGetContainerVersion(nativePath, out var newer), Is.True, "Version 3 is still a KPLT header");
+        Assert.That(newer, Is.EqualTo(3));
+        AssertMessageContains(
+            () => KryptonPaletteFile.UpgradeContainer(nativePath),
+            "newer than this toolkit",
+            "UpgradeContainer rejects container version 3");
+
+        AssertMessageContains(
+            () => KryptonPaletteFile.UpgradeContainer(xmlPath),
+            ".ktheme",
+            "UpgradeContainer rejects a .kthemex file");
+    }
+
+    private static void AssertCurrentContainer(string path)
+    {
+        Assert.That(Magic(path), Is.EqualTo("KPLT"), path + " starts with KPLT");
+        Assert.That(KryptonPaletteFile.TryGetContainerVersion(path, out var version), Is.True, path + " reports a container version");
+        Assert.That(version, Is.EqualTo(KryptonPaletteFile.ContainerVersion), path + " is the current container version");
+        var before = File.ReadAllBytes(path);
+        var upgraded = KryptonPaletteFile.UpgradeContainer(path);
+        Assert.That(upgraded, Is.EqualTo(Path.GetFullPath(path)), "UpgradeContainer returns the same path");
+        var after = File.ReadAllBytes(path);
+        Assert.That(after.SequenceEqual(before), Is.True, "UpgradeContainer leaves a current container unchanged: " + path);
+    }
+
+    private static void PatchContainerVersion(string path, ushort version)
+    {
+        using var stream = new FileStream(path, FileMode.Open, FileAccess.ReadWrite, FileShare.None);
+        stream.Position = 4;
+        stream.WriteByte((byte)(version & 0xFF));
+        stream.WriteByte((byte)(version >> 8));
     }
 
     private static KryptonCustomPaletteBase CreateMarked(string name, Color marker)

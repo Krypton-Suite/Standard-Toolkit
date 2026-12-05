@@ -1,0 +1,166 @@
+# New BSD 3-Clause License (https://github.com/Krypton-Suite/Standard-Toolkit/blob/master/LICENSE)
+# Monitors whether Release (Nightly) is being dispatched by GitHub's scheduler.
+#
+# Runs after the nightly release's expected 23:42 UTC start. It checks the
+# latest schedule-triggered run (not manual runs), and creates/updates a single
+# tracking issue when dispatch is missing or the scheduled run has not completed
+# successfully. The issue is closed automatically after a healthy scheduled run.
+
+name: Monitor Nightly Schedule
+
+on:
+  schedule:
+    # 03:15 UTC gives the 23:42 UTC release run several hours to finish.
+    - cron: '15 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+  issues: write
+
+concurrency:
+  group: monitor-nightly-schedule
+  cancel-in-progress: false
+
+jobs:
+  monitor:
+    name: Check scheduled nightly run
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check schedule dispatch and report anomalies
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          repo="$GITHUB_REPOSITORY"
+          workflow_file=".github/workflows/release-nightly.yml"
+          issue_title="[Monitoring] Release (Nightly) schedule alert"
+          issue_label="nightly-schedule-monitor"
+          max_age_hours=25
+
+          echo "## Nightly scheduled-run monitor" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Checked at (UTC): \`$(date -u +'%Y-%m-%dT%H:%M:%SZ')\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Expected release schedule: \`42 23 * * *\` UTC" >> "$GITHUB_STEP_SUMMARY"
+
+          workflow_json="$(gh api "repos/$repo/actions/workflows/$workflow_file")"
+          workflow_id="$(jq -r '.id' <<< "$workflow_json")"
+          workflow_state="$(jq -r '.state' <<< "$workflow_json")"
+
+          runs_json="$(gh api "repos/$repo/actions/workflows/$workflow_id/runs?event=schedule&per_page=30")"
+          latest="$(jq -c '.workflow_runs | sort_by(.created_at) | last // empty' <<< "$runs_json")"
+
+          problem=""
+          run_url=""
+          run_created="none"
+          run_status="missing"
+          run_conclusion="none"
+
+          if [[ "$workflow_state" != "active" ]]; then
+            problem="The Release (Nightly) workflow is not active (state: $workflow_state)."
+          elif [[ -z "$latest" ]]; then
+            problem="No schedule-triggered Release (Nightly) runs were found in the recent run history."
+          else
+            run_created="$(jq -r '.created_at' <<< "$latest")"
+            run_status="$(jq -r '.status' <<< "$latest")"
+            run_conclusion="$(jq -r '.conclusion // "none"' <<< "$latest")"
+            run_url="$(jq -r '.html_url' <<< "$latest")"
+            run_epoch="$(date -u -d "$run_created" +%s)"
+            now_epoch="$(date -u +%s)"
+            age_hours=$(( (now_epoch - run_epoch) / 3600 ))
+
+            if (( age_hours > max_age_hours )); then
+              problem="The latest schedule-triggered run is too old (${age_hours} hours; threshold ${max_age_hours} hours). The expected daily schedule may have been missed."
+            elif [[ "$run_status" != "completed" ]]; then
+              problem="The latest schedule-triggered run has not completed (status: $run_status). It may be queued, in progress, or waiting for environment approval."
+            elif [[ "$run_conclusion" != "success" ]]; then
+              problem="The latest schedule-triggered run completed with conclusion '$run_conclusion'."
+            fi
+          fi
+
+          if [[ -n "$problem" ]]; then
+            echo "::error::$problem"
+            {
+              echo "### <span style='color:red'>Alert</span>"
+              echo ""
+              echo "$problem"
+              echo ""
+              echo "- Workflow state: \`$workflow_state\`"
+              echo "- Latest scheduled run created: \`$run_created\`"
+              echo "- Latest run status: \`$run_status\`"
+              echo "- Latest run conclusion: \`$run_conclusion\`"
+              if [[ -n "$run_url" ]]; then echo "- Latest run: $run_url"; fi
+              echo ""
+              echo "Run the [Nightly Schedule Diagnostics](https://github.com/$repo/actions/workflows/nightly-schedule-diagnostics.yml) workflow for a fuller report."
+            } >> "$GITHUB_STEP_SUMMARY"
+
+            # Ensure the tracking label exists. A 422 response means it may already exist.
+            gh api --method POST "repos/$repo/labels" \
+              -f name="$issue_label" -f color="B60205" \
+              -f description="Automated alerts for missing or unhealthy nightly schedule runs" \
+              >/dev/null 2>&1 || true
+
+            existing_issue="$(gh api "repos/$repo/issues?state=open&labels=$issue_label&per_page=100" \
+              --jq ".[] | select(.title == \"$issue_title\") | .number" | head -n 1 || true)"
+
+            body="$(cat <<EOF
+          ## Nightly schedule alert
+
+          $problem
+
+          | Diagnostic | Value |
+          |---|---|
+          | Checked (UTC) | $(date -u +'%Y-%m-%dT%H:%M:%SZ') |
+          | Workflow state | $workflow_state |
+          | Latest scheduled run created | $run_created |
+          | Latest run status | $run_status |
+          | Latest run conclusion | $run_conclusion |
+          | Latest run | ${run_url:-Not available} |
+
+          The monitor checks only \`event=schedule\` runs; manual runs do not count as proof of scheduler health.
+
+          Run [Nightly Schedule Diagnostics](https://github.com/$repo/actions/workflows/nightly-schedule-diagnostics.yml) for the default branch, workflow state, cron declaration and recent schedule history.
+
+          _This issue is maintained automatically by the Monitor Nightly Schedule workflow._
+          EOF
+          )"
+
+            if [[ -n "$existing_issue" ]]; then
+              gh api --method PATCH "repos/$repo/issues/$existing_issue" -f body="$body" >/dev/null
+              echo "Updated existing monitoring issue #$existing_issue."
+            else
+              gh api --method POST "repos/$repo/issues" \
+                -f title="$issue_title" -f body="$body" -f "labels[]=$issue_label" >/dev/null
+              echo "Created a nightly schedule monitoring issue."
+            fi
+          else
+            echo "Latest scheduled run is healthy."
+            {
+              echo "### Healthy"
+              echo ""
+              echo "- Latest scheduled run: [open run]($run_url)"
+              echo "- Created: \`$run_created\`"
+              echo "- Status: \`$run_status\`"
+              echo "- Conclusion: \`$run_conclusion\`"
+            } >> "$GITHUB_STEP_SUMMARY"
+
+            existing_issue="$(gh api "repos/$repo/issues?state=open&labels=$issue_label&per_page=100" \
+              --jq ".[] | select(.title == \"$issue_title\") | .number" | head -n 1 || true)"
+            if [[ -n "$existing_issue" ]]; then
+              gh api --method PATCH "repos/$repo/issues/$existing_issue" \
+                -f state=closed \
+                -f body="## Resolved
+
+          The nightly schedule monitor has detected a healthy scheduled run.
+
+          - Latest scheduled run: $run_url
+          - Created (UTC): $run_created
+          - Conclusion: $run_conclusion
+
+          Automatically closed by Monitor Nightly Schedule."
+              echo "Closed recovered monitoring issue #$existing_issue."
+            fi
+          fi
