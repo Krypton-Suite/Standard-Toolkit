@@ -717,7 +717,7 @@ public class KryptonThemeListView : KryptonListView, IKryptonThemeSelectorBase
             return false;
         }
 
-        return ClientRectangle.Contains(PointToClient(Control.MousePosition));
+        return ClientRectangle.Contains(PointToClient(MousePosition));
     }
 
     private bool ApplyThemeNameCore(string themeName)
@@ -728,24 +728,18 @@ public class KryptonThemeListView : KryptonListView, IKryptonThemeSelectorBase
         }
 
         var mode = ThemeManager.GetThemeManagerMode(themeName);
-        if (mode == PaletteMode.Custom)
+        switch (mode)
         {
-            if (_kryptonCustomPalette != null)
-            {
+            case PaletteMode.Custom when _kryptonCustomPalette != null:
                 _manager.GlobalCustomPalette = _kryptonCustomPalette;
                 return true;
-            }
-
-            return false;
+            case PaletteMode.Custom:
+            case PaletteMode.Global:
+                return false;
+            default:
+                ThemeManager.ApplyTheme(themeName, _manager);
+                return true;
         }
-
-        if (mode == PaletteMode.Global)
-        {
-            return false;
-        }
-
-        ThemeManager.ApplyTheme(themeName, _manager);
-        return true;
     }
 
     /// <summary>Gets the items of the list view.</summary>

@@ -29,7 +29,7 @@ public static partial class KryptonPaletteFile
     /// </returns>
     /// <exception cref="FileNotFoundException">The file does not exist.</exception>
     /// <exception cref="ArgumentException">The path is JSON, which is not a palette format.</exception>
-    public static bool TryGetContainerVersion(string path, out int containerVersion)
+    public static bool TryGetContainerVersion(string? path, out int containerVersion)
     {
         containerVersion = 0;
         ThrowHelper.ThrowIfNullOrWhiteSpace(path);
@@ -183,15 +183,15 @@ public static partial class KryptonPaletteFile
         {
             if (thumbs != null)
             {
-                for (var i = 0; i < thumbs.Length; i++)
+                foreach (var t in thumbs)
                 {
-                    thumbs[i]?.Dispose();
+                    t?.Dispose();
                 }
             }
 
-            for (var i = 0; i < palettes.Count; i++)
+            foreach (var t in palettes)
             {
-                palettes[i].Thumbnail = null;
+                t.Thumbnail = null;
             }
 
             DisposePalettes(palettes);

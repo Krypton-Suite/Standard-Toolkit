@@ -83,6 +83,7 @@ public class KryptonCustomPaletteBase : PaletteBase
         ControlStyles = new KryptonPaletteControls(redirectCommon, _needPaintDelegate);
         ContextMenu = new KryptonPaletteContextMenu(redirectCommon, _needPaintDelegate);
         DragDrop = new PaletteDragDrop(redirectCommon, _needPaintDelegate);
+        SpellCheck = new PaletteSpellCheck(_redirector, _needPaintDelegate);
         FormStyles = new KryptonPaletteForms(redirectCommon, _needPaintDelegate);
         //Font = new KryptonPaletteFont(_redirectCommon, _needPaintDelegate);
         GridStyles = new KryptonPaletteGrids(redirectCommon, _needPaintDelegate);
@@ -297,6 +298,32 @@ public class KryptonCustomPaletteBase : PaletteBase
     public PaletteDragDrop DragDrop { get; set; }
 
     private bool ShouldSerializeDragDrop() => !DragDrop.IsDefault;
+
+    #endregion
+
+    #region SpellCheck
+    /// <summary>
+    /// Gets access to the spelling-wave and grammar-mark colours.
+    /// </summary>
+    [KryptonPersist]
+    [Category(@"Visuals")]
+    [Description(@"Colours for the spelling wave and the grammar mark.")]
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
+    public PaletteSpellCheck SpellCheck { get; }
+
+    private bool ShouldSerializeSpellCheck() => !SpellCheck.IsDefault;
+
+    /// <summary>
+    /// Gets the colour of the spelling wave.
+    /// </summary>
+    /// <returns>Colour value.</returns>
+    public override Color GetSpellCheckSpellingColor() => SpellCheck.GetSpellCheckSpellingColor();
+
+    /// <summary>
+    /// Gets the colour of the grammar mark.
+    /// </summary>
+    /// <returns>Colour value.</returns>
+    public override Color GetSpellCheckGrammarColor() => SpellCheck.GetSpellCheckGrammarColor();
 
     #endregion
 
@@ -3275,7 +3302,7 @@ public class KryptonCustomPaletteBase : PaletteBase
      Category(@"Miscellaneous"),
      Description(@"Gets the palette name."),
      DefaultValue("")]
-    public string PaletteName { get; private set; }
+    public string? PaletteName { get; private set; }
 
     private bool ShouldSerializePaletteName() => !string.IsNullOrWhiteSpace(PaletteName);
     private void ResetPaletteName() => PaletteName = string.Empty;
@@ -3697,6 +3724,7 @@ public class KryptonCustomPaletteBase : PaletteBase
         ControlStyles.PopulateFromBase(Common);
         ContextMenu.PopulateFromBase(Common);
         DragDrop.PopulateFromBase();
+        SpellCheck.PopulateFromBase();
         FormStyles.PopulateFromBase(Common);
         GridStyles.PopulateFromBase(Common);
         HeaderStyles.PopulateFromBase(Common);
@@ -6667,11 +6695,11 @@ public class KryptonCustomPaletteBase : PaletteBase
 
     /// <summary>Sets the PaletteName to the value of value.</summary>
     /// <param name="value">The desired value of PaletteName.</param>
-    public void SetPaletteName(string value) => PaletteName = value;
+    public void SetPaletteName(string? value) => PaletteName = value;
 
     /// <summary>Returns the value of the PaletteName.</summary>
     /// <returns>The value of the PaletteName.</returns>
-    public string GetPaletteName() => PaletteName;
+    public string? GetPaletteName() =>   PaletteName;
     #endregion
 
     #region Palette Helpers
