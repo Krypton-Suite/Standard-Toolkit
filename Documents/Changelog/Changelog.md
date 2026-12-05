@@ -46,6 +46,8 @@
 
 ## 2027-11-xx - Build 2711 (V120 Nightly) - November 2027
 
+- Implemented [#4789](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4789), Use `NUnit.WinForms` for UnitTests
+  - Unit tests can drive a shown Krypton control through NUnit.WinForms. `KryptonButtonTester` clicks with `PerformClick`. Stock `ButtonTester` still only sees `System.Windows.Forms.Button`.
 - Implemented [#2551](https://github.com/Krypton-Suite/Standard-Toolkit/issues/2551), Clean up `TestForm` project
 - Resolved, **[Breaking Change]** Release candidate NuGet packages use the `*.RC` and `*.RC.Lite` package ids. The version still ends in `-rc`. Install `Krypton.Toolkit.RC` instead of a prerelease of the stable `Krypton.Toolkit` id. Lite packs use `Krypton.Toolkit.RC.Lite`.
 - Resolved [#4838](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4838), Nightly workflow reports wrong package names
