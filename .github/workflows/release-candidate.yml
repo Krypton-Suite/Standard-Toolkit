@@ -5,7 +5,7 @@
 # Location: Repository Settings → Secrets and variables → Actions → Variables tab
 # To re-enable: Set RELEASE_CANDIDATE_RELEASE_DISABLED=false or delete the variable
 #
-# Publishes release-candidate NuGet packages (stable package IDs, -rc version suffix)
+# Publishes release-candidate NuGet packages (*.RC and *.RC.Lite package IDs, -rc version suffix)
 # from the gold branch only. Gated by the production environment (approval) and a
 # branch check. Do not pack Configuration=Release from gold.
 #
@@ -412,13 +412,13 @@ jobs:
           foreach ($package in $packages) {
             if ($package.Extension -ne '.nupkg') { continue }
             $identity = Get-ReleaseCandidateNupkgIdentity -Path $package.FullName
-            $stableId = $identity.Id -notmatch '\.RC(\.Lite)?$'
+            $rcId = $identity.Id -match '\.RC(\.Lite)?$'
             $rcVersion = $identity.Version -match '-rc$'
-            if ($stableId -and $rcVersion) {
+            if ($rcId -and $rcVersion) {
               Write-Host "Release candidate identity ok: $($identity.Id) $($identity.Version)"
             }
             else {
-              Write-Host "::error::Refusing NuGet push of '$($package.Name)': id '$($identity.Id)', version '$($identity.Version)'. Expected a stable package id and a version ending in -rc."
+              Write-Host "::error::Refusing NuGet push of '$($package.Name)': id '$($identity.Id)', version '$($identity.Version)'. Expected a package id ending in .RC or .RC.Lite and a version ending in -rc."
               $releaseCandidateIdentityFailed = $true
             }
           }
@@ -521,7 +521,7 @@ jobs:
               @{
                 title = "🥇 Krypton Toolkit Release Candidate"
                 url = $commitUrl
-                description = "A new release candidate is now available. These are prerelease versions of the stable package IDs (include prerelease to install)."
+                description = "A new release candidate is now available. Install the *.RC package ids and include prerelease."
                 color = 16766720
                 fields = @(
                   @{
@@ -536,7 +536,7 @@ jobs:
                   }
                   @{
                     name = "📦 NuGet Packages"
-                    value = "• [Krypton.Toolkit](https://www.nuget.org/packages/Krypton.Toolkit)`n• [Krypton.Ribbon](https://www.nuget.org/packages/Krypton.Ribbon)`n• [Krypton.Navigator](https://www.nuget.org/packages/Krypton.Navigator)`n• [Krypton.Workspace](https://www.nuget.org/packages/Krypton.Workspace)`n• [Krypton.Docking](https://www.nuget.org/packages/Krypton.Docking)`n• [Krypton.Standard.Toolkit](https://www.nuget.org/packages/Krypton.Standard.Toolkit)"
+                    value = "• [Krypton.Toolkit.RC](https://www.nuget.org/packages/Krypton.Toolkit.RC)`n• [Krypton.Ribbon.RC](https://www.nuget.org/packages/Krypton.Ribbon.RC)`n• [Krypton.Navigator.RC](https://www.nuget.org/packages/Krypton.Navigator.RC)`n• [Krypton.Workspace.RC](https://www.nuget.org/packages/Krypton.Workspace.RC)`n• [Krypton.Docking.RC](https://www.nuget.org/packages/Krypton.Docking.RC)`n• [Krypton.Standard.Toolkit.RC](https://www.nuget.org/packages/Krypton.Standard.Toolkit.RC)"
                     inline = $false
                   }
                   @{
