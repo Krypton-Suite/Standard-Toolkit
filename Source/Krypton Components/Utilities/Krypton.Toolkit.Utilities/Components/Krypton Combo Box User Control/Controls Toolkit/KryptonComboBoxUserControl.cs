@@ -432,6 +432,33 @@ public class KryptonComboBoxUserControl : KryptonTextBox
     }
 
     /// <summary>
+    /// Stores a committed value and, when <paramref name="displayText"/> is not null, writes it into the editor.
+    /// Does not raise <see cref="ValueCommitted"/>. Popup commits call this and then raise that event.
+    /// </summary>
+    /// <param name="value">Value exposed by <see cref="SelectedValue"/>.</param>
+    /// <param name="displayText">Editor text. Null leaves the current text unchanged.</param>
+    protected void SetCommittedValue(object? value, string? displayText)
+    {
+        _selectedValue = value;
+        if (displayText == null)
+        {
+            return;
+        }
+
+        _suspendAutoOpen = true;
+        try
+        {
+            Text = displayText;
+            SelectionStart = Text.Length;
+            SelectionLength = 0;
+        }
+        finally
+        {
+            _suspendAutoOpen = false;
+        }
+    }
+
+    /// <summary>
     /// Closes the drop-down if it is currently shown.
     /// </summary>
     public void CloseDropDown()
@@ -623,25 +650,8 @@ public class KryptonComboBoxUserControl : KryptonTextBox
 
     private void OnPopupValueCommitted(object? sender, KryptonDropDownCommitEventArgs e)
     {
-        _selectedValue = e.Value;
-
-        if (e.DisplayText != null)
-        {
-            // Suppress auto-open-on-type while we programmatically push the committed text into
-            // the editor, otherwise the popup would immediately try to reopen with the new text.
-            _suspendAutoOpen = true;
-            try
-            {
-                Text = e.DisplayText;
-                SelectionStart = Text.Length;
-                SelectionLength = 0;
-            }
-            finally
-            {
-                _suspendAutoOpen = false;
-            }
-        }
-
+        // Suppress auto-open-on-type while the committed text is pushed into the editor.
+        SetCommittedValue(e.Value, e.DisplayText);
         OnValueCommitted(e);
     }
 

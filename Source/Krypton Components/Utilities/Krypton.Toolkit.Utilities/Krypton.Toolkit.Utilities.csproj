@@ -88,6 +88,18 @@
 	<!-- WebView2 Toolbox Bitmap -->
 	<ItemGroup>
 		<EmbeddedResource Include="Components\Krypton WebView2\ToolboxBitmaps\WebView2.bmp" />
+		<EmbeddedResource Include="Components\Krypton Country Chooser\Resources\CountryFlags.png">
+			<LogicalName>Krypton.Toolkit.Utilities.CountryFlags.png</LogicalName>
+		</EmbeddedResource>
+		<EmbeddedResource Include="Components\Krypton Country Chooser\Resources\CountryFlags.index">
+			<LogicalName>Krypton.Toolkit.Utilities.CountryFlags.index</LogicalName>
+		</EmbeddedResource>
+		<EmbeddedResource Include="Components\Krypton Country Chooser\Mapping\WorldMap.bin">
+			<LogicalName>Krypton.Toolkit.Utilities.WorldMap.bin</LogicalName>
+		</EmbeddedResource>
+		<EmbeddedResource Include="Components\Krypton Country Chooser\Mapping\WorldSatellite.jpg">
+			<LogicalName>Krypton.Toolkit.Utilities.WorldSatellite.jpg</LogicalName>
+		</EmbeddedResource>
 	</ItemGroup>
 
 	<ItemGroup>
