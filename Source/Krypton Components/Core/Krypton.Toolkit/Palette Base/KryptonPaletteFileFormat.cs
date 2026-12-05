@@ -277,7 +277,7 @@ public static partial class KryptonPaletteFile
             return false;
         }
 
-        var extension = pathOrExtension.IndexOf('.') >= 0
+        var extension = pathOrExtension != null && pathOrExtension.IndexOf('.') >= 0
             ? Path.GetExtension(pathOrExtension)
             : @"." + pathOrExtension;
 
@@ -457,7 +457,7 @@ public static partial class KryptonPaletteFile
             return false;
         }
 
-        var extension = pathOrExtension.IndexOf('.') >= 0
+        var extension = pathOrExtension != null && pathOrExtension.IndexOf('.') >= 0
             ? Path.GetExtension(pathOrExtension)
             : @"." + pathOrExtension;
 
@@ -659,7 +659,7 @@ public static partial class KryptonPaletteFile
     {
         using (var extKey = Registry.CurrentUser.CreateSubKey(@"Software\Classes\." + extensionWithoutDot))
         {
-            extKey.SetValue(null, progId);
+            extKey?.SetValue(null, progId);
         }
 
         using (var progKey = Registry.CurrentUser.CreateSubKey(@"Software\Classes\" + progId))
@@ -724,8 +724,8 @@ public static partial class KryptonPaletteFile
             return false;
         }
 
-        var comma = value.LastIndexOf(',');
-        var path = (comma > 0 ? value.Substring(0, comma) : value).Trim().Trim('"');
+        var comma = value?.LastIndexOf(',') ?? -1;
+        var path = (comma > 0 ? value?.Substring(0, comma) : value)?.Trim().Trim('"');
         return string.Equals(Path.GetExtension(path), @".exe", StringComparison.OrdinalIgnoreCase)
                && File.Exists(path);
     }

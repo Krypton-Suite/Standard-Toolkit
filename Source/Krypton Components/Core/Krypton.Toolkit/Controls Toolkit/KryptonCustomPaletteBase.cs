@@ -3302,7 +3302,7 @@ public class KryptonCustomPaletteBase : PaletteBase
      Category(@"Miscellaneous"),
      Description(@"Gets the palette name."),
      DefaultValue("")]
-    public string PaletteName { get; private set; }
+    public string? PaletteName { get; private set; }
 
     private bool ShouldSerializePaletteName() => !string.IsNullOrWhiteSpace(PaletteName);
     private void ResetPaletteName() => PaletteName = string.Empty;
@@ -6695,11 +6695,11 @@ public class KryptonCustomPaletteBase : PaletteBase
 
     /// <summary>Sets the PaletteName to the value of value.</summary>
     /// <param name="value">The desired value of PaletteName.</param>
-    public void SetPaletteName(string value) => PaletteName = value;
+    public void SetPaletteName(string? value) => PaletteName = value;
 
     /// <summary>Returns the value of the PaletteName.</summary>
     /// <returns>The value of the PaletteName.</returns>
-    public string GetPaletteName() => PaletteName;
+    public string? GetPaletteName() =>   PaletteName;
     #endregion
 
     #region Palette Helpers
