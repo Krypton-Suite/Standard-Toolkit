@@ -720,6 +720,39 @@ public class SpellCheckerTests
     }
 
     [Test]
+    public void GlobalSpellChecking_AttachesOpenEditorsAndLaterChildren()
+    {
+        GlobalSpellCheckValues settings = GlobalSpellCheckValues.Default;
+        bool previous = settings.Enabled;
+        string previousLanguage = settings.Language;
+        try
+        {
+            settings.Language = "en-GB";
+            using var host = new SpellHost();
+            KryptonTextBox first = host.AddText("badword");
+            var label = new Label { Text = "Note", Location = new Point(8, 200) };
+            host.Form.Controls.Add(label);
+            settings.Enabled = true;
+
+            Assert.That(KryptonSpellChecker.Global.Language, Is.EqualTo("en-GB"));
+            Assert.That(KryptonSpellChecker.Global.GetSpellCheckEnabled(first), Is.True);
+            Assert.That(KryptonSpellChecker.Global.GetSpellCheckEnabled(label), Is.False);
+
+            KryptonTextBox second = host.AddText("later");
+            Assert.That(KryptonSpellChecker.Global.GetSpellCheckEnabled(second), Is.True);
+
+            settings.Enabled = false;
+            Assert.That(KryptonSpellChecker.Global.GetSpellCheckEnabled(first), Is.False);
+            Assert.That(KryptonSpellChecker.Global.GetSpellCheckEnabled(second), Is.False);
+        }
+        finally
+        {
+            settings.Enabled = previous;
+            settings.Language = previousLanguage;
+        }
+    }
+
+    [Test]
     public void PaletteSpellCheck_OverridesTheWaveColour()
     {
         using var palette = new KryptonCustomPaletteBase();
@@ -749,6 +782,33 @@ public class SpellCheckerTests
         Assert.That(HasGreen(text), Is.True);
     }
 
+    [Test]
+    public void GlobalSpellCheck_ColourOverridesThePalette()
+    {
+        Color previousSpelling = GlobalSpellCheckValues.Default.Spelling;
+        Color previousGrammar = GlobalSpellCheckValues.Default.Grammar;
+        try
+        {
+            GlobalSpellCheckValues.Default.Spelling = Color.FromArgb(0, 0, 220);
+            Assert.That(GlobalSpellCheckValues.Default.IsDefault, Is.False);
+
+            var spelling = new FakeSpelling();
+            using var host = new SpellHost();
+            using var checker = Create(spelling);
+            var text = new TextBox { Text = "badword", Width = 180, Location = new Point(8, 8) };
+            host.Form.Controls.Add(text);
+            checker.RegisterAdapter(control => control == text ? new PlainTextAdapter(text) : null);
+            checker.SetSpellCheckEnabled(text, true);
+            Wait(checker.CheckAsync(text));
+            Assert.That(HasBlue(text), Is.True);
+        }
+        finally
+        {
+            GlobalSpellCheckValues.Default.Spelling = previousSpelling;
+            GlobalSpellCheckValues.Default.Grammar = previousGrammar;
+        }
+    }
+
     private static void WriteHunspell(string folder, string culture)
     {
         File.WriteAllText(Path.Combine(folder, culture + ".aff"),
@@ -773,6 +833,27 @@ public class SpellCheckerTests
             {
                 Color pixel = bitmap.GetPixel(x, y);
                 if (pixel.R > 160 && pixel.G < 90 && pixel.B < 90)
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    private static bool HasBlue(Control control)
+    {
+        control.Refresh();
+        Application.DoEvents();
+        using var bitmap = new Bitmap(Math.Max(1, control.Width), Math.Max(1, control.Height));
+        control.DrawToBitmap(bitmap, new Rectangle(Point.Empty, bitmap.Size));
+        for (int y = 0; y < bitmap.Height; y++)
+        {
+            for (int x = 0; x < bitmap.Width; x++)
+            {
+                Color pixel = bitmap.GetPixel(x, y);
+                if (pixel.B > 160 && pixel.R < 80 && pixel.G < 80)
                 {
                     return true;
                 }

@@ -115,6 +115,14 @@ internal static class SpellCheckAdorner
             return SystemColors.WindowFrame;
         }
 
+        Color chosen = kind == SpellCheckKind.Spelling
+            ? GlobalSpellCheckValues.Default.Spelling
+            : GlobalSpellCheckValues.Default.Grammar;
+        if (!chosen.IsEmpty)
+        {
+            return chosen;
+        }
+
         PaletteBase palette = PaletteFor(control);
         return kind == SpellCheckKind.Spelling
             ? palette.GetSpellCheckSpellingColor()

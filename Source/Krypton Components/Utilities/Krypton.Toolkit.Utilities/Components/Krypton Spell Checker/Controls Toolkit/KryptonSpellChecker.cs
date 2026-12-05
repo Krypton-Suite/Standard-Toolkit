@@ -65,6 +65,27 @@ public partial class KryptonSpellChecker : Component, IExtenderProvider
     /// <param name="container">The container, or null.</param>
     public KryptonSpellChecker(IContainer? container) => container?.Add(this);
 
+    /// <summary>
+    /// Gets the application-wide checker used when <see cref="KryptonManager.GlobalSpellCheck"/> is enabled.
+    /// Load dictionaries and handle events on this instance. Call it on the UI thread.
+    /// </summary>
+    public static KryptonSpellChecker Global => KryptonSpellCheckGlobal.Checker;
+
+    /// <summary>Enables a supported editor or grid for the application-wide checker.</summary>
+    /// <param name="control">The control to consider.</param>
+    /// <returns>True when the control was registered.</returns>
+    internal bool TryEnableForGlobal(Control control)
+    {
+        ISpellCheckerControlAdapter? adapter = control is DataGridView ? null : CreateAdapter(control);
+        if (!(control is DataGridView) && (adapter == null || !adapter.CanCheck))
+        {
+            return false;
+        }
+
+        SetSpellCheckEnabled(control, true);
+        return GetSpellCheckEnabled(control);
+    }
+
     /// <summary>Occurs when a check finishes. One event is raised per pass.</summary>
     [Category(@"Spell Checking")]
     [Description(@"Occurs when a spelling or grammar check finishes.")]
