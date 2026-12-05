@@ -56,7 +56,7 @@ Before considering a task complete:
 - `Source/Krypton Components`: Visual Studio solution `Krypton Toolkit Suite 2022 - VS2022.slnx`, with library projects in three folders. `Core` holds Docking, Navigator, Ribbon, Toolkit, Workspace, Interop, Resources, Shared, and Themes. `Utilities` holds Toolkit.Utilities, Navigator.Utilities, UpdateHelper, JumpList, Charting, Gauges, Drawing, Dialogs, and Graphs. `Design` holds every `Krypton.*.Design` project, including `Krypton.Graphs.Design`, plus Design.Client and Design.Protocol. `Krypton.Standard.Toolkit` stays beside those three folders. New library projects go in `Core`, `Design`, or `Utilities`.
 - Design-time projects (`Krypton.*.Design`, `Krypton.Toolkit.Design.Client`, `Krypton.Toolkit.Design.Protocol`) live in `Source/Krypton Components/Design` and the **Design** solution folder. They are not packable on their own; pack copies them into consumer nupkgs (see **WinForms Designer Extensibility SDK**).
 - `Krypton.Standard.Toolkit` is the aggregate NuGet project: it bundles referenced binaries (including `Krypton.Themes.dll` and `lib\{tfm}\Design\WinForms`) into one nupkg.
-- `Source/TestHarnesses/TestForm`: WinForms sample app used to validate changes; add or extend demos here when features or bugs are completed (see **TestForm Demos**). Library folders omit `.` from assembly names (`KryptonToolkit`, `KryptonUtilities`, not `Krypton.Toolkit`); new feature demos sit under that folder’s `Feature` subfolder and issue repros under `Bugs`.
+- `Source/TestHarnesses/TestForm`: WinForms sample app used to validate changes; add or extend demos here when features or bugs are completed (see **TestForm Demos**). Library folders omit `.` from assembly names (`KryptonToolkit`, `KryptonToolkitUtilities`, not `Krypton.Toolkit`); new feature demos sit under that folder’s `Feature` subfolder and issue repros under `Bugs`.
 - [Standard-Toolkit-Demos](https://github.com/Krypton-Suite/Standard-Toolkit-Demos) is a **separate** repo in the directory above this project (`..\Standard-Toolkit-Demos`), not a folder inside Standard-Toolkit. Reuse that folder if it exists (do **not** clone again); clone there only if missing. When completing a feature, add a consumer example (or **append** if one exists; do not overwrite) on a new `alpha-…` branch from `alpha` (see **Standard-Toolkit-Demos**)
 - `Source/TestHarnesses`: `TestForm` and smaller repro harnesses (for example `ThemeSwapRepro`). New samples and harnesses go here, not under `Source/Krypton Components`.
 - `Scripts/`: Build and packaging scripts; `run.cmd` (root) launches an interactive menu; scripts live under `Scripts/VS2022/`, `Scripts/Current/`, `Scripts/Build/` (e.g., `build-stable.cmd`, `build-canary.cmd`, `build-nightly.cmd`, `build-release-candidate.cmd`, `build.proj`)
@@ -617,7 +617,7 @@ When adding a **new** version heading, also add a TOC child under Breaking Chang
 
 ### Folder layout
 
-Group forms by owning library. Folder names **omit the `.`** from the assembly name (`Krypton.Toolkit` → `KryptonToolkit`, `Krypton.Toolkit.Utilities` → `KryptonUtilities`). Dots in these folder names cause problems with the SDK-style project and Solution Explorer.
+Group forms by owning library. Folder names **omit the `.`** from the assembly name (`Krypton.Toolkit` → `KryptonToolkit`, `Krypton.Toolkit.Utilities` → `KryptonToolkitUtilities`). Dots in these folder names cause problems with the SDK-style project and Solution Explorer.
 
 Each library folder has a `Feature` subfolder and a `Bugs` subfolder. **Feature demos** go in `Feature` (a multi-file demo may use its own subfolder there). **Issue repros** go in `Bugs`. Do not add new forms at the `TestForm` project root, or directly under the library folder.
 
@@ -665,14 +665,14 @@ TestForm\
 
 Empty `Feature` and `Bugs` folders are declared in `TestForm.csproj` (`<Folder Include="…\Feature\" />` and `…\Bugs\`) so they appear in Solution Explorer before the first form is added. Keep those includes **while the folder is empty**; they are dropped once files exist. If `Feature` or `Bugs` is missing on disk, create the directory when placing the first file. Do not add a `<Folder Include>` for a directory that already contains files.
 
-Some existing forms still sit at the `TestForm` root or directly under a library folder (for example `KryptonDocking\DockingRedockDemo.cs`, `KryptonWorkspace\WorkspaceTest.cs`). Treat those as legacy. New forms go in `Feature` or `Bugs` only. Do not relocate a legacy form unless the task is to move that form. After a move, delete leftover files at the old path.
+If a form is still at the `TestForm` root or directly under a library folder, treat it as legacy. New forms go in `Feature` or `Bugs` only. Do not relocate a legacy form unless the task is to move that form. After a move, delete leftover files at the old path.
 
 Other folders under `TestForm` are not library demo roots: `Classes` (shared helpers), `ColorTestimonials`, `PaletteViewer`, `User Experience`, `Properties`, `Resources`.
 
 **Do not**
 
 - Create library folders whose names contain `.` (for example `Krypton.Toolkit`).
-- Create `KryptonToolkitUtilities` or `KryptonNavigatorUtilities`; utilities demos use `KryptonToolkitUtilities` (Toolkit.Utilities) or `KryptonNavigator` (Navigator.Utilities).
+- Create `Krypton.Toolkit.Utilities` or `Krypton.Navigator.Utilities` folder names. Utilities demos use `KryptonToolkitUtilities`; Navigator and Navigator.Utilities demos use `KryptonNavigator`.
 - Place feature demos inside `Bugs`, issue repros inside `Feature`, or either kind of form directly under the library folder.
 - Add new demo or bug forms at the `TestForm` project root.
 - Change a form’s namespace to match its folder path.
