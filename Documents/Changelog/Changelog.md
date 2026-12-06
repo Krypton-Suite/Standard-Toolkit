@@ -46,6 +46,12 @@
 
 ## 2027-11-xx - Build 2711 (V120 Nightly) - November 2027
 
+- Implemented [#4727](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4727), `KryptonFontComboBox` lists installed font families with preview, type-to-filter, recent names, and favourites. `KryptonFontRibbonComboBox` is the same choice as a ribbon group item. Both can share one `KryptonFontSelectionSource`.
+  - `CreateSelectedFont` returns a new `Font` the caller disposes. Style and size do not change the selected family.
+  - The ribbon item ships in `Krypton.Ribbon`.
+  - `ListsPath` saves and reloads recent and favourite names. `IncludeFontFile` loads a font file into a private collection and does not install it. `KryptonFontStyleComboBox` and `KryptonFontStyleRibbonComboBox` pick a style the family can draw.
+  - The radial font list uses the full installed catalog.
+  - To use, you will need to download the [Krypton.Standard.Toolkit](https://www.nuget.org/packages/Krypton.Standard.Toolkit) NuGet package, as the toolbox control is part of the `Krypton.Toolkit.Utilities` assembly.
 - Implemented [#4726](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4726), `KryptonCountryChooser` browses, searches, and selects countries by ISO code, with optional flags, details, include/exclude filters, and a separate `KryptonWorldMap`.
   - Chooser selection, filters, and chrome are on `KryptonCountryChooser.Values`.
   - Set `KryptonWorldMap.Values.ColorCountries` or `KryptonCountryChooser.Values.MapColorCountries` to fill the map with political colours. Neighbouring countries use different colours. The default stays a single palette fill.

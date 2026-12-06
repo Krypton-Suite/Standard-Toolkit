@@ -49,13 +49,13 @@ public static partial class KryptonPaletteFile
             return string.Empty;
         }
 
-        var normalised = relativePath.Trim().Replace('\\', CollectionPathSeparator);
-        while (normalised.IndexOf(@"//", StringComparison.Ordinal) >= 0)
+        var normalised = relativePath?.Trim().Replace('\\', CollectionPathSeparator);
+        while (normalised?.IndexOf(@"//", StringComparison.Ordinal) >= 0)
         {
             normalised = normalised.Replace(@"//", @"/");
         }
 
-        return normalised.Trim(CollectionPathSeparator);
+        return normalised?.Trim(CollectionPathSeparator) ?? string.Empty;
     }
 
     /// <summary>

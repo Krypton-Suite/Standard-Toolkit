@@ -186,11 +186,17 @@ public class KryptonRadialMenuFontListItem : KryptonRadialMenuItemBase
     {
         try
         {
-            return FontFamily.Families
-                .Select(static f => f.Name)
-                .OrderBy(static n => n, StringComparer.CurrentCultureIgnoreCase)
-                .Take(64)
-                .ToArray();
+            using (var source = new KryptonFontSelectionSource())
+            {
+                IReadOnlyList<string> names = source.FontNames;
+                var copy = new string[names.Count];
+                for (int i = 0; i < names.Count; i++)
+                {
+                    copy[i] = names[i];
+                }
+
+                return copy;
+            }
         }
         catch
         {

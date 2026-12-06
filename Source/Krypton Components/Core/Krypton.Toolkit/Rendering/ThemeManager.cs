@@ -271,7 +271,7 @@ public class ThemeManager
     /// <param name="themeName">Registered display name.</param>
     /// <param name="manager">Target manager.</param>
     /// <returns><c>true</c> if applied; <c>false</c> if not registered.</returns>
-    public static bool TryApplyRegisteredTheme(string themeName, KryptonManager manager)
+    public static bool TryApplyRegisteredTheme(string themeName, KryptonManager? manager)
     {
         if (manager is null || !TryCreateRegisteredTheme(themeName, out var palette) || palette is null)
         {
@@ -429,7 +429,7 @@ public class ThemeManager
     /// </summary>
     /// <param name="manager">A valid reference to a KryptonManager instance.</param>
     /// <returns>The theme name.</returns>
-    public static string ReturnPaletteModeAsString(KryptonManager manager)
+    public static string? ReturnPaletteModeAsString(KryptonManager manager)
     {
         // When in Custom mode, attempt to return the custom palette's name if it exists, otherwise return the palette mode as string.
         if (manager is { GlobalPaletteMode: PaletteMode.Custom, GlobalCustomPalette: { } customPalette })
