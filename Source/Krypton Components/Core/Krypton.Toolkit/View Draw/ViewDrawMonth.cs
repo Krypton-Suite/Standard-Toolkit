@@ -375,14 +375,11 @@ public class ViewDrawMonth : ViewLayoutStack,
         switch (_months.DisplayView)
         {
             case MonthCalendarView.Months:
-                return value.ToString("yyyy", CultureInfo.CurrentCulture);
+                return KryptonCalendarMath.YearTitle(_calendar.DisplayCalendar, value);
             case MonthCalendarView.Years:
-            {
-                var decadeStart = (value.Year / 10) * 10;
-                return $"{decadeStart}-{decadeStart + 11}";
-            }
+                return KryptonCalendarMath.DecadeTitle(_calendar.DisplayCalendar, value);
             default:
-                return value.ToString(CultureInfo.CurrentCulture.DateTimeFormat.YearMonthPattern);
+                return KryptonCalendarMath.MonthTitle(_calendar.DisplayCalendar, value);
         }
     }
 

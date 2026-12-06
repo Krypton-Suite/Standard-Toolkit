@@ -162,6 +162,7 @@
 	<EmbeddedResource Include="ToolboxBitmaps\KryptonWrapLabel.bmp" />
 	<EmbeddedResource Include="ToolboxBitmaps\KryptonSeparator.bmp" />
 	<EmbeddedResource Include="ToolboxBitmaps\KryptonDateTimePicker.bmp" />
+	<EmbeddedResource Include="ToolboxBitmaps\KryptonDateRangePicker.bmp" />
 	<EmbeddedResource Include="ToolboxBitmaps\KryptonMonthCalendar.bmp" />
 	<EmbeddedResource Include="ToolboxBitmaps\KryptonBreadCrumbItem.bmp" />
 	<EmbeddedResource Include="ToolboxBitmaps\KryptonDomainUpDown.bmp" />
