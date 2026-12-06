@@ -94,7 +94,7 @@ Default output folder: `Bin\Debug\net472`.
 | `Start-RadialMenuDemoHost.ps1` | Hosts `RadialMenuDemo` (#4172) | n/a |
 | `Invoke-4412LabelAlternateScreenshot.ps1` | Hosts Normal vs Alternate labels (#4412) and writes `Documents/PR/4412-label-alternate-status-strip-text-demo.png` | `exclude` |
 | `Invoke-4413DisabledCaptionScreenshot.ps1` | Hosts `Bug4413DisabledCaptionGlyphDemo` (#4413) and writes `Documents/PR/4413-disabled-caption-glyph-demo.png` | `exclude` |
-| `Invoke-RadialMenuScreenshot.ps1` | Opens radial menu and writes `Documents/PR/4172-radial-menu-native.png` | `exclude` |
+| `Invoke-CountryChooserScreenshot.ps1` | Hosts `KryptonCountryChooserDemo` (#4726) and writes light/dark PNGs under `Documents/PR/` | `exclude` |
 | `Invoke-TimelineScreenshot.ps1` | Hosts `TimelineDemo` (#4218) and writes the default, custom style-colour, vertical, vis-style, and drag PNGs under `Documents/PR/` | `exclude` |
 | `Invoke-DateTimelineCollectionEditorScreenshot.ps1` | Hosts `Bug4746DateTimelineCollectionEditorDemo` (#4746) and writes light/dark `Documents/PR/4746-date-timeline-item-editor-*.png` | `exclude` |
 | `Invoke-4406MultilineEditorScreenshot.ps1` | Hosts `Feature3851RenderingDpiDemo`, opens the themed multiline text editor (#4406), and writes `Documents/PR/4406-multiline-string-editor.png` | `exclude` |
