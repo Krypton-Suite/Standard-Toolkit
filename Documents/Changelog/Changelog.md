@@ -46,6 +46,8 @@
 
 ## 2027-11-xx - Build 2711 (V120 Nightly) - November 2027
 
+- Implemented [#4789](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4789), Use `NUnit.WinForms` for UnitTests
+  - Unit tests can drive a shown Krypton control through NUnit.WinForms. `KryptonButtonTester` clicks with `PerformClick`. Stock `ButtonTester` still only sees `System.Windows.Forms.Button`.
 - Implemented [#4726](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4726), `KryptonCountryChooser` browses, searches, and selects countries by ISO code, with optional flags, details, include/exclude filters, and a separate `KryptonWorldMap`.
   - Chooser selection, filters, and chrome are on `KryptonCountryChooser.Values`.
   - Set `KryptonWorldMap.Values.ColorCountries` or `KryptonCountryChooser.Values.MapColorCountries` to fill the map with political colours. Neighbouring countries use different colours. The default stays a single palette fill.

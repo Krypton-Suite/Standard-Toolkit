@@ -1,5 +1,6 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 	<ItemGroup>
+		<PackageReference Include="NUnit.WinForms" Version="4.2611.27" />
 		<ProjectReference Include="..\Krypton.Test.Common\Krypton.Test.Common.csproj" />
 		<ProjectReference Include="..\..\..\Krypton Components\Core\Krypton.Toolkit\Krypton.Toolkit 2022.csproj" />
 	</ItemGroup>
