@@ -47,10 +47,11 @@ namespace TestForm
             _lblIntro.Dock = DockStyle.Top;
             _lblIntro.AutoSize = false;
             _lblIntro.Padding = new Padding(0, 0, 0, 8);
-            _lblIntro.Height = 120;
+            _lblIntro.Height = 148;
             _lblIntro.Text =
                 @"GitHub issue #3381: With large StateCommon.Border.Rounding compared to button height, short text should stay visually centered (horizontal and vertical) inside the pill shape." + Environment.NewLine +
-                @"What to check: Cyrillic + large font on a wide short bar; tall narrow capsule; low rounding baseline; then use the live controls to sweep rounding, vertical alignment, font size, and button height. Resize the form — layout should track the border path, not the uncapped palette rounding value.";
+                @"What to check: Cyrillic + large font on a wide short bar; tall narrow capsule; low rounding baseline; then use the live controls to sweep rounding, vertical alignment, font size, and button height. Resize the form — layout should track the border path, not the uncapped palette rounding value." + Environment.NewLine +
+                @"Issue #4767: on the short pair, Hours stays centered and Work / Forms stays centered at rounding 0, 10, and 15. The second line must not sit on the bottom edge as rounding increases.";
             //
             // _root
             //
@@ -65,8 +66,8 @@ namespace TestForm
             //
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(980, 760);
-            MinimumSize = new Size(720, 620);
+            ClientSize = new Size(980, 1100);
+            MinimumSize = new Size(720, 900);
             Name = "Bug3381KryptonButtonRoundedTextCenteringDemo";
             StartPosition = FormStartPosition.CenterScreen;
             Text = @"Bug #3381 — KryptonButton rounded corners + text centering";
