@@ -20,6 +20,7 @@ public class PaletteCueHintText : PaletteInputControlContentStates
     #region Instance Fields
 
     private string _cueHintText = string.Empty;
+    private string _factoryCueHintText = string.Empty;
     private bool _animate;
     private float _animationSpeed = 1f;
     private Color _highlightColor = Color.Empty;
@@ -67,12 +68,28 @@ public class PaletteCueHintText : PaletteInputControlContentStates
         }
     }
 
-    private bool ShouldSerializeCueHintText() => !string.IsNullOrWhiteSpace(CueHintText);
+    private bool ShouldSerializeCueHintText() => !CueHintIsFactory();
 
     /// <summary>
-    /// Resets the Image property to its default value.
+    /// Resets <see cref="CueHintText"/> to the factory text captured for this instance.
     /// </summary>
-    private void ResetCueHintText() => CueHintText = string.Empty;
+    private void ResetCueHintText() => CueHintText = _factoryCueHintText;
+
+    /// <summary>
+    /// Records <paramref name="text"/> as the designer default for <see cref="CueHintText"/> and applies it.
+    /// A control constructor that stamps a non-empty cue uses this so a fresh drop stays unmodified.
+    /// </summary>
+    /// <param name="text">Factory cue text. Null is stored as empty.</param>
+    public void CaptureFactoryCueHintText(string? text)
+    {
+        _factoryCueHintText = text ?? string.Empty;
+        CueHintText = _factoryCueHintText;
+    }
+
+    private bool CueHintIsFactory() =>
+        string.IsNullOrWhiteSpace(_factoryCueHintText)
+            ? string.IsNullOrWhiteSpace(_cueHintText)
+            : string.Equals(_cueHintText, _factoryCueHintText, StringComparison.Ordinal);
 
     #region Animate
 
@@ -196,7 +213,7 @@ public class PaletteCueHintText : PaletteInputControlContentStates
     [Browsable(false)]
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public override bool IsDefault => base.IsDefault
-                                      && string.IsNullOrWhiteSpace(CueHintText)
+                                      && CueHintIsFactory()
                                       && (_shortTextV == PaletteRelativeAlign.Center)
                                       && !ShouldSerializeHint()
                                       && !ShouldSerializeAnimate()
