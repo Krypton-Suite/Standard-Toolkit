@@ -46,6 +46,12 @@
 
 ## 2027-11-xx - Build 2711 (V120 Nightly) - November 2027
 
+- Implemented [#4750](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4750), `KryptonSpellChecker` checks spelling as you type, on demand, or for validation. Spelling uses the Windows proofing languages installed on the machine. Grammar stays off until you set an endpoint. Personal and custom word lists are application files and do not change the Windows user dictionary.
+  - Custom dictionaries load from a `.kdic` word list or a Hunspell `.dic` with its matching `.aff`. Inflected forms from those affix rules are accepted. Spelling waves are drawn on a plain text box, a closed combo, and idle grid cells.
+  - Spelling waves and grammar marks take their colours from the palette. `SpellCheck.Spelling` and `SpellCheck.Grammar` on a custom palette override the theme. An empty colour inherits the base palette.
+  - `KryptonManager.GlobalSpellCheck` spell-checks editable Krypton text controls from one application-wide checker. Expand it and set `Enabled`, `Language`, `Spelling`, `Grammar`, and `Contextual`. An empty colour uses the palette. `KryptonSpellChecker.Global` is that checker.
+  - Contextual spelling, a real word used in the wrong place, is drawn with a blue wave. `SpellCheck.Contextual` on a custom palette and `GlobalSpellCheck.Contextual` set that colour. A custom dictionary does not hide these marks.
+  - To use, you will need to download the [Krypton.Standard.Toolkit](https://www.nuget.org/packages/Krypton.Standard.Toolkit) NuGet package, as this control is part of the `Krypton.Toolkit.Utilities` assembly.
 - Implemented [#4726](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4726), `KryptonCountryChooser` browses, searches, and selects countries by ISO code, with optional flags, details, include/exclude filters, and a separate `KryptonWorldMap`.
   - Chooser selection, filters, and chrome are on `KryptonCountryChooser.Values`.
   - Set `KryptonWorldMap.Values.ColorCountries` or `KryptonCountryChooser.Values.MapColorCountries` to fill the map with political colours. Neighbouring countries use different colours. The default stays a single palette fill.
