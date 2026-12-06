@@ -4,6 +4,8 @@ This matrix inventories every public `Control` subclass in Krypton.Toolkit, Kryp
 
 No production renderer was changed. The directional tests that ran did not show wrong bounds, a wrong hit side, or clipped content.
 
+`KryptonFontComboBox` and `KryptonFontStyleComboBox` live in `Krypton.Toolkit.Utilities`, so the automatic inventory does not discover them. `FontComboDirectionTests` covers that pair. `KryptonFontRibbonComboBox` and `KryptonFontStyleRibbonComboBox` are ribbon group items (`Component`), not controls.
+
 | Control | Library | Directional properties | LTR assessed | RTL assessed | Inheritance assessed | Runtime switching | Layout assessed | Rendering assessed | Status | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | KryptonButton | Krypton.Toolkit | RightToLeft | Yes | Yes | Yes | Yes | No | Yes | Pass | DrawToBitmap matches the client size. Inherit resolves to the parent direction. |
@@ -121,3 +123,7 @@ No production renderer was changed. The directional tests that ran did not show 
 | VisualRibbonFloatingWindow | Krypton.Ribbon | RightToLeft | No | No | No | No | No | No | NotApplicable | Owned window or popup. The shared fixture does not parent forms. |
 | VScrollSkin | Krypton.Toolkit | RightToLeft | No | No | No | No | No | No | NotApplicable | Scrollbar skin. It is not a standalone host. |
 | KryptonAcrylicPanel | Krypton.Toolkit | RightToLeft | Yes | Yes | Yes | Yes | Yes | Yes | Pass | Shared directional contract; inherits and resolves RightToLeft correctly. |
+| KryptonFontComboBox | Krypton.Toolkit.Utilities | RightToLeft | Yes | Yes | Yes | Yes | Yes | Yes | Pass | FontComboDirectionTests. Inherit follows the parent. DrawToBitmap matches the client size. This is not a claim that chrome is mirrored. Utilities controls are outside the five-library inventory walk. |
+| KryptonFontStyleComboBox | Krypton.Toolkit.Utilities | RightToLeft | Yes | Yes | Yes | Yes | Yes | Yes | Pass | FontComboDirectionTests. Inherit follows the parent. DrawToBitmap matches the client size. This is not a claim that chrome is mirrored. |
+| KryptonFontRibbonComboBox | Krypton.Ribbon | RightToLeft | No | No | No | No | No | No | NotApplicable | Ribbon group item. It is a Component, not a Control, so the shared fixture does not host it. |
+| KryptonFontStyleRibbonComboBox | Krypton.Ribbon | RightToLeft | No | No | No | No | No | No | NotApplicable | Ribbon group item. It is a Component, not a Control, so the shared fixture does not host it. |
