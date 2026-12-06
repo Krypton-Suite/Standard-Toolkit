@@ -52,6 +52,14 @@
   - `KryptonManager.GlobalSpellCheck` spell-checks editable Krypton text controls from one application-wide checker. Expand it and set `Enabled`, `Language`, `Spelling`, `Grammar`, and `Contextual`. An empty colour uses the palette. `KryptonSpellChecker.Global` is that checker.
   - Contextual spelling, a real word used in the wrong place, is drawn with a blue wave. `SpellCheck.Contextual` on a custom palette and `GlobalSpellCheck.Contextual` set that colour. A custom dictionary does not hide these marks.
   - To use, you will need to download the [Krypton.Standard.Toolkit](https://www.nuget.org/packages/Krypton.Standard.Toolkit) NuGet package, as this control is part of the `Krypton.Toolkit.Utilities` assembly.
+- Implemented [#4726](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4726), `KryptonCountryChooser` browses, searches, and selects countries by ISO code, with optional flags, details, include/exclude filters, and a separate `KryptonWorldMap`.
+  - Chooser selection, filters, and chrome are on `KryptonCountryChooser.Values`.
+  - Set `KryptonWorldMap.Values.ColorCountries` or `KryptonCountryChooser.Values.MapColorCountries` to fill the map with political colours. Neighbouring countries use different colours. The default stays a single palette fill.
+  - Set `KryptonWorldMap.Values.ShowSatellite` or `KryptonCountryChooser.Values.MapShowSatellite` to draw a natural-colour satellite image (land, ocean, and ice). Both default to false. Country borders stay on top, and political colours are not drawn while the satellite image is on.
+  - Set `KryptonWorldMap.Values.AllowZoom` or `KryptonCountryChooser.Values.MapAllowZoom` to zoom with the mouse wheel, the + / − buttons, and the `+` / `−` keys while the pointer is over the map. Double-click a country to frame it. Drag, or the arrow keys while zoomed in, to pan. Both default to false, so the map stays on the whole world. `0` or the `1` button returns to that view. The drop-down search box and country list still receive those keys.
+  - To use, you will need to download the [Krypton.Standard.Toolkit](https://www.nuget.org/packages/Krypton.Standard.Toolkit) NuGet package, as this control is part of the `Krypton.Toolkit.Utilities` assembly.
+- Resolved [#4767](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4767), Text shifted on buttons
+  - Multi-line text on a rounded `KryptonButton` stays vertically centered as corner rounding increases.
 - Implemented [#2551](https://github.com/Krypton-Suite/Standard-Toolkit/issues/2551), Clean up `TestForm` project
 - Resolved, **[Breaking Change]** Release candidate NuGet packages use the `*.RC` and `*.RC.Lite` package ids. The version still ends in `-rc`. Install `Krypton.Toolkit.RC` instead of a prerelease of the stable `Krypton.Toolkit` id. Lite packs use `Krypton.Toolkit.RC.Lite`.
 - Resolved [#4838](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4838), Nightly workflow reports wrong package names

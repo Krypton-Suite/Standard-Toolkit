@@ -78,7 +78,10 @@ public partial class Bug3381KryptonButtonRoundedTextCenteringDemo : KryptonForm
         var btnLowRounding = CreatePillButton(@"Centered reference", 18f, 4f);
         AddRow(new RowStyle(SizeType.Absolute, 52f), NewFillPanel(52, btnLowRounding));
 
-        AddRow(new RowStyle(SizeType.AutoSize), NewSectionHeader(@"5) Live — rounding, TextV, font size, button height"));
+        AddRow(new RowStyle(SizeType.AutoSize), NewSectionHeader(@"5) Multi-line text stays centered as rounding grows (#4767)"));
+        AddRow(new RowStyle(SizeType.Absolute, 72f), NewMultilineRoundingRow());
+
+        AddRow(new RowStyle(SizeType.AutoSize), NewSectionHeader(@"6) Live — rounding, TextV, font size, button height"));
         _btnLive = CreatePillButton(@"Live preview", 36f, 100f);
         AddRow(new RowStyle(SizeType.Percent, 100f), BuildLiveSectionPanel());
 
@@ -175,6 +178,59 @@ public partial class Bug3381KryptonButtonRoundedTextCenteringDemo : KryptonForm
         wrap.Controls.Add(topFlow);
 
         return wrap;
+    }
+
+    private static Control NewMultilineRoundingRow()
+    {
+        var row = new TableLayoutPanel
+        {
+            Dock = DockStyle.Fill,
+            ColumnCount = 3,
+            RowCount = 1,
+            Margin = new Padding(0)
+        };
+        row.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.33f));
+        row.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.33f));
+        row.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.34f));
+        row.RowStyles.Add(new RowStyle(SizeType.Percent, 100f));
+        row.Controls.Add(NewRoundingPair(0f, @"Rounding 0"), 0, 0);
+        row.Controls.Add(NewRoundingPair(10f, @"Rounding 10"), 1, 0);
+        row.Controls.Add(NewRoundingPair(15f, @"Rounding 15"), 2, 0);
+        return row;
+    }
+
+    private static Control NewRoundingPair(float rounding, string caption)
+    {
+        var host = new TableLayoutPanel
+        {
+            Dock = DockStyle.Fill,
+            ColumnCount = 2,
+            RowCount = 2,
+            Margin = new Padding(4, 0, 4, 0)
+        };
+        host.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50f));
+        host.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50f));
+        host.RowStyles.Add(new RowStyle(SizeType.Absolute, 18f));
+        host.RowStyles.Add(new RowStyle(SizeType.Percent, 100f));
+
+        var label = new KryptonLabel
+        {
+            Text = caption,
+            Dock = DockStyle.Fill,
+            LabelStyle = LabelStyle.NormalControl
+        };
+        host.SetColumnSpan(label, 2);
+        host.Controls.Add(label, 0, 0);
+
+        var hours = CreatePillButton(@"Hours", 9f, rounding);
+        var work = CreatePillButton("Work\r\nForms", 9f, rounding);
+        hours.Dock = DockStyle.Fill;
+        work.Dock = DockStyle.Fill;
+        hours.Margin = new Padding(2, 0, 2, 0);
+        work.Margin = new Padding(2, 0, 2, 0);
+        host.Controls.Add(hours, 0, 1);
+        host.Controls.Add(work, 1, 1);
+        return host;
     }
 
     private static Control NewSectionHeader(string text) =>
