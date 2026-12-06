@@ -31,7 +31,7 @@ jobs:
     runs-on: windows-latest
     steps:
       - name: Checkout alpha
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           ref: alpha
           fetch-depth: 0
@@ -125,7 +125,7 @@ jobs:
 
       - name: Create pull request into alpha
         if: steps.catalog.outputs.dry_run != 'true' && steps.catalog.outputs.changed == 'true'
-        uses: peter-evans/create-pull-request@v7
+        uses: peter-evans/create-pull-request@v8
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           base: alpha
