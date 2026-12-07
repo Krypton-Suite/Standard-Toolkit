@@ -9,7 +9,7 @@
 
 using Timer = System.Windows.Forms.Timer;
 
-namespace Krypton.Toolkit.Utilities;
+namespace Krypton.Dialogs;
 
 /// <summary>
 /// Internal splash window hosted on a dedicated STA thread by <see cref="KryptonSplashScreenManager"/>.

@@ -50,6 +50,8 @@
   - `ShowTime` defaults to false, so a date-only picker is unchanged. Turning it on does not rewrite `Value`.
   - The closed control appends the culture's short time unless `Format` or `CustomFormat` already shows a time. `Format` of `Time` still uses the long time pattern.
   - The drop-down keeps the calendar and adds a time editor under it. Changing the day keeps the clock; changing the clock keeps the date, unused seconds, milliseconds, and `DateTimeKind`. `MinDate` and `MaxDate` apply to the combined value.
+- Implemented [#4748](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4748), **[Breaking Change]** Move the Krypton splash screen to `Krypton.Dialogs`
+  - `KryptonSplashScreenManager`, `KryptonSplashScreenManagerData`, and `KryptonSplashStep` now live in the `Krypton.Dialogs` assembly, which is part of the [Krypton.Standard.Toolkit](https://www.nuget.org/packages/Krypton.Standard.Toolkit) NuGet package. The assembly name and namespace are all changed. 
 - Implemented [#4789](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4789), Use `NUnit.WinForms` for UnitTests
   - Unit tests can drive a shown Krypton control through NUnit.WinForms. `KryptonButtonTester` clicks with `PerformClick`. Stock `ButtonTester` still only sees `System.Windows.Forms.Button`.
 - Implemented [#4725](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4725), `KryptonDateRangePicker` selects an inclusive start and end date, with optional times, presets, and Apply / Cancel.
