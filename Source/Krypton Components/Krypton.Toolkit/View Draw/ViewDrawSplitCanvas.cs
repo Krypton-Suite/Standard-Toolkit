@@ -409,15 +409,15 @@ public class ViewDrawSplitCanvas : ViewComposite
         }
 
         // Let base class find preferred size of the children
-        Size preferredSize = base.GetPreferredSize(context);
+        Size contentSize = base.GetPreferredSize(context);
 
-        // Apply space the border takes up
-        preferredSize = CommonHelper.ApplyPadding(Orientation, preferredSize,
-            DrawTabBorder
-                ? context.Renderer.RenderTabBorder.GetTabBorderDisplayPadding(context, PaletteBorder!, State, Orientation,
-                    TabBorderStyle)
-                : context.Renderer.RenderStandardBorder.GetBorderDisplayPadding(PaletteBorder!, State, Orientation,
-                    context.DisplayRectangle.Size));
+        // Same preferred-size inset as ViewDrawCanvas (#4837). The parent slot is not the button.
+        Padding borderPadding = DrawTabBorder
+            ? context.Renderer.RenderTabBorder.GetTabBorderDisplayPadding(context, PaletteBorder!, State, Orientation,
+                TabBorderStyle)
+            : ViewDrawCanvas.BorderPaddingForPreferredSize(context.Renderer.RenderStandardBorder, PaletteBorder!, State, Orientation, contentSize);
+
+        Size preferredSize = CommonHelper.ApplyPadding(Orientation, contentSize, borderPadding);
 
         // Do we have a metric source for additional padding?
         if (PaletteMetric != null && _metricPadding != PaletteMetricPadding.None)
