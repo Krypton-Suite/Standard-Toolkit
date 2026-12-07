@@ -7,7 +7,7 @@
  */
 #endregion
 
-namespace Krypton.Toolkit.Utilities;
+namespace Krypton.Dialogs;
 
 /// <summary>
 /// Shows a non-blocking, themed splash window on a dedicated STA thread while the owner application
@@ -374,7 +374,7 @@ public sealed class KryptonSplashScreenManager : IDisposable
         var logger = _data.Logger;
         if (logger == null && _data.UseKryptonLog)
         {
-            logger = KryptonLog.AsKryptonLogger();
+            logger = KryptonLogger.Current;
         }
 
         logger?.Write(message);

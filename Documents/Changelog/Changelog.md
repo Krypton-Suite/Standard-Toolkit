@@ -48,6 +48,8 @@
 
 - Resolved [#4837](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4837), Button Spec text clipped
   - Button spec text stays fully visible when the button style corner rounding is greater than zero.
+- Implemented [#4748](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4748), **[Breaking Change]** Move the Krypton splash screen to `Krypton.Dialogs`
+  - `KryptonSplashScreenManager`, `KryptonSplashScreenManagerData`, and `KryptonSplashStep` now live in the `Krypton.Dialogs` assembly, which is part of the [Krypton.Standard.Toolkit](https://www.nuget.org/packages/Krypton.Standard.Toolkit) NuGet package. The assembly name and namespace are all changed. 
 - Implemented [#4789](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4789), Use `NUnit.WinForms` for UnitTests
   - Unit tests can drive a shown Krypton control through NUnit.WinForms. `KryptonButtonTester` clicks with `PerformClick`. Stock `ButtonTester` still only sees `System.Windows.Forms.Button`.
 - Implemented [#4725](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4725), `KryptonDateRangePicker` selects an inclusive start and end date, with optional times, presets, and Apply / Cancel.
