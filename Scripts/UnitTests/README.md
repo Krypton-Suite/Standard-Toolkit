@@ -73,6 +73,7 @@ Default output folder: `Bin\Debug\net472`.
 | `UnitTest-RibbonDetachable.ps1` | #595 Ribbon detach/reattach lifecycle, floating window, drag-to-reattach support | `include` |
 | `UnitTest-AsyncFormApis.ps1` | #4177 async dialog API gating (absent on net472; present on net9+ via `pwsh`) | `exclude` |
 | `Invoke-ColorLivePreviewScreenshot.ps1` | Hosts `KryptonColorButtonDemo` (#4691) and writes light/dark `Documents/PR/4691-color-live-preview-default-*.png` | `exclude` |
+| `Invoke-MultilineButtonTextScreenshot.ps1` | #4767 hosts `Bug3381KryptonButtonRoundedTextCenteringDemo` and writes light/dark multi-line rounding stills under `Documents/PR/` | `exclude` |
 | `Invoke-ColorLivePreviewDemosGallery.ps1` | Hosts the Demos colour-button example and writes `live-preview-light.png` / `live-preview-dark.png` into that project folder | `exclude` |
 | `UnitTest-SystemInformationUi.ps1` | #3176 host the viewer and wait for System Summary rows (WMI) | `include` |
 | `UnitTest-TooltipAnimatedGif.ps1` | #4379 tooltip popup plays a multi-frame GIF: two PrintWindow captures must differ | `exclude` |
@@ -93,7 +94,7 @@ Default output folder: `Bin\Debug\net472`.
 | `Start-RadialMenuDemoHost.ps1` | Hosts `RadialMenuDemo` (#4172) | n/a |
 | `Invoke-4412LabelAlternateScreenshot.ps1` | Hosts Normal vs Alternate labels (#4412) and writes `Documents/PR/4412-label-alternate-status-strip-text-demo.png` | `exclude` |
 | `Invoke-4413DisabledCaptionScreenshot.ps1` | Hosts `Bug4413DisabledCaptionGlyphDemo` (#4413) and writes `Documents/PR/4413-disabled-caption-glyph-demo.png` | `exclude` |
-| `Invoke-RadialMenuScreenshot.ps1` | Opens radial menu and writes `Documents/PR/4172-radial-menu-native.png` | `exclude` |
+| `Invoke-CountryChooserScreenshot.ps1` | Hosts `KryptonCountryChooserDemo` (#4726) and writes light/dark PNGs under `Documents/PR/` | `exclude` |
 | `Invoke-TimelineScreenshot.ps1` | Hosts `TimelineDemo` (#4218) and writes the default, custom style-colour, vertical, vis-style, and drag PNGs under `Documents/PR/` | `exclude` |
 | `Invoke-DateTimelineCollectionEditorScreenshot.ps1` | Hosts `Bug4746DateTimelineCollectionEditorDemo` (#4746) and writes light/dark `Documents/PR/4746-date-timeline-item-editor-*.png` | `exclude` |
 | `Invoke-4406MultilineEditorScreenshot.ps1` | Hosts `Feature3851RenderingDpiDemo`, opens the themed multiline text editor (#4406), and writes `Documents/PR/4406-multiline-string-editor.png` | `exclude` |
@@ -296,4 +297,13 @@ powershell -NoProfile -ExecutionPolicy Bypass -STA -File .\Scripts\UnitTests\Inv
 ```
 
 Writes `Documents/PR/4483-dark-*.png` (local PR assets; do not commit).
+
+## Typical usage (#4836 Select Resource dialog)
+
+```powershell
+dotnet build ".\Source\Krypton Components\Core\Krypton.Toolkit\Krypton.Toolkit 2022.csproj" -c Debug -f net472
+powershell -NoProfile -ExecutionPolicy Bypass -STA -File .\Scripts\UnitTests\Invoke-SelectResourceScreenshot.ps1
+```
+
+Writes `Documents/PR/4836-select-resource-light.png` and `…-dark.png` (local PR assets; do not commit). The capture is the Krypton Select Resource dialog with project-image thumbnails and a palette preview.
 
