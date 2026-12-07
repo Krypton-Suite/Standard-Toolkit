@@ -289,6 +289,15 @@ powershell -NoProfile -ExecutionPolicy Bypass -STA -File .\Scripts\UnitTests\Inv
 
 Writes `Documents/PR/ktheme-collection-editor-folder-light.png` and `…-folder-dark.png` (local PR assets; do not commit). The capture is the `KryptonThemeCollectionEditor` window opened from `ThemeCollectionEditorDemo`, inside the sample `Office` folder.
 
+## Typical usage (#4725 date range picker)
+
+```powershell
+dotnet build ".\Source\TestHarnesses\TestForm\TestForm.csproj" -c Debug -f net472
+powershell -NoProfile -ExecutionPolicy Bypass -STA -File .\Scripts\UnitTests\Invoke-DateRangePickerScreenshots.ps1
+```
+
+Writes `Documents/PR/4725-date-range-picker-closed-light.png`, `…-closed-dark.png`, `…-popup-light.png`, and `…-popup-dark.png` (local PR assets; do not commit).
+
 ## Typical usage (#4483 dark mode themes)
 
 ```powershell
@@ -297,4 +306,13 @@ powershell -NoProfile -ExecutionPolicy Bypass -STA -File .\Scripts\UnitTests\Inv
 ```
 
 Writes `Documents/PR/4483-dark-*.png` (local PR assets; do not commit).
+
+## Typical usage (#4836 Select Resource dialog)
+
+```powershell
+dotnet build ".\Source\Krypton Components\Core\Krypton.Toolkit\Krypton.Toolkit 2022.csproj" -c Debug -f net472
+powershell -NoProfile -ExecutionPolicy Bypass -STA -File .\Scripts\UnitTests\Invoke-SelectResourceScreenshot.ps1
+```
+
+Writes `Documents/PR/4836-select-resource-light.png` and `…-dark.png` (local PR assets; do not commit). The capture is the Krypton Select Resource dialog with project-image thumbnails and a palette preview.
 

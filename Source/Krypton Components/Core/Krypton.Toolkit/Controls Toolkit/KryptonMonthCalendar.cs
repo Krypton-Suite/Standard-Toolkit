@@ -61,6 +61,10 @@ public class KryptonMonthCalendar : VisualSimpleBase,
     private int _maxSelectionCount;
     private int _scrollChange;
     private bool _hasFocus;
+    private bool _emphasiseSelectionEnds;
+    private bool _emphasiseWeekends;
+    private KryptonWeekendDays _weekendDays = KryptonWeekendDays.Saturday | KryptonWeekendDays.Sunday;
+    private Calendar? _displayCalendar;
     #endregion
 
     #region Events
@@ -779,6 +783,102 @@ public class KryptonMonthCalendar : VisualSimpleBase,
     }
 
     /// <summary>
+    /// Gets or sets a value indicating whether the first and last selected days are drawn differently from the days between them.
+    /// </summary>
+    [Category(@"Behavior")]
+    [Description(@"Draw the first and last selected days differently from the days between them.")]
+    [DefaultValue(false)]
+    public bool EmphasiseSelectionEnds
+    {
+        get => _emphasiseSelectionEnds;
+
+        set
+        {
+            if (_emphasiseSelectionEnds != value)
+            {
+                _emphasiseSelectionEnds = value;
+                PerformNeedPaint(true);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Gets or sets a value indicating whether weekend numbers are drawn bold.
+    /// </summary>
+    /// <remarks><see cref="WeekendDays"/> chooses the days. The default is Saturday and Sunday.</remarks>
+    [Category(@"Behavior")]
+    [Description(@"Draw weekend numbers bold.")]
+    [DefaultValue(false)]
+    public bool EmphasiseWeekends
+    {
+        get => _emphasiseWeekends;
+
+        set
+        {
+            if (_emphasiseWeekends != value)
+            {
+                _emphasiseWeekends = value;
+                PerformNeedPaint(true);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Gets or sets the days drawn bold when <see cref="EmphasiseWeekends"/> is true.
+    /// </summary>
+    [Category(@"Behavior")]
+    [Description(@"Days drawn bold when weekend emphasis is on.")]
+    [DefaultValue(KryptonWeekendDays.Saturday | KryptonWeekendDays.Sunday)]
+    public KryptonWeekendDays WeekendDays
+    {
+        get => _weekendDays;
+
+        set
+        {
+            if (_weekendDays != value)
+            {
+                _weekendDays = value;
+                PerformNeedPaint(true);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Gets or sets the calendar used for month boundaries and day numbers.
+    /// </summary>
+    /// <remarks>Null keeps the Gregorian grid used by <see cref="DateTime"/>.</remarks>
+    [Browsable(false)]
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public Calendar? DisplayCalendar
+    {
+        get => _displayCalendar;
+
+        set
+        {
+            if (!Equals(_displayCalendar, value))
+            {
+                _displayCalendar = value;
+                PerformNeedPaint(true);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Gets or sets a value indicating whether a range is chosen by an anchor click, a hover preview, and a second click.
+    /// </summary>
+    [Category(@"Behavior")]
+    [Description(@"Choose a range with an anchor click, a hover preview, and a second click.")]
+    [DefaultValue(false)]
+    public bool AnchorClickSelection { get; set; }
+
+    /// <summary>
+    /// Gets or sets a value indicating whether the anchor click is waiting for the end date.
+    /// </summary>
+    [Browsable(false)]
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public bool AnchorClickPending { get; set; }
+
+    /// <summary>
     /// Gets and sets the background style for the month calendar.
     /// </summary>
     [Category(@"Visuals")]
@@ -1241,6 +1341,114 @@ public class KryptonMonthCalendar : VisualSimpleBase,
     [Browsable(false)]
     [EditorBrowsable(EditorBrowsableState.Never)]
     public int[] AnnuallyBoldedDatesMask { get; }
+
+    /// <summary>
+    /// Selects a day using the anchor-click gesture when <see cref="AnchorClickSelection"/> is set.
+    /// </summary>
+    /// <param name="day">Day that was clicked or activated.</param>
+    internal void AnchorSelect(DateTime day)
+    {
+        day = ClampAnchorDay(day);
+        if (!AnchorClickPending || _drawMonths?.AnchorDay == null)
+        {
+            SetSelectionRange(day, day);
+            FocusDay = day;
+            if (_drawMonths != null)
+            {
+                _drawMonths.AnchorDay = day;
+            }
+
+            AnchorClickPending = true;
+            return;
+        }
+
+        AnchorApply(_drawMonths.AnchorDay.Value.Date, day);
+        AnchorClickPending = false;
+    }
+
+    /// <summary>
+    /// Previews the range from the anchor day through <paramref name="day"/>.
+    /// </summary>
+    /// <param name="day">Day under the pointer or keyboard focus.</param>
+    internal void AnchorPreview(DateTime day)
+    {
+        if (!AnchorClickPending || _drawMonths?.AnchorDay == null)
+        {
+            return;
+        }
+
+        AnchorApply(_drawMonths.AnchorDay.Value.Date, ClampAnchorDay(day));
+    }
+
+    /// <summary>
+    /// Replaces the selection and clears or arms the anchor-click gesture.
+    /// </summary>
+    /// <param name="start">Selection start.</param>
+    /// <param name="end">Selection end.</param>
+    /// <param name="pending"><see langword="true"/> to wait for an end date.</param>
+    internal void SetAnchorSelection(DateTime start, DateTime end, bool pending)
+    {
+        AnchorClickPending = false;
+        SetSelectionRange(start, end);
+        FocusDay = end.Date;
+        if (_drawMonths != null)
+        {
+            _drawMonths.AnchorDay = start.Date;
+        }
+
+        AnchorClickPending = pending;
+    }
+
+    /// <summary>
+    /// Copies the visible in-month day cells after layout.
+    /// </summary>
+    /// <param name="cells">Destination list.</param>
+    internal void CollectDayCells(List<KryptonMonthDayCell> cells)
+    {
+        if (_drawMonths == null)
+        {
+            return;
+        }
+
+        foreach (ViewBase view in _drawMonths.Recurse())
+        {
+            if (view is ViewDrawMonthDays days)
+            {
+                days.CollectCurrentMonthDays(cells);
+            }
+        }
+    }
+
+    private DateTime ClampAnchorDay(DateTime day)
+    {
+        DateTime date = day.Date;
+        if (date < MinDate.Date)
+        {
+            return MinDate.Date;
+        }
+
+        return date > MaxDate.Date ? MaxDate.Date : date;
+    }
+
+    private void AnchorApply(DateTime anchor, DateTime day)
+    {
+        DateTime start = anchor <= day ? anchor : day;
+        DateTime end = anchor <= day ? day : anchor;
+        if ((end - start).Days >= _maxSelectionCount)
+        {
+            if (day >= anchor)
+            {
+                end = start.AddDays(_maxSelectionCount - 1);
+            }
+            else
+            {
+                start = end.AddDays(1 - _maxSelectionCount);
+            }
+        }
+
+        SetSelectionRange(start, end);
+        FocusDay = day;
+    }
 
     /// <summary>
     /// Set the selection range.

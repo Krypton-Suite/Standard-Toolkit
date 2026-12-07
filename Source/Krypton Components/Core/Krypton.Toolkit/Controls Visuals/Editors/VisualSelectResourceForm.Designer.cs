@@ -43,12 +43,9 @@ internal partial class VisualSelectResourceForm
         };
         _resourceList.SelectedIndexChanged += ResourceList_SelectedIndexChanged;
 
-        _preview = new PictureBox
+        _preview = new ResourcePreviewPanel
         {
-            Dock = DockStyle.Fill,
-            BorderStyle = BorderStyle.FixedSingle,
-            SizeMode = PictureBoxSizeMode.Zoom,
-            BackColor = SystemColors.Window
+            Dock = DockStyle.Fill
         };
 
         _previewLabel = new KryptonLabel
@@ -182,7 +179,7 @@ internal partial class VisualSelectResourceForm
     private KryptonRadioButton _radioProject;
     private KryptonRadioButton _radioImport;
     private KryptonListBox _resourceList;
-    private PictureBox _preview;
+    private ResourcePreviewPanel _preview;
     private KryptonLabel _previewLabel;
     private KryptonButton _buttonImport;
     private KryptonButton _buttonClear;
