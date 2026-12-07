@@ -46,6 +46,7 @@
 
 # 2027-02-22 - Build 2027 (V115 - Patch 1) - February 2027
 
+- Resolved [#4836](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4836), The Krypton Select Resource dialog lists project images with thumbnails and a palette preview, so a command button image can be chosen in the designer.
 - Resolved [#4767](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4767), Text shifted on buttons
   - Multi-line text on a rounded `KryptonButton` stays vertically centered as corner rounding increases.
 - Resolved [#4761](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4761), Incorrect character in `release-master` workflow
