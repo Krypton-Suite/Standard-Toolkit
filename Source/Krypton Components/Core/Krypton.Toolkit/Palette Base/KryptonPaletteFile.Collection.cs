@@ -517,7 +517,7 @@ public static partial class KryptonPaletteFile
         palettes[index] = incoming;
     }
 
-    private static int FindPaletteIndex(List<KryptonCustomPaletteBase> palettes, string themeName)
+    private static int FindPaletteIndex(List<KryptonCustomPaletteBase> palettes, string? themeName)
     {
         for (var i = 0; i < palettes.Count; i++)
         {

@@ -215,6 +215,24 @@ public class ViewDrawMenuMonthCalendar : ViewComposite,
     /// </summary>
     public DateTime SelectionEnd => _monthCalendar.SelectionEnd;
 
+    /// <inheritdoc />
+    public bool EmphasiseSelectionEnds => false;
+
+    /// <inheritdoc />
+    public bool EmphasiseWeekends => false;
+
+    /// <inheritdoc />
+    public KryptonWeekendDays WeekendDays => KryptonWeekendDays.Saturday | KryptonWeekendDays.Sunday;
+
+    /// <inheritdoc />
+    public Calendar? DisplayCalendar => null;
+
+    /// <inheritdoc />
+    public bool AnchorClickSelection => false;
+
+    /// <inheritdoc />
+    public bool AnchorClickPending { get; set; }
+
     /// <summary>
     /// Gets access to the month calendar common appearance entries.
     /// </summary>
