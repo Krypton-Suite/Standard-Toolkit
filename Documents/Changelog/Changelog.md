@@ -46,6 +46,7 @@
 
 ## 2027-11-xx - Build 2711 (V120 Nightly) - November 2027
 
+- Resolved [#4836](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4836), The Krypton Select Resource dialog lists project images with thumbnails and a palette preview, so a command button image can be chosen in the designer.
 - Implemented [#4726](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4726), `KryptonCountryChooser` browses, searches, and selects countries by ISO code, with optional flags, details, include/exclude filters, and a separate `KryptonWorldMap`.
   - Chooser selection, filters, and chrome are on `KryptonCountryChooser.Values`.
   - Set `KryptonWorldMap.Values.ColorCountries` or `KryptonCountryChooser.Values.MapColorCountries` to fill the map with political colours. Neighbouring countries use different colours. The default stays a single palette fill.
