@@ -1396,6 +1396,14 @@ public class KryptonDateTimePicker : VisualControlBase,
     public bool IsDropped { get; }
 
     /// <summary>
+    /// When set, the up and down buttons add or subtract this step instead of changing the active fragment by one unit.
+    /// Typed digits are left as entered. <see langword="null"/> keeps the fragment step.
+    /// </summary>
+    [Browsable(false)]
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    internal TimeSpan? SpinStep { get; set; }
+
+    /// <summary>
     /// Gets the image used for the ribbon tab.
     /// </summary>
     /// <param name="state">Tab state.</param>

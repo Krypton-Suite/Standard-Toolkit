@@ -137,7 +137,7 @@ public static partial class KryptonPaletteFile
         return first;
     }
 
-    private static Icon? IconFromBitmap(Bitmap bitmap)
+    private static Icon IconFromBitmap(Bitmap bitmap)
     {
         var handle = bitmap.GetHicon();
         try
