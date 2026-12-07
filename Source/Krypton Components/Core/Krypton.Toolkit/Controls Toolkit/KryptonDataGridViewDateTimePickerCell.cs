@@ -29,6 +29,7 @@ public class KryptonDataGridViewDateTimePickerCell : DataGridViewTextBoxCell
     #region Instance Fields
     private bool _showCheckBox;
     private bool _showUpDown;
+    private bool _showTime;
     private bool _autoShift;
     private bool _checked;
     private string _customFormat;
@@ -56,6 +57,7 @@ public class KryptonDataGridViewDateTimePickerCell : DataGridViewTextBoxCell
         // Set the default values of the properties:
         _showCheckBox = false;
         _showUpDown = false;
+        _showTime = false;
         _autoShift = false;
         _checked = false;
         _customFormat = string.Empty;
@@ -103,6 +105,7 @@ public class KryptonDataGridViewDateTimePickerCell : DataGridViewTextBoxCell
         dateTimeCell.Checked = Checked;
         dateTimeCell.ShowCheckBox = ShowCheckBox;
         dateTimeCell.ShowUpDown = ShowUpDown;
+        dateTimeCell.ShowTime = ShowTime;
         dateTimeCell.CustomFormat = CustomFormat;
         dateTimeCell.CustomNullText = CustomNullText;
         dateTimeCell.MaxDate = MaxDate;
@@ -152,6 +155,24 @@ public class KryptonDataGridViewDateTimePickerCell : DataGridViewTextBoxCell
             if (_showUpDown != value)
             {
                 SetShowUpDown(RowIndex, value);
+                OnCommonChange();
+            }
+        }
+    }
+
+    /// <summary>
+    /// The ShowTime property replicates the one from the KryptonDateTimePicker control.
+    /// </summary>
+    [DefaultValue(false)]
+    public bool ShowTime
+    {
+        get => _showTime;
+
+        set
+        {
+            if (_showTime != value)
+            {
+                SetShowTime(RowIndex, value);
                 OnCommonChange();
             }
         }
@@ -499,6 +520,7 @@ public class KryptonDataGridViewDateTimePickerCell : DataGridViewTextBoxCell
                 dateTime.RightToLeftLayout = DataGridView.RightToLeft == RightToLeft.Yes;
                 dateTime.ShowCheckBox = ShowCheckBox;
                 dateTime.ShowUpDown = ShowUpDown;
+                dateTime.ShowTime = ShowTime;
                 dateTime.ShowAdornments = true;
                 dateTime.AutoShift = AutoShift;
                 dateTime.Checked = Checked;
@@ -914,14 +936,14 @@ DataGridView!.EditingControl as KryptonDataGridViewDateTimePickerEditingControl 
             return styleFormat!;
         }
 
-        return _format switch
+        // An empty custom format already displays the general date/time pattern.
+        if (_format == DateTimePickerFormat.Custom && string.IsNullOrEmpty(_customFormat))
         {
-            DateTimePickerFormat.Long => culture.DateTimeFormat.LongDatePattern,
-            DateTimePickerFormat.Short => culture.DateTimeFormat.ShortDatePattern,
-            DateTimePickerFormat.Time => culture.DateTimeFormat.LongTimePattern,
-            DateTimePickerFormat.Custom => string.IsNullOrEmpty(_customFormat) ? "G" : CommonHelper.MakeCustomDateFormat(_customFormat),
-            _ => "G"
-        };
+            return @"G";
+        }
+
+        string pattern = DateTimePickerTime.EffectivePattern(_format, _customFormat, _showTime, culture);
+        return pattern.Length == 0 ? @"G" : pattern;
     }
 
     #endregion
@@ -942,6 +964,15 @@ DataGridView!.EditingControl as KryptonDataGridViewDateTimePickerEditingControl 
         if (OwnsEditingDateTimePicker(rowIndex))
         {
             EditingDateTimePicker.ShowUpDown = value;
+        }
+    }
+
+    internal void SetShowTime(int rowIndex, bool value)
+    {
+        _showTime = value;
+        if (OwnsEditingDateTimePicker(rowIndex))
+        {
+            EditingDateTimePicker.ShowTime = value;
         }
     }
 
