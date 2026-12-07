@@ -46,6 +46,8 @@
 
 ## 2027-11-xx - Build 2711 (V120 Nightly) - November 2027
 
+- Implemented [#4789](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4789), Use `NUnit.WinForms` for UnitTests
+  - Unit tests can drive a shown Krypton control through NUnit.WinForms. `KryptonButtonTester` clicks with `PerformClick`. Stock `ButtonTester` still only sees `System.Windows.Forms.Button`.
 - Implemented [#4725](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4725), `KryptonDateRangePicker` selects an inclusive start and end date, with optional times, presets, and Apply / Cancel.
   - The closed editor shows the committed range. The popup edits a draft and commits it only when you choose Apply. Cancel, Escape, and a click outside leave the committed range unchanged.
   - Bind `Value` with formatting left on and `Binding.DataSourceNullValue` set to null. An empty selection then stays null instead of throwing when the form opens.
