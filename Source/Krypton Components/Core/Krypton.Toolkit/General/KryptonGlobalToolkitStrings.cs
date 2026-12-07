@@ -241,6 +241,10 @@ public class KryptonGlobalToolkitStrings : GlobalId
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public static KryptonSearchBoxStrings KryptonSearchBoxStrings { get; } = new KryptonSearchBoxStrings();
 
+    /// <summary>Gets the date-range picker strings.</summary>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public static KryptonDateRangePickerStrings KryptonDateRangePickerStrings { get; } = new KryptonDateRangePickerStrings();
+
     /// <summary>Gets the custom file dialog strings.</summary>
     /// <value>The custom file dialog strings.</value>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
@@ -851,6 +855,19 @@ public class KryptonGlobalToolkitStrings : GlobalId
     /// <summary>Resets the krypton search box strings.</summary>
     public void ResetSearchBoxStrings() => KryptonSearchBoxStrings.Reset();
 
+    /// <summary>Gets the date-range picker strings.</summary>
+    [Category(@"Visuals")]
+    [Description(@"Collection of date-range picker strings.")]
+    [MergableProperty(false)]
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
+    [Localizable(true)]
+    public KryptonDateRangePickerStrings DateRangePickerStrings => KryptonDateRangePickerStrings;
+
+    private bool ShouldSerializeDateRangePickerStrings() => !KryptonDateRangePickerStrings.IsDefault;
+
+    /// <summary>Resets the date-range picker strings.</summary>
+    public void ResetDateRangePickerStrings() => KryptonDateRangePickerStrings.Reset();
+
     /// <summary>Gets the custom file dialog strings.</summary>
     /// <value>Cue and related strings for the managed custom file/folder dialogs.</value>
     [Category(@"Visuals")]
@@ -973,6 +990,7 @@ public class KryptonGlobalToolkitStrings : GlobalId
                                ShouldSerializeTitleBarStrings() || ShouldSerializeEditorSettingStrings() || 
                                ShouldSerializeCollectionEditorStrings() ||
                                ShouldSerializeSearchBoxStrings() ||
+                               ShouldSerializeDateRangePickerStrings() ||
                                ShouldSerializeCustomFileDialogStrings() || ShouldSerializeNavigatorIntegrationStrings());
 
     /// <summary>Resets this instance.</summary>
@@ -1023,6 +1041,7 @@ public class KryptonGlobalToolkitStrings : GlobalId
         ResetMiscellaneousStrings();
         ResetMessageBoxStrings();
         ResetSearchBoxStrings();
+        ResetDateRangePickerStrings();
         ResetCustomFileDialogStrings();
         ResetSystemMenuStrings();
         ResetControlBoxButtonStrings();

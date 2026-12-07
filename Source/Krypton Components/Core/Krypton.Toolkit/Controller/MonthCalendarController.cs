@@ -145,7 +145,22 @@ public class MonthCalendarController : GlobalId,
     {
         if (_mouseOver)
         {
-            if (_captured)
+            if (IsAnchorClick)
+            {
+                if (_months.Calendar.AnchorClickPending
+                    && _months.Calendar is KryptonMonthCalendar previewCalendar)
+                {
+                    DateTime? hover = _months.DayFromPoint(pt, false);
+                    if (hover.HasValue)
+                    {
+                        previewCalendar.AnchorPreview(hover.Value);
+                    }
+                }
+
+                _months.TrackingDay = _months.DayFromPoint(pt, true);
+                _needPaint(_months, new NeedLayoutEventArgs(false));
+            }
+            else if (_captured)
             {
                 if ((_months.DisplayView == MonthCalendarView.Days) && (_selectionStart != DateTime.MinValue))
                 {
@@ -224,14 +239,23 @@ public class MonthCalendarController : GlobalId,
                 }
                 else
                 {
-                    DateTime selected = _months.DisplayView == MonthCalendarView.Days
-                        ? clickDay.Value
-                        : _months.CombineCellSelection(clickDay.Value);
-                    _months.Calendar.SetSelectionRange(selected, selected);
-                    _months.FocusDay = selected;
-                    _months.AnchorDay = selected;
-                    _selectionStart = _months.Calendar.SelectionStart;
-                    _needPaint(_months, new NeedLayoutEventArgs(true));
+                    if (IsAnchorClick && _months.Calendar is KryptonMonthCalendar anchorCalendar)
+                    {
+                        anchorCalendar.AnchorSelect(clickDay.Value);
+                        _selectionStart = _months.Calendar.SelectionStart;
+                        _needPaint(_months, new NeedLayoutEventArgs(true));
+                    }
+                    else
+                    {
+                        DateTime selected = _months.DisplayView == MonthCalendarView.Days
+                            ? clickDay.Value
+                            : _months.CombineCellSelection(clickDay.Value);
+                        _months.Calendar.SetSelectionRange(selected, selected);
+                        _months.FocusDay = selected;
+                        _months.AnchorDay = selected;
+                        _selectionStart = _months.Calendar.SelectionStart;
+                        _needPaint(_months, new NeedLayoutEventArgs(true));
+                    }
                 }
             }
             else
@@ -371,7 +395,11 @@ public class MonthCalendarController : GlobalId,
                 focusDate = AddKeyboardDelta(focusDate, _months.DisplayView == MonthCalendarView.Days ? 7 : 3);
                 break;
             case Keys.Home:
-                if (e.Control)
+                if (IsAnchorClick && !e.Control)
+                {
+                    focusDate = StartOfDisplayWeek(focusDate);
+                }
+                else if (e.Control)
                 {
                     focusDate = focusDate.AddMonths(-1);
                     focusDate = new DateTime(focusDate.Year, focusDate.Month, 1);
@@ -383,7 +411,11 @@ public class MonthCalendarController : GlobalId,
 
                 break;
             case Keys.End:
-                if (e.Control)
+                if (IsAnchorClick && !e.Control)
+                {
+                    focusDate = StartOfDisplayWeek(focusDate).AddDays(6);
+                }
+                else if (e.Control)
                 {
                     focusDate = focusDate.AddMonths(1);
                     focusDate = new DateTime(focusDate.Year, focusDate.Month, 1);
@@ -411,6 +443,13 @@ public class MonthCalendarController : GlobalId,
                     return;
                 }
 
+                if (IsAnchorClick && _months.Calendar is KryptonMonthCalendar keyboardCalendar)
+                {
+                    keyboardCalendar.AnchorSelect(focusDate);
+                    _needPaint(_months, new NeedLayoutEventArgs(true));
+                    return;
+                }
+
                 if (_monthCalendar is { AutoClose: true } && _months.Provider is
                     {
                         ProviderCanCloseMenu: true
@@ -428,6 +467,21 @@ public class MonthCalendarController : GlobalId,
                     }
                 }
                 break;
+        }
+
+        if (IsAnchorClick
+            && !e.Shift
+            && IsNavigationKey(e.KeyCode)
+            && _months.Calendar is KryptonMonthCalendar navigationCalendar)
+        {
+            if (_months.Calendar.AnchorClickPending && _months.AnchorDay != null)
+            {
+                navigationCalendar.AnchorPreview(focusDate);
+            }
+
+            _months.FocusDay = focusDate;
+            _needPaint(this, new NeedLayoutEventArgs(true));
+            return;
         }
 
         // If the max selection count is 1 then always treat the new selection as the new focus 
@@ -539,6 +593,18 @@ public class MonthCalendarController : GlobalId,
 
     #region Implementation
     private ViewContextMenuManager? ViewManager { get; }
+
+    private bool IsAnchorClick =>
+        _months.Calendar.AnchorClickSelection && _months.DisplayView == MonthCalendarView.Days;
+
+    private static bool IsNavigationKey(Keys key) =>
+        key is Keys.Left or Keys.Right or Keys.Up or Keys.Down or Keys.Home or Keys.End or Keys.PageUp or Keys.PageDown;
+
+    private DateTime StartOfDisplayWeek(DateTime day)
+    {
+        int diff = ((int)day.DayOfWeek - (int)_months.DisplayDayOfWeek + 7) % 7;
+        return day.Date.AddDays(-diff);
+    }
 
     private int GetPageDelta() =>
         _months.DisplayView switch

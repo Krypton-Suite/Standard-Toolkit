@@ -427,8 +427,8 @@ public class ViewLayoutMonths : ViewComposite,
         var move = GetScrollMonths();
 
         // Calculate the next set of months shown
-        DateTime nextMonth = _displayMonth.AddMonths(move);
-        DateTime lastDate = nextMonth.AddMonths(Months);
+        DateTime nextMonth = AddDisplayMonths(_displayMonth, move);
+        DateTime lastDate = AddDisplayMonths(nextMonth, Months);
 
         DateTime ld = lastDate.AddDays(-1);
         DateTime ldofm = LastDayOfMonth(Calendar.MaxDate);
@@ -443,8 +443,8 @@ public class ViewLayoutMonths : ViewComposite,
             if (Calendar.SelectionEnd < _displayMonth)
             {
                 // Find new selection dates
-                DateTime newSelStart = Calendar.SelectionStart.AddMonths(move);
-                DateTime newSelEnd = Calendar.SelectionEnd.AddMonths(move);
+                DateTime newSelStart = AddDisplayMonths(Calendar.SelectionStart, move);
+                DateTime newSelEnd = AddDisplayMonths(Calendar.SelectionEnd, move);
 
                 // Impose the min/max dates
                 if (newSelStart > Calendar.MaxDate)
@@ -475,7 +475,7 @@ public class ViewLayoutMonths : ViewComposite,
         var move = GetScrollMonths();
 
         // Calculate the next set of months shown
-        DateTime prevMonth = _displayMonth.AddMonths(-move);
+        DateTime prevMonth = AddDisplayMonths(_displayMonth, -move);
 
         // We do not move the month if doing so moves it past the maximum date
         if (prevMonth >= FirstDayOfMonth(Calendar.MinDate))
@@ -483,14 +483,14 @@ public class ViewLayoutMonths : ViewComposite,
             // Use the newly calculated month
             _displayMonth = prevMonth;
 
-            DateTime lastDate = _displayMonth.AddMonths(Months);
+            DateTime lastDate = AddDisplayMonths(_displayMonth, Months);
 
             // If the start of the selection is no longer visible
             if (Calendar.SelectionStart >= lastDate)
             {
                 // Find new selection dates
-                DateTime newSelStart = Calendar.SelectionStart.AddMonths(-move);
-                DateTime newSelEnd = Calendar.SelectionEnd.AddMonths(-move);
+                DateTime newSelStart = AddDisplayMonths(Calendar.SelectionStart, -move);
+                DateTime newSelEnd = AddDisplayMonths(Calendar.SelectionEnd, -move);
 
                 // Impose the min/max dates
                 if (newSelStart < Calendar.MinDate)
@@ -544,7 +544,7 @@ public class ViewLayoutMonths : ViewComposite,
             return;
         }
 
-        _displayMonth = new DateTime(cellDate.Year, cellDate.Month, 1);
+        _displayMonth = FirstDayOfMonth(cellDate);
         DisplayView = DisplayView == MonthCalendarView.Years ? MonthCalendarView.Months : MonthCalendarView.Days;
         _needPaintDelegate(this, new NeedLayoutEventArgs(true));
         StartViewAnimation(zoomOut: false, slide: false, slideSign: 0, origin: origin);
@@ -558,10 +558,23 @@ public class ViewLayoutMonths : ViewComposite,
     public DateTime CombineCellSelection(DateTime cellDate)
     {
         DateTime previous = Calendar.SelectionStart;
-        var year = cellDate.Year;
-        var month = DisplayView == MonthCalendarView.Years ? previous.Month : cellDate.Month;
-        var day = Math.Min(previous.Day, DateTime.DaysInMonth(year, month));
-        DateTime combined = new DateTime(year, month, day);
+        DateTime combined;
+        if (KryptonCalendarMath.UsesCultureCalendar(Calendar.DisplayCalendar))
+        {
+            int year = Calendar.DisplayCalendar!.GetYear(cellDate);
+            int month = DisplayView == MonthCalendarView.Years
+                ? Calendar.DisplayCalendar.GetMonth(previous)
+                : Calendar.DisplayCalendar.GetMonth(cellDate);
+            int day = Math.Min(Calendar.DisplayCalendar.GetDayOfMonth(previous), Calendar.DisplayCalendar.GetDaysInMonth(year, month));
+            combined = Calendar.DisplayCalendar.ToDateTime(year, month, day, 0, 0, 0, 0);
+        }
+        else
+        {
+            var year = cellDate.Year;
+            var month = DisplayView == MonthCalendarView.Years ? previous.Month : cellDate.Month;
+            var day = Math.Min(previous.Day, DateTime.DaysInMonth(year, month));
+            combined = new DateTime(year, month, day);
+        }
         if (combined < Calendar.MinDate.Date)
         {
             combined = Calendar.MinDate.Date;
@@ -827,8 +840,6 @@ public class ViewLayoutMonths : ViewComposite,
     #endregion
 
     #region Private
-    private DateTime JustDay(DateTime dt) => new DateTime(dt.Year, dt.Month, dt.Day);
-
     private void OnTodayClick(object? sender, EventArgs e)
     {
         // Remove any time information as selecting a date is based only on the day
@@ -880,7 +891,8 @@ public class ViewLayoutMonths : ViewComposite,
         }
         else
         {
-            DisplayDayOfWeek = (DayOfWeek)((((int)Calendar.FirstDayOfWeek) + 1) % 6);
+            // Day.Monday is 0 and DayOfWeek.Monday is 1. Sunday wraps to DayOfWeek.Sunday.
+            DisplayDayOfWeek = (DayOfWeek)(((int)Calendar.FirstDayOfWeek + 1) % 7);
         }
 
         // Find the grid cell sizes needed for day names and day entries
@@ -938,32 +950,32 @@ public class ViewLayoutMonths : ViewComposite,
                 // If focus day is before the first month
                 if (FocusDay.Value < _displayMonth)
                 {
-                    _displayMonth = new DateTime(FocusDay.Value.Year, FocusDay.Value.Month, 1);
+                    _displayMonth = FirstDayOfMonth(FocusDay.Value);
                 }
                 else
                 {
                     // If focus day is after the last month
-                    DateTime endDate = _displayMonth.AddMonths(months);
+                    DateTime endDate = AddDisplayMonths(_displayMonth, months);
                     if (FocusDay.Value >= endDate)
                     {
-                        _displayMonth = new DateTime(FocusDay.Value.Year, FocusDay.Value.Month, 1).AddMonths(-(months - 1));
+                        _displayMonth = AddDisplayMonths(FirstDayOfMonth(FocusDay.Value), -(months - 1));
                     }
                 }
             }
             else
             {
                 // Bring the selection into the display range
-                DateTime endMonth = _displayMonth.AddMonths(months - 1);
+                DateTime endMonth = AddDisplayMonths(_displayMonth, months - 1);
                 DateTime oldSelEndDate = _oldSelectionEnd.Date;
-                var oldSelEndMonth = new DateTime(oldSelEndDate.Year, oldSelEndDate.Month, 1);
+                DateTime oldSelEndMonth = FirstDayOfMonth(oldSelEndDate);
                 if (oldSelEndMonth >= endMonth)
                 {
-                    _displayMonth = oldSelEndMonth.AddMonths(-(months - 1));
+                    _displayMonth = AddDisplayMonths(oldSelEndMonth, -(months - 1));
                 }
 
                 if (_oldSelectionStart < _displayMonth)
                 {
-                    _displayMonth = new DateTime(Calendar.SelectionStart.Year, Calendar.SelectionStart.Month, 1);
+                    _displayMonth = FirstDayOfMonth(Calendar.SelectionStart);
                 }
             }
         }
@@ -981,7 +993,7 @@ public class ViewLayoutMonths : ViewComposite,
             viewMonth.UpdateButtons(i == 1, (i - 1) == (DisplayDimensions.Width - 1));
 
             // Move forward to next month
-            currentMonth = currentMonth.AddMonths(1);
+            currentMonth = AddDisplayMonths(currentMonth, 1);
         }
     }
 
@@ -1127,18 +1139,14 @@ public class ViewLayoutMonths : ViewComposite,
         }
     }
 
-    private DateTime FirstDayOfMonth(DateTime dt)
-    {
-        dt = dt.AddDays(-(dt.Day - 1));
-        return JustDay(dt);
-    }
+    private DateTime AddDisplayMonths(DateTime value, int months) =>
+        KryptonCalendarMath.AddMonths(Calendar.DisplayCalendar, value, months);
 
-    private DateTime LastDayOfMonth(DateTime dt)
-    {
-        dt = dt.AddMonths(1);
-        dt = dt.AddDays(-dt.Day);
-        return JustDay(dt);
-    }
+    private DateTime FirstDayOfMonth(DateTime dt) =>
+        KryptonCalendarMath.MonthStart(Calendar.DisplayCalendar, dt);
+
+    private DateTime LastDayOfMonth(DateTime dt) =>
+        KryptonCalendarMath.MonthEnd(Calendar.DisplayCalendar, dt);
 
     private Point ClientRectangleCenter() =>
         new Point(ClientRectangle.X + (ClientSize.Width / 2), ClientRectangle.Y + (ClientSize.Height / 2));
