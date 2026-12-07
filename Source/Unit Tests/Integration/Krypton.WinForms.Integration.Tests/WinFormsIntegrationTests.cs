@@ -178,4 +178,25 @@ public class WinFormsIntegrationTests : KryptonTestFixture
         Assert.That(child.IsDisposed, Is.True);
         Assert.That(parent.IsDisposed, Is.True);
     }
+
+    [Test]
+    public void KryptonButton_NUnitWinFormsClick_RaisesClick()
+    {
+        using var host = new ControlHost();
+        var clicked = false;
+        var button = host.Add(new KryptonButton
+        {
+            Name = "hostedButton",
+            Text = "Click",
+            Size = new Size(120, 32)
+        }, dockFill: false);
+        button.Click += (sender, args) => clicked = true;
+        host.Form.Name = "KryptonButtonHost";
+        host.Show();
+
+        var tester = new KryptonButtonTester("hostedButton", host.Form);
+        tester.Click();
+
+        Assert.That(clicked, Is.True);
+    }
 }

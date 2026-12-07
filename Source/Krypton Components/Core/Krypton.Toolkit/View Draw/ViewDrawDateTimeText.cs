@@ -1446,6 +1446,17 @@ public class ViewDrawDateTimeText : ViewLeaf
     }
     #endregion
 
+    private DateTime StepValue(bool forward)
+    {
+        TimeSpan? step = _dateTimePicker.SpinStep;
+        if (step is TimeSpan span && span > TimeSpan.Zero)
+        {
+            return forward ? _dateTimePicker.Value.Add(span) : _dateTimePicker.Value.Subtract(span);
+        }
+
+        return _formatHandler.Increment(forward);
+    }
+
     #region PerformKeyDown
     /// <summary>
     /// Key has been pressed down.
@@ -1535,7 +1546,7 @@ public class ViewDrawDateTimeText : ViewLeaf
                     }
                     else
                     {
-                        _dateTimePicker.Value = ValidateDate(_formatHandler.Increment(true));
+                        _dateTimePicker.Value = ValidateDate(StepValue(true));
                     }
 
                     PerformNeedPaint(false);
@@ -1550,7 +1561,7 @@ public class ViewDrawDateTimeText : ViewLeaf
                     }
                     else
                     {
-                        _dateTimePicker.Value = ValidateDate(_formatHandler.Increment(false));
+                        _dateTimePicker.Value = ValidateDate(StepValue(false));
                     }
 
                     PerformNeedPaint(false);

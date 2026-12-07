@@ -1,6 +1,6 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 	<ItemGroup>
-		<PackageReference Include="NUnit" Version="4.3.2" />
+		<PackageReference Include="NUnit" Version="4.6.1" />
 		<ProjectReference Include="..\..\..\Krypton Components\Core\Krypton.Toolkit\Krypton.Toolkit 2022.csproj" />
 	</ItemGroup>
 	<ItemGroup>

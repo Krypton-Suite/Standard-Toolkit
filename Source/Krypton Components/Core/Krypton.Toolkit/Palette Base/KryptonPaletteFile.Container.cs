@@ -29,7 +29,7 @@ public static partial class KryptonPaletteFile
     /// </returns>
     /// <exception cref="FileNotFoundException">The file does not exist.</exception>
     /// <exception cref="ArgumentException">The path is JSON, which is not a palette format.</exception>
-    public static bool TryGetContainerVersion(string path, out int containerVersion)
+    public static bool TryGetContainerVersion(string? path, out int containerVersion)
     {
         containerVersion = 0;
         ThrowHelper.ThrowIfNullOrWhiteSpace(path);

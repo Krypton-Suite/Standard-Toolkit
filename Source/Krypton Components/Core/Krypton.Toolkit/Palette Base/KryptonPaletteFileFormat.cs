@@ -277,7 +277,7 @@ public static partial class KryptonPaletteFile
             return false;
         }
 
-        var extension = pathOrExtension?.IndexOf('.') >= 0
+        var extension = pathOrExtension != null && pathOrExtension.IndexOf('.') >= 0
             ? Path.GetExtension(pathOrExtension)
             : @"." + pathOrExtension;
 

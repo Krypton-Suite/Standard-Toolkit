@@ -52,6 +52,13 @@
   - `ListsPath` saves and reloads recent and favourite names. `IncludeFontFile` loads a font file into a private collection and does not install it. `KryptonFontStyleComboBox` and `KryptonFontStyleRibbonComboBox` pick a style the family can draw.
   - The radial font list uses the full installed catalog.
   - To use, you will need to download the [Krypton.Standard.Toolkit](https://www.nuget.org/packages/Krypton.Standard.Toolkit) NuGet package, as the toolbox control is part of the `Krypton.Toolkit.Utilities` assembly.
+- Implemented [#4789](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4789), Use `NUnit.WinForms` for UnitTests
+  - Unit tests can drive a shown Krypton control through NUnit.WinForms. `KryptonButtonTester` clicks with `PerformClick`. Stock `ButtonTester` still only sees `System.Windows.Forms.Button`.
+- Implemented [#4725](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4725), `KryptonDateRangePicker` selects an inclusive start and end date, with optional times, presets, and Apply / Cancel.
+  - The closed editor shows the committed range. The popup edits a draft and commits it only when you choose Apply. Cancel, Escape, and a click outside leave the committed range unchanged.
+  - Bind `Value` with formatting left on and `Binding.DataSourceNullValue` set to null. An empty selection then stays null instead of throwing when the form opens.
+  - Type a range in the closed editor and press Enter. The month grid and the month and year presets follow the current culture's calendar. Weekend emphasis follows that culture unless `WeekendDays` is set. `KryptonOffsetDateRangePreset` stores a custom day offset in the designer. Day cells are exposed from the picker while the popup is open.
+- Resolved [#4836](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4836), The Krypton Select Resource dialog lists project images with thumbnails and a palette preview, so a command button image can be chosen in the designer.
 - Implemented [#4726](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4726), `KryptonCountryChooser` browses, searches, and selects countries by ISO code, with optional flags, details, include/exclude filters, and a separate `KryptonWorldMap`.
   - Chooser selection, filters, and chrome are on `KryptonCountryChooser.Values`.
   - Set `KryptonWorldMap.Values.ColorCountries` or `KryptonCountryChooser.Values.MapColorCountries` to fill the map with political colours. Neighbouring countries use different colours. The default stays a single palette fill.
