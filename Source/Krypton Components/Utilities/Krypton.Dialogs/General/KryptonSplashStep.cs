@@ -7,7 +7,7 @@
  */
 #endregion
 
-namespace Krypton.Toolkit.Utilities;
+namespace Krypton.Dialogs;
 
 /// <summary>
 /// One startup step executed by <see cref="KryptonSplashScreenManager.Run(KryptonSplashScreenManagerData, IList{KryptonSplashStep})"/>.

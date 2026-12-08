@@ -12,20 +12,20 @@ Visual Studio 2022 Full MSBuild builds the `net4x` assemblies. A test project on
 
 | Package | Version |
 | --- | --- |
-| NUnit | 4.3.2 |
+| NUnit | 4.6.1 |
 | NUnit3TestAdapter | 5.0.0 |
 | Microsoft.NET.Test.Sdk | 17.14.0 |
 | NUnit.Analyzers | 4.7.0 |
 | coverlet.collector | 6.0.4 |
 
-There is no `Directory.Packages.props`. `Krypton.Test.Common` is not a test project. It references NUnit 4.3.2 because `KryptonTestFixture` uses `[SetUp]` and `[TearDown]`.
+There is no `Directory.Packages.props`. `Krypton.Test.Common` is not a test project. It references NUnit 4.6.1 because `KryptonTestFixture` uses `[SetUp]` and `[TearDown]`. `Krypton.Test.WinForms` references NUnit.WinForms 4.2611.27, which needs that NUnit version. `net472` uses the package's `net462` asset.
 
 ## Layout
 
 | Path | Role |
 | --- | --- |
 | `Shared/Krypton.Test.Common` | Palette reset, XML text capture, temporary directory |
-| `Shared/Krypton.Test.WinForms` | Hidden `KryptonForm` host, bounded `DoEvents` until a handle exists, `DrawToBitmap`, parent/child direction builder |
+| `Shared/Krypton.Test.WinForms` | Hidden `KryptonForm` host, NUnit.WinForms testers for Krypton controls, bounded `DoEvents` until a handle exists, `DrawToBitmap`, parent/child direction builder |
 | `Core/*.Tests` | Toolkit, Docking, Navigator, Ribbon, Workspace |
 | `Utilities/*.Tests` | The utility libraries that already had test projects |
 | `Integration/Krypton.WinForms.Integration.Tests` | STA scenarios that do not need a mouse |
@@ -65,7 +65,7 @@ Open the VS2022 suite solution, build Debug, and use Test Explorer. The adapter 
 
 The default run does not drag. `DataGridView_DetachedScrollbarDrag_IsExcludedFromTheDefaultRun` and `Docking_DragAndDrop_IsExcludedFromTheDefaultRun` are `[Category("InteractiveDesktop")]` and call `Assert.Ignore`. CI uses `TestCategory!=InteractiveDesktop`. Those two tests are excluded, not passed.
 
-There is no NUnitForms and no NUnit.WinForms package. NUnitForms targets NUnit 2.
+NUnit.WinForms finds a control by `Name` and can raise `Click` without pointer input. Stock testers such as `ButtonTester` match BCL types only. `KryptonButton` is not a `Button`, so tests use `KryptonControlTester<TControl, TThis>` and `KryptonButtonTester`. `KryptonButtonTester.Click` calls `PerformClick` when the button is visible and enabled, which runs `OnClick`. A hidden host from `CreateHandle` is not enough; the fixture must `Show` the form. Drag, tear-out, and scrollbar gestures stay `[Category("InteractiveDesktop")]` or PowerShell. The old NUnitForms package targeted NUnit 2 and is not used.
 
 ## LTR/RTL
 

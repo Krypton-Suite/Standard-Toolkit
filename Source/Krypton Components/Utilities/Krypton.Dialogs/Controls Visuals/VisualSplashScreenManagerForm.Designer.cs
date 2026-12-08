@@ -1,4 +1,4 @@
-﻿namespace Krypton.Toolkit.Utilities
+﻿namespace Krypton.Dialogs
 {
     partial class VisualSplashScreenManagerForm
     {

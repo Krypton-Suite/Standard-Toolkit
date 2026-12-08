@@ -642,6 +642,36 @@ public interface IKryptonMonthCalendar
     DateTime SelectionEnd { get; }
 
     /// <summary>
+    /// Draw the first and last selected days differently from the days between them.
+    /// </summary>
+    bool EmphasiseSelectionEnds { get; }
+
+    /// <summary>
+    /// Draw weekend numbers bold. <see cref="WeekendDays"/> chooses which days.
+    /// </summary>
+    bool EmphasiseWeekends { get; }
+
+    /// <summary>
+    /// Days drawn bold when <see cref="EmphasiseWeekends"/> is true.
+    /// </summary>
+    KryptonWeekendDays WeekendDays { get; }
+
+    /// <summary>
+    /// Calendar used for month boundaries and day numbers. Null keeps the Gregorian grid.
+    /// </summary>
+    Calendar? DisplayCalendar { get; }
+
+    /// <summary>
+    /// Choose a range with an anchor click, a hover preview, and a second click.
+    /// </summary>
+    bool AnchorClickSelection { get; }
+
+    /// <summary>
+    /// Gets or sets whether the anchor click is waiting for the end date.
+    /// </summary>
+    bool AnchorClickPending { get; set; }
+
+    /// <summary>
     /// Update usage of bolded overrides.
     /// </summary>
     /// <param name="bolded">Should show bolded.</param>
