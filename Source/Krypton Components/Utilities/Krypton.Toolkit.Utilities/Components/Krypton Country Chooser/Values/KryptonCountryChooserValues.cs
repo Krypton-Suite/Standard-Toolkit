@@ -90,7 +90,7 @@ public class KryptonCountryChooserValues : Storage
     [Category(@"Data")]
     [Description(@"ISO alpha-2 code of the selected country. Empty clears the selection.")]
     [DefaultValue("")]
-    public string SelectedCountryCode
+    public string? SelectedCountryCode
     {
         get => _selected == null ? string.Empty : _selected.Alpha2Code;
         set
