@@ -159,6 +159,12 @@ Follow the links to see the different objects and layouts that this framework al
 
 There are list of changes that have occurred during the development of the V120.00 version
 
+* Implemented, **[Breaking Change]** Move Krypton Log Viewer to `Krypton.Dialogs`
+  * `KryptonLogViewer` now lives in the `Krypton.Dialogs` assembly, which is part of the [Krypton.Standard.Toolkit](https://www.nuget.org/packages/Krypton.Standard.Toolkit) NuGet package. The assembly name and namespace are all changed.
+* Implemented, **[Breaking Change]** Move Krypton Exception Dialog to `Krypton.Dialogs`
+  * `KryptonExceptionDialog` now lives in the `Krypton.Dialogs` assembly, which is part of the [Krypton.Standard.Toolkit](https://www.nuget.org/packages/Krypton.Standard.Toolkit) NuGet package. The assembly name and namespace are all changed.
+* Implemented [#4723](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4723), **[Breaking Change]** Move Krypton Bug Reporting Dialog to `Krypton.Dialogs`
+  * `KryptonBugReportingDialog` and `KryptonGitHubIssueReportDialog` now lives in the `Krypton.Dialogs` assembly, which is part of the [Krypton.Standard.Toolkit](https://www.nuget.org/packages/Krypton.Standard.Toolkit) NuGet package. The assembly name and namespace are all changed.
 * Implemented [#4748](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4748), **[Breaking Change]** Move the Krypton splash screen to `Krypton.Dialogs`
   * `KryptonSplashScreenManager`, `KryptonSplashScreenManagerData`, and `KryptonSplashStep` now live in the `Krypton.Dialogs` assembly, which is part of the [Krypton.Standard.Toolkit](https://www.nuget.org/packages/Krypton.Standard.Toolkit) NuGet package. The assembly name and namespace are all changed.
 * Resolved, **[Breaking Change]** Release candidate NuGet packages use `*.RC` and `*.RC.Lite` package ids. The version still ends in `-rc`. They are no longer prereleases of the stable package id.

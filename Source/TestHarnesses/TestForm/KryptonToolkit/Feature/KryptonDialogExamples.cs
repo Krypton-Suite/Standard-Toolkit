@@ -115,7 +115,7 @@ public partial class KryptonDialogExamples: KryptonForm
         }
         catch (InvalidOperationException exception)
         {
-            Krypton.Toolkit.Utilities.KryptonExceptionDialog.Show(exception, showCopyButton: true, showSearchBox: true);
+            KryptonExceptionDialog.Show(exception, showCopyButton: true, showSearchBox: true);
         }
     }
 }

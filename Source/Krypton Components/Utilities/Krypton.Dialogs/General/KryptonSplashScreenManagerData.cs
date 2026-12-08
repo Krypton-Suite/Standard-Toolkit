@@ -135,7 +135,7 @@ public class KryptonSplashScreenManagerData
 
     /// <summary>
     /// Gets or sets a value indicating whether splash status and exception messages are written to
-    /// <see cref="Toolkit.Utilities.KryptonLog"/> when <see cref="Logger"/> is null. Defaults to <see langword="false"/>.
+    /// <see cref="Dialogs.KryptonLog"/> when <see cref="Logger"/> is null. Defaults to <see langword="false"/>.
     /// </summary>
     public bool UseKryptonLog { get; set; }
 

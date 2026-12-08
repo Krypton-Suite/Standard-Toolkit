@@ -189,7 +189,7 @@ public sealed class Feature4177AsyncFormsDemo : KryptonForm
 
         buttons.Controls.Add(CreateButton("ExceptionDialog.ShowAsync", async (_, _) =>
         {
-            await Krypton.Toolkit.Utilities.KryptonExceptionDialog.ShowAsync(
+            await KryptonExceptionDialog.ShowAsync(
                 new InvalidOperationException("Demo exception for ShowAsync."),
                 null,
                 true,

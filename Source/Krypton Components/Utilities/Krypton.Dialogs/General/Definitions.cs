@@ -60,3 +60,27 @@ public enum KryptonSplashBorderAnimation
     /// <summary>Themed edge with a highlight that travels around the perimeter.</summary>
     Sweep = 2
 }
+
+/// <summary>
+/// Severity of a <see cref="KryptonLogEvent"/>. Higher values are more severe.
+/// </summary>
+public enum KryptonLogLevel
+{
+    /// <summary>Verbose diagnostic detail (disabled in typical production configuration).</summary>
+    Trace = 0,
+
+    /// <summary>Debug information useful while developing.</summary>
+    Debug = 1,
+
+    /// <summary>Normal operational messages.</summary>
+    Information = 2,
+
+    /// <summary>Unexpected but recoverable conditions.</summary>
+    Warning = 3,
+
+    /// <summary>Failures that affect a request or operation.</summary>
+    Error = 4,
+
+    /// <summary>Failures that may require process shutdown or immediate attention.</summary>
+    Fatal = 5
+}

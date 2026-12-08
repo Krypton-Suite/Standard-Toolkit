@@ -185,9 +185,6 @@
 	  <Compile Update="Components\Krypton System Information\Controls Visuals\VisualSystemInformationForm.Designer.cs">
 	    <DependentUpon>VisualSystemInformationForm.cs</DependentUpon>
 	  </Compile>
-	  <Compile Update="Components\Krypton Logger\Controls Visuals\VisualKryptonLogViewerForm.cs">
-	    <SubType>Form</SubType>
-	  </Compile>
 	  <Compile Update="Components\Krypton AboutBox\Controls Visuals\VisualAboutBoxForm.cs">
 	    <SubType>Form</SubType>
 	  </Compile>
