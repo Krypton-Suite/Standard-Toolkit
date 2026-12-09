@@ -52,6 +52,8 @@
   - `ListsPath` saves and reloads recent and favourite names. `IncludeFontFile` loads a font file into a private collection and does not install it. `KryptonFontStyleComboBox` and `KryptonFontStyleRibbonComboBox` pick a style the family can draw.
   - The radial font list uses the full installed catalog.
   - To use, you will need to download the [Krypton.Standard.Toolkit](https://www.nuget.org/packages/Krypton.Standard.Toolkit) NuGet package, as the toolbox control is part of the `Krypton.Toolkit.Utilities` assembly.
+- Resolved [#4837](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4837), Button Spec text clipped
+  - Button spec text stays fully visible when the button style corner rounding is greater than zero.
 - Implemented [#4748](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4748), **[Breaking Change]** Move the Krypton splash screen to `Krypton.Dialogs`
   - `KryptonSplashScreenManager`, `KryptonSplashScreenManagerData`, and `KryptonSplashStep` now live in the `Krypton.Dialogs` assembly, which is part of the [Krypton.Standard.Toolkit](https://www.nuget.org/packages/Krypton.Standard.Toolkit) NuGet package. The assembly name and namespace are all changed. 
 - Implemented [#4789](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4789), Use `NUnit.WinForms` for UnitTests

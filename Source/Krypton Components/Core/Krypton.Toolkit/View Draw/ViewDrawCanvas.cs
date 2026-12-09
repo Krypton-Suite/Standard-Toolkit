@@ -387,15 +387,17 @@ public class ViewDrawCanvas : ViewComposite
         }
 
         // Let base class find preferred size of the children
-        Size preferredSize = base.GetPreferredSize(context);
+        Size contentSize = base.GetPreferredSize(context);
 
-        // Apply space the border takes up
-        preferredSize = CommonHelper.ApplyPadding(Orientation, preferredSize,
-            DrawTabBorder
-                ? context.Renderer.RenderTabBorder.GetTabBorderDisplayPadding(context, _paletteBorder!, State, Orientation,
-                    TabBorderStyle)
-                : context.Renderer.RenderStandardBorder.GetBorderDisplayPadding(_paletteBorder!, State, Orientation,
-                    context.DisplayRectangle.Size));
+        // Reserve the rounding inset this canvas will occupy, not the parent slot.
+        // A short host clamps the corner away, then layout applies a larger inset and
+        // ButtonSpec text is ellipsized (#4837). Tab borders do not use that clamp.
+        Padding borderPadding = DrawTabBorder
+            ? context.Renderer.RenderTabBorder.GetTabBorderDisplayPadding(context, _paletteBorder!, State, Orientation,
+                TabBorderStyle)
+            : BorderPaddingForPreferredSize(context.Renderer.RenderStandardBorder, _paletteBorder!, State, Orientation, contentSize);
+
+        Size preferredSize = CommonHelper.ApplyPadding(Orientation, contentSize, borderPadding);
 
         // Do we have a metric source for additional padding?
         if (_paletteMetric != null)
@@ -405,6 +407,28 @@ public class ViewDrawCanvas : ViewComposite
         }
 
         return preferredSize;
+    }
+
+    /// <summary>
+    /// Border inset for preferred size. The full palette rounding is clamped to the
+    /// size this canvas will occupy, so a short button does not reserve a corner it cannot draw (#3381)
+    /// and a ButtonSpec is not measured against its host slot (#4837).
+    /// </summary>
+    /// <param name="border">Border renderer.</param>
+    /// <param name="palette">Border palette.</param>
+    /// <param name="state">Palette state.</param>
+    /// <param name="orientation">Visual orientation.</param>
+    /// <param name="contentSize">Preferred size of the content inside the border.</param>
+    /// <returns>Padding reserved around that content.</returns>
+    internal static Padding BorderPaddingForPreferredSize(IRenderBorder border,
+        IPaletteBorder palette,
+        PaletteState state,
+        VisualOrientation orientation,
+        Size contentSize)
+    {
+        Padding fullPadding = border.GetBorderDisplayPadding(palette, state, orientation, Size.Empty);
+        Size outerSize = CommonHelper.ApplyPadding(orientation, contentSize, fullPadding);
+        return border.GetBorderDisplayPadding(palette, state, orientation, outerSize);
     }
 
     /// <summary>
