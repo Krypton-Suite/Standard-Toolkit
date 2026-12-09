@@ -50,6 +50,8 @@
   - `ShowTime` defaults to false, so a date-only picker is unchanged. Turning it on does not rewrite `Value`.
   - The closed control appends the culture's short time unless `Format` or `CustomFormat` already shows a time. `Format` of `Time` still uses the long time pattern.
   - The drop-down keeps the calendar and adds a time editor under it. Changing the day keeps the clock; changing the clock keeps the date, unused seconds, milliseconds, and `DateTimeKind`. `MinDate` and `MaxDate` apply to the combined value.
+- Resolved [#4837](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4837), Button Spec text clipped
+  - Button spec text stays fully visible when the button style corner rounding is greater than zero.
 - Implemented [#4748](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4748), **[Breaking Change]** Move the Krypton splash screen to `Krypton.Dialogs`
   - `KryptonSplashScreenManager`, `KryptonSplashScreenManagerData`, and `KryptonSplashStep` now live in the `Krypton.Dialogs` assembly, which is part of the [Krypton.Standard.Toolkit](https://www.nuget.org/packages/Krypton.Standard.Toolkit) NuGet package. The assembly name and namespace are all changed. 
 - Implemented [#4789](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4789), Use `NUnit.WinForms` for UnitTests
