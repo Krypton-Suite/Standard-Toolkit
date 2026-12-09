@@ -1,5 +1,10 @@
-# New BSD 3-Clause License (https://github.com/Krypton-Suite/Standard-Toolkit/blob/master/LICENSE)
+﻿# New BSD 3-Clause License (https://github.com/Krypton-Suite/Standard-Toolkit/blob/master/LICENSE)
 # Modifications by Peter Wagner (aka Wagnerp), Simon Coghlan (aka Smurf-IV), tobitege et al. 2025 - 2026. All rights reserved.
+#
+# A repository Actions policy must allow pull_request_target for this file and
+# auto-complete-issues.yml only (policy: "Allow pull_request_target for PR triage").
+# Do not add a checkout step or execute pull-request code. This event runs the
+# workflow from the default branch with a write token.
 
 name: Auto-assign PR author
 
