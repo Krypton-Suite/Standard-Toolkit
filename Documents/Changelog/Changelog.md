@@ -44,7 +44,7 @@
 
 =======
 
-# 2027-02-22 - Build 2027 (V115 - Patch 1) - February 2027
+## 2027-02-22 - Build 2027 (V115 - Patch 1) - February 2027
 
 - Resolved [#4837](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4837), Button Spec text clipped
   - Button spec text stays fully visible when the button style corner rounding is greater than zero.
