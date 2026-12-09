@@ -52,6 +52,8 @@
   - `KryptonExceptionDialog` now lives in the `Krypton.Dialogs` assembly, which is part of the [Krypton.Standard.Toolkit](https://www.nuget.org/packages/Krypton.Standard.Toolkit) NuGet package. The assembly name and namespace are all changed.
 - Implemented [#4723](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4723), **[Breaking Change]** Move Krypton Bug Reporting Dialog to `Krypton.Dialogs`
   - `KryptonBugReportingDialog` and `KryptonGitHubIssueReportDialog` now lives in the `Krypton.Dialogs` assembly, which is part of the [Krypton.Standard.Toolkit](https://www.nuget.org/packages/Krypton.Standard.Toolkit) NuGet package. The assembly name and namespace are all changed.
+- Resolved [#4837](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4837), Button Spec text clipped
+  - Button spec text stays fully visible when the button style corner rounding is greater than zero.
 - Implemented [#4748](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4748), **[Breaking Change]** Move the Krypton splash screen to `Krypton.Dialogs`
   - `KryptonSplashScreenManager`, `KryptonSplashScreenManagerData`, and `KryptonSplashStep` now live in the `Krypton.Dialogs` assembly, which is part of the [Krypton.Standard.Toolkit](https://www.nuget.org/packages/Krypton.Standard.Toolkit) NuGet package. The assembly name and namespace are all changed. 
 - Implemented [#4789](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4789), Use `NUnit.WinForms` for UnitTests
