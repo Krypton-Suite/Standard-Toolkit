@@ -8,10 +8,6 @@
     <IsPackable>false</IsPackable>
   </PropertyGroup>
 
-  <ItemGroup>
-    <Using Include="NUnit.Framework" />
-  </ItemGroup>
-
 	<ItemGroup>
 		<ProjectReference Include="..\..\Shared\Krypton.Test.Common\Krypton.Test.Common.csproj" />
 		<ProjectReference Include="..\..\..\Krypton Components\Utilities\Krypton.Toolkit.Utilities\Krypton.Toolkit.Utilities.csproj" />

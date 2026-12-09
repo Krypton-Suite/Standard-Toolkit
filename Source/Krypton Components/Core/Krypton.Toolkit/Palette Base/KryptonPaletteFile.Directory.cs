@@ -50,7 +50,7 @@ public static partial class KryptonPaletteFile
         }
 
         var normalised = relativePath?.Trim().Replace('\\', CollectionPathSeparator);
-        while (normalised?.IndexOf(@"//", StringComparison.Ordinal) >= 0)
+        while (normalised != null && normalised.IndexOf(@"//", StringComparison.Ordinal) >= 0)
         {
             normalised = normalised.Replace(@"//", @"/");
         }

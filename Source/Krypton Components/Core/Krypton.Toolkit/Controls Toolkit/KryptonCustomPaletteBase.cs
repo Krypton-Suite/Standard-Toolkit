@@ -83,6 +83,7 @@ public class KryptonCustomPaletteBase : PaletteBase
         ControlStyles = new KryptonPaletteControls(redirectCommon, _needPaintDelegate);
         ContextMenu = new KryptonPaletteContextMenu(redirectCommon, _needPaintDelegate);
         DragDrop = new PaletteDragDrop(redirectCommon, _needPaintDelegate);
+        SpellCheck = new PaletteSpellCheck(_redirector, _needPaintDelegate);
         FormStyles = new KryptonPaletteForms(redirectCommon, _needPaintDelegate);
         //Font = new KryptonPaletteFont(_redirectCommon, _needPaintDelegate);
         GridStyles = new KryptonPaletteGrids(redirectCommon, _needPaintDelegate);
@@ -297,6 +298,38 @@ public class KryptonCustomPaletteBase : PaletteBase
     public PaletteDragDrop DragDrop { get; set; }
 
     private bool ShouldSerializeDragDrop() => !DragDrop.IsDefault;
+
+    #endregion
+
+    #region SpellCheck
+    /// <summary>
+    /// Gets access to the spelling-wave and grammar-mark colours.
+    /// </summary>
+    [KryptonPersist]
+    [Category(@"Visuals")]
+    [Description(@"Colours for the spelling wave, the contextual wave, and the grammar mark.")]
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
+    public PaletteSpellCheck SpellCheck { get; }
+
+    private bool ShouldSerializeSpellCheck() => !SpellCheck.IsDefault;
+
+    /// <summary>
+    /// Gets the colour of the spelling wave.
+    /// </summary>
+    /// <returns>Colour value.</returns>
+    public override Color GetSpellCheckSpellingColor() => SpellCheck.GetSpellCheckSpellingColor();
+
+    /// <summary>
+    /// Gets the colour of the grammar mark.
+    /// </summary>
+    /// <returns>Colour value.</returns>
+    public override Color GetSpellCheckGrammarColor() => SpellCheck.GetSpellCheckGrammarColor();
+
+    /// <summary>
+    /// Gets the colour of the contextual spelling wave.
+    /// </summary>
+    /// <returns>Colour value.</returns>
+    public override Color GetSpellCheckContextualColor() => SpellCheck.GetSpellCheckContextualColor();
 
     #endregion
 
@@ -3697,6 +3730,7 @@ public class KryptonCustomPaletteBase : PaletteBase
         ControlStyles.PopulateFromBase(Common);
         ContextMenu.PopulateFromBase(Common);
         DragDrop.PopulateFromBase();
+        SpellCheck.PopulateFromBase();
         FormStyles.PopulateFromBase(Common);
         GridStyles.PopulateFromBase(Common);
         HeaderStyles.PopulateFromBase(Common);

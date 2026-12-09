@@ -659,6 +659,8 @@ public class KryptonComboBox : VisualControlBase,
                                 {
                                     g.DrawString(toDraw, drawFont, foreBrush, rectangle, stringFormat);
                                 }
+
+                                _kryptonComboBox.RaiseClosedTextPaint(g, rectangle, toDraw, drawFont, rtl, stringFormat.Alignment);
                             }
                         }
 
@@ -682,6 +684,11 @@ public class KryptonComboBox : VisualControlBase,
                     base.WndProc(ref m);
                     break;
                 case PI.WM_.CONTEXTMENU:
+                    if (RaiseComboContextMenu(ref m))
+                    {
+                        return;
+                    }
+
                     // Only interested in overriding the behavior when we have a krypton context menu...
                     if (_kryptonComboBox.KryptonContextMenu != null)
                     {
@@ -706,6 +713,31 @@ public class KryptonComboBox : VisualControlBase,
                     base.WndProc(ref m);
                     break;
             }
+        }
+
+        private bool RaiseComboContextMenu(ref Message m)
+        {
+            if (_kryptonComboBox.DropDownStyle == ComboBoxStyle.DropDownList)
+            {
+                return false;
+            }
+
+            bool keyboard = ((int)(long)m.LParam) == -1;
+            Point screen;
+            Point client;
+            if (keyboard)
+            {
+                client = new Point(Width / 2, Height / 2);
+                screen = PointToScreen(client);
+            }
+            else
+            {
+                screen = new Point(PI.LOWORD(m.LParam), PI.HIWORD(m.LParam));
+                client = PointToClient(screen);
+            }
+
+            int index = _kryptonComboBox.CharIndexFromText(client, keyboard);
+            return _kryptonComboBox.RaiseTextContextMenu(screen, client, index, keyboard);
         }
 
         /// <summary>
@@ -994,6 +1026,11 @@ public class KryptonComboBox : VisualControlBase,
                     base.WndProc(ref m);
                     break;
                 case PI.WM_.CONTEXTMENU:
+                    if (RaiseEditContextMenu(ref m))
+                    {
+                        return;
+                    }
+
                     // Only interested in overriding the behavior when we have a krypton context menu...
                     if (_kryptonComboBox.KryptonContextMenu != null)
                     {
@@ -1035,6 +1072,7 @@ public class KryptonComboBox : VisualControlBase,
                     }
 
                     base.WndProc(ref m);
+                    _kryptonComboBox.RaiseTextSurfacePaint(Handle);
                     break;
                 case PI.WM_.DESTROY:
                     // Remove this code as it prevents the auto suggest features from working
@@ -1054,6 +1092,52 @@ public class KryptonComboBox : VisualControlBase,
                     base.WndProc(ref m);
                     break;
             }
+        }
+
+        private bool RaiseEditContextMenu(ref Message m)
+        {
+            if (_kryptonComboBox.DropDownStyle == ComboBoxStyle.DropDownList)
+            {
+                return false;
+            }
+
+            bool keyboard = ((int)(long)m.LParam) == -1;
+            Point screen;
+            Point client;
+            if (keyboard)
+            {
+                PI.GetClientRect(Handle, out PI.RECT rect);
+                client = new Point(Math.Max(0, (rect.right - rect.left) / 2), Math.Max(0, (rect.bottom - rect.top) / 2));
+                PI.RECT window = new PI.RECT();
+                PI.GetWindowRect(Handle, ref window);
+                screen = new Point(window.left + client.X, window.top + client.Y);
+            }
+            else
+            {
+                screen = new Point(PI.LOWORD(m.LParam), PI.HIWORD(m.LParam));
+                PI.POINT point = new PI.POINT(screen.X, screen.Y);
+                PI.ScreenToClient(Handle, ref point);
+                client = point;
+            }
+
+            int index = keyboard ? _kryptonComboBox.SelectionStart : EditCharIndex(client);
+            return _kryptonComboBox.RaiseTextContextMenu(screen, client, index, keyboard);
+        }
+
+        private int EditCharIndex(Point client)
+        {
+            // EM_CHARFROMPOS. The low word of the result is the character index for a native EDIT.
+            const int EM_CHARFROMPOS = 0x00D7;
+            int packed = ((client.Y & 0xFFFF) << 16) | (client.X & 0xFFFF);
+            uint result = PI.SendMessage(Handle, EM_CHARFROMPOS, IntPtr.Zero, (IntPtr)packed);
+            int index = (int)(result & 0xFFFF);
+            string text = _kryptonComboBox.Text ?? string.Empty;
+            if (index < 0)
+            {
+                return 0;
+            }
+
+            return index > text.Length ? text.Length : index;
         }
 
         /// <summary>
@@ -1352,6 +1436,93 @@ public class KryptonComboBox : VisualControlBase,
     [Browsable(false)]
     [EditorBrowsable(EditorBrowsableState.Never)]
     public new event EventHandler? PaddingChanged;
+
+    /// <summary>
+    /// Occurs after the editable text surface paints. Subscribers may draw over the glyphs.
+    /// No work is done when nobody is subscribed. The edit surface is only showing while the combo has focus.
+    /// </summary>
+    internal event EventHandler<KryptonTextSurfacePaintEventArgs>? TextSurfacePaint;
+
+    /// <summary>
+    /// Occurs after the closed combo draws its text. The edit child is hidden until the combo has focus,
+    /// so this is the paint pass that can underline that text.
+    /// </summary>
+    internal event EventHandler<KryptonClosedTextPaintEventArgs>? ClosedTextPaint;
+
+    /// <summary>
+    /// Occurs before the editable text surface opens a context menu.
+    /// Set <see cref="KryptonTextContextMenuEventArgs.Handled"/> to skip the menu that would otherwise open.
+    /// </summary>
+    internal event EventHandler<KryptonTextContextMenuEventArgs>? TextContextMenuOpening;
+
+    internal void RaiseTextSurfacePaint(IntPtr windowHandle) =>
+        KryptonTextSurfaceHook.Paint(this, windowHandle, TextSurfacePaint);
+
+    internal void RaiseClosedTextPaint(Graphics graphics, Rectangle bounds, string text, Font font, bool rightToLeft, StringAlignment alignment)
+    {
+        ClosedTextPaint?.Invoke(this, new KryptonClosedTextPaintEventArgs(graphics, bounds, text, font, rightToLeft, alignment));
+    }
+
+    internal bool RaiseTextContextMenu(Point screenLocation, Point clientLocation, int charIndex, bool keyboard)
+    {
+        var handler = TextContextMenuOpening;
+        if (handler == null)
+        {
+            return false;
+        }
+
+        var args = new KryptonTextContextMenuEventArgs(screenLocation, clientLocation, charIndex, keyboard);
+        handler(this, args);
+        return args.Handled;
+    }
+
+    /// <summary>
+    /// Maps a point on the combo to a character index. Used when the edit child is not the window that received the click.
+    /// </summary>
+    /// <param name="client">Client point.</param>
+    /// <param name="keyboard">True to use the caret instead of the point.</param>
+    /// <returns>A character index into <see cref="Text"/>.</returns>
+    internal int CharIndexFromText(Point client, bool keyboard)
+    {
+        if (DropDownStyle == ComboBoxStyle.DropDownList)
+        {
+            return 0;
+        }
+
+        if (keyboard)
+        {
+            return SelectionStart;
+        }
+
+        string text = Text ?? string.Empty;
+        if (text.Length == 0)
+        {
+            return 0;
+        }
+
+        int x = Math.Max(0, client.X);
+        for (int i = 0; i < text.Length; i++)
+        {
+            if (char.IsLowSurrogate(text[i]))
+            {
+                continue;
+            }
+
+            int take = i + (char.IsHighSurrogate(text[i]) ? 2 : 1);
+            if (take > text.Length)
+            {
+                take = text.Length;
+            }
+
+            Size size = TextRenderer.MeasureText(text.Substring(0, take), Font, new Size(int.MaxValue, int.MaxValue), TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix);
+            if (size.Width >= x)
+            {
+                return i;
+            }
+        }
+
+        return text.Length - 1;
+    }
     #endregion
 
     #region Identity
