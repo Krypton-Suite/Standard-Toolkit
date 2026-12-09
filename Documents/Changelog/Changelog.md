@@ -50,6 +50,12 @@
   - `ShowTime` defaults to false, so a date-only picker is unchanged. Turning it on does not rewrite `Value`.
   - The closed control appends the culture's short time unless `Format` or `CustomFormat` already shows a time. `Format` of `Time` still uses the long time pattern.
   - The drop-down keeps the calendar and adds a time editor under it. Changing the day keeps the clock; changing the clock keeps the date, unused seconds, milliseconds, and `DateTimeKind`. `MinDate` and `MaxDate` apply to the combined value.
+- Implemented [#4750](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4750), `KryptonSpellChecker` checks spelling as you type, on demand, or for validation. Spelling uses the Windows proofing languages installed on the machine. Grammar stays off until you set an endpoint. Personal and custom word lists are application files and do not change the Windows user dictionary.
+  - Custom dictionaries load from a `.kdic` word list or a Hunspell `.dic` with its matching `.aff`. Inflected forms from those affix rules are accepted. Spelling waves are drawn on a plain text box, a closed combo, and idle grid cells.
+  - Spelling waves and grammar marks take their colours from the palette. `SpellCheck.Spelling` and `SpellCheck.Grammar` on a custom palette override the theme. An empty colour inherits the base palette.
+  - `KryptonManager.GlobalSpellCheck` spell-checks editable Krypton text controls from one application-wide checker. Expand it and set `Enabled`, `Language`, `Spelling`, `Grammar`, and `Contextual`. An empty colour uses the palette. `KryptonSpellChecker.Global` is that checker.
+  - Contextual spelling, a real word used in the wrong place, is drawn with a blue wave. `SpellCheck.Contextual` on a custom palette and `GlobalSpellCheck.Contextual` set that colour. A custom dictionary does not hide these marks.
+  - To use, you will need to download the [Krypton.Standard.Toolkit](https://www.nuget.org/packages/Krypton.Standard.Toolkit) NuGet package, as this control is part of the `Krypton.Toolkit.Utilities` assembly.
 - Resolved [#4837](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4837), Button Spec text clipped
   - Button spec text stays fully visible when the button style corner rounding is greater than zero.
 - Implemented [#4748](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4748), **[Breaking Change]** Move the Krypton splash screen to `Krypton.Dialogs`
