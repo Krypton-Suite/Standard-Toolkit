@@ -1975,6 +1975,27 @@ public abstract class PaletteBase : Component
 
     #endregion
 
+    #region SpellCheck
+    /// <summary>
+    /// Gets the colour of the spelling wave.
+    /// </summary>
+    /// <returns>Colour value.</returns>
+    public virtual Color GetSpellCheckSpellingColor() => Color.FromArgb(196, 32, 32);
+
+    /// <summary>
+    /// Gets the colour of the grammar mark.
+    /// </summary>
+    /// <returns>Colour value.</returns>
+    public virtual Color GetSpellCheckGrammarColor() => Color.FromArgb(30, 90, 180);
+
+    /// <summary>
+    /// Gets the colour of the contextual spelling wave.
+    /// </summary>
+    /// <returns>Colour value.</returns>
+    public virtual Color GetSpellCheckContextualColor() => Color.FromArgb(0, 64, 220);
+
+    #endregion
+
     #region GetPaletteTextHotkeyPrefix
 
     /// <summary>Gets the palette text hot key prefix.</summary>

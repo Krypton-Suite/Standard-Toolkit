@@ -183,15 +183,15 @@ public static partial class KryptonPaletteFile
         {
             if (thumbs != null)
             {
-                for (var i = 0; i < thumbs.Length; i++)
+                foreach (var t in thumbs)
                 {
-                    thumbs[i]?.Dispose();
+                    t?.Dispose();
                 }
             }
 
-            for (var i = 0; i < palettes.Count; i++)
+            foreach (var t in palettes)
             {
-                palettes[i].Thumbnail = null;
+                t.Thumbnail = null;
             }
 
             DisposePalettes(palettes);

@@ -332,6 +332,7 @@ public sealed class KryptonManager : Component
                                ShouldSerializeToolkitStrings() ||
                                ShouldSerializeUseKryptonFileDialogs() ||
                                ShouldSerializeGlobalUseKryptonScrollbars() ||
+                               ShouldSerializeGlobalSpellCheck() ||
                                ShouldSerializeGlobalScrollbarCornerStyle() ||
                                ShouldSerializeGlobalDropDownArrowRenderMode() ||
                                ShouldSerializeGlobalDropDownArrowGlyphStyle() ||
@@ -358,6 +359,7 @@ public sealed class KryptonManager : Component
         ResetToolkitStrings();
         ResetUseKryptonFileDialogs();
         ResetGlobalUseKryptonScrollbars();
+        ResetGlobalSpellCheck();
         ResetGlobalScrollbarCornerStyle();
         ResetGlobalDropDownArrowRenderMode();
         ResetGlobalDropDownArrowGlyphStyle();
@@ -518,6 +520,18 @@ public sealed class KryptonManager : Component
     }
     private bool ShouldSerializeGlobalUseKryptonScrollbars() => GlobalUseKryptonScrollbars;
     private void ResetGlobalUseKryptonScrollbars() => GlobalUseKryptonScrollbars = false;
+
+    /// <summary>
+    /// Gets the application-wide spell checking settings.
+    /// </summary>
+    /// <remarks>The same object as <see cref="GlobalSpellCheckValues.Default"/>.</remarks>
+    [Category(@"Spell Checking")]
+    [Description(@"Application-wide spell checking. Expand to set Enabled, Language, and the wave colours.")]
+    [MergableProperty(false)]
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
+    public GlobalSpellCheckValues GlobalSpellCheck => GlobalSpellCheckValues.Default;
+    private bool ShouldSerializeGlobalSpellCheck() => !GlobalSpellCheckValues.Default.IsDefault;
+    private void ResetGlobalSpellCheck() => GlobalSpellCheckValues.Default.Reset();
 
     /// <summary>
     /// Gets or sets the global default for how Krypton scrollbar managers fill the bottom-right corner when both scrollbars are visible.
