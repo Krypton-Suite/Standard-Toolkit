@@ -52,6 +52,8 @@
   - `KryptonManager.GlobalSpellCheck` spell-checks editable Krypton text controls from one application-wide checker. Expand it and set `Enabled`, `Language`, `Spelling`, `Grammar`, and `Contextual`. An empty colour uses the palette. `KryptonSpellChecker.Global` is that checker.
   - Contextual spelling, a real word used in the wrong place, is drawn with a blue wave. `SpellCheck.Contextual` on a custom palette and `GlobalSpellCheck.Contextual` set that colour. A custom dictionary does not hide these marks.
   - To use, you will need to download the [Krypton.Standard.Toolkit](https://www.nuget.org/packages/Krypton.Standard.Toolkit) NuGet package, as this control is part of the `Krypton.Toolkit.Utilities` assembly.
+- Resolved [#4837](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4837), Button Spec text clipped
+  - Button spec text stays fully visible when the button style corner rounding is greater than zero.
 - Implemented [#4748](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4748), **[Breaking Change]** Move the Krypton splash screen to `Krypton.Dialogs`
   - `KryptonSplashScreenManager`, `KryptonSplashScreenManagerData`, and `KryptonSplashStep` now live in the `Krypton.Dialogs` assembly, which is part of the [Krypton.Standard.Toolkit](https://www.nuget.org/packages/Krypton.Standard.Toolkit) NuGet package. The assembly name and namespace are all changed. 
 - Implemented [#4789](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4789), Use `NUnit.WinForms` for UnitTests
