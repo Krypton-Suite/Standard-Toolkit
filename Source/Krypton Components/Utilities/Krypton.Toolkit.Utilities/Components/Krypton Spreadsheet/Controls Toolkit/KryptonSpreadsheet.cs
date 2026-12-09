@@ -400,8 +400,9 @@ public class KryptonSpreadsheet : VisualPanel
             data.SetText(plain);
             Clipboard.SetDataObject(data, true);
         }
-        catch (ExternalException)
+        catch (Exception ex) when (ex is ExternalException || ex is ThreadStateException || ex is InvalidOperationException)
         {
+            // The payload is still returned. A session without a clipboard must not fail the copy.
         }
 
         return payload;
@@ -433,7 +434,7 @@ public class KryptonSpreadsheet : VisualPanel
                 text = data.GetData(DataFormats.UnicodeText) as string ?? text;
             }
         }
-        catch (ExternalException)
+        catch (Exception ex) when (ex is ExternalException || ex is ThreadStateException || ex is InvalidOperationException)
         {
         }
 
@@ -614,7 +615,7 @@ public class KryptonSpreadsheet : VisualPanel
     public void LoadFile(string path, KryptonSpreadsheetLoadOptions? options, CancellationToken cancellation)
     {
         var args = new KryptonSpreadsheetCancelEventArgs(ActiveWorksheet, ActiveCell);
-        WorkbookLoading.Invoke(this, args);
+        WorkbookLoading?.Invoke(this, args);
         if (args.Cancel)
         {
             return;
@@ -622,7 +623,7 @@ public class KryptonSpreadsheet : VisualPanel
 
         Workbook = KryptonSpreadsheetWorkbook.Load(path, options, cancellation);
         FilePath = path;
-        WorkbookLoaded.Invoke(this, EventArgs.Empty);
+        WorkbookLoaded?.Invoke(this, EventArgs.Empty);
         RefreshView();
     }
 
@@ -631,7 +632,7 @@ public class KryptonSpreadsheet : VisualPanel
     {
         if (!string.IsNullOrEmpty(_filePath))
         {
-            SaveFile(_filePath, null, CancellationToken.None);
+            SaveFile(_filePath!, null, CancellationToken.None);
         }
     }
 
@@ -639,7 +640,7 @@ public class KryptonSpreadsheet : VisualPanel
     public void SaveFile(string path, KryptonSpreadsheetSaveOptions? options, CancellationToken cancellation)
     {
         var args = new KryptonSpreadsheetCancelEventArgs(ActiveWorksheet, ActiveCell);
-        WorkbookSaving.Invoke(this, args);
+        WorkbookSaving?.Invoke(this, args);
         if (args.Cancel)
         {
             return;
@@ -647,7 +648,7 @@ public class KryptonSpreadsheet : VisualPanel
 
         _workbook?.Save(path, options, cancellation);
         FilePath = path;
-        WorkbookSaved.Invoke(this, EventArgs.Empty);
+        WorkbookSaved?.Invoke(this, EventArgs.Empty);
         UpdateChrome();
     }
 
@@ -796,7 +797,7 @@ public class KryptonSpreadsheet : VisualPanel
     {
         var text = sheet.GetDisplayText(address);
         var args = new KryptonSpreadsheetCellFormattingEventArgs(sheet, address, text);
-        CellFormatting.Invoke(this, args);
+        CellFormatting?.Invoke(this, args);
         return args.Text ?? string.Empty;
     }
 
@@ -898,12 +899,12 @@ public class KryptonSpreadsheet : VisualPanel
         workbook.CalculationError -= OnCalculationError;
     }
 
-    private void OnWorkbookChanged(EventArgs e) => WorkbookChanged.Invoke(this, e);
+    private void OnWorkbookChanged(EventArgs e) => WorkbookChanged?.Invoke(this, e);
 
     private void OnWorksheetChanged(object? sender, KryptonSpreadsheetWorksheetEventArgs e)
     {
         RebuildTabs();
-        WorksheetChanged.Invoke(this, e);
+        WorksheetChanged?.Invoke(this, e);
         _grid.Invalidate();
     }
 
@@ -911,37 +912,37 @@ public class KryptonSpreadsheet : VisualPanel
     {
         RebuildTabs();
         SyncFormulaBar(null, true);
-        ActiveWorksheetChanged.Invoke(this, e);
+        ActiveWorksheetChanged?.Invoke(this, e);
         _grid.Invalidate();
     }
 
     private void OnCellValueChanged(object? sender, KryptonSpreadsheetCellEventArgs e)
     {
-        CellValueChanged.Invoke(this, e);
+        CellValueChanged?.Invoke(this, e);
         RefreshView();
     }
 
     private void OnCellFormulaChanged(object? sender, KryptonSpreadsheetCellEventArgs e)
     {
-        CellFormulaChanged.Invoke(this, e);
+        CellFormulaChanged?.Invoke(this, e);
         RefreshView();
     }
 
-    private void OnCalculationStarted(object? sender, EventArgs e) => CalculationStarted.Invoke(this, e);
+    private void OnCalculationStarted(object? sender, EventArgs e) => CalculationStarted?.Invoke(this, e);
 
     private void OnCalculationCompleted(object? sender, EventArgs e)
     {
-        CalculationCompleted.Invoke(this, e);
+        CalculationCompleted?.Invoke(this, e);
         _grid.Invalidate();
     }
 
-    private void OnCalculationError(object? sender, KryptonSpreadsheetCalculationErrorEventArgs e) => CalculationError.Invoke(this, e);
+    private void OnCalculationError(object? sender, KryptonSpreadsheetCalculationErrorEventArgs e) => CalculationError?.Invoke(this, e);
 
     private void OnGridSelectionChanged(object? sender, EventArgs e)
     {
         SyncFormulaBar(null, true);
         UpdateChrome();
-        SelectionChanged.Invoke(this, e);
+        SelectionChanged?.Invoke(this, e);
     }
 
     private void OnGridWheel(object? sender, MouseEventArgs e)

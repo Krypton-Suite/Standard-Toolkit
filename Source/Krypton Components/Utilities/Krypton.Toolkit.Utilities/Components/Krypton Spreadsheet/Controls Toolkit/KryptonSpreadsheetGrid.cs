@@ -41,7 +41,7 @@ internal sealed class SpreadsheetTextEditor : IKryptonSpreadsheetCellEditor
     public Control Editor => _box;
 
     /// <inheritdoc />
-    public void BeginEdit(KryptonSpreadsheetWorksheet worksheet, KryptonSpreadsheetAddress address, string text, Rectangle bounds)
+    public void BeginEdit(KryptonSpreadsheetWorksheet? worksheet, KryptonSpreadsheetAddress address, string text, Rectangle bounds)
     {
         _box.Bounds = bounds;
         _box.Text = text ?? string.Empty;
