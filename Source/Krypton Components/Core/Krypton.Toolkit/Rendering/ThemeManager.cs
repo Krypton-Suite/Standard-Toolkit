@@ -271,7 +271,7 @@ public class ThemeManager
     /// <param name="themeName">Registered display name.</param>
     /// <param name="manager">Target manager.</param>
     /// <returns><c>true</c> if applied; <c>false</c> if not registered.</returns>
-    public static bool TryApplyRegisteredTheme(string themeName, KryptonManager manager)
+    public static bool TryApplyRegisteredTheme(string themeName, KryptonManager? manager)
     {
         if (manager is null || !TryCreateRegisteredTheme(themeName, out var palette) || palette is null)
         {

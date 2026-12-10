@@ -74,6 +74,7 @@ Default output folder: `Bin\Debug\net472`.
 | `UnitTest-AsyncFormApis.ps1` | #4177 async dialog API gating (absent on net472; present on net9+ via `pwsh`) | `exclude` |
 | `Invoke-ColorLivePreviewScreenshot.ps1` | Hosts `KryptonColorButtonDemo` (#4691) and writes light/dark `Documents/PR/4691-color-live-preview-default-*.png` | `exclude` |
 | `Invoke-MultilineButtonTextScreenshot.ps1` | #4767 hosts `Bug3381KryptonButtonRoundedTextCenteringDemo` and writes light/dark multi-line rounding stills under `Documents/PR/` | `exclude` |
+| `Invoke-ButtonSpecRoundingTextScreenshot.ps1` | #4837 hosts `Bug4837ButtonSpecRoundingTextDemo` and writes light/dark ButtonSpec rounding stills under `Documents/PR/` | `exclude` |
 | `Invoke-ColorLivePreviewDemosGallery.ps1` | Hosts the Demos colour-button example and writes `live-preview-light.png` / `live-preview-dark.png` into that project folder | `exclude` |
 | `UnitTest-SystemInformationUi.ps1` | #3176 host the viewer and wait for System Summary rows (WMI) | `include` |
 | `UnitTest-TooltipAnimatedGif.ps1` | #4379 tooltip popup plays a multi-frame GIF: two PrintWindow captures must differ | `exclude` |
@@ -289,6 +290,14 @@ powershell -NoProfile -ExecutionPolicy Bypass -STA -File .\Scripts\UnitTests\Inv
 
 Writes `Documents/PR/ktheme-collection-editor-folder-light.png` and `…-folder-dark.png` (local PR assets; do not commit). The capture is the `KryptonThemeCollectionEditor` window opened from `ThemeCollectionEditorDemo`, inside the sample `Office` folder.
 
+## Typical usage (#4750 spell checker)
+
+```powershell
+dotnet build ".\Source\TestHarnesses\TestForm\TestForm.csproj" -c Debug -f net472
+powershell -NoProfile -ExecutionPolicy Bypass -STA -File .\Scripts\UnitTests\Invoke-SpellCheckerScreenshot.ps1
+```
+
+Writes `Documents/PR/4750-krypton-spell-checker-default-light.png`, `…-dark.png`, and `4750-krypton-spell-checker-build.png` (local PR assets; do not commit).
 ## Typical usage (#4725 date range picker)
 
 ```powershell

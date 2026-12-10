@@ -273,6 +273,11 @@ public class KryptonRichTextBox : VisualControlBase,
                     base.WndProc(ref m);
                     break;
                 case PI.WM_.CONTEXTMENU:
+                    if (RaiseTextContextMenu(ref m))
+                    {
+                        return;
+                    }
+
                     // Only interested in overriding the behavior when we have a krypton context menu...
                     if (_kryptonRichTextBox.KryptonContextMenu != null)
                     {
@@ -327,11 +332,32 @@ public class KryptonRichTextBox : VisualControlBase,
                         }
                     }
                     base.WndProc(ref m);
+                    _kryptonRichTextBox.RaiseTextSurfacePaint(Handle);
                     break;
                 default:
                     base.WndProc(ref m);
                     break;
             }
+        }
+
+        private bool RaiseTextContextMenu(ref Message m)
+        {
+            bool keyboard = ((int)(long)m.LParam) == -1;
+            Point screen;
+            Point client;
+            if (keyboard)
+            {
+                client = new Point(Width / 2, Height / 2);
+                screen = PointToScreen(client);
+            }
+            else
+            {
+                screen = new Point(PI.LOWORD(m.LParam), PI.HIWORD(m.LParam));
+                client = PointToClient(screen);
+            }
+
+            int index = keyboard ? SelectionStart : GetCharIndexFromPosition(client);
+            return _kryptonRichTextBox.RaiseTextContextMenu(screen, client, index, keyboard);
         }
 
         /// <summary>
@@ -510,6 +536,34 @@ public class KryptonRichTextBox : VisualControlBase,
     [Browsable(false)]
     [EditorBrowsable(EditorBrowsableState.Never)]
     public new event EventHandler? ForeColorChanged;
+
+    /// <summary>
+    /// Occurs after the native text surface paints. Subscribers may draw over the glyphs.
+    /// No work is done when nobody is subscribed.
+    /// </summary>
+    internal event EventHandler<KryptonTextSurfacePaintEventArgs>? TextSurfacePaint;
+
+    /// <summary>
+    /// Occurs before the text surface opens a context menu.
+    /// Set <see cref="KryptonTextContextMenuEventArgs.Handled"/> to skip the menu that would otherwise open.
+    /// </summary>
+    internal event EventHandler<KryptonTextContextMenuEventArgs>? TextContextMenuOpening;
+
+    internal void RaiseTextSurfacePaint(IntPtr windowHandle) =>
+        KryptonTextSurfaceHook.Paint(this, windowHandle, TextSurfacePaint);
+
+    internal bool RaiseTextContextMenu(Point screenLocation, Point clientLocation, int charIndex, bool keyboard)
+    {
+        var handler = TextContextMenuOpening;
+        if (handler == null)
+        {
+            return false;
+        }
+
+        var args = new KryptonTextContextMenuEventArgs(screenLocation, clientLocation, charIndex, keyboard);
+        handler(this, args);
+        return args.Handled;
+    }
     #endregion
 
     #region Identity
