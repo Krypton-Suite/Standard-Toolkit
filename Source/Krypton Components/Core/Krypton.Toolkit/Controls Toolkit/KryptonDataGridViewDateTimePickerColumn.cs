@@ -210,6 +210,42 @@ DateTimePickerCellTemplate?.ShowUpDown ?? ThrowHelper.ThrowInvalidOperationExcep
     }
 
     /// <summary>
+    /// Replicates the ShowTime property of the KryptonDataGridViewDateTimePickerCell cell type.
+    /// </summary>
+    [Category(@"Behavior")]
+    [Description(@"When true, the value shows a time of day and the drop-down can edit that time. The stored DateTime is not changed by toggling this property.")]
+    [DefaultValue(false)]
+    public bool ShowTime
+    {
+        get =>
+DateTimePickerCellTemplate?.ShowTime ?? ThrowHelper.ThrowInvalidOperationException<bool>("Operation cannot be completed because this DataGridViewColumn does not have a CellTemplate.");
+        set
+        {
+            if (DateTimePickerCellTemplate == null)
+            {
+                ThrowHelper.ThrowInvalidOperationException("Operation cannot be completed because this DataGridViewColumn does not have a CellTemplate.");
+            }
+
+            DateTimePickerCellTemplate.ShowTime = value;
+            if (DataGridView != null)
+            {
+                DataGridViewRowCollection dataGridViewRows = DataGridView.Rows;
+                var rowCount = dataGridViewRows.Count;
+                for (var rowIndex = 0; rowIndex < rowCount; rowIndex++)
+                {
+                    DataGridViewRow dataGridViewRow = dataGridViewRows.SharedRow(rowIndex);
+                    if (dataGridViewRow.Cells[Index] is KryptonDataGridViewDateTimePickerCell dataGridViewCell)
+                    {
+                        dataGridViewCell.SetShowTime(rowIndex, value);
+                    }
+                }
+
+                DataGridView.InvalidateColumn(Index);
+            }
+        }
+    }
+
+    /// <summary>
     /// Replicates the Format property of the KryptonDataGridViewDateTimePickerCell cell type.
     /// </summary>
     [Category(@"Appearance")]

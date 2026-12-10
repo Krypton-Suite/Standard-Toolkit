@@ -639,6 +639,18 @@ public class KryptonRibbonGroupDateTimePicker : KryptonRibbonGroupItem
     }
 
     /// <summary>
+    /// Gets or sets a value indicating whether a time of day is shown and can be edited together with the date.
+    /// </summary>
+    [Category(@"Behavior")]
+    [Description(@"When true, the value shows a time of day and the drop-down can edit that time. The stored DateTime is not changed by toggling this property.")]
+    [DefaultValue(false)]
+    public bool ShowTime
+    {
+        get => DateTimePicker.ShowTime;
+        set => DateTimePicker.ShowTime = value;
+    }
+
+    /// <summary>
     /// Specifies whether to show the check box in the exception message box.
     /// </summary>
     [Category(@"Appearance")]

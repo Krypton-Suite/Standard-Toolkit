@@ -52,6 +52,16 @@
   - `KryptonExceptionDialog` now lives in the `Krypton.Dialogs` assembly, which is part of the [Krypton.Standard.Toolkit](https://www.nuget.org/packages/Krypton.Standard.Toolkit) NuGet package. The assembly name and namespace are all changed.
 - Implemented [#4723](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4723), **[Breaking Change]** Move Krypton Bug Reporting Dialog to `Krypton.Dialogs`
   - `KryptonBugReportingDialog` and `KryptonGitHubIssueReportDialog` now lives in the `Krypton.Dialogs` assembly, which is part of the [Krypton.Standard.Toolkit](https://www.nuget.org/packages/Krypton.Standard.Toolkit) NuGet package. The assembly name and namespace are all changed.
+- Implemented [#4724](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4724), `KryptonDateTimePicker.ShowTime` adds an optional time of day to the existing date value.
+  - `ShowTime` defaults to false, so a date-only picker is unchanged. Turning it on does not rewrite `Value`.
+  - The closed control appends the culture's short time unless `Format` or `CustomFormat` already shows a time. `Format` of `Time` still uses the long time pattern.
+  - The drop-down keeps the calendar and adds a time editor under it. Changing the day keeps the clock; changing the clock keeps the date, unused seconds, milliseconds, and `DateTimeKind`. `MinDate` and `MaxDate` apply to the combined value.
+- Implemented [#4727](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4727), `KryptonFontComboBox` lists installed font families with preview, type-to-filter, recent names, and favourites. `KryptonFontRibbonComboBox` is the same choice as a ribbon group item. Both can share one `KryptonFontSelectionSource`.
+  - `CreateSelectedFont` returns a new `Font` the caller disposes. Style and size do not change the selected family.
+  - The ribbon item ships in `Krypton.Ribbon`.
+  - `ListsPath` saves and reloads recent and favourite names. `IncludeFontFile` loads a font file into a private collection and does not install it. `KryptonFontStyleComboBox` and `KryptonFontStyleRibbonComboBox` pick a style the family can draw.
+  - The radial font list uses the full installed catalog.
+  - To use, you will need to download the [Krypton.Standard.Toolkit](https://www.nuget.org/packages/Krypton.Standard.Toolkit) NuGet package, as the toolbox control is part of the `Krypton.Toolkit.Utilities` assembly.
 - Implemented [#4750](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4750), `KryptonSpellChecker` checks spelling as you type, on demand, or for validation. Spelling uses the Windows proofing languages installed on the machine. Grammar stays off until you set an endpoint. Personal and custom word lists are application files and do not change the Windows user dictionary.
   - Custom dictionaries load from a `.kdic` word list or a Hunspell `.dic` with its matching `.aff`. Inflected forms from those affix rules are accepted. Spelling waves are drawn on a plain text box, a closed combo, and idle grid cells.
   - Spelling waves and grammar marks take their colours from the palette. `SpellCheck.Spelling` and `SpellCheck.Grammar` on a custom palette override the theme. An empty colour inherits the base palette.
