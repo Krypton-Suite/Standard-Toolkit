@@ -198,7 +198,7 @@ public static class DesignerDefaultAudit
 '@
 
 foreach ($name in @(
-        'Krypton.Shared.dll',
+        'Krypton.Interop.dll',
         'Krypton.Toolkit.dll',
         'Krypton.Drawing.dll',
         'Krypton.Themes.dll',

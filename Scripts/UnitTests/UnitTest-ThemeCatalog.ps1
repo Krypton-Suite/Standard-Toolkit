@@ -62,7 +62,7 @@ if (Test-Path -LiteralPath $themesPath) {
     $themesHiddenForFallback = $true
 }
 
-[void][System.Reflection.Assembly]::LoadFrom((Join-Path $bin 'Krypton.Shared.dll'))
+[void][System.Reflection.Assembly]::LoadFrom((Join-Path $bin 'Krypton.Interop.dll'))
 [void](Import-UnitTestAssembly -Path (Join-Path $bin 'Krypton.Toolkit.dll'))
 
 $failed = New-Object System.Collections.Generic.List[string]
