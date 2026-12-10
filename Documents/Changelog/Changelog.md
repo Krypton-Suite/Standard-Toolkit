@@ -46,6 +46,10 @@
 
 ## 2027-11-xx - Build 2711 (V120 Nightly) - November 2027
 
+- Implemented [#4724](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4724), `KryptonDateTimePicker.ShowTime` adds an optional time of day to the existing date value.
+  - `ShowTime` defaults to false, so a date-only picker is unchanged. Turning it on does not rewrite `Value`.
+  - The closed control appends the culture's short time unless `Format` or `CustomFormat` already shows a time. `Format` of `Time` still uses the long time pattern.
+  - The drop-down keeps the calendar and adds a time editor under it. Changing the day keeps the clock; changing the clock keeps the date, unused seconds, milliseconds, and `DateTimeKind`. `MinDate` and `MaxDate` apply to the combined value.
 - Implemented [#4727](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4727), `KryptonFontComboBox` lists installed font families with preview, type-to-filter, recent names, and favourites. `KryptonFontRibbonComboBox` is the same choice as a ribbon group item. Both can share one `KryptonFontSelectionSource`.
   - `CreateSelectedFont` returns a new `Font` the caller disposes. Style and size do not change the selected family.
   - The ribbon item ships in `Krypton.Ribbon`.
