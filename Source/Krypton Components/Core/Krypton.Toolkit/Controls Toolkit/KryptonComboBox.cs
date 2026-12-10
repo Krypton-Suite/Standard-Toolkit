@@ -3624,8 +3624,95 @@ public class KryptonComboBox : VisualControlBase,
         }
     }
 
+    private bool TryDrawFontPreviewItem(DrawItemEventArgs e)
+    {
+        if (e.Index < 0 || e.Index >= Items.Count)
+        {
+            return false;
+        }
+
+        if (!(Items[e.Index] is IKryptonFontPreviewItem preview))
+        {
+            return false;
+        }
+
+        bool edit = (e.State & DrawItemState.ComboBoxEdit) == DrawItemState.ComboBoxEdit;
+        bool disabled = !Enabled || (e.State & DrawItemState.Disabled) == DrawItemState.Disabled || preview.IsHeading;
+        bool selected = !edit && !preview.IsHeading && (e.State & DrawItemState.Selected) == DrawItemState.Selected;
+        PaletteState state = disabled ? PaletteState.Disabled : selected ? PaletteState.Tracking : PaletteState.Normal;
+        PaletteInputControlTripleStates triple = GetComboBoxTripleState();
+        Color backColor = triple.PaletteBack.GetBackColor1(state);
+        Color textColor = triple.PaletteContent!.GetContentShortTextColor1(state);
+        Font paletteFont = triple.PaletteContent.GetContentShortTextFont(state) ?? Font;
+        Font drawFont = preview.UsePreviewFont && preview.PreviewFont != null ? preview.PreviewFont : paletteFont;
+
+        Rectangle drawBounds = e.Bounds;
+        using (var backBrush = new SolidBrush(backColor))
+        {
+            e.Graphics.FillRectangle(backBrush, drawBounds);
+        }
+
+        if (!edit && preview.IsHeading && drawBounds.Width > 0)
+        {
+            Color line = triple.PaletteBorder != null
+                ? triple.PaletteBorder.GetBorderColor1(PaletteState.Normal)
+                : textColor;
+            using (var pen = new Pen(line))
+            {
+                e.Graphics.DrawLine(pen, drawBounds.Left, drawBounds.Top, drawBounds.Right, drawBounds.Top);
+            }
+        }
+
+        if (preview.FamilyName.Length > 0)
+        {
+            Rectangle textRect = drawBounds;
+            if (!edit)
+            {
+                textRect.X += 4;
+                textRect.Width -= 6;
+            }
+
+            TextFormatFlags flags = TextFormatFlags.NoPrefix | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPadding;
+            if (RightToLeft == RightToLeft.Yes)
+            {
+                flags |= TextFormatFlags.Right;
+            }
+
+            TextRenderer.DrawText(e.Graphics, preview.FamilyName, drawFont, textRect, textColor, backColor, flags);
+        }
+
+        return true;
+    }
+
+    private bool TryMeasureFontPreviewItem(MeasureItemEventArgs e)
+    {
+        if (e.Index < 0 || e.Index >= Items.Count)
+        {
+            return false;
+        }
+
+        if (!(Items[e.Index] is IKryptonFontPreviewItem preview))
+        {
+            return false;
+        }
+
+        PaletteInputControlTripleStates triple = GetComboBoxTripleState();
+        Font paletteFont = triple.PaletteContent!.GetContentShortTextFont(PaletteState.Normal) ?? Font;
+        Font drawFont = preview.UsePreviewFont && preview.PreviewFont != null ? preview.PreviewFont : paletteFont;
+        Size measured = TextRenderer.MeasureText(e.Graphics, @"Ag", drawFont, new Size(int.MaxValue, int.MaxValue), TextFormatFlags.NoPrefix);
+        e.ItemHeight = Math.Max(measured.Height + 6, 16);
+        e.ItemWidth = Math.Max(measured.Width, 16);
+        return true;
+    }
+
     private void OnComboBoxDrawItem(object? sender, DrawItemEventArgs e)
     {
+        // Font rows opt in with IKryptonFontPreviewItem. Every other item keeps the view-button path.
+        if (TryDrawFontPreviewItem(e))
+        {
+            return;
+        }
+
         Rectangle drawBounds = e.Bounds;
 
         // Do we need to draw the edit area
@@ -3774,6 +3861,11 @@ public class KryptonComboBox : VisualControlBase,
 
     private void OnComboBoxMeasureItem(object? sender, MeasureItemEventArgs e)
     {
+        if (TryMeasureFontPreviewItem(e))
+        {
+            return;
+        }
+
         UpdateContentFromItemIndex(e.Index);
 
         // Ask the view element to layout in given space, needs this before a render call

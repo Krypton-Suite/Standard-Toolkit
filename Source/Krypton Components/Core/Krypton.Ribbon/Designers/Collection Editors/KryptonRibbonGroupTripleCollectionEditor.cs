@@ -1,4 +1,4 @@
-#region BSD License
+﻿#region BSD License
 /*
  * 
  * Original BSD 3-Clause License (https://github.com/ComponentFactory/Krypton/blob/master/LICENSE)
@@ -34,6 +34,8 @@ internal class KryptonRibbonGroupTripleCollectionEditor : KryptonDesignerStandar
         typeof(KryptonRibbonGroupColorButton),
         typeof(KryptonRibbonGroupCheckBox),
         typeof(KryptonRibbonGroupComboBox),
+        typeof(KryptonFontRibbonComboBox),
+        typeof(KryptonFontStyleRibbonComboBox),
         typeof(KryptonRibbonGroupCustomControl),
         typeof(KryptonRibbonGroupDateTimePicker),
         typeof(KryptonRibbonGroupDomainUpDown),

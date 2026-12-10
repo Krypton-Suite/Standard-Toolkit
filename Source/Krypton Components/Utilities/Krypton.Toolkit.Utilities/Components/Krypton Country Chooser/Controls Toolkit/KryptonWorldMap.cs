@@ -687,7 +687,7 @@ public class KryptonWorldMap : Control
         }
     }
 
-    private void DrawCountry(Graphics graphics, string alpha2Code, Color fill)
+    private void DrawCountry(Graphics graphics, string? alpha2Code, Color fill)
     {
         CountryMapGeometry? geometry = _geometry;
         if (geometry == null)
