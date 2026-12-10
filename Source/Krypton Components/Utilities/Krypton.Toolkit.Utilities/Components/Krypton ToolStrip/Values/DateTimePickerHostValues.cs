@@ -55,7 +55,7 @@ public class DateTimePickerHostValues : Storage
                 return true;
             }
 
-            return control is { AlwaysActive: true, AllowButtonSpecToolTips: false, AllowButtonSpecToolTipPriority: false, AutoShift: false, Checked: true, ShowUpDown: false, ShowCheckBox: false, UseMnemonic: true, CalendarShowTodayCircle: true, CalendarShowWeekNumbers: false, CalendarCloseOnTodayClick: false, CalendarShowToday: true, RightToLeftLayout: false, CalendarAnnuallyBoldedDates: null, CalendarMonthlyBoldedDates: null, CalendarBoldedDates: null }
+            return control is { AlwaysActive: true, AllowButtonSpecToolTips: false, AllowButtonSpecToolTipPriority: false, AutoShift: false, Checked: true, ShowUpDown: false, ShowCheckBox: false, ShowTime: false, UseMnemonic: true, CalendarShowTodayCircle: true, CalendarShowWeekNumbers: false, CalendarCloseOnTodayClick: false, CalendarShowToday: true, RightToLeftLayout: false, CalendarAnnuallyBoldedDates: null, CalendarMonthlyBoldedDates: null, CalendarBoldedDates: null }
                    && control.MaxDate == DateTime.MaxValue
                    && control.MinDate == DateTime.MinValue
                    && control is { Format: DateTimePickerFormat.Long, CalendarFirstDayOfWeek: Day.Default, DropDownAlign: LeftRightAlignment.Left } and { InputControlStyle: InputControlStyle.Standalone, ValueNullable: null, CalendarTodayText: @"Today:" }
@@ -123,6 +123,15 @@ public class DateTimePickerHostValues : Storage
     {
         get => _owner.DateTimePickerControl!.ShowUpDown;
         set => _owner.DateTimePickerControl!.ShowUpDown = value;
+    }
+
+    /// <summary>Gets or sets whether a time of day is shown and edited with the date.</summary>
+    [Category(@"Behavior")]
+    [DefaultValue(false)]
+    public bool ShowTime
+    {
+        get => _owner.DateTimePickerControl!.ShowTime;
+        set => _owner.DateTimePickerControl!.ShowTime = value;
     }
 
     /// <summary>Gets or sets whether a check box is shown to the left of the date/time value.</summary>
@@ -427,6 +436,7 @@ public class DateTimePickerHostValues : Storage
         control.Checked = true;
         control.ShowUpDown = false;
         control.ShowCheckBox = false;
+        control.ShowTime = false;
         control.UseMnemonic = true;
         control.CalendarShowTodayCircle = true;
         control.CalendarShowWeekNumbers = false;

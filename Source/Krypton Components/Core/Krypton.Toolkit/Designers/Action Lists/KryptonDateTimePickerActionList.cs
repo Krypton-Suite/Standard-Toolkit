@@ -105,6 +105,23 @@ internal class KryptonDateTimePickerActionList : DesignerActionList
     }
 
     /// <summary>
+    /// Gets and sets whether a time of day is shown and edited with the date.
+    /// </summary>
+    public bool ShowTime
+    {
+        get => _dateTimePicker.ShowTime;
+
+        set
+        {
+            if (_dateTimePicker.ShowTime != value)
+            {
+                _service?.OnComponentChanged(_dateTimePicker, null, _dateTimePicker.ShowTime, value);
+                _dateTimePicker.ShowTime = value;
+            }
+        }
+    }
+
+    /// <summary>
     /// Gets and sets the display of a check box.
     /// </summary>
     public bool ShowCheckBox
@@ -191,6 +208,7 @@ internal class KryptonDateTimePickerActionList : DesignerActionList
             actions.Add(new DesignerActionPropertyItem(nameof(Format), nameof(Format), nameof(Appearance), @"Decide what to display in the edit portion of the control"));
             actions.Add(new DesignerActionPropertyItem(nameof(CalendarView), nameof(CalendarView), nameof(Appearance), @"Show days, months, or years in the drop-down calendar"));
             actions.Add(new DesignerActionPropertyItem(nameof(ShowUpDown), nameof(ShowUpDown), nameof(Appearance), @"Display up and down buttons for modifying dates and times"));
+            actions.Add(new DesignerActionPropertyItem(nameof(ShowTime), nameof(ShowTime), nameof(Appearance), @"Show and edit a time of day together with the date"));
             actions.Add(new DesignerActionPropertyItem(nameof(ShowCheckBox), nameof(ShowCheckBox), nameof(Appearance), @"Display a check box allowing the user to set the value is null"));
             actions.Add(new DesignerActionPropertyItem(nameof(Checked), nameof(Checked), nameof(Appearance), @"Is the current value null"));
             actions.Add(new DesignerActionPropertyItem(nameof(Font), nameof(Font), nameof(Appearance), @"The font for the date time picker."));

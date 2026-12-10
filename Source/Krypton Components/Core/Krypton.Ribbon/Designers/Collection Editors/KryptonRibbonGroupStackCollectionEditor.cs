@@ -31,6 +31,8 @@ internal class KryptonRibbonGroupStackCollectionEditor : KryptonDesignerStandard
             typeof(KryptonRibbonGroupCheckBox),
             typeof(KryptonRibbonGroupCluster),
             typeof(KryptonRibbonGroupComboBox),
+            typeof(KryptonFontRibbonComboBox),
+            typeof(KryptonFontStyleRibbonComboBox),
             typeof(KryptonRibbonGroupCustomControl),
             typeof(KryptonRibbonGroupDateTimePicker),
             typeof(KryptonRibbonGroupDomainUpDown),

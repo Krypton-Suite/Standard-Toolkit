@@ -96,6 +96,14 @@ public class KryptonDateTimePickerToolStripItem : KryptonToolStripControlHostFix
 
     [Browsable(false)]
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public bool ShowTime
+    {
+        get => _values.ShowTime;
+        set => _values.ShowTime = value;
+    }
+
+    [Browsable(false)]
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public bool UseMnemonic
     {
         get => _values.UseMnemonic;
