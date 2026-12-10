@@ -31,7 +31,7 @@
 		<Description>Optional Krypton.Toolkit utilities assembly: AboutBox, toast and exception dialogs, command-link buttons, floating toolbars, palette file selectors, file-system views, WebView2 helpers, and related controls. Included in the Krypton.Standard.Toolkit NuGet package.</Description>
 	</PropertyGroup>
 
-	<Import Project="..\Krypton.Interop\Krypton.InteropCompileItems.props" />
+	<Import Project="..\Krypton.Shared\Krypton.SharedCompileItems.props" />
 	<PropertyGroup>
 		<IncludeKryptonUtilitiesSourceLinks>true</IncludeKryptonUtilitiesSourceLinks>
 	</PropertyGroup>

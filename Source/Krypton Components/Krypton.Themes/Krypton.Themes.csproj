@@ -29,7 +29,7 @@
     <Description>Optional extra builtin Krypton palettes (Visual Studio, Material, macOS, Office 2013, Sparkle dark/light, gray/lime/accessibility, Materialize, and more). Auto-discovered by KryptonManager when this assembly is present; core Office and Sparkle Blue/Orange/Purple themes stay in Krypton.Toolkit.</Description>
   </PropertyGroup>
 
-  <Import Project="..\Krypton.Interop\Krypton.InteropCompileItems.props" />
+  <Import Project="..\Krypton.Shared\Krypton.SharedCompileItems.props" />
   <PropertyGroup>
     <IncludeKryptonGlobalSuppressionsLink>true</IncludeKryptonGlobalSuppressionsLink>
   </PropertyGroup>

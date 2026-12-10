@@ -65,7 +65,7 @@
   <PropertyGroup>
     <KryptonWinFormsDesignerSdkDesignAssembly>Krypton.Workspace.Design</KryptonWinFormsDesignerSdkDesignAssembly>
   </PropertyGroup>
-  <Import Project="..\Krypton.Interop\Krypton.WinFormsDesignerSdk.Package.targets" />
+  <Import Project="..\Krypton.Shared\Krypton.WinFormsDesignerSdk.Package.targets" />
   <ItemGroup>
     <Compile Remove="Palette Demo\WorkspacePageMenuBase.cs" />
     <Compile Remove="Palette Install\WorkspacePageMenuBase.cs" />

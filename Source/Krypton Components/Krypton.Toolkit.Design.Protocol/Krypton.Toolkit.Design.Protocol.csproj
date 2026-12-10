@@ -1,6 +1,6 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
-	<Import Project="..\Krypton.Interop\Krypton.WinFormsDesignerSdk.props" />
+	<Import Project="..\Krypton.Shared\Krypton.WinFormsDesignerSdk.props" />
 
 	<PropertyGroup>
 		<RootNamespace>Krypton.Toolkit.Design.Protocol</RootNamespace>

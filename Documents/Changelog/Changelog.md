@@ -46,6 +46,7 @@
 
 ## 2027-02-22 - Build 2027 (V115 - Patch 1) - February 2027
 
+- Resolved, CI version detection now evaluates the toolkit project with its shared MSBuild support imports.
 - Resolved [#4837](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4837), Button Spec text clipped
   - Button spec text stays fully visible when the button style corner rounding is greater than zero.
 - Resolved [#4836](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4836), The Krypton Select Resource dialog lists project images with thumbnails and a palette preview, so a command button image can be chosen in the designer.
