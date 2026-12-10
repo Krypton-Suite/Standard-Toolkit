@@ -108,6 +108,15 @@
     <Compile Update="KryptonGauges\Feature\KryptonAnalogueGaugeDemo.Designer.cs">
       <DependentUpon>KryptonAnalogueGaugeDemo.cs</DependentUpon>
     </Compile>
+    <Compile Update="KryptonToolkitUtilities\Feature\KryptonFontComboBoxDemo.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="KryptonToolkitUtilities\Feature\KryptonFontComboBoxDemo.Designer.cs">
+      <DependentUpon>KryptonFontComboBoxDemo.cs</DependentUpon>
+    </Compile>
+    <EmbeddedResource Update="KryptonToolkitUtilities\Feature\KryptonFontComboBoxDemo.resx">
+      <DependentUpon>KryptonFontComboBoxDemo.cs</DependentUpon>
+    </EmbeddedResource>
     <Compile Update="KryptonToolkitUtilities\Feature\KryptonTagInputControlDemo.cs">
       <SubType>Form</SubType>
     </Compile>
