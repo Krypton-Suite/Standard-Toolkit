@@ -1715,21 +1715,7 @@ public class ViewDrawDateTimeText : ViewLeaf
         }
     }
 
-    private string GetFormat()
-    {
-        var format = _dateTimePicker.Format switch
-        {
-            DateTimePickerFormat.Long => CultureInfo.CurrentCulture.DateTimeFormat.LongDatePattern,
-            DateTimePickerFormat.Short => CultureInfo.CurrentCulture.DateTimeFormat.ShortDatePattern,
-            DateTimePickerFormat.Time => CultureInfo.CurrentCulture.DateTimeFormat.LongTimePattern,
-            DateTimePickerFormat.Custom =>
-                // Use helper to ensure single character formats are handled correctly
-                CommonHelper.MakeCustomDateFormat(_dateTimePicker.CustomFormat),
-            _ => string.Empty
-        };
-
-        return format;
-    }
+    private string GetFormat() => _dateTimePicker.EffectiveFormatPattern();
 
     private string GetFullDisplayText()
     {

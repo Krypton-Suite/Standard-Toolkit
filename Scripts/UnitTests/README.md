@@ -290,6 +290,15 @@ powershell -NoProfile -ExecutionPolicy Bypass -STA -File .\Scripts\UnitTests\Inv
 
 Writes `Documents/PR/ktheme-collection-editor-folder-light.png` and `…-folder-dark.png` (local PR assets; do not commit). The capture is the `KryptonThemeCollectionEditor` window opened from `ThemeCollectionEditorDemo`, inside the sample `Office` folder.
 
+## Typical usage (#4724 date and time)
+
+```powershell
+dotnet build ".\Source\TestHarnesses\TestForm\TestForm.csproj" -c Debug -f net472
+powershell -NoProfile -ExecutionPolicy Bypass -STA -File .\Scripts\UnitTests\Invoke-DateTimePickerShowTimeScreenshots.ps1
+```
+
+Writes `Documents/PR/4724-datetimepicker-show-time-closed-light.png`, `…-closed-dark.png`, `…-popup-light.png`, and `…-popup-dark.png` (local PR assets; do not commit). When the Demos example executable is already built, also writes `example-showtime-light.png` and `example-showtime-dark.png` into that example folder.
+
 ## Typical usage (#4750 spell checker)
 
 ```powershell
@@ -316,6 +325,14 @@ powershell -NoProfile -ExecutionPolicy Bypass -STA -File .\Scripts\UnitTests\Inv
 
 Writes `Documents/PR/4483-dark-*.png` (local PR assets; do not commit).
 
+## Typical usage (#4727 font combo boxes)
+
+```powershell
+dotnet build ".\Source\TestHarnesses\TestForm\TestForm.csproj" -c Debug -f net472
+powershell -NoProfile -ExecutionPolicy Bypass -STA -File .\Scripts\UnitTests\Invoke-FontComboScreenshots.ps1 -TargetFramework net472
+```
+
+Writes `Documents/PR/4727-font-combo-default-light.png` and `…-dark.png` (local PR assets; do not commit).
 ## Typical usage (#4836 Select Resource dialog)
 
 ```powershell

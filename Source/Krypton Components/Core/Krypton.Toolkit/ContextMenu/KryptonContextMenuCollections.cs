@@ -34,7 +34,8 @@ public class KryptonContextMenuCollection : TypedRestrictCollection<KryptonConte
         typeof(KryptonContextMenuGallery),
         typeof(KryptonContextMenuTextBox),
         typeof(KryptonContextMenuComboBox),
-        typeof(KryptonContextMenuProgressBar)
+        typeof(KryptonContextMenuProgressBar),
+        typeof(KryptonContextMenuTimePicker)
     ];
     #endregion
 

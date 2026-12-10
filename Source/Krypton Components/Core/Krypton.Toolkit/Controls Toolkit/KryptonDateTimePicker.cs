@@ -68,6 +68,8 @@ public class KryptonDateTimePicker : VisualControlBase,
     private ButtonSpecAccessibilityProxyManager? _buttonSpecAccessibilityProxyManager;
     private VisualPopupToolTip? _visualPopupToolTip;
     private KryptonContextMenuMonthCalendar? _kmc;
+    private KryptonContextMenuHeading? _timeHeading;
+    private KryptonContextMenuTimePicker? _timeItem;
     private InputControlStyle _inputControlStyle;
     private ButtonStyle _upDownButtonStyle;
     private ButtonStyle _dropButtonStyle;
@@ -87,6 +89,8 @@ public class KryptonDateTimePicker : VisualControlBase,
     private bool _showAdornments;
     private bool _showUpDown;
     private bool _showCheckBox;
+    private bool _showTime;
+    private bool _suppressTimeEditor;
     private bool _alwaysActive;
     private bool _userSetDateTime;
     private bool _dropDownMonthChanged;
@@ -176,6 +180,7 @@ public class KryptonDateTimePicker : VisualControlBase,
         AutoShift = false;
         _showAdornments = true;
         _showCheckBox = false;
+        _showTime = false;
         IsDropped = false;
         IsMouseOver = false;
         AllowButtonSpecToolTips = false;
@@ -694,14 +699,15 @@ public class KryptonDateTimePicker : VisualControlBase,
 
             // Need to check if the raw value is DBNull as that indicates the control is currently
             // nulled and so setting this property means we always revert back to having a value
-            if ((_dateTime != value) || (_rawDateTime == DBNull.Value))
-            {
-                _dateTime = value;
-                _rawDateTime = value;
-                OnValueChanged(EventArgs.Empty);
-                OnValueNullableChanged(EventArgs.Empty);
-                PerformNeedPaint(true);
-            }
+        if ((_dateTime != value) || (_rawDateTime == DBNull.Value))
+        {
+            _dateTime = value;
+            _rawDateTime = value;
+            OnValueChanged(EventArgs.Empty);
+            OnValueNullableChanged(EventArgs.Empty);
+            PerformNeedPaint(true);
+            SyncOpenTimeEditor();
+        }
         }
     }
     internal bool ShouldSerializeValue() => false;
@@ -768,6 +774,32 @@ public class KryptonDateTimePicker : VisualControlBase,
                 _showUpDown = value;
                 _upDownFit.Visible = value && _showAdornments;
                 _dropStretch.Visible = !value && _showAdornments;
+                PerformNeedPaint(true);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Gets or sets a value indicating whether a time of day is shown and can be edited together with the date.
+    /// </summary>
+    /// <remarks>
+    /// The default is <see langword="false"/>, so the control keeps its current date-only display.
+    /// Changing this property does not modify <see cref="Value"/> or <see cref="ValueNullable"/>.
+    /// The time is stored in <see cref="Value"/>. <see cref="Format"/> and <see cref="CustomFormat"/> keep their current meaning.
+    /// When the drop-down is open, a time editor is shown under the calendar. <see cref="ShowUpDown"/> still edits the same fields from the closed control.
+    /// </remarks>
+    [Category(@"Behavior")]
+    [Description(@"When true, the value shows a time of day and the drop-down can edit that time. The stored DateTime is not changed by toggling this property.")]
+    [DefaultValue(false)]
+    public bool ShowTime
+    {
+        get => _showTime;
+
+        set
+        {
+            if (_showTime != value)
+            {
+                _showTime = value;
                 PerformNeedPaint(true);
             }
         }
@@ -852,6 +884,8 @@ public class KryptonDateTimePicker : VisualControlBase,
 
                     PerformNeedPaint(true);
                 }
+
+                PushOpenDropDownBounds();
             }
         }
     }
@@ -902,6 +936,8 @@ public class KryptonDateTimePicker : VisualControlBase,
 
                     PerformNeedPaint(true);
                 }
+
+                PushOpenDropDownBounds();
             }
         }
     }
@@ -2046,6 +2082,12 @@ public class KryptonDateTimePicker : VisualControlBase,
 
     internal bool InternalDateTimeNull() => _rawDateTime == DBNull.Value;
 
+    /// <summary>
+    /// Pattern used to paint and edit the closed control. <see cref="ShowTime"/> appends a short time when the format has none.
+    /// </summary>
+    internal string EffectiveFormatPattern() =>
+        DateTimePickerTime.EffectivePattern(_format, _customFormat, _showTime, CultureInfo.CurrentCulture);
+
     internal ViewDrawCheckBox InternalViewDrawCheckBox { get; }
 
     internal bool IsFixedActive => _fixedActive != null;
@@ -2234,6 +2276,16 @@ public class KryptonDateTimePicker : VisualControlBase,
 
             _kmc.DateChanged += OnMonthCalendarDateChanged;
             kcm.Items.Add(_kmc);
+            if (_showTime)
+            {
+                // A day click must leave the menu open so the time can still be edited.
+                _kmc.AutoClose = false;
+                _timeHeading = new KryptonContextMenuHeading(@"Time");
+                _timeItem = new KryptonContextMenuTimePicker();
+                _timeItem.TimeChanged += OnPopupTimeChanged;
+                kcm.Items.Add(_timeHeading);
+                kcm.Items.Add(_timeItem);
+            }
 
             // Update the krypton menu with this controls palette state
             if (PaletteMode != PaletteMode.Custom)
@@ -2244,6 +2296,8 @@ public class KryptonDateTimePicker : VisualControlBase,
             {
                 kcm.LocalCustomPalette = LocalCustomPalette;
             }
+
+            _timeItem?.Bind(this);
 
             // Give user a change to modify the context menu or even cancel the menu entirely
             var dtpda = new DateTimePickerDropArgs(kcm,
@@ -2258,6 +2312,7 @@ public class KryptonDateTimePicker : VisualControlBase,
             {
                 // If showing a menu then we automatically ensure the control is checked
                 Checked = true;
+                _timeItem?.Bind(this);
 
                 // Convert the client rect to screen coords
                 Rectangle screenRect = RectangleToScreen(ClientRectangle);
@@ -2292,6 +2347,7 @@ public class KryptonDateTimePicker : VisualControlBase,
                 }
             }
 
+            ReleaseDropDownTimeEditor();
             kcm.Dispose();
         }
 
@@ -2354,26 +2410,86 @@ public class KryptonDateTimePicker : VisualControlBase,
 
     private void OnMonthCalendarDateChanged(object? sender, DateRangeEventArgs e)
     {
-        // Use the newly selected date but the existing time
-        var newDt = new DateTime(e.Start.Year, e.Start.Month, e.Start.Day, _dateTime.Hour, _dateTime.Minute,
-            _dateTime.Second, _dateTime.Millisecond);
-
-        // Range check in case the min/max have time portions and not just full days
-        if (newDt > MaxDate)
-        {
-            newDt = MaxDate;
-        }
-
-        if (newDt < MinDate)
-        {
-            newDt = MinDate;
-        }
-
-        // Use new value
-        Value = newDt;
+        // Keep the clock. ShowTime also keeps DateTimeKind; the date-only path still produces Unspecified.
+        Value = DateTimePickerTime.CombineDate(_dateTime, e.Start, MinDate, MaxDate, _showTime);
 
         // Remember that the date was changed from the drop-down month calendar
         _dropDownMonthChanged = true;
+    }
+
+    private void OnPopupTimeChanged(object? sender, EventArgs e)
+    {
+        if (_suppressTimeEditor || _timeItem == null)
+        {
+            return;
+        }
+
+        DateTime combined = DateTimePickerTime.CombineTime(_dateTime, _timeItem.TimeValue, _timeItem.IncludeSeconds, MinDate, MaxDate);
+        _suppressTimeEditor = true;
+        try
+        {
+            Value = combined;
+            _timeItem.SetTime(_dateTime);
+        }
+        finally
+        {
+            _suppressTimeEditor = false;
+        }
+    }
+
+    private void SyncOpenTimeEditor()
+    {
+        if (_suppressTimeEditor || _timeItem == null)
+        {
+            return;
+        }
+
+        _suppressTimeEditor = true;
+        try
+        {
+            _timeItem.SetLimits(MinDate, MaxDate);
+            _timeItem.SetTime(_dateTime);
+        }
+        finally
+        {
+            _suppressTimeEditor = false;
+        }
+    }
+
+    private void PushOpenDropDownBounds()
+    {
+        if (_kmc != null)
+        {
+            DateTime min = MinDate.Date;
+            DateTime max = MaxDate.Date;
+            if (_kmc.MinDate != min)
+            {
+                _kmc.MinDate = min;
+            }
+
+            if (_kmc.MaxDate != max)
+            {
+                _kmc.MaxDate = max;
+            }
+        }
+
+        SyncOpenTimeEditor();
+    }
+
+    private void ReleaseDropDownTimeEditor()
+    {
+        if (_timeItem != null)
+        {
+            _timeItem.TimeChanged -= OnPopupTimeChanged;
+            _timeItem.Dispose();
+            _timeItem = null;
+        }
+
+        if (_timeHeading != null)
+        {
+            _timeHeading.Dispose();
+            _timeHeading = null;
+        }
     }
 
     private void OnKryptonContextMenuClosed(object? sender, EventArgs e)
@@ -2388,6 +2504,8 @@ public class KryptonDateTimePicker : VisualControlBase,
             _kmc.DateChanged -= OnMonthCalendarDateChanged;
             _kmc = null;
         }
+
+        ReleaseDropDownTimeEditor();
 
         // Generate the close up event and provide the menu so handlers can examine state that might have changed
         var dtca = new DateTimePickerCloseArgs(kcm);
