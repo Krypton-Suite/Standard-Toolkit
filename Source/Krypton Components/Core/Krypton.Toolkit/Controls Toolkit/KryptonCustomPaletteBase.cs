@@ -6705,7 +6705,7 @@ public class KryptonCustomPaletteBase : PaletteBase
 
     /// <summary>Returns the value of the PaletteName.</summary>
     /// <returns>The value of the PaletteName.</returns>
-    public string? GetPaletteName() =>   PaletteName;
+    public string? GetPaletteName() => PaletteName;
     #endregion
 
     #region Palette Helpers
