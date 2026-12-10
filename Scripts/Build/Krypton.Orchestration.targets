@@ -9,7 +9,7 @@
 		<KryptonComponentsRoot>..\..\Source\Krypton Components</KryptonComponentsRoot>
 
 		<!-- Shared / Interop -->
-		<KryptonSharedProject Condition="Exists('$(KryptonComponentsRoot)\Shared\Krypton.Shared\Krypton.Shared.csproj')">$(KryptonComponentsRoot)\Shared\Krypton.Shared\Krypton.Shared.csproj</KryptonSharedProject>
+		<KryptonSharedProject Condition="Exists('$(KryptonComponentsRoot)\Shared\Krypton.Interop\Krypton.Interop.csproj')">$(KryptonComponentsRoot)\Shared\Krypton.Interop\Krypton.Interop.csproj</KryptonSharedProject>
 		<KryptonSharedProject Condition="'$(KryptonSharedProject)' == '' and Exists('$(KryptonComponentsRoot)\Krypton.Interop\Krypton.Interop.csproj')">$(KryptonComponentsRoot)\Krypton.Interop\Krypton.Interop.csproj</KryptonSharedProject>
 
 		<!-- Core runtime projects -->

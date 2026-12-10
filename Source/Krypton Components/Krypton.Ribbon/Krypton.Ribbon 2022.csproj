@@ -31,7 +31,7 @@
     <Description>Krypton Ribbon for WinForms: Office 2007/2010/2013/365-style ribbon with quick access toolbar, contextual tabs, galleries, and auto-shrinking groups, sharing the Toolkit palette and look and feel.</Description>
   </PropertyGroup>
 
-  <Import Project="..\Krypton.Shared\Krypton.SharedCompileItems.props" />
+  <Import Project="..\Krypton.Interop\Krypton.InteropCompileItems.props" />
   <PropertyGroup>
     <IncludeKryptonGlobalSuppressionsLink>true</IncludeKryptonGlobalSuppressionsLink>
   </PropertyGroup>
@@ -113,7 +113,7 @@
   <PropertyGroup>
     <KryptonWinFormsDesignerSdkDesignAssembly>Krypton.Ribbon.Design</KryptonWinFormsDesignerSdkDesignAssembly>
   </PropertyGroup>
-  <Import Project="..\Krypton.Shared\Krypton.WinFormsDesignerSdk.Package.targets" />
+  <Import Project="..\Krypton.Interop\Krypton.WinFormsDesignerSdk.Package.targets" />
   <ItemGroup>
     <EmbeddedResource Update="Resources\GenericImageResources.resx">
       <Generator>ResXFileCodeGenerator</Generator>

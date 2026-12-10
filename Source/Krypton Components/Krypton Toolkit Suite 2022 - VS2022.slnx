@@ -35,8 +35,8 @@
     <File Path="../../Directory.Build.props" />
     <File Path="Directory.Build.props" />
     <File Path="Directory.Build.targets" />
-    <File Path="Krypton.Shared/Krypton.Interop.Package.targets" />
-    <File Path="Krypton.Shared/Krypton.SharedCompileItems.props" />
+    <File Path="Krypton.Interop/Krypton.Interop.Package.targets" />
+    <File Path="Krypton.Interop/Krypton.InteropCompileItems.props" />
     <File Path="NetFramework.SystemResourcesExtensions.BindingRedirects.props" />
     <File Path="NetFramework.SystemResourcesExtensions.targets" />
   </Folder>

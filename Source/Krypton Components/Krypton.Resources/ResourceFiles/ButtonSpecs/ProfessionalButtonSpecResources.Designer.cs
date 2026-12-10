@@ -59,15 +59,5 @@ namespace Krypton.Toolkit.ResourceFiles.ButtonSpecs {
                 resourceCulture = value;
             }
         }
-        
-        /// <summary>
-        ///   Looks up a localized resource of type System.Drawing.Bitmap.
-        /// </summary>
-        internal static System.Drawing.Bitmap ProfessionalCloseButton {
-            get {
-                object obj = ResourceManager.GetObject("ProfessionalCloseButton", resourceCulture);
-                return ((System.Drawing.Bitmap)(obj));
-            }
-        }
     }
 }

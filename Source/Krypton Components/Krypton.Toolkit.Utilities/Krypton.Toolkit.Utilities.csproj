@@ -31,7 +31,7 @@
 		<Description>Optional Krypton.Toolkit utilities assembly: AboutBox, toast and exception dialogs, command-link buttons, floating toolbars, palette file selectors, file-system views, WebView2 helpers, and related controls. Included in the Krypton.Standard.Toolkit NuGet package.</Description>
 	</PropertyGroup>
 
-	<Import Project="..\Krypton.Shared\Krypton.SharedCompileItems.props" />
+	<Import Project="..\Krypton.Interop\Krypton.InteropCompileItems.props" />
 	<PropertyGroup>
 		<IncludeKryptonUtilitiesSourceLinks>true</IncludeKryptonUtilitiesSourceLinks>
 	</PropertyGroup>
@@ -187,7 +187,7 @@
 	    <AutoGen>True</AutoGen>
 	    <DependentUpon>Resources.resx</DependentUpon>
 	  </Compile>
-	  <Compile Update="Z:\Development\Krypton\Standard-Toolkit\Source\Krypton Components\Krypton.Shared\..\Krypton.Toolkit\Utilities\FileSystemIconHelper.cs" Link="Components\Krypton File System Tree View\Utilities\FileSystemIconHelper.cs" />
+	  <Compile Update="Z:\Development\Krypton\Standard-Toolkit\Source\Krypton Components\Krypton.Interop\..\Krypton.Toolkit\Utilities\FileSystemIconHelper.cs" Link="Components\Krypton File System Tree View\Utilities\FileSystemIconHelper.cs" />
 	</ItemGroup>
 
 </Project>

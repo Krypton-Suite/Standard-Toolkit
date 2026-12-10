@@ -29,7 +29,7 @@
 	<Description>Krypton Docking for WinForms: Visual Studio-style dock, float, and auto-hide of pages. Built on Krypton Workspace and Navigator so docking areas share the same layout and theming model.</Description>
   </PropertyGroup>
 
-  <Import Project="..\Krypton.Shared\Krypton.SharedCompileItems.props" />
+  <Import Project="..\Krypton.Interop\Krypton.InteropCompileItems.props" />
   <PropertyGroup>
     <IncludeKryptonGlobalSuppressionsLink>true</IncludeKryptonGlobalSuppressionsLink>
   </PropertyGroup>

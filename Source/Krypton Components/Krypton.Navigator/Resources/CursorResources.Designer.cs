@@ -59,25 +59,5 @@ namespace Krypton.Navigator.Resources {
                 resourceCulture = value;
             }
         }
-        
-        /// <summary>
-        ///   Looks up a localized resource of type System.Byte[].
-        /// </summary>
-        internal static byte[] DocumentInvalid {
-            get {
-                object obj = ResourceManager.GetObject("DocumentInvalid", resourceCulture);
-                return ((byte[])(obj));
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized resource of type System.Byte[].
-        /// </summary>
-        internal static byte[] DocumentValid {
-            get {
-                object obj = ResourceManager.GetObject("DocumentValid", resourceCulture);
-                return ((byte[])(obj));
-            }
-        }
     }
 }

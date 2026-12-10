@@ -59,25 +59,5 @@ namespace Krypton.Toolkit.ResourceFiles.Arrows {
                 resourceCulture = value;
             }
         }
-        
-        /// <summary>
-        ///   Looks up a localized resource of type System.Drawing.Bitmap.
-        /// </summary>
-        internal static System.Drawing.Bitmap arrow_down_blue {
-            get {
-                object obj = ResourceManager.GetObject("arrow_down_blue", resourceCulture);
-                return ((System.Drawing.Bitmap)(obj));
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized resource of type System.Drawing.Bitmap.
-        /// </summary>
-        internal static System.Drawing.Bitmap arrow_up_blue {
-            get {
-                object obj = ResourceManager.GetObject("arrow_up_blue", resourceCulture);
-                return ((System.Drawing.Bitmap)(obj));
-            }
-        }
     }
 }

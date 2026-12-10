@@ -31,7 +31,7 @@
     <Description>Krypton Navigator for WinForms: multi-mode page host (tabs, bars, headers, stacks, and related modes) for organising content with the same palette-driven look and feel as the Toolkit.</Description>
   </PropertyGroup>
 
-  <Import Project="..\Krypton.Shared\Krypton.SharedCompileItems.props" />
+  <Import Project="..\Krypton.Interop\Krypton.InteropCompileItems.props" />
   <PropertyGroup>
     <IncludeKryptonGlobalSuppressionsLink>true</IncludeKryptonGlobalSuppressionsLink>
   </PropertyGroup>
@@ -89,7 +89,7 @@
   <PropertyGroup>
     <KryptonWinFormsDesignerSdkDesignAssembly>Krypton.Navigator.Design</KryptonWinFormsDesignerSdkDesignAssembly>
   </PropertyGroup>
-  <Import Project="..\Krypton.Shared\Krypton.WinFormsDesignerSdk.Package.targets" />
+  <Import Project="..\Krypton.Interop\Krypton.WinFormsDesignerSdk.Package.targets" />
   <ItemGroup>
     <EmbeddedResource Update="Resources\CursorResources.resx">
       <Generator>ResXFileCodeGenerator</Generator>

@@ -59,35 +59,5 @@ namespace Krypton.Toolkit.ResourceFiles.Arrows {
                 resourceCulture = value;
             }
         }
-        
-        /// <summary>
-        ///   Looks up a localized resource of type System.Drawing.Bitmap.
-        /// </summary>
-        internal static System.Drawing.Bitmap sort_az_ascending2 {
-            get {
-                object obj = ResourceManager.GetObject("sort_az_ascending2", resourceCulture);
-                return ((System.Drawing.Bitmap)(obj));
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized resource of type System.Drawing.Bitmap.
-        /// </summary>
-        internal static System.Drawing.Bitmap sort_az_descending2 {
-            get {
-                object obj = ResourceManager.GetObject("sort_az_descending2", resourceCulture);
-                return ((System.Drawing.Bitmap)(obj));
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized resource of type System.Drawing.Bitmap.
-        /// </summary>
-        internal static System.Drawing.Bitmap sort_up_down_delete_16 {
-            get {
-                object obj = ResourceManager.GetObject("sort_up_down_delete_16", resourceCulture);
-                return ((System.Drawing.Bitmap)(obj));
-            }
-        }
     }
 }
