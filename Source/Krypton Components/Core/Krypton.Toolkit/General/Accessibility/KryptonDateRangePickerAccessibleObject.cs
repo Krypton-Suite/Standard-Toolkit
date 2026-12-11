@@ -163,6 +163,7 @@ internal sealed class KryptonDateRangeDropButtonAccessibleObject : AccessibleObj
 internal sealed class KryptonDateRangeCalendar : KryptonMonthCalendar
 {
     /// <summary>Picker that owns this popup calendar.</summary>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     internal KryptonDateRangePicker? AccessibilityParent { get; set; }
 
     /// <inheritdoc />
