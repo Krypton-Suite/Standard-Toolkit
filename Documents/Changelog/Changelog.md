@@ -45,8 +45,6 @@
 
 ## 2026-11-30 - Build 2611 (V110 RTM) - November 2026
 
-- Implemented [#4762](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4762), Release workflows can publish `.nupkg` and `.snupkg` files as downloadable GitHub Actions run artifacts.
-  - Set the `NUGET_ARTIFACTS_ENABLED` repository variable to `true` to enable artifacts. The feature is opt-in and disabled when the variable is unset or false.
 - Resolved [#4636](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4636), Toast form designer resources no longer exceed the Windows path limit when building `Krypton.Toolkit.Utilities`.
   - `System.Resources.Extensions` is referenced only for .NET Framework builds, which removes `NU1510` on the modern Design projects. Framework builds still use the package for preserialized resources.
 - Resolved [#4627](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4627), Release Candidates won't build
