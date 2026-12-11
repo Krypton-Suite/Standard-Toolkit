@@ -8,7 +8,6 @@
 		- Krypton.Docking
 		- Krypton.Dialogs
 		- Krypton.Drawing
-		- Krypton.Interop
 		- Krypton.Resources
 		- Krypton.Navigator
 		- Krypton.Navigator.Utilities
@@ -21,6 +20,7 @@
 		- Krypton.Gauges
 		- Krypton.Graphs
 		- Krypton.Workspace
+		- Krypton.Shared
 	
 		All referenced DLLs, XML documentation files, and PDB symbol files are included in the package
 		for each target framework, allowing consumers to use the complete toolkit from a single package.
@@ -189,7 +189,7 @@
 		============================================
 	
 		This target runs for each target framework during the Pack operation and includes:
-		1. All referenced DLL files (Krypton.Docking, Krypton.Interop, Krypton.Resources, Krypton.Navigator, Krypton.Ribbon, Krypton.Themes, Krypton.Toolkit, Krypton.Toolkit.JumpList, Krypton.Toolkit.Utilities, Krypton.Gauges, Krypton.Workspace)
+		1. All referenced DLL files (Krypton.Docking, Krypton.Resources, Krypton.Navigator, Krypton.Ribbon, Krypton.Themes, Krypton.Toolkit, Krypton.Toolkit.JumpList, Krypton.Toolkit.Utilities, Krypton.Gauges, Krypton.Workspace, Krypton.Graphs, Krypton.Charting, Krypton.Drawing, Krypton.Dialogs, and Krypton.Shared)
 		2. XML documentation files for IntelliSense support
 		3. PDB symbol files (only when IncludeSymbols is true, for Nightly/Canary configurations)
 	
@@ -258,12 +258,6 @@
 				<PackagePath>lib\$(_LibFolderName)\</PackagePath>
 			</TfmSpecificPackageFile>
 			<TfmSpecificPackageFile Include="..\Shared\Krypton.Shared\bin\$(Configuration)\$(TargetFramework)\Krypton.Shared.dll" Condition="!Exists('$(_KryptonPackLibDir)Krypton.Shared.dll') And Exists('..\Shared\Krypton.Shared\bin\$(Configuration)\$(TargetFramework)\Krypton.Shared.dll')">
-				<PackagePath>lib\$(_LibFolderName)\</PackagePath>
-			</TfmSpecificPackageFile>
-			<TfmSpecificPackageFile Include="$(_KryptonPackLibDir)Krypton.Interop.dll" Condition="Exists('$(_KryptonPackLibDir)Krypton.Interop.dll')">
-				<PackagePath>lib\$(_LibFolderName)\</PackagePath>
-			</TfmSpecificPackageFile>
-			<TfmSpecificPackageFile Include="..\Shared\Krypton.Shared\bin\$(Configuration)\$(TargetFramework)\Krypton.Interop.dll" Condition="!Exists('$(_KryptonPackLibDir)Krypton.Interop.dll') And Exists('..\Shared\Krypton.Shared\bin\$(Configuration)\$(TargetFramework)\Krypton.Interop.dll')">
 				<PackagePath>lib\$(_LibFolderName)\</PackagePath>
 			</TfmSpecificPackageFile>
 			<TfmSpecificPackageFile Include="$(_KryptonPackLibDir)Krypton.Resources.dll" Condition="Exists('$(_KryptonPackLibDir)Krypton.Resources.dll')">
@@ -412,12 +406,6 @@
 			<TfmSpecificPackageFile Include="..\Shared\Krypton.Shared\bin\$(Configuration)\$(TargetFramework)\Krypton.Shared.xml" Condition="!Exists('$(_KryptonPackLibDir)Krypton.Shared.xml') And Exists('..\Shared\Krypton.Shared\bin\$(Configuration)\$(TargetFramework)\Krypton.Shared.xml')">
 				<PackagePath>lib\$(_LibFolderName)\</PackagePath>
 			</TfmSpecificPackageFile>
-			<TfmSpecificPackageFile Include="$(_KryptonPackLibDir)Krypton.Interop.xml" Condition="Exists('$(_KryptonPackLibDir)Krypton.Interop.xml')">
-				<PackagePath>lib\$(_LibFolderName)\</PackagePath>
-			</TfmSpecificPackageFile>
-			<TfmSpecificPackageFile Include="..\Shared\Krypton.Shared\bin\$(Configuration)\$(TargetFramework)\Krypton.Interop.xml" Condition="!Exists('$(_KryptonPackLibDir)Krypton.Interop.xml') And Exists('..\Shared\Krypton.Shared\bin\$(Configuration)\$(TargetFramework)\Krypton.Interop.xml')">
-				<PackagePath>lib\$(_LibFolderName)\</PackagePath>
-			</TfmSpecificPackageFile>
 			<TfmSpecificPackageFile Include="$(_KryptonPackLibDir)Krypton.Toolkit.JumpList.xml" Condition="Exists('$(_KryptonPackLibDir)Krypton.Toolkit.JumpList.xml')">
 				<PackagePath>lib\$(_LibFolderName)\</PackagePath>
 			</TfmSpecificPackageFile>
@@ -508,12 +496,6 @@
 				<PackagePath>lib\$(_LibFolderName)\</PackagePath>
 			</TfmSpecificPackageFile>
 			<TfmSpecificPackageFile Include="..\Shared\Krypton.Shared\bin\$(Configuration)\$(TargetFramework)\Krypton.Shared.pdb" Condition="'$(IncludeSymbols)' == 'true' And !Exists('$(_KryptonPackLibDir)Krypton.Shared.pdb') And Exists('..\Shared\Krypton.Shared\bin\$(Configuration)\$(TargetFramework)\Krypton.Shared.pdb')">
-				<PackagePath>lib\$(_LibFolderName)\</PackagePath>
-			</TfmSpecificPackageFile>
-			<TfmSpecificPackageFile Include="$(_KryptonPackLibDir)Krypton.Interop.pdb" Condition="'$(IncludeSymbols)' == 'true' And Exists('$(_KryptonPackLibDir)Krypton.Interop.pdb')">
-				<PackagePath>lib\$(_LibFolderName)\</PackagePath>
-			</TfmSpecificPackageFile>
-			<TfmSpecificPackageFile Include="..\Shared\Krypton.Shared\bin\$(Configuration)\$(TargetFramework)\Krypton.Interop.pdb" Condition="'$(IncludeSymbols)' == 'true' And !Exists('$(_KryptonPackLibDir)Krypton.Interop.pdb') And Exists('..\Shared\Krypton.Shared\bin\$(Configuration)\$(TargetFramework)\Krypton.Interop.pdb')">
 				<PackagePath>lib\$(_LibFolderName)\</PackagePath>
 			</TfmSpecificPackageFile>
 			<TfmSpecificPackageFile Include="$(_KryptonPackLibDir)Krypton.Resources.pdb" Condition="'$(IncludeSymbols)' == 'true' And Exists('$(_KryptonPackLibDir)Krypton.Resources.pdb')">
