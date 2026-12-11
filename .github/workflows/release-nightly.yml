@@ -385,7 +385,7 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           $repoRoot = if ($env:GITHUB_WORKSPACE) { $env:GITHUB_WORKSPACE } else { (Get-Location).Path }
-          . (Join-Path $repoRoot 'Scripts/CI/Test-KryptonInteropInPackages.ps1')
+          . (Join-Path $repoRoot 'Scripts/CI/Test-KryptonSharedInPackages.ps1')
           $major = Get-KryptonToolkitMajorVersion -Configuration Nightly
           echo "major=$major" >> $env:GITHUB_OUTPUT
 
@@ -441,15 +441,15 @@ jobs:
         if: steps.nightly_release_kill_switch.outputs.enabled == 'true' && steps.check_changes.outputs.has_changes == 'true'
         run: msbuild /m "Scripts/Build/nightly.proj" /t:Pack /restore /p:Configuration=Nightly /p:Platform="Any CPU" /p:UseArtifactsOutput=true
 
-      # Verify Krypton.Interop is present in NuGet packages (V110+ only; major resolved earlier for WebView2 gate)
-      - name: Verify Krypton.Interop in NuGet packages
+      # Verify Krypton.Shared is present in NuGet packages (V110+ only; major resolved earlier for WebView2 gate)
+      - name: Verify Krypton.Shared in NuGet packages
         if: steps.nightly_release_kill_switch.outputs.enabled == 'true' && steps.check_changes.outputs.has_changes == 'true' && steps.krypton_major_version.outputs.major >= (vars.WEBVIEW2_MINIMUM_SUPPORTED_VERSION || 110)
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
           $repoRoot = if ($env:GITHUB_WORKSPACE) { $env:GITHUB_WORKSPACE } else { (Get-Location).Path }
-          . (Join-Path $repoRoot 'Scripts/CI/Test-KryptonInteropInPackages.ps1')
-          Test-KryptonInteropInPackages -Configuration Nightly -MinimumMajorVersion 110 -SkipIfInteropProjectMissing
+          . (Join-Path $repoRoot 'Scripts/CI/Test-KryptonSharedInPackages.ps1')
+          Test-KryptonSharedInPackages -Configuration Nightly -MinimumMajorVersion 110 -SkipIfSharedProjectMissing
 
       - name: Verify WinForms Designer SDK in NuGet packages
         if: steps.nightly_release_kill_switch.outputs.enabled == 'true' && steps.check_changes.outputs.has_changes == 'true' && steps.krypton_major_version.outputs.major >= 110
