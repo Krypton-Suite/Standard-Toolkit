@@ -49,6 +49,8 @@
 
 ## 2027-02-15 - Build 2702 (Version 105-LTS - Patch 5) - February 2027
 
+- Implemented [#4762](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4762), Release workflows can publish `.nupkg` and `.snupkg` files as downloadable GitHub Actions run artifacts.
+  - Set the `NUGET_ARTIFACTS_ENABLED` repository variable to `true`, or enable `nuget_artifacts` when manually dispatching a release workflow. The feature is opt-in and disabled when neither option is enabled.
 - Implemented [#4685](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4685), `KryptonForm` background colour
   - `KryptonManager.UseKryptonColorsOnForm` (default `true`) syncs `KryptonForm` and internal panel `BackColor` to the form `PanelStyle` palette colour. Set to `false` to keep `SystemColors.Control`.
   - `KryptonManager.PanelStyle` (default `PanelClient`) is the global client panel style; `KryptonForm.PanelStyle` inherits it until a local override is set (Reset returns to inherit).
