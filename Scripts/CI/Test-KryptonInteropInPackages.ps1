@@ -1,4 +1,4 @@
-# Verifies packable Krypton module .nupkg files include Krypton.Interop.dll under lib/<tfm>/.
+﻿# Verifies packable Krypton module .nupkg files include Krypton.Interop.dll under lib/<tfm>/.
 # Dot-source this script, then call Test-KryptonInteropInPackages after msbuild Pack.
 #
 # Parameters:
@@ -101,6 +101,28 @@ function Test-NupkgContainsKryptonInterop {
     }
 }
 
+function Test-NupkgContainsKryptonShared {
+    param(
+        [Parameter(Mandatory = $true)]
+        [System.IO.FileInfo]$Package
+    )
+
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+
+    $zip = [System.IO.Compression.ZipFile]::OpenRead($Package.FullName)
+    try {
+        $sharedEntries = @(
+            $zip.Entries |
+                Where-Object { $_.FullName -match '(?i)^lib/[^/]+/Krypton\.Shared\.dll$' }
+        )
+
+        return $sharedEntries.Count -gt 0
+    }
+    finally {
+        $zip.Dispose()
+    }
+}
+
 function Test-NupkgDeclaresKryptonInteropDependency {
     # Krypton.Interop is never published to nuget.org; a nuspec <dependency id="Krypton.Interop"> makes
     # consumer restore fail with NU1101 (#3908), so packages must bundle the DLL instead of depending on it.
@@ -161,18 +183,17 @@ function Test-KryptonInteropInPackages {
         }
     }
 
-    $interopCandidates = @(
-        'Source/Krypton Components/Core/Krypton.Interop/Krypton.Interop.csproj',
-        'Source/Krypton Components/Krypton.Interop/Krypton.Interop.csproj'
+    $sharedCandidates = @(
+        'Source/Krypton Components/Shared/Krypton.Shared/Krypton.Shared.csproj'
     ) | ForEach-Object { Join-Path $repoRoot $_ }
-    $interopProject = $interopCandidates | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
-    if ($SkipIfInteropProjectMissing -and -not $interopProject) {
-        Write-Host '::notice:: Krypton.Interop project not present; skipping NuGet package verification.'
+    $sharedProject = $sharedCandidates | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
+    if ($SkipIfInteropProjectMissing -and -not $sharedProject) {
+        Write-Host '::notice:: Krypton.Shared project not present; skipping NuGet package verification.'
         return
     }
 
-    if (-not (Test-Path -LiteralPath $interopProject)) {
-        Write-Error "Krypton.Interop project not found at '$interopProject'."
+    if (-not (Test-Path -LiteralPath $sharedProject)) {
+        Write-Error "Krypton.Shared project not found at '$sharedProject'."
     }
 
     $searchPaths = [System.Collections.Generic.List[string]]::new()
@@ -218,18 +239,25 @@ function Test-KryptonInteropInPackages {
             continue
         }
 
-        if (Test-NupkgContainsKryptonInterop -Package $package) {
-            Write-Host "OK: $($package.Name) contains lib/*/Krypton.Interop.dll and no Krypton.Interop dependency"
+        $containsShared = Test-NupkgContainsKryptonShared -Package $package
+        $containsInterop = Test-NupkgContainsKryptonInterop -Package $package
+        if ($containsShared) {
+            if ($containsInterop) {
+                Write-Host "OK: $($package.Name) contains lib/*/Krypton.Shared.dll and lib/*/Krypton.Interop.dll"
+            }
+            else {
+                Write-Host "OK: $($package.Name) contains lib/*/Krypton.Shared.dll"
+            }
             continue
         }
 
         $failures.Add($package.Name)
-        Write-Host "::error file=$($package.FullName)::Missing lib/*/Krypton.Interop.dll in $($package.Name)"
+        Write-Host "::error file=$($package.FullName)::Missing lib/*/Krypton.Shared.dll in $($package.Name)"
     }
 
     if ($failures.Count -gt 0) {
         throw "Krypton.Interop.dll verification failed for $($failures.Count) package(s): $($failures -join ', ')"
     }
 
-    Write-Host "Verified Krypton.Interop.dll in $($requiredPackages.Count) Krypton module package(s)."
+    Write-Host "Verified Krypton.Shared.dll in $($requiredPackages.Count) Krypton module package(s)."
 }
