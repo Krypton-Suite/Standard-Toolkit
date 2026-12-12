@@ -101,6 +101,7 @@ public class KryptonTagInputControl : KryptonPanel
     /// </summary>
     public KryptonTagInputControl()
     {
+        AccessibleRole = AccessibleRole.Grouping;
         Values = new KryptonTagInputValues(this);
         Tags = new KryptonTagCollection(this);
         _suggestions = new AutoCompleteStringCollection();

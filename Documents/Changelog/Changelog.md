@@ -48,6 +48,7 @@
 
 ## 2027-11-xx - Build 2711 (V120 Nightly) - November 2027
 
+- Resolved missing accessible roles across Krypton controls and improved Material palette text contrast in low-contrast states.
 - Resolved, The DPI audit now respects fixed-size control dimensions, and an empty `KryptonDateRangePicker` keeps its default height after scaling.
 - Resolved [#4907](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4907), `Krypton.Shared.dll` is not included in the `Krypton.Standard.Toolkit` NuGet package
   - `Krypton.Shared.dll` is now included in the `Krypton.Standard.Toolkit` NuGet package.

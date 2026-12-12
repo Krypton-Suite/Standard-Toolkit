@@ -487,6 +487,7 @@ public class KryptonQRCode : KryptonPanel
     /// <summary>Initializes a new instance of the <see cref="KryptonQRCode" /> class.</summary>
     public KryptonQRCode()
     {
+        AccessibleRole = AccessibleRole.Graphic;
         Size = new Size(120, 120);
         MinimumSize = new Size(50, 50);
         SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint | ControlStyles.OptimizedDoubleBuffer, true);

@@ -27,6 +27,7 @@ public partial class KryptonSliderButton : UserControl, IContentValues
 
     public KryptonSliderButton()
     {
+        AccessibleRole = AccessibleRole.PushButton;
         _values = new SliderButtonValues(this);
 
         //Initialize Component

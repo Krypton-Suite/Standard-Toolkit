@@ -44,6 +44,7 @@ public class KryptonAcrylicPanel : KryptonPanel
     /// </summary>
     public KryptonAcrylicPanel()
     {
+        AccessibleRole = AccessibleRole.Pane;
         _tintColor = Color.Empty;
         _tintPercent = DefaultTintPercent;
         _surfaceOpacityPercent = DefaultSurfaceOpacityPercent;

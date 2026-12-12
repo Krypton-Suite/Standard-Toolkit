@@ -14,6 +14,17 @@ namespace Krypton.Toolkit.Utilities;
 //[DefaultEvent(nameof(FilesDropped))]
 public class KryptonDropZoneAlternate : KryptonPanel
 {
+    /// <summary>
+    /// Initializes a new instance of the <see cref="KryptonDropZoneAlternate"/> class.
+    /// </summary>
+    public KryptonDropZoneAlternate()
+    {
+        AccessibleRole = AccessibleRole.Grouping;
+    }
+
+    /// <inheritdoc />
+    protected override AccessibleObject CreateAccessibilityInstance() => new DropZoneAccessibleObject(this);
+
     /*
     private const string DefaultExtensions = ".txt, .png, .jpg, .jpeg, .gif, .bmp, .xls, .xlsx, .csv, .pdf, .doc, .docx";
     private const int GlyphQueued = 0, GlyphUploading = 1, GlyphCompleted = 2, GlyphFailed = 3,

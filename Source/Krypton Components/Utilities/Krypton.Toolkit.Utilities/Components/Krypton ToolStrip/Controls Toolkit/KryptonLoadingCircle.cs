@@ -143,6 +143,7 @@ public partial class KryptonLoadingCircle : Control
     /// </summary>
     public KryptonLoadingCircle()
     {
+        AccessibleRole = AccessibleRole.ProgressBar;
         SetStyle(ControlStyles.UserPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw | ControlStyles.SupportsTransparentBackColor, true);
 
         _values = new LoadingCircleValues(this);

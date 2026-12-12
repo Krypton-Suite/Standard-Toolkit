@@ -30,6 +30,7 @@ public class KryptonPaletteFileTreeView : KryptonTreeView
     /// <summary>Initializes a new instance of the <see cref="KryptonPaletteFileTreeView"/> class.</summary>
     public KryptonPaletteFileTreeView()
     {
+        AccessibleRole = AccessibleRole.Outline;
         _controller.Strings = _strings;
         _controller.SearchSubdirectories = true;
         HideSelection = false;
