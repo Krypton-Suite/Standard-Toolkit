@@ -28,7 +28,7 @@ public class ScreenColorPickerStringTests
     {
         var strings = new KryptonScreenColorPickerStrings
         {
-            OverlayTitle = "Pick"
+            OverlayTitle = @"Pick"
         };
 
         Assert.That(strings.IsDefault, Is.False);

@@ -4,6 +4,8 @@
 
 ## Table of Contents
 
+- [Standard Toolkit - ChangeLog](#-standard-toolkit---changelog)
+- [Table of Contents](#table-of-contents)
 - [2027-11-xx - Build 2711 (V120 Nightly) - November 2027](#2027-11-xx---build-2711-v120-nightly---november-2027)
 - [2026-11-30 - Build 2611 (V110 RTM) - November 2026](#2026-11-30---build-2611-v110-rtm---november-2026)
 - [2025-11-24 - Build 2511 (V100 RTM) - November 2025](#2025-11-24---build-2511-v100-rtm---november-2025)
@@ -50,6 +52,14 @@
   - The grid is drawn from the palette. One rectangular selection supports editing, clipboard, formatting, sort, filter, freeze panes, undo, and print preview.
   - Numbers are stored as double. A formula is text plus a cached value. Charts, macros, and full Excel compatibility are not included.
   - To use, you will need to download the [Krypton.Standard.Toolkit](https://www.nuget.org/packages/Krypton.Standard.Toolkit) NuGet package, as this control is part of the `Krypton.Toolkit.Utilities` assembly.
+- Implemented, **[Breaking Change]** Move the Krypton System Information dialog to `Krypton.Dialogs`
+ - `KryptonSystemInformation` now lives in the `Krypton.Dialogs` assembly, which is part of the [Krypton.Standard.Toolkit](https://www.nuget.org/packages/Krypton.Standard.Toolkit) NuGet package. The assembly name and namespace are all changed.
+- Implemented [#4747](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4747), **[Breaking Change]** Move the Krypton AboutBox to `Krypton.Dialogs`
+ - `KryptonAboutBox` now lives in the `Krypton.Dialogs` assembly, which is part of the [Krypton.Standard.Toolkit](https://www.nuget.org/packages/Krypton.Standard.Toolkit) NuGet package. The assembly name and namespace are all changed.
+- Resolved missing accessible roles across Krypton controls and improved Material palette text contrast in low-contrast states.
+- Resolved, The DPI audit now respects fixed-size control dimensions, and an empty `KryptonDateRangePicker` keeps its default height after scaling.
+- Resolved [#4907](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4907), `Krypton.Shared.dll` is not included in the `Krypton.Standard.Toolkit` NuGet package
+  - `Krypton.Shared.dll` is now included in the `Krypton.Standard.Toolkit` NuGet package.
 - Implemented [#4724](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4724), `KryptonDateTimePicker.ShowTime` adds an optional time of day to the existing date value.
   - `ShowTime` defaults to false, so a date-only picker is unchanged. Turning it on does not rewrite `Value`.
   - The closed control appends the culture's short time unless `Format` or `CustomFormat` already shows a time. `Format` of `Time` still uses the long time pattern.
@@ -1355,14 +1365,14 @@
 - Implemented [#327](https://github.com/Krypton-Suite/Standard-Toolkit/issues/1220), (Name) and other Standard-Properties in KryptonContextMenu Items Editor
 - Resolved [#1247](https://github.com/Krypton-Suite/Standard-Toolkit/issues/1247),`VisualMessageBoxForm` Throws Exception when run from Example Code
 - Implemented [#1220](https://github.com/Krypton-Suite/Standard-Toolkit/issues/1220), Is it time to bring over `KryptonToast`s
-  - [#1237](https://github.com/Krypton-Suite/Standard-Toolkit/issues/1237), Core 'Toast' UI
-  - [#1238](https://github.com/Krypton-Suite/Standard-Toolkit/issues/1238), New `KryptonToastManager`
-  - [#1239](https://github.com/Krypton-Suite/Standard-Toolkit/issues/1239), Toasts should behave like a `KryptonMessageBox`
-  - [#1240](https://github.com/Krypton-Suite/Standard-Toolkit/issues/1240), New fade in/out ability for `KryptonForm`s
+- [#1237](https://github.com/Krypton-Suite/Standard-Toolkit/issues/1237), Core 'Toast' UI
+- [#1238](https://github.com/Krypton-Suite/Standard-Toolkit/issues/1238), New `KryptonToastManager`
+- [#1239](https://github.com/Krypton-Suite/Standard-Toolkit/issues/1239), Toasts should behave like a `KryptonMessageBox`
+- [#1240](https://github.com/Krypton-Suite/Standard-Toolkit/issues/1240), New fade in/out ability for `KryptonForm`s
     - **Note:** The developer must explicitly enable this feature, as it is turned off by default
-  - [#1281](https://github.com/Krypton-Suite/Standard-Toolkit/issues/1281), Implement User Input Types
-  - [#1291](https://github.com/Krypton-Suite/Standard-Toolkit/issues/1291), Make `KryptonToastNotification` RTL Aware
-  - [#1292](https://github.com/Krypton-Suite/Standard-Toolkit/issues/1292), `KryptonToastNotification`: Add support for border colouring
+- [#1281](https://github.com/Krypton-Suite/Standard-Toolkit/issues/1281), Implement User Input Types
+- [#1291](https://github.com/Krypton-Suite/Standard-Toolkit/issues/1291), Make `KryptonToastNotification` RTL Aware
+- [#1292](https://github.com/Krypton-Suite/Standard-Toolkit/issues/1292), `KryptonToastNotification`: Add support for border colouring
 - Resolved [#238](https://github.com/Krypton-Suite/Standard-Toolkit/issues/238), Dark / light Mode themes do not modify the calendar control background
 - Implemented [#139](https://github.com/Krypton-Suite/Standard-Toolkit/issues/139), Themes (via KryptonManager design option) should have option to respect Current Metrics for Form Border widths
 - Implemented [#124](https://github.com/Krypton-Suite/Standard-Toolkit/issues/124), **[Breaking Change]** When setting AllowFormChrome = false, then the Form Bar should still be Theme rendered
@@ -1370,9 +1380,9 @@
 - Implemented [#1223](https://github.com/Krypton-Suite/Standard-Toolkit/issues/1223), Move `UseKryptonFileDialogs` to a better designer location
 - Implemented [#1222](https://github.com/Krypton-Suite/Standard-Toolkit/issues/1222), Remove `CustomPalette` (Should be part of the palette definition)
 - Implemented [#1204](https://github.com/Krypton-Suite/Standard-Toolkit/issues/1204), Build on `KryptonCommandLinkButtons`
-  - [#1218](https://github.com/Krypton-Suite/Standard-Toolkit/issues/1218), Default 'arrow' images, depending on OS version
-  - [#1217](https://github.com/Krypton-Suite/Standard-Toolkit/issues/1217), Add support for text alignment
-  - [#1216](https://github.com/Krypton-Suite/Standard-Toolkit/issues/1216), Add support for fonts
+- [#1218](https://github.com/Krypton-Suite/Standard-Toolkit/issues/1218), Default 'arrow' images, depending on OS version
+- [#1217](https://github.com/Krypton-Suite/Standard-Toolkit/issues/1217), Add support for text alignment
+- [#1216](https://github.com/Krypton-Suite/Standard-Toolkit/issues/1216), Add support for fonts
 - Resolved [#996](https://github.com/Krypton-Suite/Standard-Toolkit/issues/996), DataGridView ComboBox Adding list over and over
 - Resolved [#1207](https://github.com/Krypton-Suite/Standard-Toolkit/issues/1207), Microsoft 365 - Black (Dark Mode) Drop button is not visible
 - Resolved [#1206](https://github.com/Krypton-Suite/Standard-Toolkit/issues/1206), **[Breaking Change]** Remove the Font Size (as it is already covered by the actual font !)

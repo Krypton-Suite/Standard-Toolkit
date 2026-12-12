@@ -63,6 +63,7 @@ public class KryptonFileSystemTreeView : KryptonTreeView
     /// </summary>
     public KryptonFileSystemTreeView()
     {
+        AccessibleRole = AccessibleRole.Outline;
         // Create the expandable properties object
         _fileSystemValues = new FileSystemTreeViewValues(this);
 

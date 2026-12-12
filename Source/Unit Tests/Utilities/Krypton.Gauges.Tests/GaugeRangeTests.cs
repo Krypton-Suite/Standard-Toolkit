@@ -55,9 +55,11 @@ public class GaugeRangeTests
     [Test]
     public void RepeatedAssignment_OfTheSameValue_StaysStable()
     {
-        var range = new GaugeRange();
-        range.Start = 0d;
-        range.End = 100d;
+        var range = new GaugeRange
+        {
+            Start = 0d,
+            End = 100d
+        };
 
         Assert.That(range.IsDefault, Is.True);
     }

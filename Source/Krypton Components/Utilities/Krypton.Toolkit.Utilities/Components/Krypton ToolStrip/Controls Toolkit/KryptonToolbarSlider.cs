@@ -45,6 +45,7 @@ public partial class KryptonToolbarSlider : UserControl, IContentValues
 
     public KryptonToolbarSlider()
     {
+        AccessibleRole = AccessibleRole.Slider;
         _values = new ToolbarSliderValues(this);
 
         //(1) To remove flicker we use double buffering for drawing

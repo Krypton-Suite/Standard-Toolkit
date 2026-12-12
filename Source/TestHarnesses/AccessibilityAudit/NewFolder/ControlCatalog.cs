@@ -26,6 +26,13 @@ namespace AccessibilityAudit;
 /// </summary>
 internal static class ControlCatalog
 {
+    private static readonly MethodInfo GetStyleMethod = typeof(Control).GetMethod(
+        "GetStyle",
+        BindingFlags.Instance | BindingFlags.NonPublic,
+        null,
+        new[] { typeof(ControlStyles) },
+        null)!;
+
     internal static IReadOnlyList<Type> Discover()
     {
         AuditLog.Write("[INFO] DiscoverControls");
@@ -77,6 +84,9 @@ internal static class ControlCatalog
         types.Sort((left, right) => StringComparer.Ordinal.Compare(left.FullName, right.FullName));
         return types;
     }
+
+    internal static bool HasStyle(Control control, ControlStyles style) =>
+        (bool)GetStyleMethod.Invoke(control, new object[] { style })!;
 
     internal static void CreateChild(Control control)
     {

@@ -65,6 +65,7 @@ public class KryptonPrintPreviewControl : VisualPanel
     /// </summary>
     public KryptonPrintPreviewControl()
     {
+        AccessibleRole = AccessibleRole.Document;
         SetStyle(ControlStyles.AllPaintingInWmPaint |
                  ControlStyles.UserPaint |
                  ControlStyles.OptimizedDoubleBuffer |

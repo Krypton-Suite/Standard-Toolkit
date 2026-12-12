@@ -16,7 +16,7 @@ public class FileOperationDefinitionTests
     [Test]
     public void OperationKinds_CoverCopyMoveRenameAndDelete()
     {
-        Assert.That(Enum.GetNames(typeof(KryptonFileOperationKind)), Is.EqualTo(new[] { "Copy", "Move", "Rename", "Delete" }));
+        Assert.That(Enum.GetNames(typeof(KryptonFileOperationKind)), Is.EqualTo(["Copy", "Move", "Rename", "Delete"]));
     }
 
     [Test]
@@ -24,7 +24,7 @@ public class FileOperationDefinitionTests
     {
         Assert.That(
             Enum.GetNames(typeof(KryptonFileConflictChoice)),
-            Is.EqualTo(new[] { "Replace", "Skip", "KeepBoth", "Cancel" }));
+            Is.EqualTo(["Replace", "Skip", "KeepBoth", "Cancel"]));
     }
 
     [Test]
