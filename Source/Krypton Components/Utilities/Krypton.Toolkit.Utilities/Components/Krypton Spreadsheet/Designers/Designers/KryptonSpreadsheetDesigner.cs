@@ -12,7 +12,7 @@ namespace Krypton.Toolkit.Utilities;
 internal class KryptonSpreadsheetDesigner : ControlDesigner
 {
     /// <inheritdoc />
-    public override void InitializeNewComponent(System.Collections.IDictionary defaultValues)
+    public override void InitializeNewComponent(IDictionary? defaultValues)
     {
         base.InitializeNewComponent(defaultValues);
         if (Component is Control control)
