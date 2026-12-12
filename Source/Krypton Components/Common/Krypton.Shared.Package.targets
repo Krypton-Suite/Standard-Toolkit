@@ -1,6 +1,6 @@
 ﻿<Project>
 	<!--
-	  Include Krypton.Interop.dll in packable Krypton module packages.
+	  Include Krypton.Shared.dll and Krypton.Interop.dll in packable Krypton module packages.
 	  Must use TargetsForTfmSpecificContentInPackage — BeforeTargets="_GetPackageFiles" does not
 	  feed TfmSpecificPackageFile into NuGet's _GetTfmSpecificContentForPackage walk.
 	  Krypton.Standard.Toolkit has its own explicit inclusion target.
@@ -17,16 +17,34 @@
 			<_KryptonSharedLibFolderName Condition="'$(_KryptonSharedLibFolderName)' == ''">$(TargetFramework)</_KryptonSharedLibFolderName>
 		</PropertyGroup>
 		<ItemGroup>
+			<TfmSpecificPackageFile Include="$(_KryptonSharedLibDir)Krypton.Shared.dll" Condition="Exists('$(_KryptonSharedLibDir)Krypton.Shared.dll')">
+				<PackagePath>lib\$(_KryptonSharedLibFolderName)\</PackagePath>
+			</TfmSpecificPackageFile>
+			<TfmSpecificPackageFile Include="$(MSBuildThisFileDirectory)..\Shared\Krypton.Shared\bin\$(Configuration)\$(TargetFramework)\Krypton.Shared.dll" Condition="!Exists('$(_KryptonSharedLibDir)Krypton.Shared.dll') And Exists('$(MSBuildThisFileDirectory)..\Shared\Krypton.Shared\bin\$(Configuration)\$(TargetFramework)\Krypton.Shared.dll')">
+				<PackagePath>lib\$(_KryptonSharedLibFolderName)\</PackagePath>
+			</TfmSpecificPackageFile>
 			<TfmSpecificPackageFile Include="$(_KryptonSharedLibDir)Krypton.Interop.dll" Condition="Exists('$(_KryptonSharedLibDir)Krypton.Interop.dll')">
 				<PackagePath>lib\$(_KryptonSharedLibFolderName)\</PackagePath>
 			</TfmSpecificPackageFile>
 			<TfmSpecificPackageFile Include="$(MSBuildThisFileDirectory)..\Shared\Krypton.Shared\bin\$(Configuration)\$(TargetFramework)\Krypton.Interop.dll" Condition="!Exists('$(_KryptonSharedLibDir)Krypton.Interop.dll') And Exists('$(MSBuildThisFileDirectory)..\Shared\Krypton.Shared\bin\$(Configuration)\$(TargetFramework)\Krypton.Interop.dll')">
 				<PackagePath>lib\$(_KryptonSharedLibFolderName)\</PackagePath>
 			</TfmSpecificPackageFile>
+			<TfmSpecificPackageFile Include="$(_KryptonSharedLibDir)Krypton.Shared.xml" Condition="Exists('$(_KryptonSharedLibDir)Krypton.Shared.xml')">
+				<PackagePath>lib\$(_KryptonSharedLibFolderName)\</PackagePath>
+			</TfmSpecificPackageFile>
+			<TfmSpecificPackageFile Include="$(MSBuildThisFileDirectory)..\Shared\Krypton.Shared\bin\$(Configuration)\$(TargetFramework)\Krypton.Shared.xml" Condition="!Exists('$(_KryptonSharedLibDir)Krypton.Shared.xml') And Exists('$(MSBuildThisFileDirectory)..\Shared\Krypton.Shared\bin\$(Configuration)\$(TargetFramework)\Krypton.Shared.xml')">
+				<PackagePath>lib\$(_KryptonSharedLibFolderName)\</PackagePath>
+			</TfmSpecificPackageFile>
 			<TfmSpecificPackageFile Include="$(_KryptonSharedLibDir)Krypton.Interop.xml" Condition="Exists('$(_KryptonSharedLibDir)Krypton.Interop.xml')">
 				<PackagePath>lib\$(_KryptonSharedLibFolderName)\</PackagePath>
 			</TfmSpecificPackageFile>
 			<TfmSpecificPackageFile Include="$(MSBuildThisFileDirectory)..\Shared\Krypton.Shared\bin\$(Configuration)\$(TargetFramework)\Krypton.Interop.xml" Condition="!Exists('$(_KryptonSharedLibDir)Krypton.Interop.xml') And Exists('$(MSBuildThisFileDirectory)..\Shared\Krypton.Shared\bin\$(Configuration)\$(TargetFramework)\Krypton.Interop.xml')">
+				<PackagePath>lib\$(_KryptonSharedLibFolderName)\</PackagePath>
+			</TfmSpecificPackageFile>
+			<TfmSpecificPackageFile Include="$(_KryptonSharedLibDir)Krypton.Shared.pdb" Condition="'$(IncludeSymbols)' == 'true' And Exists('$(_KryptonSharedLibDir)Krypton.Shared.pdb')">
+				<PackagePath>lib\$(_KryptonSharedLibFolderName)\</PackagePath>
+			</TfmSpecificPackageFile>
+			<TfmSpecificPackageFile Include="$(MSBuildThisFileDirectory)..\Shared\Krypton.Shared\bin\$(Configuration)\$(TargetFramework)\Krypton.Shared.pdb" Condition="'$(IncludeSymbols)' == 'true' And !Exists('$(_KryptonSharedLibDir)Krypton.Shared.pdb') And Exists('$(MSBuildThisFileDirectory)..\Shared\Krypton.Shared\bin\$(Configuration)\$(TargetFramework)\Krypton.Shared.pdb')">
 				<PackagePath>lib\$(_KryptonSharedLibFolderName)\</PackagePath>
 			</TfmSpecificPackageFile>
 			<TfmSpecificPackageFile Include="$(_KryptonSharedLibDir)Krypton.Interop.pdb" Condition="'$(IncludeSymbols)' == 'true' And Exists('$(_KryptonSharedLibDir)Krypton.Interop.pdb')">
