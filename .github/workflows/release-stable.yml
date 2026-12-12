@@ -202,8 +202,21 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           $repoRoot = if ($env:GITHUB_WORKSPACE) { $env:GITHUB_WORKSPACE } else { (Get-Location).Path }
-          . (Join-Path $repoRoot 'Scripts/CI/Test-KryptonInteropInPackages.ps1')
-          $major = Get-KryptonToolkitMajorVersion -Configuration Release
+          $projectCandidates = @(
+            'Source/Krypton Components/Core/Krypton.Toolkit/Krypton.Toolkit 2022.csproj',
+            'Source/Krypton Components/Krypton.Toolkit/Krypton.Toolkit 2022.csproj'
+          ) | ForEach-Object { Join-Path $repoRoot $_ }
+          $toolkitProject = $projectCandidates | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
+          if (-not $toolkitProject) { throw "Krypton.Toolkit project not found under '$repoRoot/Source/Krypton Components'." }
+          $major = $null
+          foreach ($property in @('LibraryVersion', 'AssemblyVersion', 'Version')) {
+            $evaluated = (& dotnet msbuild $toolkitProject "-getProperty:$property" -p:Configuration=Release -nologo -v:q).Trim()
+            if ($evaluated -match '^(\d+)\.') {
+              $major = [int]$Matches[1]
+              break
+            }
+          }
+          if ($null -eq $major) { throw 'Could not resolve Krypton toolkit major version from MSBuild.' }
           echo "major=$major" >> $env:GITHUB_OUTPUT
 
       - name: Populate WebView2 (Latest)
@@ -258,6 +271,7 @@ jobs:
         if: steps.release_kill_switch.outputs.enabled == 'true'
         run: msbuild /m "Scripts/Build/build.proj" /t:Pack /restore /p:Configuration=Release /p:Platform="Any CPU" /p:UseArtifactsOutput=true
 
+<<<<<<< Updated upstream
       - name: Collect NuGet packages
         if: success() && steps.release_kill_switch.outputs.enabled == 'true' && (vars.NUGET_ARTIFACTS_ENABLED == 'true' || (github.event_name == 'workflow_dispatch' && inputs.nuget_artifacts == true))
         shell: pwsh
@@ -276,13 +290,24 @@ jobs:
 
       # Verify Krypton.Interop is present in NuGet packages (V110+ only; major resolved earlier for WebView2 gate)
       - name: Verify Krypton.Interop in NuGet packages
+=======
+      # Verify the shared support assembly in NuGet packages (Interop through V115, Shared from V120).
+      - name: Verify Krypton support assembly in NuGet packages
+>>>>>>> Stashed changes
         if: steps.release_kill_switch.outputs.enabled == 'true' && steps.krypton_major_version.outputs.major >= 110
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
           $repoRoot = if ($env:GITHUB_WORKSPACE) { $env:GITHUB_WORKSPACE } else { (Get-Location).Path }
-          . (Join-Path $repoRoot 'Scripts/CI/Test-KryptonInteropInPackages.ps1')
-          Test-KryptonInteropInPackages -Configuration Release -MinimumMajorVersion 110 -SkipIfInteropProjectMissing
+          $major = [int]'${{ steps.krypton_major_version.outputs.major }}'
+          if ($major -ge 120) {
+            . (Join-Path $repoRoot 'Scripts/CI/Test-KryptonSharedInPackages.ps1')
+            Test-KryptonSharedInPackages -Configuration Release -MinimumMajorVersion 120 -SkipIfSharedProjectMissing
+          }
+          else {
+            . (Join-Path $repoRoot 'Scripts/CI/Test-KryptonInteropInPackages.ps1')
+            Test-KryptonInteropInPackages -Configuration Release -MinimumMajorVersion 110 -SkipIfInteropProjectMissing
+          }
 
       - name: Verify WinForms Designer SDK in NuGet packages
         if: steps.release_kill_switch.outputs.enabled == 'true' && steps.krypton_major_version.outputs.major >= 110
