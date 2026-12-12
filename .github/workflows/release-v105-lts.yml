@@ -17,6 +17,12 @@ on:
     branches:
       - V105-LTS
   workflow_dispatch:
+    inputs:
+      nuget_artifacts:
+        description: Upload .nupkg and .snupkg files as workflow run artifacts
+        required: false
+        default: false
+        type: boolean
 
 jobs:
   release-v105-lts:
@@ -202,6 +208,22 @@ jobs:
         # Kill switch check
         if: steps.release_kill_switch.outputs.enabled == 'true'
         run: msbuild /m "Scripts/Build/build.proj" /t:Pack /restore /p:Configuration=Release /p:Platform="Any CPU" /p:UseArtifactsOutput=true
+
+      - name: Collect NuGet packages
+        if: success() && steps.release_kill_switch.outputs.enabled == 'true' && (vars.NUGET_ARTIFACTS_ENABLED == 'true' || (github.event_name == 'workflow_dispatch' && inputs.nuget_artifacts == true))
+        shell: pwsh
+        run: |
+          & "${{ github.workspace }}/Scripts/CI/Collect-NuGetPackages.ps1" `
+            -Configuration Release `
+            -OutputDirectory "${{ github.workspace }}/artifacts/nuget/release"
+
+      - name: Upload NuGet packages
+        if: success() && steps.release_kill_switch.outputs.enabled == 'true' && (vars.NUGET_ARTIFACTS_ENABLED == 'true' || (github.event_name == 'workflow_dispatch' && inputs.nuget_artifacts == true))
+        uses: actions/upload-artifact@v7
+        with:
+          name: nuget-release
+          path: artifacts/nuget/release/*
+          if-no-files-found: error
 
       # Verify Krypton.Interop is present in NuGet packages (V110+ only; major resolved earlier for WebView2 gate)
       - name: Verify Krypton.Interop in NuGet packages
