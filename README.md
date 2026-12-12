@@ -2,7 +2,7 @@
 
 ## Table of Contents
 
-- [ Standard Toolkit](#-standard-toolkit)
+- [Standard Toolkit](#-standard-toolkit)
   - [Table of Contents](#table-of-contents)
   - [NuGet Information](#nuget-information)
   - [Build Status](#build-status)
