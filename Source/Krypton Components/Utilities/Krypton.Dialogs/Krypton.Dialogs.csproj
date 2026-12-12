@@ -61,6 +61,8 @@
 		  <SubType>Form</SubType>
 		</Compile>
 		<Compile Update="Controls Visuals\VisualExceptionDialogForm.cs">
+		  <SubType>Form</SubType>
+		</Compile>
 		<EmbeddedResource Update="Controls Visuals\VisualSystemInformationForm.resx">
 		  <DependentUpon>VisualSystemInformationForm.cs</DependentUpon>
 		</EmbeddedResource>
