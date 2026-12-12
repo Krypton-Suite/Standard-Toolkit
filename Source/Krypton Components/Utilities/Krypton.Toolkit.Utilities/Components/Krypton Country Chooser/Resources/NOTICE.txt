@@ -1,0 +1,7 @@
+﻿Flag artwork is rasterized from lipis/flag-icons 7.5.0 (https://github.com/lipis/flag-icons).
+
+Copyright (c) 2013 Panayiotis Lipiridis
+
+The original files are MIT-licensed. The full license text is in FlagIcons-LICENSE.txt beside this notice.
+The sprite is a 64 by 48 pixel raster of the 4x3 SVGs, packed for offline use. The product does not ship the SVGs.
+A missing frame leaves an empty slot. National-flag use laws are outside this asset licence.

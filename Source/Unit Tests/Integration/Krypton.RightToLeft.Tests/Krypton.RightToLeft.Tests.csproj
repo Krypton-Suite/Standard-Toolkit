@@ -1,0 +1,17 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+	<ItemGroup>
+		<ProjectReference Include="..\..\Shared\Krypton.Test.Common\Krypton.Test.Common.csproj" />
+		<ProjectReference Include="..\..\Shared\Krypton.Test.WinForms\Krypton.Test.WinForms.csproj" />
+		<ProjectReference Include="..\..\..\Krypton Components\Core\Krypton.Toolkit\Krypton.Toolkit 2022.csproj" />
+		<ProjectReference Include="..\..\..\Krypton Components\Core\Krypton.Navigator\Krypton.Navigator 2022.csproj" />
+		<ProjectReference Include="..\..\..\Krypton Components\Core\Krypton.Ribbon\Krypton.Ribbon 2022.csproj" />
+		<ProjectReference Include="..\..\..\Krypton Components\Core\Krypton.Workspace\Krypton.Workspace 2022.csproj" />
+		<ProjectReference Include="..\..\..\Krypton Components\Core\Krypton.Docking\Krypton.Docking 2022.csproj" />
+		<ProjectReference Include="..\..\..\Krypton Components\Utilities\Krypton.Toolkit.Utilities\Krypton.Toolkit.Utilities.csproj" />
+	</ItemGroup>
+	<ItemGroup>
+		<None Include="..\..\RightToLeft\COMPLIANCE.md" Link="COMPLIANCE.md">
+			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+		</None>
+	</ItemGroup>
+</Project>

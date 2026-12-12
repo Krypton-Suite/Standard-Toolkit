@@ -1,0 +1,32 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+	<UseWindowsForms>true</UseWindowsForms>
+	<LangVersion>latest</LangVersion>
+	<ImplicitUsings>enable</ImplicitUsings>
+	<Nullable>enable</Nullable>
+	<IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\..\..\Krypton Components\Utilities\Krypton.Dialogs\Krypton.Dialogs.csproj" />
+		<ProjectReference Include="..\..\Shared\Krypton.Test.Common\Krypton.Test.Common.csproj" />
+		<ProjectReference Include="..\..\Shared\Krypton.Test.WinForms\Krypton.Test.WinForms.csproj" />
+		<ProjectReference Include="..\..\..\Krypton Components\Core\Krypton.Toolkit\Krypton.Toolkit 2022.csproj" />
+		<ProjectReference Include="..\..\..\Krypton Components\Core\Krypton.Ribbon\Krypton.Ribbon 2022.csproj" />
+		<ProjectReference Include="..\..\..\Krypton Components\Core\Krypton.Navigator\Krypton.Navigator 2022.csproj" />
+		<ProjectReference Include="..\..\..\Krypton Components\Core\Krypton.Workspace\Krypton.Workspace 2022.csproj" />
+		<ProjectReference Include="..\..\..\Krypton Components\Core\Krypton.Docking\Krypton.Docking 2022.csproj" />
+		<ProjectReference Include="..\..\..\Krypton Components\Utilities\Krypton.Toolkit.Utilities\Krypton.Toolkit.Utilities.csproj" />
+		<ProjectReference Include="..\..\..\Krypton Components\Utilities\Krypton.Navigator.Utilities\Krypton.Navigator.Utilities.csproj" />
+		<ProjectReference Include="..\..\..\Krypton Components\Utilities\Krypton.Charting\Krypton.Charting.csproj" />
+		<ProjectReference Include="..\..\..\Krypton Components\Utilities\Krypton.Gauges\Krypton.Gauges.csproj" />
+		<ProjectReference Include="..\..\..\Krypton Components\Utilities\Krypton.Drawing\Krypton.Drawing.csproj" />
+		<ProjectReference Include="..\..\..\Krypton Components\Shared\Krypton.Themes\Krypton.Themes.csproj" />
+		<ProjectReference Include="..\..\..\Krypton Components\Shared\Krypton.Shared\Krypton.Shared.csproj" />
+	</ItemGroup>
+
+	  <ItemGroup>
+		<Reference Include="System.Design" />
+	</ItemGroup>
+</Project>

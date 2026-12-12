@@ -1,0 +1,6 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+	<ItemGroup>
+		<ProjectReference Include="..\..\..\Krypton Components\Utilities\Krypton.Dialogs\Krypton.Dialogs.csproj" />
+		<ProjectReference Include="..\..\Shared\Krypton.Test.Common\Krypton.Test.Common.csproj" />
+	</ItemGroup>
+</Project>

@@ -1,15 +1,15 @@
-# Accessibility audit
+﻿# Accessibility audit
 
 Scores WCAG contrast for every built-in theme and smoke-tests the accessible object of every public Krypton control that has a parameterless constructor.
 
 `PaletteMode.Custom` and `PaletteMode.ProfessionalSystem` are not contrast-scored. Disabled palette states are reported and do not fail the run. The ten controls with a custom accessible object must report their expected role even when other misses are listed in the baseline. Text-entry controls report `Text`, combo box reports `ComboBox`, lists report `List`, the link label reports `Link`, and the up-down controls report `SpinButton` (the role of the inner control on .NET 10).
 
-The audit sets `KRYPTON_HEADLESS=1`. That tells `DebugTools.NotImplemented` to skip its modal dialog and return `ArgumentOutOfRangeException`, which the audit records as a skipped palette pair.
+The audit sets `KRYPTON_HEADLESS=1`. That tells `Shared.DebugTools.NotImplemented` to skip its modal dialog and return `ArgumentOutOfRangeException`, which the audit records as a skipped palette pair.
 
 From the repository root:
 
 ```cmd
-dotnet build "Source/TestHarnesses/AccessibilityAudit/AccessibilityAudit.csproj" -c Debug -f net10.0-windows -m:1 -p:BuildInParallel=false
+dotnet build "Source/TestHarnesses/AccessibilityAudit/AccessibilityAudit.csproj" -c Debug -f net10.0-windows -m:1 -p:BuildInParallel=false -p:Platform=AnyCPU
 Source\TestHarnesses\AccessibilityAudit\bin\Debug\net10.0-windows\AccessibilityAudit.exe --baseline Scripts\Accessibility\baseline.json --report accessibility-report.md
 ```
 
@@ -23,7 +23,7 @@ The process exits 0 when every current failure key is already in `Scripts/Access
 
 ## DPI audit
 
-The same executable scores `Control.Scale(1.5, 1.5)` for every constructible control. A control that had a positive width and height and is still below 1.2x on either axis is `scale-ignored`. A throw is `scale-threw`. GitHub-hosted runners are 96 DPI, so this checks that `Scale` is honored. It does not require a high-DPI monitor.
+The same executable scores `Control.Scale(1.5, 1.5)` for every constructible control with a positive initial width and height. Dimensions without the corresponding `ControlStyles.FixedWidth` or `ControlStyles.FixedHeight` style must reach 1.2x; fixed dimensions must not shrink. Controls without a measurable initial size are skipped. A missed expectation is `scale-ignored`. A throw is `scale-threw`. GitHub-hosted runners are 96 DPI, so this checks that `Scale` is honored. It does not require a high-DPI monitor.
 
 `KryptonManager.GetDpiFactor()` must match the host form `DeviceDpi / 96`, and `ScaleValueByDpi(16)` must match that factor. Those checks fail the run even when size misses are listed in the baseline.
 
