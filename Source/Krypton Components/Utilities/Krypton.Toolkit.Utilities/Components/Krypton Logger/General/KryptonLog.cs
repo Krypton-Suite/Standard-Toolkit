@@ -242,7 +242,7 @@ public static class KryptonLog
 
     /// <summary>
     /// Returns an <see cref="IKryptonLogger"/> that writes Information events to the default category.
-    /// Use this for splash <c>Logger</c> when <see cref="KryptonSplashScreenManagerData.UseKryptonLog"/> is not set.
+    /// Use this for splash <c>Logger</c> when <c>UseKryptonLog</c> is not set.
     /// </summary>
     public static IKryptonLogger AsKryptonLogger() => ForContext("Default");
 }
