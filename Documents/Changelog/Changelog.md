@@ -46,6 +46,8 @@
 
 # 2027-02-22 - Build 2027 (V115 - Patch 1) - February 2027
 
+- Implemented [#4762](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4762), Release workflows can publish `.nupkg` and `.snupkg` files as downloadable GitHub Actions run artifacts.
+  - Set the `NUGET_ARTIFACTS_ENABLED` repository variable to `true`, or enable `nuget_artifacts` when manually dispatching a release workflow. The feature is opt-in and disabled when neither option is enabled.
 - Resolved [#4837](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4837), Button Spec text clipped
   - Button spec text stays fully visible when the button style corner rounding is greater than zero.
 - Resolved [#4836](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4836), The Krypton Select Resource dialog lists project images with thumbnails and a palette preview, so a command button image can be chosen in the designer.
