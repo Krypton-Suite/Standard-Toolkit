@@ -36,11 +36,8 @@ global using System.Net.Mail;
 global using System.Security;
 global using System.Security.Cryptography;
 global using System.Runtime.CompilerServices;
-global using System.Text;
-global using System.Threading.Tasks;
 global using System.Linq;
 global using System.Xml;
-global using System.Linq;
 
 global using Microsoft.Win32;
 
