@@ -5,7 +5,7 @@
 #   -Configuration          Release, Canary, Nightly, etc. (searches artifacts/packages and Bin/Packages)
 #   -PackageSearchPaths     Additional glob paths for .nupkg files
 #   -SkipIfSharedProjectMissing  Exit 0 when Krypton.Shared.csproj is absent (LTS branches without Shared)
-#   -MinimumMajorVersion    Exit 0 when the evaluated toolkit major version is below this value (V110+ Shared)
+#   -MinimumMajorVersion    Exit 0 when the evaluated toolkit major version is below this value (V120+ Shared)
 
 function Get-KryptonToolkitMajorVersion {
     param(
