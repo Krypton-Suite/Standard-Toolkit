@@ -48,6 +48,10 @@
 
 ## 2027-11-xx - Build 2711 (V120 Nightly) - November 2027
 
+- Implemented [#4743](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4743), `KryptonSpreadsheet` edits a workbook of values and formulas, with XLSX, CSV, and TSV open and save.
+  - The grid is drawn from the palette. One rectangular selection supports editing, clipboard, formatting, sort, filter, freeze panes, undo, and print preview.
+  - Numbers are stored as double. A formula is text plus a cached value. Charts, macros, and full Excel compatibility are not included.
+  - To use, you will need to download the [Krypton.Standard.Toolkit](https://www.nuget.org/packages/Krypton.Standard.Toolkit) NuGet package, as this control is part of the `Krypton.Toolkit.Utilities` assembly.
 - Implemented, **[Breaking Change]** Move Krypton Log Viewer to `Krypton.Dialogs`
   - `KryptonLogViewer` now lives in the `Krypton.Dialogs` assembly, which is part of the [Krypton.Standard.Toolkit](https://www.nuget.org/packages/Krypton.Standard.Toolkit) NuGet package. The assembly name and namespace are all changed.
 - Implemented, **[Breaking Change]** Move Krypton Exception Dialog to `Krypton.Dialogs`
