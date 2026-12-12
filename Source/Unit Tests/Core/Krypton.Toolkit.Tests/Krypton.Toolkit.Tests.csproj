@@ -9,6 +9,7 @@
   </PropertyGroup>
 
 	<ItemGroup>
+		<ProjectReference Include="..\..\..\Krypton Components\Utilities\Krypton.Dialogs\Krypton.Dialogs.csproj" />
 		<ProjectReference Include="..\..\Shared\Krypton.Test.Common\Krypton.Test.Common.csproj" />
 		<ProjectReference Include="..\..\Shared\Krypton.Test.WinForms\Krypton.Test.WinForms.csproj" />
 		<ProjectReference Include="..\..\..\Krypton Components\Core\Krypton.Toolkit\Krypton.Toolkit 2022.csproj" />

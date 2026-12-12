@@ -8,7 +8,7 @@
 using System.Reflection;
 using Krypton.Test.Common;
 using Krypton.Toolkit;
-using Krypton.Toolkit.Utilities;
+using Krypton.Dialogs;
 
 namespace Krypton.Toolkit.Tests;
 

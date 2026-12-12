@@ -48,6 +48,12 @@
 
 ## 2027-11-xx - Build 2711 (V120 Nightly) - November 2027
 
+- Implemented, **[Breaking Change]** Move Krypton Log Viewer to `Krypton.Dialogs`
+  - `KryptonLogViewer` now lives in the `Krypton.Dialogs` assembly, which is part of the [Krypton.Standard.Toolkit](https://www.nuget.org/packages/Krypton.Standard.Toolkit) NuGet package. The assembly name and namespace are all changed.
+- Implemented, **[Breaking Change]** Move Krypton Exception Dialog to `Krypton.Dialogs`
+  - `KryptonExceptionDialog` now lives in the `Krypton.Dialogs` assembly, which is part of the [Krypton.Standard.Toolkit](https://www.nuget.org/packages/Krypton.Standard.Toolkit) NuGet package. The assembly name and namespace are all changed.
+- Implemented [#4723](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4723), **[Breaking Change]** Move Krypton Bug Reporting Dialog to `Krypton.Dialogs`
+  - `KryptonBugReportingDialog` and `KryptonGitHubIssueReportDialog` now lives in the `Krypton.Dialogs` assembly, which is part of the [Krypton.Standard.Toolkit](https://www.nuget.org/packages/Krypton.Standard.Toolkit) NuGet package. The assembly name and namespace are all changed.
 - Implemented [#4762](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4762), Release workflows can publish `.nupkg` and `.snupkg` files as downloadable GitHub Actions run artifacts.
   - Set the `NUGET_ARTIFACTS_ENABLED` repository variable to `true`, or enable `nuget_artifacts` when manually dispatching a release workflow. The feature is opt-in and disabled when neither option is enabled.
 - Implemented, **[Breaking Change]** Move the Krypton System Information dialog to `Krypton.Dialogs`

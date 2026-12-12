@@ -32,6 +32,13 @@
 	</ItemGroup>
 
 	<ItemGroup>
+	  <Compile Include="..\..\Core\Krypton.Toolkit\Tooling\DebugTools.cs" Link="Tooling\DebugTools.cs" />
+	  <Compile Include="..\..\Core\Krypton.Toolkit\Tooling\ExceptionHandler.cs" Link="Tooling\ExceptionHandler.cs" />
+	  <Compile Include="..\..\Core\Krypton.Toolkit\Tooling\GeneralLibraryUtilities.cs" Link="Tooling\GeneralLibraryUtilities.cs" />
+	  <Compile Include="..\..\Core\Krypton.Toolkit\Tooling\GeneralToolkitUtilities.cs" Link="Tooling\GeneralToolkitUtilities.cs" />
+	</ItemGroup>
+
+	<ItemGroup>
 		<!-- Direct Interop ref required because Krypton.Toolkit uses PrivateAssets="all" (#3908). -->
 		<ProjectReference Include="..\..\Shared\Krypton.Shared\Krypton.Shared.csproj" PrivateAssets="all" />
 		<ProjectReference Include="..\..\Core\Krypton.Toolkit\Krypton.Toolkit 2022.csproj" />
@@ -50,6 +57,12 @@
 		<EmbeddedResource Update="Controls Visuals\VisualFileOperationProgressForm.resx">
 			<DependentUpon>VisualFileOperationProgressForm.cs</DependentUpon>
 		</EmbeddedResource>
+		<Compile Update="Controls Visuals\VisualBugReportingDialogForm.cs">
+		  <SubType>Form</SubType>
+		</Compile>
+		<Compile Update="Controls Visuals\VisualExceptionDialogForm.cs">
+		  <SubType>Form</SubType>
+		</Compile>
 		<EmbeddedResource Update="Controls Visuals\VisualSystemInformationForm.resx">
 		  <DependentUpon>VisualSystemInformationForm.cs</DependentUpon>
 		</EmbeddedResource>
@@ -68,6 +81,12 @@
 		</Compile>
 		<Compile Update="Controls Visuals\VisualFileOperationProgressForm.Designer.cs">
 			<DependentUpon>VisualFileOperationProgressForm.cs</DependentUpon>
+		</Compile>
+		<Compile Update="Controls Visuals\VisualGitHubIssueReportForm.cs">
+		  <SubType>Form</SubType>
+		</Compile>
+		<Compile Update="Controls Visuals\VisualKryptonLogViewerForm.cs">
+		  <SubType>Form</SubType>
 		</Compile>
 		<Compile Update="Controls Visuals\VisualSplashScreenManagerForm.cs">
 		  <SubType>Form</SubType>
