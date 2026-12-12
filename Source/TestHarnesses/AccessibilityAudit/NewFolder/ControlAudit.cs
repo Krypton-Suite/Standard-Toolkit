@@ -81,6 +81,11 @@ internal static class ControlAudit
             }
 
             control.AccessibleName = type.Name;
+            if (control is Form form)
+            {
+                form.TopLevel = false;
+            }
+
             host.Controls.Add(control);
             ControlCatalog.CreateChild(control);
 

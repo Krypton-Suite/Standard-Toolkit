@@ -27,6 +27,17 @@
 		<Description>Krypton file-operation progress, conflict, and confirmation dialogs backed by IFileOperation. Included in the Krypton.Standard.Toolkit NuGet package and not published on its own.</Description>
 	</PropertyGroup>
 
+	<ItemGroup Condition="$(TargetFramework.StartsWith('net4'))">
+		<Reference Include="System.Management" />
+	</ItemGroup>
+
+	<ItemGroup>
+	  <Compile Include="..\..\Core\Krypton.Toolkit\Tooling\DebugTools.cs" Link="Tooling\DebugTools.cs" />
+	  <Compile Include="..\..\Core\Krypton.Toolkit\Tooling\ExceptionHandler.cs" Link="Tooling\ExceptionHandler.cs" />
+	  <Compile Include="..\..\Core\Krypton.Toolkit\Tooling\GeneralLibraryUtilities.cs" Link="Tooling\GeneralLibraryUtilities.cs" />
+	  <Compile Include="..\..\Core\Krypton.Toolkit\Tooling\GeneralToolkitUtilities.cs" Link="Tooling\GeneralToolkitUtilities.cs" />
+	</ItemGroup>
+
 	<ItemGroup>
 		<!-- Direct Interop ref required because Krypton.Toolkit uses PrivateAssets="all" (#3908). -->
 		<ProjectReference Include="..\..\Shared\Krypton.Shared\Krypton.Shared.csproj" PrivateAssets="all" />
@@ -46,6 +57,22 @@
 		<EmbeddedResource Update="Controls Visuals\VisualFileOperationProgressForm.resx">
 			<DependentUpon>VisualFileOperationProgressForm.cs</DependentUpon>
 		</EmbeddedResource>
+		<Compile Update="Controls Visuals\VisualBugReportingDialogForm.cs">
+		  <SubType>Form</SubType>
+		</Compile>
+		<Compile Update="Controls Visuals\VisualExceptionDialogForm.cs">
+		  <SubType>Form</SubType>
+		</Compile>
+		<EmbeddedResource Update="Controls Visuals\VisualSystemInformationForm.resx">
+		  <DependentUpon>VisualSystemInformationForm.cs</DependentUpon>
+		</EmbeddedResource>
+		<EmbeddedResource Update="Properties\Resources.resx">
+		  <Generator>ResXFileCodeGenerator</Generator>
+		  <LastGenOutput>Resources.Designer.cs</LastGenOutput>
+		</EmbeddedResource>
+		<Compile Update="Controls Visuals\VisualAboutBoxForm.cs">
+		  <SubType>Form</SubType>
+		</Compile>
 		<Compile Update="Controls Visuals\VisualFileConflictForm.Designer.cs">
 			<DependentUpon>VisualFileConflictForm.cs</DependentUpon>
 		</Compile>
@@ -55,8 +82,31 @@
 		<Compile Update="Controls Visuals\VisualFileOperationProgressForm.Designer.cs">
 			<DependentUpon>VisualFileOperationProgressForm.cs</DependentUpon>
 		</Compile>
+		<Compile Update="Controls Visuals\VisualGitHubIssueReportForm.cs">
+		  <SubType>Form</SubType>
+		</Compile>
+		<Compile Update="Controls Visuals\VisualKryptonLogViewerForm.cs">
+		  <SubType>Form</SubType>
+		</Compile>
 		<Compile Update="Controls Visuals\VisualSplashScreenManagerForm.cs">
 		  <SubType>Form</SubType>
+		</Compile>
+		<Compile Update="Controls Visuals\VisualSystemInformationForm.cs">
+		  <SubType>Form</SubType>
+		</Compile>
+		<Compile Update="Controls Visuals\VisualSystemInformationForm.Designer.cs">
+		  <DependentUpon>VisualSystemInformationForm.cs</DependentUpon>
+		</Compile>
+		<Compile Update="Controls Visuals\SuggestionPopup.cs">
+		  <SubType>Form</SubType>
+		</Compile>
+		<Compile Update="Properties\Resources.Designer.cs">
+		  <DesignTime>True</DesignTime>
+		  <AutoGen>True</AutoGen>
+		  <DependentUpon>Resources.resx</DependentUpon>
+		</Compile>
+		<Compile Update="View Base\InternalAssemblyDetails.cs">
+		  <SubType>UserControl</SubType>
 		</Compile>
 	</ItemGroup>
 

@@ -86,6 +86,7 @@ public class KryptonExplorerBrowser : KryptonPanel
     /// </summary>
     public KryptonExplorerBrowser()
     {
+        AccessibleRole = AccessibleRole.Pane;
         _backHistory = new Stack<string>();
         _forwardHistory = new Stack<string>();
 

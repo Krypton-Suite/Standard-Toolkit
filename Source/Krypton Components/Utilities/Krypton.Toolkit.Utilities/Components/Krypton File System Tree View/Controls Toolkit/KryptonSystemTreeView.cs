@@ -48,6 +48,7 @@ public class KryptonSystemTreeView : KryptonTreeView
     /// </summary>
     public KryptonSystemTreeView()
     {
+        AccessibleRole = AccessibleRole.Outline;
         _iconCache = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
 
         _imageList = new ImageList
