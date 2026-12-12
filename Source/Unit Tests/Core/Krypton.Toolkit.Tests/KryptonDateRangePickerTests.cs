@@ -99,6 +99,21 @@ public class KryptonDateRangePickerTests : KryptonTestFixture
     }
 
     [Test]
+    public void EmptyPicker_ScalingDoesNotCollapseItsHeight()
+    {
+        using var form = new Form();
+        using var picker = new KryptonDateRangePicker();
+        form.Controls.Add(picker);
+        _ = picker.Handle;
+        int initialHeight = picker.Height;
+
+        picker.Scale(new SizeF(1.5f, 1.5f));
+
+        Assert.That(picker.Height, Is.GreaterThanOrEqualTo(initialHeight));
+        Assert.That(picker.GetPreferredSize(Size.Empty).Height, Is.GreaterThanOrEqualTo(initialHeight));
+    }
+
+    [Test]
     public void Apply_CommitsTheDraftAndUpdatesTheBinding()
     {
         using var host = new PickerHost();
