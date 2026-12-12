@@ -79,14 +79,32 @@ internal static class DpiAudit
 
             int width = control.Width;
             int height = control.Height;
+            bool fixedWidth = ControlCatalog.HasStyle(control, ControlStyles.FixedWidth);
+            bool fixedHeight = ControlCatalog.HasStyle(control, ControlStyles.FixedHeight);
             control.Scale(new SizeF(Scale, Scale));
 
-            bool grew = width > 0 && height > 0
-                && control.Width + 0.01f >= width * MinimumGrowth
-                && control.Height + 0.01f >= height * MinimumGrowth;
-            if (width > 0 && height > 0 && !grew)
+            if (width > 0 && height > 0)
             {
-                result.AddFailure(fullName + "|scale-ignored");
+                bool widthValid = fixedWidth
+                    ? control.Width >= width
+                    : control.Width + 0.01f >= width * MinimumGrowth;
+                bool heightValid = fixedHeight
+                    ? control.Height >= height
+                    : control.Height + 0.01f >= height * MinimumGrowth;
+                bool hasScalableDimension = !fixedWidth || !fixedHeight;
+                if (!widthValid || !heightValid)
+                {
+                    result.AddFailure(fullName + "|scale-ignored");
+                }
+
+                if (!hasScalableDimension)
+                {
+                    result.Skipped++;
+                }
+            }
+            else
+            {
+                result.Skipped++;
             }
 
             result.Notes.Add(fullName + "|before=" + width + "x" + height + "|after=" + control.Width + "x" + control.Height);

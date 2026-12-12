@@ -35,12 +35,15 @@ public class TimelineItemTests
         timeline.Items.Add(first);
         timeline.Items.Insert(0, second);
 
-        Assert.That(timeline.Items.Select(item => item.StartText), Is.EqualTo(new[] { "Next", "Start" }));
+        Assert.That(timeline.Items.Select(item => item.StartText), Is.EqualTo(["Next", "Start"]));
         Assert.That(first.ToString(), Is.EqualTo("Start"));
 
         timeline.Items.Remove(second);
         Assert.That(timeline.Items, Has.Count.EqualTo(1));
-        Assert.Throws<ArgumentNullException>(() => timeline.Items.Add(null!));
+        Assert.Throws<ArgumentNullException>(() =>
+        {
+            timeline?.Items.Add(null!);
+        });
     }
 
     [Test]

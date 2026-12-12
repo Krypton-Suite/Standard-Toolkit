@@ -17,6 +17,12 @@ on:
     branches:
       - canary
   workflow_dispatch:
+    inputs:
+      nuget_artifacts:
+        description: Upload .nupkg and .snupkg files as workflow run artifacts
+        required: false
+        default: false
+        type: boolean
 
 jobs:
   release-canary:
@@ -234,7 +240,23 @@ jobs:
         if: steps.canary_release_kill_switch.outputs.enabled == 'true'
         run: msbuild /m "Scripts/Build/canary.proj" /t:Pack /restore /p:Configuration=Canary /p:Platform="Any CPU" /p:UseArtifactsOutput=true
 
-      # Verify Krypton.Interop is present in NuGet packages (V110+ only)
+      - name: Collect NuGet packages
+        if: success() && steps.canary_release_kill_switch.outputs.enabled == 'true' && (vars.NUGET_ARTIFACTS_ENABLED == 'true' || (github.event_name == 'workflow_dispatch' && inputs.nuget_artifacts == true))
+        shell: pwsh
+        run: |
+          & "${{ github.workspace }}/Scripts/CI/Collect-NuGetPackages.ps1" `
+            -Configuration Canary `
+            -OutputDirectory "${{ github.workspace }}/artifacts/nuget/canary"
+
+      - name: Upload NuGet packages
+        if: success() && steps.canary_release_kill_switch.outputs.enabled == 'true' && (vars.NUGET_ARTIFACTS_ENABLED == 'true' || (github.event_name == 'workflow_dispatch' && inputs.nuget_artifacts == true))
+        uses: actions/upload-artifact@v7
+        with:
+          name: nuget-canary
+          path: artifacts/nuget/canary/*
+          if-no-files-found: error
+
+      # Verify Krypton.Shared is present in NuGet packages (V110+ only)
       - name: Resolve Krypton toolkit major version
         if: steps.canary_release_kill_switch.outputs.enabled == 'true'
         id: krypton_major_version
@@ -242,18 +264,18 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           $repoRoot = if ($env:GITHUB_WORKSPACE) { $env:GITHUB_WORKSPACE } else { (Get-Location).Path }
-          . (Join-Path $repoRoot 'Scripts/CI/Test-KryptonInteropInPackages.ps1')
+          . (Join-Path $repoRoot 'Scripts/CI/Test-KryptonSharedInPackages.ps1')
           $major = Get-KryptonToolkitMajorVersion -Configuration Canary
           echo "major=$major" >> $env:GITHUB_OUTPUT
 
-      - name: Verify Krypton.Interop in NuGet packages
+      - name: Verify Krypton.Shared in NuGet packages
         if: steps.canary_release_kill_switch.outputs.enabled == 'true' && steps.krypton_major_version.outputs.major >= 110
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
           $repoRoot = if ($env:GITHUB_WORKSPACE) { $env:GITHUB_WORKSPACE } else { (Get-Location).Path }
-          . (Join-Path $repoRoot 'Scripts/CI/Test-KryptonInteropInPackages.ps1')
-          Test-KryptonInteropInPackages -Configuration Canary -MinimumMajorVersion 110 -SkipIfInteropProjectMissing
+          . (Join-Path $repoRoot 'Scripts/CI/Test-KryptonSharedInPackages.ps1')
+          Test-KryptonSharedInPackages -Configuration Canary -MinimumMajorVersion 110 -SkipIfSharedProjectMissing
 
       - name: Save NuGet cache
         # Kill switch check

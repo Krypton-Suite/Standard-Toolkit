@@ -50,6 +50,7 @@ public partial class KryptonKnob : VisualSimpleBase
     /// </summary>
     public KryptonKnob()
     {
+        AccessibleRole = AccessibleRole.Slider;
         InitializeComponent();
 
         StateCommon = new PaletteKnobRedirect(Redirector, NeedPaintDelegate);
