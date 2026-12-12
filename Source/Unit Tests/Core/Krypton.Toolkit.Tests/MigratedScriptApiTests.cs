@@ -298,12 +298,12 @@ public class AsyncFormApiTests
         AssertHas(typeof(KryptonColorDialog), "ShowDialogAsync");
         AssertHas(typeof(KryptonFontDialog), "ShowDialogAsync");
         AssertHas(typeof(KryptonPrintDialog), "ShowDialogAsync");
-        AssertHas(typeof(Krypton.Toolkit.Utilities.KryptonExceptionDialog), "ShowAsync");
-        AssertHas(typeof(Krypton.Toolkit.Utilities.KryptonComputeFileCheckSum), "ShowAsync");
-        AssertHas(typeof(Krypton.Toolkit.Utilities.KryptonVerifyFileCheckSum), "ShowAsync");
-        AssertHas(typeof(Krypton.Toolkit.Utilities.KryptonMessageBoxExtended), "ShowAsync");
-        AssertHas(typeof(Krypton.Toolkit.Utilities.KryptonGitHubIssueReportDialog), "ShowAsync");
-        AssertHas(typeof(Krypton.Toolkit.Utilities.KryptonToast), "ShowBasicNotificationWithBooleanReturnValueAsync", "ShowNotificationAsync", "ShowNotificationWithProgressBarAsync");
+        AssertHas(typeof(Dialogs.KryptonExceptionDialog), "ShowAsync");
+        AssertHas(typeof(Utilities.KryptonComputeFileCheckSum), "ShowAsync");
+        AssertHas(typeof(Utilities.KryptonVerifyFileCheckSum), "ShowAsync");
+        AssertHas(typeof(Utilities.KryptonMessageBoxExtended), "ShowAsync");
+        AssertHas(typeof(Dialogs.KryptonGitHubIssueReportDialog), "ShowAsync");
+        AssertHas(typeof(Utilities.KryptonToast), "ShowBasicNotificationWithBooleanReturnValueAsync", "ShowNotificationAsync", "ShowNotificationWithProgressBarAsync");
     }
 
     private static void AssertHas(Type type, params string[] names)

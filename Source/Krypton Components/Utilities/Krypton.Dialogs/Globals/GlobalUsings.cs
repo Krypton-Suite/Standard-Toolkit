@@ -18,6 +18,7 @@ global using System.Diagnostics;
 global using System.Drawing;
 global using System.Drawing.Design;
 global using System.Drawing.Drawing2D;
+global using System.Drawing.Imaging;
 global using System.Drawing.Printing;
 global using System.Globalization;
 global using System.IO;
@@ -30,7 +31,13 @@ global using System.Threading.Tasks;
 global using System.Text;
 global using System.Text.RegularExpressions;
 global using System.Windows.Forms;
+global using System.Net;
+global using System.Net.Mail;
+global using System.Security;
+global using System.Security.Cryptography;
+global using System.Runtime.CompilerServices;
 global using System.Linq;
+global using System.Xml;
 
 global using Microsoft.Win32;
 
