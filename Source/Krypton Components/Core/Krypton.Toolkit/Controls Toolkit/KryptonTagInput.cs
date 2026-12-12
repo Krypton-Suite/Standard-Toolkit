@@ -103,6 +103,7 @@ public class KryptonTagInput : VisualPanel
     public KryptonTagInput()
     {
         SetStyle(ControlStyles.SupportsTransparentBackColor | ControlStyles.OptimizedDoubleBuffer, true);
+        AccessibleRole = AccessibleRole.Grouping;
 
         Values = new TagInputValues(this);
         Tags = new KryptonTagCollection(this);

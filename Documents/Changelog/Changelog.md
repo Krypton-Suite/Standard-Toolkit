@@ -4,43 +4,45 @@
 
 ## Table of Contents
 
-- [2027-11-xx - Build 2711 (V120 Nightly) - November 2027](#2027-11-xx---build-2711-v120-nightly---november-2027)
-- [2026-11-30 - Build 2611 (V110 RTM) - November 2026](#2026-11-30---build-2611-v110-rtm---november-2026)
-- [2025-11-24 - Build 2511 (V100 RTM) - November 2025](#2025-11-24---build-2511-v100-rtm---november-2025)
-- [2025-06-23 - Build 2506 (Version 95 - Patch 7) - June 2025](#2025-06-23---build-2506-version-95---patch-7---june-2025)
-- [2025-04-21 - Build 2504 (Version 95 - Patch 6) - April 2025](#2025-04-21---build-2504-version-95---patch-6---april-2025)
-- [2025-02-25 - Build 2502 (Version 95 - Patch 5) - February 2025](#2025-02-25---build-2502-version-95---patch-5---february-2025)
-- [2024-11-12 - Build 2411 (V90) - November 2024](#2024-11-12---build-2411-v90---november-2024)
-- [2025-02-25 - Build 2502 (Patch 5) - February 2025](#2025-02-25---build-2502-patch-5---february-2025)
-- [2024-11-14 - Build 2411 (Patch 4) - November 2024](#2024-11-14---build-2411-patch-4---november-2024)
-- [2024-10-14 - Build 2410 (Patch 3) - October 2024](#2024-10-14---build-2410-patch-3---october-2024)
-- [2024-08-26 - Build 2408 (Patch 2) - August 2024](#2024-08-26---build-2408-patch-2---august-2024)
-- [2024-07-22 - Build 2407 (Version 85 - Patch 1) - July 2024](#2024-07-22---build-2407-version-85---patch-1---july-2024)
-- [2024-06-24 - Build 2406 - June 2024](#2024-06-24---build-2406---june-2024)
-- [2024-03-04 - Build 2403 (Version 80 - Patch 2) - March 2024](#2024-03-04---build-2403-version-80---patch-2---march-2024)
-- [2023-11-17 - Build 2311 (Version 80 - Patch 1) - November 2023](#2023-11-17---build-2311-version-80---patch-1---november-2023)
-- [2023-11-14 - Build 2311 - November 2023](#2023-11-14---build-2311---november-2023)
-- [2022-11-08 - Build 2211 - November 2022](#2022-11-08---build-2211---november-2022)
-- [2022-06-01 - Build 2206 - June 2022](#2022-06-01---build-2206---june-2022)
-- [2022-04-04 - Build 2204 - April 2022](#2022-04-04---build-2204---april-2022)
-- [2022-02-01 - Build 2202 - February 2022](#2022-02-01---build-2202---february-2022)
-- [2022-01-05 - Build 2201 - January 2022](#2022-01-05---build-2201---january-2022)
-- [2021-11-08 - Build 2111 - November 2021](#2021-11-08---build-2111---november-2021)
-- [2021-08-03 Build 2108.1 - August 2021 (Canary Update 1)](#2021-08-03-build-21081---august-2021-canary-update-1)
-- [2021-08-02 Build 2108 - August 2021 (Canary)](#2021-08-02-build-2108---august-2021-canary)
-- [2021-06-26 - Build 2106.2 - June 2021 (Update 2)](#2021-06-26---build-21062---june-2021-update-2)
-- [2021-06-04 - Build 2106.1 - June 2021 (Update 1)](#2021-06-04---build-21061---june-2021-update-1)
-- [2021-06-02 - Build 2106.1 - June 2021 (Update 1 - Canary)](#2021-06-02---build-21061---june-2021-update-1---canary)
-- [2021-06-01 - Build 2106 - June 2021](#2021-06-01---build-2106---june-2021)
-- [2021-03-27 - Build 2103.1 - March 2021 (Update 1)](#2021-03-27---build-21031---march-2021-update-1)
-- [2021-03-01 - Build 2103 - March 2021](#2021-03-01---build-2103---march-2021)
-- [2021-01-05 - Build 2101 - January 2021](#2021-01-05---build-2101---january-2021)
-- [2020-11-01 - Build 2011 - November 2020](#2020-11-01---build-2011---november-2020)
-- [2020-08-12 - Build 2008 - August 2020](#2020-08-12---build-2008---august-2020)
-- [2020-06-01 - Build 2006 - June 2020](#2020-06-01---build-2006---june-2020)
-- [2020-03-01 - Build 2003 - March 2020](#2020-03-01---build-2003---march-2020)
-- [2020-02-07 - Build 2002.1 - February 2020 (Update 1)](#2020-02-07---build-20021---february-2020-update-1)
-- [2020-02-01 - Build 2002 - February 2020](#2020-02-01---build-2002---february-2020)
+- [ Standard Toolkit - ChangeLog](#-standard-toolkit---changelog)
+  - [Table of Contents](#table-of-contents)
+  - [2027-11-xx - Build 2711 (V120 Nightly) - November 2027](#2027-11-xx---build-2711-v120-nightly---november-2027)
+  - [2026-11-30 - Build 2611 (V110 RTM) - November 2026](#2026-11-30---build-2611-v110-rtm---november-2026)
+  - [2025-11-24 - Build 2511 (V100 RTM) - November 2025](#2025-11-24---build-2511-v100-rtm---november-2025)
+  - [2025-06-23 - Build 2506 (Version 95 - Patch 7) - June 2025](#2025-06-23---build-2506-version-95---patch-7---june-2025)
+  - [2025-04-21 - Build 2504 (Version 95 - Patch 6) - April 2025](#2025-04-21---build-2504-version-95---patch-6---april-2025)
+  - [2025-02-25 - Build 2502 (Version 95 - Patch 5) - February 2025](#2025-02-25---build-2502-version-95---patch-5---february-2025)
+  - [2024-11-12 - Build 2411 (V90) - November 2024](#2024-11-12---build-2411-v90---november-2024)
+  - [2025-02-25 - Build 2502 (Patch 5) - February 2025](#2025-02-25---build-2502-patch-5---february-2025)
+  - [2024-11-14 - Build 2411 (Patch 4) - November 2024](#2024-11-14---build-2411-patch-4---november-2024)
+  - [2024-10-14 - Build 2410 (Patch 3) - October 2024](#2024-10-14---build-2410-patch-3---october-2024)
+  - [2024-08-26 - Build 2408 (Patch 2) - August 2024](#2024-08-26---build-2408-patch-2---august-2024)
+  - [2024-07-22 - Build 2407 (Version 85 - Patch 1) - July 2024](#2024-07-22---build-2407-version-85---patch-1---july-2024)
+  - [2024-06-24 - Build 2406 - June 2024](#2024-06-24---build-2406---june-2024)
+  - [2024-03-04 - Build 2403 (Version 80 - Patch 2) - March 2024](#2024-03-04---build-2403-version-80---patch-2---march-2024)
+  - [2023-11-17 - Build 2311 (Version 80 - Patch 1) - November 2023](#2023-11-17---build-2311-version-80---patch-1---november-2023)
+  - [2023-11-14 - Build 2311 - November 2023](#2023-11-14---build-2311---november-2023)
+  - [2022-11-08 - Build 2211 - November 2022](#2022-11-08---build-2211---november-2022)
+  - [2022-06-01 - Build 2206 - June 2022](#2022-06-01---build-2206---june-2022)
+  - [2022-04-04 - Build 2204 - April 2022](#2022-04-04---build-2204---april-2022)
+  - [2022-02-01 - Build 2202 - February 2022](#2022-02-01---build-2202---february-2022)
+  - [2022-01-05 - Build 2201 - January 2022](#2022-01-05---build-2201---january-2022)
+  - [2021-11-08 - Build 2111 - November 2021](#2021-11-08---build-2111---november-2021)
+  - [2021-08-03 Build 2108.1 - August 2021 (Canary Update 1)](#2021-08-03-build-21081---august-2021-canary-update-1)
+  - [2021-08-02 Build 2108 - August 2021 (Canary)](#2021-08-02-build-2108---august-2021-canary)
+  - [2021-06-26 - Build 2106.2 - June 2021 (Update 2)](#2021-06-26---build-21062---june-2021-update-2)
+  - [2021-06-04 - Build 2106.1 - June 2021 (Update 1)](#2021-06-04---build-21061---june-2021-update-1)
+  - [2021-06-02 - Build 2106.1 - June 2021 (Update 1 - Canary)](#2021-06-02---build-21061---june-2021-update-1---canary)
+  - [2021-06-01 - Build 2106 - June 2021](#2021-06-01---build-2106---june-2021)
+  - [2021-03-27 - Build 2103.1 - March 2021 (Update 1)](#2021-03-27---build-21031---march-2021-update-1)
+  - [2021-03-01 - Build 2103 - March 2021](#2021-03-01---build-2103---march-2021)
+  - [2021-01-05 - Build 2101 - January 2021](#2021-01-05---build-2101---january-2021)
+  - [2020-11-01 - Build 2011 - November 2020](#2020-11-01---build-2011---november-2020)
+  - [2020-08-12 - Build 2008 - August 2020](#2020-08-12---build-2008---august-2020)
+  - [2020-06-01 - Build 2006 - June 2020](#2020-06-01---build-2006---june-2020)
+  - [2020-03-01 - Build 2003 - March 2020](#2020-03-01---build-2003---march-2020)
+  - [2020-02-07 - Build 2002.1 - February 2020 (Update 1)](#2020-02-07---build-20021---february-2020-update-1)
+  - [2020-02-01 - Build 2002 - February 2020](#2020-02-01---build-2002---february-2020)
 
 =======
 
@@ -52,6 +54,14 @@
   - `KryptonExceptionDialog` now lives in the `Krypton.Dialogs` assembly, which is part of the [Krypton.Standard.Toolkit](https://www.nuget.org/packages/Krypton.Standard.Toolkit) NuGet package. The assembly name and namespace are all changed.
 - Implemented [#4723](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4723), **[Breaking Change]** Move Krypton Bug Reporting Dialog to `Krypton.Dialogs`
   - `KryptonBugReportingDialog` and `KryptonGitHubIssueReportDialog` now lives in the `Krypton.Dialogs` assembly, which is part of the [Krypton.Standard.Toolkit](https://www.nuget.org/packages/Krypton.Standard.Toolkit) NuGet package. The assembly name and namespace are all changed.
+- Implemented, **[Breaking Change]** Move the Krypton System Information dialog to `Krypton.Dialogs`
+ - `KryptonSystemInformation` now lives in the `Krypton.Dialogs` assembly, which is part of the [Krypton.Standard.Toolkit](https://www.nuget.org/packages/Krypton.Standard.Toolkit) NuGet package. The assembly name and namespace are all changed.
+- Implemented [#4747](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4747), **[Breaking Change]** Move the Krypton AboutBox to `Krypton.Dialogs`
+ - `KryptonAboutBox` now lives in the `Krypton.Dialogs` assembly, which is part of the [Krypton.Standard.Toolkit](https://www.nuget.org/packages/Krypton.Standard.Toolkit) NuGet package. The assembly name and namespace are all changed.
+- Resolved missing accessible roles across Krypton controls and improved Material palette text contrast in low-contrast states.
+- Resolved, The DPI audit now respects fixed-size control dimensions, and an empty `KryptonDateRangePicker` keeps its default height after scaling.
+- Resolved [#4907](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4907), `Krypton.Shared.dll` is not included in the `Krypton.Standard.Toolkit` NuGet package
+  - `Krypton.Shared.dll` is now included in the `Krypton.Standard.Toolkit` NuGet package.
 - Implemented [#4724](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4724), `KryptonDateTimePicker.ShowTime` adds an optional time of day to the existing date value.
   - `ShowTime` defaults to false, so a date-only picker is unchanged. Turning it on does not rewrite `Value`.
   - The closed control appends the culture's short time unless `Format` or `CustomFormat` already shows a time. `Format` of `Time` still uses the long time pattern.
@@ -71,7 +81,7 @@
 - Resolved [#4837](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4837), Button Spec text clipped
   - Button spec text stays fully visible when the button style corner rounding is greater than zero.
 - Implemented [#4748](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4748), **[Breaking Change]** Move the Krypton splash screen to `Krypton.Dialogs`
-  - `KryptonSplashScreenManager`, `KryptonSplashScreenManagerData`, and `KryptonSplashStep` now live in the `Krypton.Dialogs` assembly, which is part of the [Krypton.Standard.Toolkit](https://www.nuget.org/packages/Krypton.Standard.Toolkit) NuGet package. The assembly name and namespace are all changed. 
+  - `KryptonSplashScreenManager`, `KryptonSplashScreenManagerData`, and `KryptonSplashStep` now live in the `Krypton.Dialogs` assembly, which is part of the [Krypton.Standard.Toolkit](https://www.nuget.org/packages/Krypton.Standard.Toolkit) NuGet package. The assembly name and namespace are all changed.
 - Implemented [#4789](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4789), Use `NUnit.WinForms` for UnitTests
   - Unit tests can drive a shown Krypton control through NUnit.WinForms. `KryptonButtonTester` clicks with `PerformClick`. Stock `ButtonTester` still only sees `System.Windows.Forms.Button`.
 - Implemented [#4725](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4725), `KryptonDateRangePicker` selects an inclusive start and end date, with optional times, presets, and Apply / Cancel.
@@ -1357,14 +1367,14 @@
 - Implemented [#327](https://github.com/Krypton-Suite/Standard-Toolkit/issues/1220), (Name) and other Standard-Properties in KryptonContextMenu Items Editor
 - Resolved [#1247](https://github.com/Krypton-Suite/Standard-Toolkit/issues/1247),`VisualMessageBoxForm` Throws Exception when run from Example Code
 - Implemented [#1220](https://github.com/Krypton-Suite/Standard-Toolkit/issues/1220), Is it time to bring over `KryptonToast`s
-  - [#1237](https://github.com/Krypton-Suite/Standard-Toolkit/issues/1237), Core 'Toast' UI
-  - [#1238](https://github.com/Krypton-Suite/Standard-Toolkit/issues/1238), New `KryptonToastManager`
-  - [#1239](https://github.com/Krypton-Suite/Standard-Toolkit/issues/1239), Toasts should behave like a `KryptonMessageBox`
-  - [#1240](https://github.com/Krypton-Suite/Standard-Toolkit/issues/1240), New fade in/out ability for `KryptonForm`s
+- [#1237](https://github.com/Krypton-Suite/Standard-Toolkit/issues/1237), Core 'Toast' UI
+- [#1238](https://github.com/Krypton-Suite/Standard-Toolkit/issues/1238), New `KryptonToastManager`
+- [#1239](https://github.com/Krypton-Suite/Standard-Toolkit/issues/1239), Toasts should behave like a `KryptonMessageBox`
+- [#1240](https://github.com/Krypton-Suite/Standard-Toolkit/issues/1240), New fade in/out ability for `KryptonForm`s
     - **Note:** The developer must explicitly enable this feature, as it is turned off by default
-  - [#1281](https://github.com/Krypton-Suite/Standard-Toolkit/issues/1281), Implement User Input Types
-  - [#1291](https://github.com/Krypton-Suite/Standard-Toolkit/issues/1291), Make `KryptonToastNotification` RTL Aware
-  - [#1292](https://github.com/Krypton-Suite/Standard-Toolkit/issues/1292), `KryptonToastNotification`: Add support for border colouring
+- [#1281](https://github.com/Krypton-Suite/Standard-Toolkit/issues/1281), Implement User Input Types
+- [#1291](https://github.com/Krypton-Suite/Standard-Toolkit/issues/1291), Make `KryptonToastNotification` RTL Aware
+- [#1292](https://github.com/Krypton-Suite/Standard-Toolkit/issues/1292), `KryptonToastNotification`: Add support for border colouring
 - Resolved [#238](https://github.com/Krypton-Suite/Standard-Toolkit/issues/238), Dark / light Mode themes do not modify the calendar control background
 - Implemented [#139](https://github.com/Krypton-Suite/Standard-Toolkit/issues/139), Themes (via KryptonManager design option) should have option to respect Current Metrics for Form Border widths
 - Implemented [#124](https://github.com/Krypton-Suite/Standard-Toolkit/issues/124), **[Breaking Change]** When setting AllowFormChrome = false, then the Form Bar should still be Theme rendered
@@ -1372,9 +1382,9 @@
 - Implemented [#1223](https://github.com/Krypton-Suite/Standard-Toolkit/issues/1223), Move `UseKryptonFileDialogs` to a better designer location
 - Implemented [#1222](https://github.com/Krypton-Suite/Standard-Toolkit/issues/1222), Remove `CustomPalette` (Should be part of the palette definition)
 - Implemented [#1204](https://github.com/Krypton-Suite/Standard-Toolkit/issues/1204), Build on `KryptonCommandLinkButtons`
-  - [#1218](https://github.com/Krypton-Suite/Standard-Toolkit/issues/1218), Default 'arrow' images, depending on OS version
-  - [#1217](https://github.com/Krypton-Suite/Standard-Toolkit/issues/1217), Add support for text alignment
-  - [#1216](https://github.com/Krypton-Suite/Standard-Toolkit/issues/1216), Add support for fonts
+- [#1218](https://github.com/Krypton-Suite/Standard-Toolkit/issues/1218), Default 'arrow' images, depending on OS version
+- [#1217](https://github.com/Krypton-Suite/Standard-Toolkit/issues/1217), Add support for text alignment
+- [#1216](https://github.com/Krypton-Suite/Standard-Toolkit/issues/1216), Add support for fonts
 - Resolved [#996](https://github.com/Krypton-Suite/Standard-Toolkit/issues/996), DataGridView ComboBox Adding list over and over
 - Resolved [#1207](https://github.com/Krypton-Suite/Standard-Toolkit/issues/1207), Microsoft 365 - Black (Dark Mode) Drop button is not visible
 - Resolved [#1206](https://github.com/Krypton-Suite/Standard-Toolkit/issues/1206), **[Breaking Change]** Remove the Font Size (as it is already covered by the actual font !)

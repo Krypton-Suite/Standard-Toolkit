@@ -60,7 +60,7 @@ public class SplashScreenManagerTests
         KryptonSplashScreenManager.Run(QuietData(),
             new KryptonSplashStep("One", () => ran.Add("one")),
             new KryptonSplashStep("Two", () => ran.Add("two")));
-        Assert.That(ran, Is.EqualTo(new[] { "one", "two" }));
+        Assert.That(ran, Is.EqualTo(["one", "two"]));
 
         Assert.That(() => KryptonSplashScreenManager.Run(QuietData(),
             new KryptonSplashStep("Before throw", () => { }),

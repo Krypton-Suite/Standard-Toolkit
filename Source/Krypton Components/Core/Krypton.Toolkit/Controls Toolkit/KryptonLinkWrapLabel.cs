@@ -83,6 +83,7 @@ public class KryptonLinkWrapLabel : LinkLabel
         // Default properties
         SetLabelStyle(LabelStyle.NormalPanel);
         AutoSize = true;
+        AccessibleRole = AccessibleRole.Link;
         TabStop = false;
     }
 

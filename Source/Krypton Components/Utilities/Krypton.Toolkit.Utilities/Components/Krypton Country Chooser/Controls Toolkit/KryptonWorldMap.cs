@@ -675,7 +675,7 @@ public class KryptonWorldMap : Control
                 {
                     foreach (var t in fills)
                     {
-                        t.Dispose();
+                        t?.Dispose();
                     }
                 }
             }

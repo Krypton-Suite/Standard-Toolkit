@@ -139,9 +139,6 @@
 	    <Generator>ResXFileCodeGenerator</Generator>
 	    <LastGenOutput>Resources.Designer.cs</LastGenOutput>
 	  </EmbeddedResource>
-	  <EmbeddedResource Update="Components\Krypton System Information\Controls Visuals\VisualSystemInformationForm.resx">
-	    <DependentUpon>VisualSystemInformationForm.cs</DependentUpon>
-	  </EmbeddedResource>
 	  <!-- Toast form .resx files sit under deep folders. The path-derived manifest name exceeds MAX_PATH
 	       for obj intermediates (issue #4636). Use namespace + type name, which matches the form namespace.
 	       Leave ToastImageResources on its path-derived name; its designer looks that id up. -->
@@ -170,12 +167,6 @@
 
 	<ItemGroup>
 	  <Folder Include="Resources\" />
-	  <Folder Include="Components\Krypton System Information\" />
-	  <Folder Include="Components\Krypton System Information\Controls Toolkit\" />
-	  <Folder Include="Components\Krypton System Information\Controls Visuals\" />
-	  <Folder Include="Components\Krypton System Information\General\" />
-	  <Folder Include="Components\Krypton System Information\Providers\" />
-	  <Folder Include="Components\Krypton System Information\Translations\" />
 	</ItemGroup>
 
 	<ItemGroup>
@@ -190,6 +181,9 @@
 	  </Compile>
 	  <Compile Update="Components\Krypton AboutBox\View Base\InternalAssemblyDetails.cs">
 	    <SubType>UserControl</SubType>
+	  </Compile>
+	  <Compile Update="Components\Krypton Logger\Controls Visuals\VisualKryptonLogViewerForm.cs">
+	    <SubType>Form</SubType>
 	  </Compile>
 	  <Compile Update="Components\Krypton Drop Zone\Resources\DropZoneResources.Designer.cs">
 	    <DesignTime>True</DesignTime>

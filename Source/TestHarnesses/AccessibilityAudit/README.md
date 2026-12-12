@@ -23,7 +23,7 @@ The process exits 0 when every current failure key is already in `Scripts/Access
 
 ## DPI audit
 
-The same executable scores `Control.Scale(1.5, 1.5)` for every constructible control. A control that had a positive width and height and is still below 1.2x on either axis is `scale-ignored`. A throw is `scale-threw`. GitHub-hosted runners are 96 DPI, so this checks that `Scale` is honored. It does not require a high-DPI monitor.
+The same executable scores `Control.Scale(1.5, 1.5)` for every constructible control with a positive initial width and height. Dimensions without the corresponding `ControlStyles.FixedWidth` or `ControlStyles.FixedHeight` style must reach 1.2x; fixed dimensions must not shrink. Controls without a measurable initial size are skipped. A missed expectation is `scale-ignored`. A throw is `scale-threw`. GitHub-hosted runners are 96 DPI, so this checks that `Scale` is honored. It does not require a high-DPI monitor.
 
 `KryptonManager.GetDpiFactor()` must match the host form `DeviceDpi / 96`, and `ScaleValueByDpi(16)` must match that factor. Those checks fail the run even when size misses are listed in the baseline.
 
