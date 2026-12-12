@@ -47,6 +47,7 @@ public sealed class AccessibilityThemesDemo : KryptonForm
                 "Issue #4168: full PaletteMode themes for High Contrast, Deuteranopia, and Protanopia.\r\n" +
                 "Unprefixed names use Microsoft 365 chrome; also try Office 2007 / 2010 / 2013, Sparkle, and Material variants (same colours, family-specific renderer).\r\n" +
                 "Look for: Primary header, checked button (orange / brown / green), link accent, AcceptButton default fill.\r\n" +
+                "In Material variants, verify normal, checked, and pressed labels remain readable as the state changes.\r\n" +
                 "Dialog button colours remain independent — use the MessageBox button to compare #4165 presets."
         };
 
