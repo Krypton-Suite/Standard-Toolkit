@@ -13,6 +13,8 @@ namespace Krypton.Toolkit;
 /// </summary>
 public abstract class PaletteMaterialBase : PaletteMicrosoft365Base
 {
+    private static readonly Dictionary<PaletteContentStyle, PaletteBackStyle> _contentBackStyles = CreateContentBackStyles();
+
     #region Material Tokens (first pass)
     private static Color BlendOverlay(Color baseColor, Color overlayColor, float overlayWeight)
         => CommonHelper.MergeColors(baseColor, 1f - overlayWeight, overlayColor, overlayWeight);
@@ -499,7 +501,7 @@ public abstract class PaletteMaterialBase : PaletteMicrosoft365Base
     /// <inheritdoc />
     public override Color GetContentShortTextColor1(PaletteContentStyle style, PaletteState state)
     {
-        return style switch
+        Color color = style switch
         {
             // Tree/list items use dedicated scheme text color; headers and menus follow header text.
             PaletteContentStyle.ButtonListItem => BaseColors?.TextListItem
@@ -523,12 +525,14 @@ public abstract class PaletteMaterialBase : PaletteMicrosoft365Base
                                                               base.GetContentShortTextColor1(style, state),
             _ => base.GetContentShortTextColor1(style, state)
         };
+
+        return EnsureButtonTextContrast(style, state, color);
     }
 
     /// <inheritdoc />
     public override Color GetContentShortTextColor2(PaletteContentStyle style, PaletteState state)
     {
-        return style switch
+        Color color = style switch
         {
             PaletteContentStyle.ButtonListItem => BaseColors?.TextListItem
                 ?? BaseColors?.HeaderText
@@ -550,6 +554,90 @@ public abstract class PaletteMaterialBase : PaletteMicrosoft365Base
                                                               base.GetContentShortTextColor2(style, state),
             _ => base.GetContentShortTextColor2(style, state)
         };
+
+        return EnsureButtonTextContrast(style, state, color);
+    }
+
+    private Color EnsureButtonTextContrast(PaletteContentStyle style, PaletteState state, Color text)
+    {
+        if (state == PaletteState.Disabled || text.A != byte.MaxValue ||
+            !_contentBackStyles.TryGetValue(style, out PaletteBackStyle backStyle))
+        {
+            return text;
+        }
+
+        Color back1 = GetBackColor1(backStyle, state);
+        Color back2 = GetBackColor2(backStyle, state);
+        bool hasOpaqueBack = ContrastAgainst(text, back1, back2, out double currentContrast);
+        if (!hasOpaqueBack)
+        {
+            return text;
+        }
+
+        Font? font = GetContentShortTextFont(style, state);
+        double threshold = font != null && (font.SizeInPoints >= 18.0f ||
+            (font.SizeInPoints >= 14.0f && font.Bold))
+            ? 3.0
+            : 4.5;
+        if (currentContrast >= threshold)
+        {
+            return text;
+        }
+
+        ContrastAgainst(Color.Black, back1, back2, out double blackContrast);
+        ContrastAgainst(Color.White, back1, back2, out double whiteContrast);
+        return blackContrast >= whiteContrast ? Color.Black : Color.White;
+    }
+
+    private static Dictionary<PaletteContentStyle, PaletteBackStyle> CreateContentBackStyles()
+    {
+        var styles = new Dictionary<PaletteContentStyle, PaletteBackStyle>();
+        foreach (PaletteContentStyle contentStyle in Enum.GetValues(typeof(PaletteContentStyle)))
+        {
+            if (Enum.TryParse(contentStyle.ToString(), out PaletteBackStyle backStyle))
+            {
+                styles[contentStyle] = backStyle;
+            }
+        }
+
+        return styles;
+    }
+
+    private static bool ContrastAgainst(Color text, Color back1, Color back2, out double contrast)
+    {
+        contrast = double.MaxValue;
+        bool hasOpaqueBack = false;
+        if (back1.A == byte.MaxValue)
+        {
+            contrast = ContrastRatio(text, back1);
+            hasOpaqueBack = true;
+        }
+
+        if (back2.A == byte.MaxValue)
+        {
+            contrast = Math.Min(contrast, ContrastRatio(text, back2));
+            hasOpaqueBack = true;
+        }
+
+        return hasOpaqueBack;
+    }
+
+    private static double ContrastRatio(Color first, Color second)
+    {
+        double firstLuminance = RelativeLuminance(first);
+        double secondLuminance = RelativeLuminance(second);
+        double lighter = Math.Max(firstLuminance, secondLuminance);
+        double darker = Math.Min(firstLuminance, secondLuminance);
+        return (lighter + 0.05) / (darker + 0.05);
+    }
+
+    private static double RelativeLuminance(Color color) =>
+        0.2126 * Linearize(color.R) + 0.7152 * Linearize(color.G) + 0.0722 * Linearize(color.B);
+
+    private static double Linearize(byte channel)
+    {
+        double srgb = channel / 255.0;
+        return srgb <= 0.04045 ? srgb / 12.92 : Math.Pow((srgb + 0.055) / 1.055, 2.4);
     }
 
     /// <inheritdoc />

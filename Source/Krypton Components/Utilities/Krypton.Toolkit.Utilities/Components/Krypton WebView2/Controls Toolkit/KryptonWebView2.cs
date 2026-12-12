@@ -150,6 +150,7 @@ public class KryptonWebView2 : WebView2Base
     /// </example>
     public KryptonWebView2()
     {
+        AccessibleRole = AccessibleRole.Document;
         // We use double buffering to reduce drawing flicker
         // Use reflection to call SetStyle since it may not be directly accessible in all WebView2 versions
         var setStyleMethod = typeof(Control).GetMethod("SetStyle", BindingFlags.NonPublic | BindingFlags.Instance, null, new[] { typeof(ControlStyles), typeof(bool) }, null);
@@ -1038,6 +1039,7 @@ public class KryptonWebView2 : Control
 {
     public KryptonWebView2()
     {
+        AccessibleRole = AccessibleRole.Document;
         BackColor = SystemColors.Control;
     }
 }

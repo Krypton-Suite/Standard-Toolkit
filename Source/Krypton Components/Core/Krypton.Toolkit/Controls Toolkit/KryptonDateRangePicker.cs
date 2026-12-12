@@ -35,6 +35,7 @@ namespace Krypton.Toolkit;
 [Description(@"Selects an inclusive start and end date, with optional times and presets.")]
 public class KryptonDateRangePicker : VisualControlBase, IContentValues
 {
+    private const int DefaultControlHeight = 22;
     private static readonly TimeSpan DefaultTimeIncrement = TimeSpan.FromMinutes(30);
 
     private readonly ViewDrawContent _drawText;
@@ -572,6 +573,11 @@ public class KryptonDateRangePicker : VisualControlBase, IContentValues
     public override Size GetPreferredSize(Size proposedSize)
     {
         Size size = ViewManager != null ? ViewManager.GetPreferredSize(Renderer, proposedSize) : base.GetPreferredSize(proposedSize);
+        if (size.Height < DefaultControlHeight && string.IsNullOrWhiteSpace(GetShortText()))
+        {
+            size.Height = DefaultControlHeight;
+        }
+
         if (MinimumControlHeight > 0)
         {
             size.Height = Math.Max(MinimumControlHeight, size.Height);
@@ -809,7 +815,7 @@ public class KryptonDateRangePicker : VisualControlBase, IContentValues
         get
         {
             Size preferred = GetPreferredSize(new Size(int.MaxValue, int.MaxValue));
-            return preferred.Height > 0 ? preferred.Height : 22;
+            return preferred.Height > 0 ? preferred.Height : DefaultControlHeight;
         }
     }
 
