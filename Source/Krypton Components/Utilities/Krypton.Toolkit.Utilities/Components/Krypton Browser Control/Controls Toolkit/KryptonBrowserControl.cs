@@ -72,6 +72,7 @@ public class KryptonBrowserControl : KryptonPanel
     /// </summary>
     public KryptonBrowserControl()
     {
+        AccessibleRole = AccessibleRole.Document;
         InitializeComponent();
         SetupControls();
     }

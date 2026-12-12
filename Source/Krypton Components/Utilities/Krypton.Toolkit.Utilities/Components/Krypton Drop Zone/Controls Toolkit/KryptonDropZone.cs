@@ -208,6 +208,7 @@ public class KryptonDropZone : KryptonPanel
 
     public KryptonDropZone()
     {
+        AccessibleRole = AccessibleRole.Grouping;
         _strings = new KryptonDropZoneStrings(this);
         _animation = new KryptonDropZoneAnimationValues(this);
         _appearance = new KryptonDropZoneAppearanceValues(this);

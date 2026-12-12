@@ -68,6 +68,7 @@ public class KryptonMultiSelectTreeView : KryptonTreeView
     /// </summary>
     public KryptonMultiSelectTreeView()
     {
+        AccessibleRole = AccessibleRole.Outline;
         _selectedNodes = new ReadOnlyCollection<TreeNode>(_selectedNodesList);
 
         FullRowSelect = true;

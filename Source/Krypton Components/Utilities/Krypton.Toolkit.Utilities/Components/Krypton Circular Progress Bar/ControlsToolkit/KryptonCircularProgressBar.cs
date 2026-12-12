@@ -545,6 +545,7 @@ public class KryptonCircularProgressBar : KryptonProgressBar
     public KryptonCircularProgressBar()
     {
         SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw | ControlStyles.UserPaint | ControlStyles.SupportsTransparentBackColor | ControlStyles.OptimizedDoubleBuffer, true);
+        AccessibleRole = AccessibleRole.ProgressBar;
 
         _animator = DesignMode ? null : new WinFormAnimation.Animator();
 

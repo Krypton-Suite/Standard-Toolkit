@@ -70,6 +70,8 @@ public class KryptonCodeEditor : VisualPanel,
     /// </summary>
     public KryptonCodeEditor()
     {
+        AccessibleRole = AccessibleRole.Text;
+
         // Default properties
         _editorFont = new Font("Consolas", 10F);
         _foldBlocks = new List<FoldBlock>();
