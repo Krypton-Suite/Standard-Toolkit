@@ -1094,7 +1094,7 @@ internal sealed class KryptonSpreadsheetGrid : Control
             return;
         }
 
-        var scale = Math.Max(0.01f, Zoom * DeviceDpi / 96f);
+        var scale = Math.Max(0.01f, Zoom * DeviceDpi / 96f * TouchScale);
         if (_resizeColumn > 0)
         {
             var width = _resizeOriginal + (int)Math.Round((point.X - _resizeStart) / scale);
@@ -1390,7 +1390,7 @@ internal sealed class KryptonSpreadsheetGrid : Control
 
     private int Px(int pixels)
     {
-        var scale = Zoom * DeviceDpi / 96f;
+        var scale = Zoom * DeviceDpi / 96f * TouchScale;
         return Math.Max(1, (int)Math.Round(pixels * scale));
     }
 
@@ -1402,6 +1402,8 @@ internal sealed class KryptonSpreadsheetGrid : Control
             return zoom < 0.25f ? 0.25f : zoom > 4f ? 4f : zoom;
         }
     }
+
+    public static float TouchScale => KryptonManager.UseTouchscreenSupport : 1f;
 
     private int ColumnHeader => _owner.ShowColumnHeaders ? Px(22) : 0;
 
