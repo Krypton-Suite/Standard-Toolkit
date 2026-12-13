@@ -264,13 +264,6 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           $repoRoot = if ($env:GITHUB_WORKSPACE) { $env:GITHUB_WORKSPACE } else { (Get-Location).Path }
-<<<<<<< Updated upstream
-          . (Join-Path $repoRoot 'Scripts/CI/Test-KryptonSharedInPackages.ps1')
-          $major = Get-KryptonToolkitMajorVersion -Configuration Canary
-          echo "major=$major" >> $env:GITHUB_OUTPUT
-
-      - name: Verify Krypton.Shared in NuGet packages
-=======
           $projectCandidates = @(
             'Source/Krypton Components/Core/Krypton.Toolkit/Krypton.Toolkit 2022.csproj',
             'Source/Krypton Components/Krypton.Toolkit/Krypton.Toolkit 2022.csproj'
@@ -289,16 +282,11 @@ jobs:
           echo "major=$major" >> $env:GITHUB_OUTPUT
 
       - name: Verify Krypton support assembly in NuGet packages
->>>>>>> Stashed changes
         if: steps.canary_release_kill_switch.outputs.enabled == 'true' && steps.krypton_major_version.outputs.major >= 110
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
           $repoRoot = if ($env:GITHUB_WORKSPACE) { $env:GITHUB_WORKSPACE } else { (Get-Location).Path }
-<<<<<<< Updated upstream
-          . (Join-Path $repoRoot 'Scripts/CI/Test-KryptonSharedInPackages.ps1')
-          Test-KryptonSharedInPackages -Configuration Canary -MinimumMajorVersion 110 -SkipIfSharedProjectMissing
-=======
           $major = [int]'${{ steps.krypton_major_version.outputs.major }}'
           if ($major -ge 120) {
             . (Join-Path $repoRoot 'Scripts/CI/Test-KryptonSharedInPackages.ps1')
@@ -308,7 +296,6 @@ jobs:
             . (Join-Path $repoRoot 'Scripts/CI/Test-KryptonInteropInPackages.ps1')
             Test-KryptonInteropInPackages -Configuration Canary -MinimumMajorVersion 110 -SkipIfInteropProjectMissing
           }
->>>>>>> Stashed changes
 
       - name: Save NuGet cache
         # Kill switch check
