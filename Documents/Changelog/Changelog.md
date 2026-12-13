@@ -48,6 +48,7 @@
 
 ## 2027-11-xx - Build 2711 (V120 Nightly) - November 2027
 
+- Resolved, Refreshed the touchscreen audit baseline after improved control discovery, removing obsolete entries and adding newly discovered controls such as `KryptonSpreadsheet`.
 - Implemented [#4743](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4743), `KryptonSpreadsheet` edits a workbook of values and formulas, with XLSX, CSV, and TSV open and save.
   - The grid is drawn from the palette. One rectangular selection supports editing, clipboard, formatting, sort, filter, freeze panes, undo, and print preview.
   - Numbers are stored as double. A formula is text plus a cached value. Charts, macros, and full Excel compatibility are not included.
