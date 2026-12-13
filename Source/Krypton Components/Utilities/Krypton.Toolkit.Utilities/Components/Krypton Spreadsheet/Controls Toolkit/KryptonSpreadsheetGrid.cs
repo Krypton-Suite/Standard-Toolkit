@@ -147,7 +147,7 @@ internal sealed class KryptonSpreadsheetGrid : Control
 
         _active = address;
         EnsureVisible(address);
-        SelectionChanged?.Invoke(this, EventArgs.Empty);
+        SelectionChanged.Invoke(this, EventArgs.Empty);
         Invalidate();
     }
 
@@ -157,7 +157,7 @@ internal sealed class KryptonSpreadsheetGrid : Control
         _anchor = anchor;
         _active = active;
         EnsureVisible(active);
-        SelectionChanged?.Invoke(this, EventArgs.Empty);
+        SelectionChanged.Invoke(this, EventArgs.Empty);
         Invalidate();
     }
 
@@ -272,32 +272,12 @@ internal sealed class KryptonSpreadsheetGrid : Control
         var sheet = _owner.ActiveWorksheet;
         if (_owner.ShowColumnHeaders)
         {
-            for (var i = 0; i < _columns.Count; i++)
-            {
-                var slot = _columns[i];
-                list.Add(new SpreadsheetVisibleCell
-                {
-                    Address = new KryptonSpreadsheetAddress(slot.Index, 1),
-                    Bounds = HeaderBounds(slot, true),
-                    Text = KryptonSpreadsheetAddress.ColumnName(slot.Index),
-                    Header = true
-                });
-            }
+            list.AddRange(_columns.Select(slot => new SpreadsheetVisibleCell { Address = new KryptonSpreadsheetAddress(slot.Index, 1), Bounds = HeaderBounds(slot, true), Text = KryptonSpreadsheetAddress.ColumnName(slot.Index), Header = true }));
         }
 
         if (_owner.ShowRowHeaders)
         {
-            for (var i = 0; i < _rows.Count; i++)
-            {
-                var slot = _rows[i];
-                list.Add(new SpreadsheetVisibleCell
-                {
-                    Address = new KryptonSpreadsheetAddress(1, slot.Index),
-                    Bounds = HeaderBounds(slot, false),
-                    Text = slot.Index.ToString(CultureInfo.InvariantCulture),
-                    Header = true
-                });
-            }
+            list.AddRange(_rows.Select(slot => new SpreadsheetVisibleCell { Address = new KryptonSpreadsheetAddress(1, slot.Index), Bounds = HeaderBounds(slot, false), Text = slot.Index.ToString(CultureInfo.InvariantCulture), Header = true }));
         }
 
         if (sheet == null)
@@ -361,66 +341,60 @@ internal sealed class KryptonSpreadsheetGrid : Control
         var g = e.Graphics;
         var selection = Selection;
         var sheet = _owner.ActiveWorksheet;
-        using (var headerBrush = new SolidBrush(headerBack))
-        using (var cellBrush = new SolidBrush(cellBack))
-        using (var selectedBrush = new SolidBrush(Color.FromArgb(88, highlight)))
-        using (var gridPen = new Pen(gridLine))
-        using (var activePen = new Pen(highlight, 2f))
-        using (var headerTextBrush = new SolidBrush(headerText))
-        using (var textBrush = new SolidBrush(cellText))
-        using (var format = new StringFormat(StringFormatFlags.NoWrap | StringFormatFlags.LineLimit)
+        using var headerBrush = new SolidBrush(headerBack);
+        using var cellBrush = new SolidBrush(cellBack);
+        using var selectedBrush = new SolidBrush(Color.FromArgb(88, highlight));
+        using var gridPen = new Pen(gridLine);
+        using var activePen = new Pen(highlight, 2f);
+        using var headerTextBrush = new SolidBrush(headerText);
+        using var textBrush = new SolidBrush(cellText);
+        using var format = new StringFormat(StringFormatFlags.NoWrap | StringFormatFlags.LineLimit);
+        format.Trimming = StringTrimming.EllipsisCharacter;
+        format.Alignment = StringAlignment.Near;
+        format.LineAlignment = StringAlignment.Far;
+        g.FillRectangle(cellBrush, ClientRectangle);
+        if (_owner.ShowColumnHeaders || _owner.ShowRowHeaders)
         {
-            Trimming = StringTrimming.EllipsisCharacter,
-            Alignment = StringAlignment.Near,
-            LineAlignment = StringAlignment.Far
-        })
+            g.FillRectangle(headerBrush, new Rectangle(ContentLeft(), 0, ContentWidth(), ColumnHeader));
+            g.FillRectangle(headerBrush, new Rectangle(RowHeaderLeft(), 0, RowHeader, Height));
+        }
+
+        foreach (var column in _columns)
         {
-            g.FillRectangle(cellBrush, ClientRectangle);
-            if (_owner.ShowColumnHeaders || _owner.ShowRowHeaders)
+            var header = HeaderBounds(column, true);
+            if (_owner.ShowColumnHeaders)
             {
-                g.FillRectangle(headerBrush, new Rectangle(ContentLeft(), 0, ContentWidth(), ColumnHeader));
-                g.FillRectangle(headerBrush, new Rectangle(RowHeaderLeft(), 0, RowHeader, Height));
+                g.FillRectangle(headerBrush, header);
+                g.DrawRectangle(gridPen, header.X, header.Y, header.Width - 1, header.Height - 1);
+                DrawAligned(g, KryptonSpreadsheetAddress.ColumnName(column.Index), Font, headerTextBrush, header, format, StringAlignment.Center, StringAlignment.Center);
             }
+        }
 
-            for (var c = 0; c < _columns.Count; c++)
+        foreach (var row in _rows)
+        {
+            var header = HeaderBounds(row, false);
+            if (_owner.ShowRowHeaders)
             {
-                var column = _columns[c];
-                var header = HeaderBounds(column, true);
-                if (_owner.ShowColumnHeaders)
+                g.FillRectangle(headerBrush, header);
+                g.DrawRectangle(gridPen, header.X, header.Y, header.Width - 1, header.Height - 1);
+                DrawAligned(g, row.Index.ToString(CultureInfo.InvariantCulture), Font, headerTextBrush, header, format, StringAlignment.Center, StringAlignment.Center);
+            }
+        }
+
+        if (sheet != null)
+        {
+            foreach (var t in _rows)
+            {
+                foreach (var t1 in _columns)
                 {
-                    g.FillRectangle(headerBrush, header);
-                    g.DrawRectangle(gridPen, header.X, header.Y, header.Width - 1, header.Height - 1);
-                    DrawAligned(g, KryptonSpreadsheetAddress.ColumnName(column.Index), Font, headerTextBrush, header, format, StringAlignment.Center, StringAlignment.Center);
+                    PaintCell(g, sheet, t, t1, selection, cellBrush, selectedBrush, textBrush, gridPen, format, cellText);
                 }
             }
+        }
 
-            for (var r = 0; r < _rows.Count; r++)
-            {
-                var row = _rows[r];
-                var header = HeaderBounds(row, false);
-                if (_owner.ShowRowHeaders)
-                {
-                    g.FillRectangle(headerBrush, header);
-                    g.DrawRectangle(gridPen, header.X, header.Y, header.Width - 1, header.Height - 1);
-                    DrawAligned(g, row.Index.ToString(CultureInfo.InvariantCulture), Font, headerTextBrush, header, format, StringAlignment.Center, StringAlignment.Center);
-                }
-            }
-
-            if (sheet != null)
-            {
-                for (var r = 0; r < _rows.Count; r++)
-                {
-                    for (var c = 0; c < _columns.Count; c++)
-                    {
-                        PaintCell(g, sheet, _rows[r], _columns[c], selection, cellBrush, selectedBrush, textBrush, gridPen, format, cellText);
-                    }
-                }
-            }
-
-            if (TryCellBounds(_active.Row, _active.Column, out var active))
-            {
-                g.DrawRectangle(activePen, active.X + 1, active.Y + 1, Math.Max(1, active.Width - 3), Math.Max(1, active.Height - 3));
-            }
+        if (TryCellBounds(_active.Row, _active.Column, out var active))
+        {
+            g.DrawRectangle(activePen, active.X + 1, active.Y + 1, Math.Max(1, active.Width - 3), Math.Max(1, active.Height - 3));
         }
     }
 
@@ -499,14 +473,14 @@ internal sealed class KryptonSpreadsheetGrid : Control
     {
         base.OnKeyDown(e);
         var extend = e.Shift;
-        if (e.Control && e.KeyCode == Keys.Home)
+        if (e is { Control: true, KeyCode: Keys.Home })
         {
             Select(new KryptonSpreadsheetAddress(1, 1), false);
             e.Handled = true;
             return;
         }
 
-        if (e.Control && e.KeyCode == Keys.End)
+        if (e is { Control: true, KeyCode: Keys.End })
         {
             var sheet = _owner.ActiveWorksheet;
             var end = new KryptonSpreadsheetAddress(1, 1);
@@ -616,10 +590,8 @@ internal sealed class KryptonSpreadsheetGrid : Control
 
         if (!style.FillColor.IsEmpty)
         {
-            using (var brush = new SolidBrush(style.FillColor))
-            {
-                g.FillRectangle(brush, bounds);
-            }
+            using var brush = new SolidBrush(style.FillColor);
+            g.FillRectangle(brush, bounds);
         }
         else
         {
@@ -780,7 +752,7 @@ internal sealed class KryptonSpreadsheetGrid : Control
             }
             else
             {
-                while (next >= 1 && next <= KryptonSpreadsheetLimits.MaxColumn && !Has(row, next))
+                while (next is >= 1 and <= KryptonSpreadsheetLimits.MaxColumn && !Has(row, next))
                 {
                     var further = next + delta;
                     if (further < 1 || further > KryptonSpreadsheetLimits.MaxColumn)
@@ -811,7 +783,7 @@ internal sealed class KryptonSpreadsheetGrid : Control
         }
         else
         {
-            while (nextRow >= 1 && nextRow <= KryptonSpreadsheetLimits.MaxRow && !Has(nextRow, column))
+            while (nextRow is >= 1 and <= KryptonSpreadsheetLimits.MaxRow && !Has(nextRow, column))
             {
                 var further = nextRow + delta;
                 if (further < 1 || further > KryptonSpreadsheetLimits.MaxRow)
@@ -1375,16 +1347,14 @@ internal sealed class KryptonSpreadsheetGrid : Control
 
         var width = edge.Style == KryptonSpreadsheetBorderLineStyle.Thick ? 3f : edge.Style == KryptonSpreadsheetBorderLineStyle.Medium ? 2f : 1f;
         var color = edge.Color.IsEmpty ? fallback : edge.Color;
-        using (var pen = new Pen(color, width))
+        using var pen = new Pen(color, width);
+        pen.DashStyle = edge.Style == KryptonSpreadsheetBorderLineStyle.Dashed
+            ? DashStyle.Dash
+            : edge.Style == KryptonSpreadsheetBorderLineStyle.Dotted ? DashStyle.Dot : DashStyle.Solid;
+        g.DrawLine(pen, x1, y1, x2, y2);
+        if (edge.Style == KryptonSpreadsheetBorderLineStyle.Double)
         {
-            pen.DashStyle = edge.Style == KryptonSpreadsheetBorderLineStyle.Dashed
-                ? DashStyle.Dash
-                : edge.Style == KryptonSpreadsheetBorderLineStyle.Dotted ? DashStyle.Dot : DashStyle.Solid;
-            g.DrawLine(pen, x1, y1, x2, y2);
-            if (edge.Style == KryptonSpreadsheetBorderLineStyle.Double)
-            {
-                g.DrawLine(pen, x1 + 2, y1 + 2, x2 + 2, y2 + 2);
-            }
+            g.DrawLine(pen, x1 + 2, y1 + 2, x2 + 2, y2 + 2);
         }
     }
 
@@ -1403,7 +1373,7 @@ internal sealed class KryptonSpreadsheetGrid : Control
         }
     }
 
-    public static float TouchScale => KryptonManager.UseTouchscreenSupport : 1f;
+    private static float TouchScale => KryptonManager.UseTouchscreenSupport ? KryptonManager.TouchscreenScaleFactor : 1f;
 
     private int ColumnHeader => _owner.ShowColumnHeaders ? Px(22) : 0;
 

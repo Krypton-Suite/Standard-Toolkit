@@ -55,7 +55,7 @@ internal sealed class XlsxSpreadsheetFormat : IKryptonSpreadsheetFormatProvider
         workbook.SuspendCalculation = true;
         try
         {
-            while (workbook.Worksheets.Count > 0 && workbook.Worksheets.Count > 1)
+            while (workbook.Worksheets.Count is > 0 and > 1)
             {
                 workbook.DeleteWorksheet(workbook.Worksheets[workbook.Worksheets.Count - 1]);
             }
@@ -261,7 +261,7 @@ internal sealed class XlsxSpreadsheetFormat : IKryptonSpreadsheetFormatProvider
         {
             while (reader.Read())
             {
-                if (reader.NodeType == XmlNodeType.Element && reader.LocalName == "si")
+                if (reader is { NodeType: XmlNodeType.Element, LocalName: "si" })
                 {
                     list.Add(ReadSharedStringItem(reader));
                 }
@@ -282,7 +282,7 @@ internal sealed class XlsxSpreadsheetFormat : IKryptonSpreadsheetFormatProvider
         var depth = reader.Depth;
         while (reader.Read() && reader.Depth > depth)
         {
-            if (reader.NodeType == XmlNodeType.Element && reader.LocalName == "t")
+            if (reader is { NodeType: XmlNodeType.Element, LocalName: "t" })
             {
                 // Stay on the end element so the next shared-string item is not skipped.
                 builder.Append(reader.IsEmptyElement ? string.Empty : reader.ReadString());
@@ -321,7 +321,7 @@ internal sealed class XlsxSpreadsheetFormat : IKryptonSpreadsheetFormatProvider
                         numberFormats[id] = code;
                     }
                 }
-                else if (reader.LocalName == "font" && reader.Depth > 1)
+                else if (reader is { LocalName: "font", Depth: > 1 })
                 {
                     fonts.Add(ReadFont(reader));
                 }
@@ -329,7 +329,7 @@ internal sealed class XlsxSpreadsheetFormat : IKryptonSpreadsheetFormatProvider
                 {
                     fills.Add(ReadFill(reader));
                 }
-                else if (reader.LocalName == "xf" && reader.Depth > 1)
+                else if (reader is { LocalName: "xf", Depth: > 1 })
                 {
                     var parent = reader.Name;
                     // cellXfs is the list used by cells. The first xf list is cellStyleXfs when it appears first.
@@ -343,15 +343,15 @@ internal sealed class XlsxSpreadsheetFormat : IKryptonSpreadsheetFormatProvider
             var inCellXfs = false;
             while (reader.Read())
             {
-                if (reader.NodeType == XmlNodeType.Element && reader.LocalName == "cellXfs")
+                if (reader is { NodeType: XmlNodeType.Element, LocalName: "cellXfs" })
                 {
                     inCellXfs = true;
                 }
-                else if (reader.NodeType == XmlNodeType.EndElement && reader.LocalName == "cellXfs")
+                else if (reader is { NodeType: XmlNodeType.EndElement, LocalName: "cellXfs" })
                 {
                     inCellXfs = false;
                 }
-                else if (inCellXfs && reader.NodeType == XmlNodeType.Element && reader.LocalName == "xf")
+                else if (inCellXfs && reader is { NodeType: XmlNodeType.Element, LocalName: "xf" })
                 {
                     styles.Add(ReadCellXf(reader, fonts, fills, numberFormats));
                 }
@@ -422,7 +422,7 @@ internal sealed class XlsxSpreadsheetFormat : IKryptonSpreadsheetFormatProvider
         var color = Color.Empty;
         while (reader.Read() && !(reader.NodeType == XmlNodeType.EndElement && reader.Depth == depth))
         {
-            if (reader.NodeType == XmlNodeType.Element && reader.LocalName == "fgColor")
+            if (reader is { NodeType: XmlNodeType.Element, LocalName: "fgColor" })
             {
                 color = ReadColor(reader.GetAttribute("rgb")) ?? Color.Empty;
             }
@@ -503,7 +503,7 @@ internal sealed class XlsxSpreadsheetFormat : IKryptonSpreadsheetFormatProvider
         {
             while (reader.Read())
             {
-                if (reader.NodeType == XmlNodeType.Element && reader.LocalName == "sheet")
+                if (reader is { NodeType: XmlNodeType.Element, LocalName: "sheet" })
                 {
                     var state = reader.GetAttribute("state");
                     list.Add(new SheetInfo
@@ -532,7 +532,7 @@ internal sealed class XlsxSpreadsheetFormat : IKryptonSpreadsheetFormatProvider
         {
             while (reader.Read())
             {
-                if (reader.NodeType == XmlNodeType.Element && reader.LocalName == "Relationship")
+                if (reader is { NodeType: XmlNodeType.Element, LocalName: "Relationship" })
                 {
                     var id = reader.GetAttribute("Id");
                     var target = reader.GetAttribute("Target");
@@ -644,7 +644,7 @@ internal sealed class XlsxSpreadsheetFormat : IKryptonSpreadsheetFormatProvider
             {
                 while (reader.Read())
                 {
-                    if (reader.NodeType == XmlNodeType.Element && reader.LocalName == "Relationship")
+                    if (reader is { NodeType: XmlNodeType.Element, LocalName: "Relationship" })
                     {
                         var id = reader.GetAttribute("Id");
                         var type = reader.GetAttribute("Type");

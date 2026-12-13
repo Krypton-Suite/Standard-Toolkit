@@ -170,7 +170,7 @@ public sealed class KryptonSpreadsheetNumberFormat : IEquatable<KryptonSpreadshe
             return value.DateTime.ToString(pattern, culture);
         }
 
-        if (value.TryGetNumber(out var number, out _) && number > 0d && number < 2958466d)
+        if (value.TryGetNumber(out var number, out _) && number is > 0d and < 2958466d)
         {
             try
             {
