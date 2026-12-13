@@ -332,7 +332,6 @@ jobs:
         if: steps.rc_release_kill_switch.outputs.enabled == 'true'
         run: msbuild /m "Scripts/Build/releasecandidate.proj" /t:Pack /restore /p:Configuration=RC /p:Platform="Any CPU" /p:UseArtifactsOutput=true
 
-<<<<<<< Updated upstream
       - name: Collect NuGet packages
         if: success() && steps.rc_release_kill_switch.outputs.enabled == 'true' && (vars.NUGET_ARTIFACTS_ENABLED == 'true' || (github.event_name == 'workflow_dispatch' && inputs.nuget_artifacts == true))
         shell: pwsh
@@ -348,13 +347,9 @@ jobs:
           name: nuget-rc
           path: artifacts/nuget/rc/*
           if-no-files-found: error
-
-      # Verify Krypton.Interop is present in the NuGet packages (V110+ only; major resolved earlier for WebView2 gate)
-      - name: Verify Krypton.Interop in NuGet packages
-=======
+          
       # Verify the shared support assembly in NuGet packages (Interop through V115, Shared from V120).
       - name: Verify Krypton support assembly in NuGet packages
->>>>>>> Stashed changes
         if: steps.rc_release_kill_switch.outputs.enabled == 'true' && steps.krypton_major_version.outputs.major >= 110
         shell: pwsh
         run: |
