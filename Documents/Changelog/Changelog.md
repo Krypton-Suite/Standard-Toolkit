@@ -48,6 +48,8 @@
 
 ## 2027-11-xx - Build 2711 (V120 Nightly) - November 2027
 
+- Resolved [#4950](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4950), Krypton Gauges need some TLC
+  - Improved analogue gauge layout and animation for thermometer captions, circular gauge captions and peak needles, and ampere-meter scale labels.
 - Implemented, **[Breaking Change]** Move Krypton Log Viewer to `Krypton.Dialogs`
   - `KryptonLogViewer` now lives in the `Krypton.Dialogs` assembly, which is part of the [Krypton.Standard.Toolkit](https://www.nuget.org/packages/Krypton.Standard.Toolkit) NuGet package. The assembly name and namespace are all changed.
 - Implemented, **[Breaking Change]** Move Krypton Exception Dialog to `Krypton.Dialogs`

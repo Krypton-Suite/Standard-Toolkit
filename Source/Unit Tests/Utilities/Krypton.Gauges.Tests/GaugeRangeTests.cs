@@ -63,4 +63,27 @@ public class GaugeRangeTests
 
         Assert.That(range.IsDefault, Is.True);
     }
+
+    [Test]
+    public void AmpereMeter_DefaultScaleUsesPanelMeterArc()
+    {
+        using var gauge = new KryptonAmpereMeterGauge();
+
+        Assert.That(gauge.AmpereMeterValues.Maximum, Is.EqualTo(10d));
+        Assert.That(gauge.AmpereMeterValues.Units, Is.EqualTo("A"));
+        Assert.That(gauge.AmpereMeterValues.StartAngle, Is.EqualTo(200f));
+        Assert.That(gauge.AmpereMeterValues.SweepAngle, Is.EqualTo(140f));
+    }
+
+    [Test]
+    public void Thermometer_CaptionAndOrientationRemainConfigurable()
+    {
+        using var gauge = new KryptonThermometerGauge();
+
+        gauge.ThermometerValues.Caption = "Temp";
+        gauge.ThermometerValues.Orientation = Orientation.Vertical;
+
+        Assert.That(gauge.ThermometerValues.Caption, Is.EqualTo("Temp"));
+        Assert.That(gauge.ThermometerValues.Orientation, Is.EqualTo(Orientation.Vertical));
+    }
 }

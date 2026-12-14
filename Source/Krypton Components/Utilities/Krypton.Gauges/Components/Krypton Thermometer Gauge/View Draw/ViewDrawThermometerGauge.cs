@@ -113,7 +113,7 @@ internal sealed class ViewDrawThermometerGauge : ViewDrawPanel
                 : 0;
             int labelPad = values.ShowScaleLabels ? 28 : 8;
             int tubeLeft = bounds.X + Math.Max(4, (bounds.Width - tubeWidth - labelPad) / 2);
-            int tubeTop = bounds.Y + 8;
+            int tubeTop = bounds.Y + (string.IsNullOrEmpty(values.Caption) ? 8 : 26);
             int tubeBottom = bounds.Bottom - (values.ShowBulb ? bulbDiameter - (tubeWidth / 2) : 8);
             tube = new Rectangle(tubeLeft, tubeTop, tubeWidth, Math.Max(16, tubeBottom - tubeTop));
             float bulbX = tube.X + ((tube.Width - bulbDiameter) / 2f);
@@ -317,7 +317,11 @@ internal sealed class ViewDrawThermometerGauge : ViewDrawPanel
         {
             if (!string.IsNullOrEmpty(values.Caption) && _captionFont != null)
             {
-                graphics.DrawString(values.Caption, _captionFont, brush, bounds.X, bounds.Y);
+                SizeF size = graphics.MeasureString(values.Caption, _captionFont);
+                float x = values.Orientation == Orientation.Vertical
+                    ? bounds.X + ((bounds.Width - size.Width) / 2f)
+                    : bounds.X;
+                graphics.DrawString(values.Caption, _captionFont, brush, x, bounds.Y);
             }
 
             if (!string.IsNullOrEmpty(values.Units) && _labelFont != null)

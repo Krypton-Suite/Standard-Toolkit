@@ -232,7 +232,7 @@ internal sealed class ViewDrawCircularGauge : ViewDrawPanel
                 SizeF size = graphics.MeasureString(values.Caption, _captionFont);
                 graphics.DrawString(values.Caption, _captionFont, brush,
                     DialCenter.X - (size.Width / 2f),
-                    DialCenter.Y + (dial.Height * 0.18f));
+                    DialCenter.Y + (dial.Height * 0.22f));
             }
 
             if (!string.IsNullOrEmpty(values.Units) && _labelFont != null)
@@ -240,7 +240,7 @@ internal sealed class ViewDrawCircularGauge : ViewDrawPanel
                 SizeF size = graphics.MeasureString(values.Units, _labelFont);
                 graphics.DrawString(values.Units, _labelFont, brush,
                     DialCenter.X - (size.Width / 2f),
-                    DialCenter.Y + (dial.Height * 0.28f));
+                    DialCenter.Y + (dial.Height * 0.34f));
             }
         }
     }
