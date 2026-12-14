@@ -96,7 +96,7 @@ internal sealed class ViewDrawAmpereMeterGauge : ViewDrawPanel
             // Pivot sits near the bottom center so the short upper arc reads as a panel meter.
             float pivotY = DialBounds.Bottom - (size * 0.18f);
             Pivot = new PointF(DialBounds.X + (size / 2f), pivotY);
-            float radius = size * 0.72f;
+            float radius = size * 0.48f;
 
             DrawRanges(graphics, Pivot, radius - 8f, values);
             DrawTicks(graphics, Pivot, radius, values, tick);

@@ -53,6 +53,8 @@
   - The grid is drawn from the palette. One rectangular selection supports editing, clipboard, formatting, sort, filter, freeze panes, undo, and print preview.
   - Numbers are stored as double. A formula is text plus a cached value. Charts, macros, and full Excel compatibility are not included.
   - To use, you will need to download the [Krypton.Standard.Toolkit](https://www.nuget.org/packages/Krypton.Standard.Toolkit) NuGet package, as this control is part of the `Krypton.Toolkit.Utilities` assembly.
+- Resolved [#4950](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4950), Krypton Gauges need some TLC
+  - Improved analogue gauge layout and animation for thermometer captions, circular gauge captions and peak needles, and ampere-meter scale labels.
 - Implemented, **[Breaking Change]** Move Krypton Log Viewer to `Krypton.Dialogs`
   - `KryptonLogViewer` now lives in the `Krypton.Dialogs` assembly, which is part of the [Krypton.Standard.Toolkit](https://www.nuget.org/packages/Krypton.Standard.Toolkit) NuGet package. The assembly name and namespace are all changed.
 - Implemented, **[Breaking Change]** Move Krypton Exception Dialog to `Krypton.Dialogs`

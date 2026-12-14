@@ -484,7 +484,7 @@ public abstract class KryptonGaugeBase : VisualSimpleBase
         }
         else if (_peak > _displayed)
         {
-            _peak = Ease(_peak, _displayed, Math.Max(tau, 400));
+            _peak = Ease(_peak, _displayed, tau);
         }
 
         PerformNeedPaint(false);
