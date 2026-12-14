@@ -433,12 +433,12 @@ jobs:
 
       - name: Publish Visual Studio templates
         id: publish_templates
-        if: steps.release_kill_switch.outputs.enabled == 'true' && steps.push_nuget.outputs.packages_published == 'True'
+        if: steps.release_kill_switch.outputs.enabled == 'true'
         uses: ./.github/actions/publish-templates
         with:
           channel: stable
           source-branch: master
-          release-disabled: ${{ vars.STABLE_RELEASE_DISABLED }}
+          release-disabled: ${{ vars.TEMPLATES_RELEASE_DISABLED }}
 
       - name: Announce Release on Discord
         # Kill switch check
