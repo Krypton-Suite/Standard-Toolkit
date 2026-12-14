@@ -2,7 +2,8 @@
 # Used by .github/workflows/templates-release.yml and for local VSIX builds.
 #
 # Channel mapping (see https://github.com/Krypton-Suite/Standard-Toolkit/issues/3566):
-#   stable / current / rc / gold / dev-*  -> Krypton.Standard.Toolkit
+#   stable / current / dev-*  -> Krypton.Standard.Toolkit
+#   rc / gold                 -> Krypton.Standard.Toolkit.RC
 #   canary                    -> Krypton.Standard.Toolkit.Canary
 #   alpha                     -> Krypton.Standard.Toolkit.Nightly
 
@@ -17,8 +18,8 @@ $ErrorActionPreference = 'Stop'
 $packageId = switch ($Channel.ToLowerInvariant()) {
     'canary' { 'Krypton.Standard.Toolkit.Canary' }
     'alpha' { 'Krypton.Standard.Toolkit.Nightly' }
-    'rc' { 'Krypton.Standard.Toolkit' }
-    'gold' { 'Krypton.Standard.Toolkit' }
+    'rc' { 'Krypton.Standard.Toolkit.RC' }
+    'gold' { 'Krypton.Standard.Toolkit.RC' }
     default { 'Krypton.Standard.Toolkit' }
 }
 
@@ -29,7 +30,7 @@ $templateCsprojs = @(
 )
 
 $utf8NoBom = New-Object System.Text.UTF8Encoding $false
-$pattern = 'Include="Krypton\.Standard\.Toolkit(?:\.Canary|\.Nightly)?"'
+$pattern = 'Include="Krypton\.Standard\.Toolkit(?:\.Canary|\.Nightly|\.RC)?"'
 $targetInclude = "Include=`"$packageId`""
 
 foreach ($path in $templateCsprojs) {

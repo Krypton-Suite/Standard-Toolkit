@@ -1,0 +1,32 @@
+﻿<Solution>
+  <Configurations>
+    <BuildType Name="Debug" />
+    <BuildType Name="Release" />
+  </Configurations>
+  <Folder Name="/Shared/">
+    <Project Path="Shared/Krypton.Test.Common/Krypton.Test.Common.csproj" />
+    <Project Path="Shared/Krypton.Test.WinForms/Krypton.Test.WinForms.csproj" />
+  </Folder>
+  <Folder Name="/Core/">
+    <Project Path="Core/Krypton.Toolkit.Tests/Krypton.Toolkit.Tests.csproj" />
+    <Project Path="Core/Krypton.Docking.Tests/Krypton.Docking.Tests.csproj" />
+    <Project Path="Core/Krypton.Navigator.Tests/Krypton.Navigator.Tests.csproj" />
+    <Project Path="Core/Krypton.Ribbon.Tests/Krypton.Ribbon.Tests.csproj" />
+    <Project Path="Core/Krypton.Workspace.Tests/Krypton.Workspace.Tests.csproj" />
+  </Folder>
+  <Folder Name="/Utilities/">
+    <Project Path="Utilities/Krypton.Charting.Tests/Krypton.Charting.Tests.csproj" />
+    <Project Path="Utilities/Krypton.Dialogs.Tests/Krypton.Dialogs.Tests.csproj" />
+    <Project Path="Utilities/Krypton.Drawing.Tests/Krypton.Drawing.Tests.csproj" />
+    <Project Path="Utilities/Krypton.Gauges.Tests/Krypton.Gauges.Tests.csproj" />
+    <Project Path="Utilities/Krypton.Graphs.Tests/Krypton.Graphs.Tests.csproj" />
+    <Project Path="Utilities/Krypton.Navigator.Utilities.Tests/Krypton.Navigator.Utilities.Tests.csproj" />
+    <Project Path="Utilities/Krypton.Toolkit.JumpList.Tests/Krypton.Toolkit.JumpList.Tests.csproj" />
+    <Project Path="Utilities/Krypton.Toolkit.Utilities.Tests/Krypton.Toolkit.Utilities.Tests.csproj" />
+    <Project Path="Utilities/Krypton.Toolkit.Utilities.UpdateHelper.Tests/Krypton.Toolkit.Utilities.UpdateHelper.Tests.csproj" />
+  </Folder>
+  <Folder Name="/Integration/">
+    <Project Path="Integration/Krypton.WinForms.Integration.Tests/Krypton.WinForms.Integration.Tests.csproj" />
+    <Project Path="Integration/Krypton.RightToLeft.Tests/Krypton.RightToLeft.Tests.csproj" />
+  </Folder>
+</Solution>

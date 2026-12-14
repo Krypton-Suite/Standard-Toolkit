@@ -1,0 +1,79 @@
+﻿Unicode CLDR 49 (English)
+
+The built-in country names, alternative names, ISO 3166-1 code mappings, territory
+containment (region and subregion), and ISO 4217 currency data in CountryData.g.cs
+are extracted from Unicode CLDR 49.
+
+Source: https://github.com/unicode-org/cldr-json (cldrVersion 49)
+Licence: Unicode License v3 (SPDX: Unicode-3.0)
+
+CLDR publishes the codes that ISO 3166-1 and ISO 4217 define. ISO's own lists are
+not copied. Display names are CLDR English names and can differ from ISO short names.
+Capital cities are not included. User-assigned alpha-2 codes (AA, QM-QZ, XA-XZ, and ZZ)
+are not included, so Kosovo (XK) is not in the default catalog.
+
+CLDR 49 does not parent dependent territories under a sovereign alpha-2 code, so the
+built-in catalog reports CountryKind.Assigned for every included entry. Antarctica (AQ)
+is placed in Oceania / Outlying Oceania because that is CLDR territory containment.
+
+---------------------------------------------------------------------------
+Largest city and population
+
+LargestCity and Population in CountryData.g.cs come from Natural Earth 10m
+(admin-0 countries POP_EST, and the populated place with the highest POP_MAX).
+
+Source: https://github.com/nvkelso/natural-earth-vector/tree/v5.1.2/geojson
+Licence: public domain. https://www.naturalearthdata.com/about/terms-of-use/
+
+POP_EST is a 2017 estimate, not a current census. LargestCity is the most
+populous Natural Earth place, which is not always the capital. Territories
+absent from that extract have an empty city and a null population.
+
+---------------------------------------------------------------------------
+UNICODE LICENSE V3
+
+COPYRIGHT AND PERMISSION NOTICE
+
+Copyright © 1991-2026 Unicode, Inc.
+
+NOTICE TO USER: Carefully read the following legal agreement. BY DOWNLOADING,
+INSTALLING, COPYING OR OTHERWISE USING DATA FILES, AND/OR SOFTWARE, YOU
+UNEQUIVOCALLY ACCEPT, AND AGREE TO BE BOUND BY, ALL OF THE TERMS AND CONDITIONS
+OF THIS AGREEMENT. IF YOU DO NOT AGREE, DO NOT DOWNLOAD, INSTALL, COPY,
+DISTRIBUTE OR USE THE DATA FILES OR SOFTWARE.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+data files and any associated documentation (the "Data Files") or software and
+any associated documentation (the "Software") to deal in the Data Files or
+Software without restriction, including without limitation the rights to use,
+copy, modify, merge, publish, distribute, and/or sell copies of the Data Files
+or Software, and to permit persons to whom the Data Files or Software are
+furnished to do so, provided that either (a) this copyright and permission
+notice appear with all copies of the Data Files or Software, or (b) this
+copyright and permission notice appear in associated Documentation.
+
+THE DATA FILES AND SOFTWARE ARE PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT OF THIRD
+PARTY RIGHTS. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR HOLDERS INCLUDED IN
+THIS NOTICE BE LIABLE FOR ANY CLAIM, OR ANY SPECIAL INDIRECT OR CONSEQUENTIAL
+DAMAGES, OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS,
+WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING
+OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+Except as contained in this notice, the name of a copyright holder shall not be
+used in advertising or otherwise to promote the sale, use or other dealings in
+these Data Files or Software without prior written authorization of the
+copyright holder.
+
+---------------------------------------------------------------------------
+Calling codes
+
+International calling codes in CountryData.g.cs are taken from
+CountryCodeToRegionCodeMap in the libphonenumber project.
+
+Source: https://github.com/google/libphonenumber
+Copyright (C) 2010 The Libphonenumber Authors
+Licence: Apache License 2.0. The licence text is in License.libphonenumber.txt.
+CLDR 49 no longer publishes telephoneCodeData, which is why this second source
+is used. A calling code is stored as digits with no leading plus.

@@ -121,7 +121,22 @@
 		<Delete Files="@(KryptonNuGetAssets)" />
 	</Target>
 
-	<Target Name="KryptonBuild">
+	<!--
+	  Inner Build/Pack must receive TFMs. Restore already passed TFMs=all, but
+	  KryptonComponentBuildProperties was unset, so Pack kept the stable package id
+	  (Krypton.Toolkit.120...-alpha instead of Krypton.Toolkit.Nightly...).
+	  Honour a caller-supplied TFMs (PackLite passes lite). Otherwise default to all.
+	  KryptonPackRestoreSuffix carries channel flags such as ExcludeNet11.
+	-->
+	<Target Name="KryptonPrepareComponentBuildProperties">
+		<PropertyGroup>
+			<_KryptonComponentTfms Condition="'$(TFMs)' != ''">$(TFMs)</_KryptonComponentTfms>
+			<_KryptonComponentTfms Condition="'$(TFMs)' == ''">all</_KryptonComponentTfms>
+			<KryptonComponentBuildProperties Condition="'$(KryptonComponentBuildProperties)' == ''">Configuration=$(Configuration);Platform=$(Platform);UseArtifactsOutput=$(UseArtifactsOutput);TFMs=$(_KryptonComponentTfms)$(KryptonPackRestoreSuffix)</KryptonComponentBuildProperties>
+		</PropertyGroup>
+	</Target>
+
+	<Target Name="KryptonBuild" DependsOnTargets="KryptonPrepareComponentBuildProperties">
 		<MSBuild Projects="$(KryptonSharedProject)"
 		         Properties="$(KryptonComponentBuildProperties)"
 		         Targets="Restore;Build" />
@@ -183,7 +198,7 @@
 	  then Utilities.Design in parallel. Runtime projects must already be built (KryptonBuild / PackAll restore).
 	  Pack copies these with Exists(); skipping this target silently omits Design/WinForms from nupkgs.
 	-->
-	<Target Name="KryptonBuildDesign" Condition="'$(KryptonWinFormsDesignerSdkBuild)' != 'false' And Exists('$(KryptonToolkitDesignProject)')">
+	<Target Name="KryptonBuildDesign" DependsOnTargets="KryptonPrepareComponentBuildProperties" Condition="'$(KryptonWinFormsDesignerSdkBuild)' != 'false' And Exists('$(KryptonToolkitDesignProject)')">
 		<MSBuild Projects="$(KryptonToolkitDesignProtocolProject)"
 		         Properties="$(KryptonComponentBuildProperties)"
 		         Targets="Build" />
@@ -211,7 +226,7 @@
 		         BuildInParallel="true" />
 	</Target>
 
-	<Target Name="KryptonPack">
+	<Target Name="KryptonPack" DependsOnTargets="KryptonPrepareComponentBuildProperties">
 		<!-- PackAll Cleans first; rebuild runtimes and designers before Exists() packing. -->
 		<CallTarget Targets="KryptonBuild" />
 

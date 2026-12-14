@@ -1,0 +1,9 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<UseWPF>true</UseWPF>
+	</PropertyGroup>
+	<ItemGroup>
+		<ProjectReference Include="..\..\..\Krypton Components\Utilities\Krypton.Toolkit.JumpList\Krypton.Toolkit.JumpList.csproj" />
+		<ProjectReference Include="..\..\..\Krypton Components\Core\Krypton.Toolkit\Krypton.Toolkit 2022.csproj" />
+	</ItemGroup>
+</Project>

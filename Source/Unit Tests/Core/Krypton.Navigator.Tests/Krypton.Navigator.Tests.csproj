@@ -1,0 +1,8 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+	<ItemGroup>
+		<ProjectReference Include="..\..\Shared\Krypton.Test.Common\Krypton.Test.Common.csproj" />
+		<ProjectReference Include="..\..\..\Krypton Components\Core\Krypton.Toolkit\Krypton.Toolkit 2022.csproj" />
+		<ProjectReference Include="..\..\..\Krypton Components\Core\Krypton.Navigator\Krypton.Navigator 2022.csproj" />
+		<ProjectReference Include="..\..\..\Krypton Components\Utilities\Krypton.Navigator.Utilities\Krypton.Navigator.Utilities.csproj" />
+	</ItemGroup>
+</Project>

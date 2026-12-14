@@ -58,7 +58,7 @@
 			</PropertyGroup>
 		</When>
 
-		<When Condition="'$(Configuration)' == 'ReleaseCandidate'">
+		<When Condition="'$(Configuration)' == 'RC' Or '$(Configuration)' == 'ReleaseCandidate'">
 			<PropertyGroup>
 				<Minor>$([System.DateTime]::Now.ToString(yy))</Minor>
 				<Build>$([System.DateTime]::Now.ToString(MM))</Build>
@@ -69,7 +69,7 @@
 				27 = Minor - Year of release
 				01 = Build - Month of release
 				1 = Revision - Day of release (day of year)
-				-rc = Release candidate of the stable package identity (gold branch)
+				-rc = prerelease version on the *.RC package id (gold branch)
 				-->
 				<LibraryVersion>120.$(Minor).$(Build).$(Revision)</LibraryVersion>
 
@@ -128,7 +128,7 @@
 		<DefineConstants>$(DefineConstants);CANARY</DefineConstants>
 	</PropertyGroup>
 
-	<PropertyGroup Condition="'$(Configuration)' == 'ReleaseCandidate'">
+	<PropertyGroup Condition="'$(Configuration)' == 'RC' Or '$(Configuration)' == 'ReleaseCandidate'">
 		<DefineConstants>$(DefineConstants);ReleaseCandidate</DefineConstants>
 	</PropertyGroup>
 

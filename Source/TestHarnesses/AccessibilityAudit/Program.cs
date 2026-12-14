@@ -158,7 +158,7 @@ internal static class Program
         report.AppendLine();
         if (result.Title.StartsWith("DPI", StringComparison.Ordinal))
         {
-            report.AppendLine("Each control is scaled by 1.5. A positive size that stays below 1.2x is scale-ignored. This does not change the monitor DPI.");
+            report.AppendLine("Each control is scaled by 1.5. Controls with a positive initial width and height are checked: non-fixed dimensions must reach 1.2x, and fixed dimensions must not shrink. Controls without a measurable initial size are skipped. This does not change the monitor DPI.");
         }
         else
         {

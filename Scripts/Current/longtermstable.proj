@@ -1,14 +1,17 @@
 ﻿<Project>
+	<PropertyGroup>
+		<Configuration>LTS</Configuration>
+	</PropertyGroup>
 	<Import Project="..\..\Directory.Build.props" />
 	<PropertyGroup>
 		<ExcludeNet11>true</ExcludeNet11>
+		<KryptonPackProjectProperties>ExcludeNet11=true</KryptonPackProjectProperties>
 	</PropertyGroup>
 	<Import Project="..\Build\Krypton.Orchestration.targets" />
 	<Import Project="..\Build\Krypton.Pack.targets" />
 
 	<PropertyGroup>
 		<RootFolder>$(MSBuildProjectDirectory)</RootFolder>
-		<Configuration>LTS</Configuration>
 	</PropertyGroup>
 
 	<Target Name="Clean">

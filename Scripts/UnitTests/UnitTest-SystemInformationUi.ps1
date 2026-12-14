@@ -29,9 +29,9 @@ Add-Type -AssemblyName System.Drawing
 
 [void][System.Reflection.Assembly]::LoadFrom((Join-Path $bin 'Krypton.Shared.dll'))
 [void][System.Reflection.Assembly]::LoadFrom((Join-Path $bin 'Krypton.Toolkit.dll'))
-[void][System.Reflection.Assembly]::LoadFrom((Join-Path $bin 'Krypton.Toolkit.Utilities.dll'))
+[void][System.Reflection.Assembly]::LoadFrom((Join-Path $bin 'Krypton.Dialogs.dll'))
 
-$form = [Krypton.Toolkit.Utilities.KryptonSystemInformation]::Show($null)
+$form = [Krypton.Dialogs.KryptonSystemInformation]::Show($null)
 $form.StartPosition = [System.Windows.Forms.FormStartPosition]::Manual
 $form.Location = New-Object System.Drawing.Point(-32000, -32000)
 $sw = [System.Diagnostics.Stopwatch]::StartNew()

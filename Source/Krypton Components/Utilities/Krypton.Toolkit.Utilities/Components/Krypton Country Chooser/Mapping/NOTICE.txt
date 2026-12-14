@@ -1,0 +1,15 @@
+﻿Made with Natural Earth.
+
+The country outlines in WorldMap.bin are simplified from Natural Earth 110m Admin-0 countries
+(https://www.naturalearthdata.com/), which are in the public domain. See
+https://www.naturalearthdata.com/about/terms-of-use/.
+
+The map is a country picker. Outlines follow Natural Earth de facto boundaries and are not a
+sovereignty statement. Features that still have no ISO alpha-2 code are drawn and cannot be selected.
+Coordinates are quantized to a hundredth of a degree. Each feature also stores Natural Earth's
+MAPCOLOR7 index so an optional political colouring can keep neighbouring countries apart.
+
+WorldSatellite.jpg is NASA's Blue Marble "land surface, ocean color, sea ice and clouds" image
+(https://visibleearth.nasa.gov/images/57752/blue-marble-land-surface-ocean-color-sea-ice-and-clouds),
+equirectangular, 2048 by 1024. NASA Visible Earth imagery is in the public domain. It is an optional
+basemap. Country borders drawn on top of it still come from the Natural Earth outlines above.
