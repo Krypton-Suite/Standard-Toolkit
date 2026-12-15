@@ -1,4 +1,4 @@
-# New BSD 3-Clause License (https://github.com/Krypton-Suite/Standard-Toolkit/blob/master/LICENSE)
+﻿# New BSD 3-Clause License (https://github.com/Krypton-Suite/Standard-Toolkit/blob/master/LICENSE)
 # Modifications by Peter Wagner (aka Wagnerp), Simon Coghlan (aka Smurf-IV), tobitege et al. 2025 - 2026. All rights reserved.
 
 name: Auto-label issue areas
@@ -47,14 +47,14 @@ jobs:
               
               let titlePrefix = null;
               
-              // Check for Bug Report template (handles '🪲 bug' label)
-              const hasBugLabel = hasLabelMatching(':beetle: bug');
+              // Match the label text so emoji prefixes do not affect classification.
+              const hasBugLabel = hasLabelMatching('bug');
               const hasBugReportFields = issueBody.includes('### Steps to Reproduce');
               if ((hasBugLabel || hasBugReportFields) && !issueTitle.startsWith('[Bug]: ')) {
                 titlePrefix = '[Bug]: ';
               }
-              // Check for Feature Request template (handles '✨ new feature', '💡 suggestion' labels)
-              else if ((hasLabelMatching('enhancement') || hasLabelMatching(':sparkles: new feature') || hasLabelMatching(':bulb: suggestion') || 
+              // Check for Feature Request template.
+              else if ((hasLabelMatching('enhancement') || hasLabelMatching('new feature') || hasLabelMatching('suggestion') ||
                        issueBody.includes('### Feature Description')) && 
                        !issueTitle.startsWith('[Feature Request]: ')) {
                 titlePrefix = '[Feature Request]: ';
@@ -65,14 +65,14 @@ jobs:
                        !issueTitle.startsWith('[Other Issues]: ')) {
                 titlePrefix = '[Other Issues]: ';
               }
-              // Check for Post a Question template (handles '❔ question' label)
-              else if ((hasLabelMatching(':question: question') || 
+              // Check for Post a Question template.
+              else if ((hasLabelMatching('question') ||
                        issueBody.includes('### What do you want to ask?')) && 
                        !issueTitle.startsWith('[Question]: ')) {
                 titlePrefix = '[Question]: ';
               }
               // Check for Code ToDo template or workflow-created code todo issues
-              else if ((hasLabelMatching(':spiral_notepad: todo') ||
+              else if ((hasLabelMatching('todo') ||
                        issueBody.includes('<!-- code-todo-scan:key=') ||
                        issueBody.includes('### Source')) &&
                        !issueTitle.startsWith('[Code ToDo]: ')) {
@@ -115,12 +115,13 @@ jobs:
               'Workspace': 'area:workspace',
               'CI/CD': 'area:ci/cd',
               'Documentation': 'area:documentation',
+              'Accessibility': 'area:accessibility',
             };
             
             // Fetch all labels from the repository to find exact matches (handles emojis)
             let allLabels = [];
             try {
-              const { data: repoLabels } = await github.rest.issues.listLabelsForRepo({
+              const repoLabels = await github.paginate(github.rest.issues.listLabelsForRepo, {
                 owner,
                 repo,
                 per_page: 100
@@ -173,6 +174,69 @@ jobs:
                 console.log(`Using pattern "${pattern}" for area "${area}" (no label match found)`);
               }
             }
+
+            const replaceLabelWithEmoji = async (emojiLabelName, legacyLabelNames) => {
+              const emojiLabel = allLabels.find(
+                label => label.toLowerCase() === emojiLabelName.toLowerCase()
+              );
+              if (!emojiLabel) {
+                console.log(`Repository label "${emojiLabelName}" not found; keeping legacy label.`);
+                return;
+              }
+
+              if (!labels.some(label => label.toLowerCase() === emojiLabel.toLowerCase())) {
+                await github.rest.issues.addLabels({
+                  owner,
+                  repo,
+                  issue_number: issue.number,
+                  labels: [emojiLabel],
+                });
+                labels.push(emojiLabel);
+                console.log(`Added label "${emojiLabel}" to issue #${issue.number}`);
+              }
+
+              const legacyLabel = labels.find(label =>
+                legacyLabelNames.includes(label.toLowerCase())
+              );
+              if (legacyLabel) {
+                await github.rest.issues.removeLabel({
+                  owner,
+                  repo,
+                  issue_number: issue.number,
+                  name: legacyLabel,
+                });
+                labels.splice(labels.indexOf(legacyLabel), 1);
+                console.log(`Replaced legacy label "${legacyLabel}" with "${emojiLabel}"`);
+              }
+            };
+
+            const isFeatureRequest =
+              hasLabelMatching('enhancement') ||
+              hasLabelMatching('new feature') ||
+              hasLabelMatching('suggestion') ||
+              issueBody.includes('### Feature Description');
+            if (isFeatureRequest) {
+              if (hasLabelMatching('new feature') ||
+                  issueBody.includes('### Feature Description') ||
+                  !hasLabelMatching('suggestion')) {
+                await replaceLabelWithEmoji('✨ new feature', ['new feature']);
+              }
+              if (hasLabelMatching('suggestion')) {
+                await replaceLabelWithEmoji('💡 suggestion', ['suggestion']);
+              }
+            }
+
+            if (hasLabelMatching('question') || issueBody.includes('### What do you want to ask?')) {
+              await replaceLabelWithEmoji('❓ question', ['question']);
+            }
+
+            const isCodeTodo =
+              hasLabelMatching('todo') ||
+              issueBody.includes('<!-- code-todo-scan:key=') ||
+              issueBody.includes('### Source');
+            if (isCodeTodo) {
+              await replaceLabelWithEmoji('🗒️ todo', [':spiral_notepad: todo', 'todo']);
+            }
             
             // Extract "Areas Affected" field from issue body (only for bug reports)
             // GitHub issue forms store dropdown selections as markdown lists
@@ -183,6 +247,24 @@ jobs:
             if (!isBugReport) {
               console.log('Not a bug report - skipping area label assignment.');
               return;
+            }
+
+            const emojiBugLabel = allLabels.find(label => label.toLowerCase() === '🪲 bug');
+            const bugLabel = emojiBugLabel ||
+              allLabels.find(label => label.toLowerCase() === 'bug');
+            if (emojiBugLabel) {
+              await replaceLabelWithEmoji('🪲 bug', ['bug']);
+            } else if (bugLabel && !labels.some(label => label.toLowerCase() === bugLabel.toLowerCase())) {
+              await github.rest.issues.addLabels({
+                owner,
+                repo,
+                issue_number: issue.number,
+                labels: [bugLabel],
+              });
+              labels.push(bugLabel);
+              console.log(`Added bug label "${bugLabel}" to issue #${issue.number}`);
+            } else if (!bugLabel) {
+              console.log('No "🪲 bug" or "bug" repository label exists; no bug label was added.');
             }
             
             // Try multiple patterns to find "Areas Affected" field
