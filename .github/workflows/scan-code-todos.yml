@@ -450,6 +450,28 @@ jobs:
             const crypto = require('crypto');
 
             const { owner, repo } = context.repo;
+            const repositoryLabels = await github.paginate(github.rest.issues.listLabelsForRepo, {
+              owner,
+              repo,
+              per_page: 100,
+            });
+            const beetleBugLabel = repositoryLabels.find(
+              label => label.name.toLowerCase() === '🪲 bug'
+            );
+            const bugLabel = beetleBugLabel ? beetleBugLabel.name : 'bug';
+            const spiralNotepadTodoLabel = repositoryLabels.find(
+              label => label.name.toLowerCase() === '🗒️ todo'
+            );
+            const legacyTodoLabel = repositoryLabels.find(
+              label => label.name.toLowerCase() === ':spiral_notepad: todo'
+            );
+            let todoLabel = ':spiral_notepad: todo';
+            if (legacyTodoLabel) {
+              todoLabel = legacyTodoLabel.name;
+            }
+            if (spiralNotepadTodoLabel) {
+              todoLabel = spiralNotepadTodoLabel.name;
+            }
             const branch = process.env.BRANCH || 'master';
             const isDryRun = String(process.env.DRY_RUN) === 'true';
             const maxIssues = Math.max(0, Number(process.env.MAX_ISSUES) || 0);
@@ -463,20 +485,20 @@ jobs:
             const fingerprintSuffix = ' -->';
 
             const todoLabels = [
-              ':spiral_notepad: todo',
+              todoLabel,
               'backlog',
               'version:all versions',
             ];
 
             const hackLabels = [
-              ':spiral_notepad: todo',
+              todoLabel,
               'has workaround',
               'backlog',
               'version:all versions',
             ];
 
             const fixmeLabels = [
-              'bug',
+              bugLabel,
               'backlog',
               'version:all versions',
             ];
@@ -857,25 +879,27 @@ jobs:
                 }
               }
 
-              let page = 1;
-              while (true) {
-                const { data } = await github.rest.issues.listForRepo({
-                  owner,
-                  repo,
-                  labels: ':spiral_notepad: todo',
-                  state: 'all',
-                  per_page: 100,
-                  page,
-                });
+              for (const labelName of new Set([todoLabel, ':spiral_notepad: todo'])) {
+                let page = 1;
+                while (true) {
+                  const { data } = await github.rest.issues.listForRepo({
+                    owner,
+                    repo,
+                    labels: labelName,
+                    state: 'all',
+                    per_page: 100,
+                    page,
+                  });
 
-                for (const issue of data) {
-                  ingestIssue(issue);
-                }
+                  for (const issue of data) {
+                    ingestIssue(issue);
+                  }
 
-                if (data.length < 100) {
-                  break;
+                  if (data.length < 100) {
+                    break;
+                  }
+                  page += 1;
                 }
-                page += 1;
               }
 
               page = 1;
@@ -961,68 +985,72 @@ jobs:
 
             async function listTrackedIssues() {
               const tracked = new Map();
-              let page = 1;
-              while (true) {
-                const { data } = await github.rest.issues.listForRepo({
-                  owner,
-                  repo,
-                  labels: ':spiral_notepad: todo',
-                  state: 'all',
-                  per_page: 100,
-                  page,
-                });
+              for (const labelName of new Set([todoLabel, ':spiral_notepad: todo'])) {
+                let page = 1;
+                while (true) {
+                  const { data } = await github.rest.issues.listForRepo({
+                    owner,
+                    repo,
+                    labels: labelName,
+                    state: 'all',
+                    per_page: 100,
+                    page,
+                  });
 
-                for (const issue of data) {
-                  if (issue.pull_request) {
-                    continue;
+                  for (const issue of data) {
+                    if (issue.pull_request) {
+                      continue;
+                    }
+                    const fingerprint = extractTodoFingerprint(issue.body) || extractHackFingerprint(issue.body);
+                    if (fingerprint) {
+                      tracked.set(fingerprint, {
+                        number: issue.number,
+                        state: issue.state,
+                        title: issue.title,
+                        markerType: extractHackFingerprint(issue.body) ? 'hack' : 'todo',
+                      });
+                    }
                   }
-                  const fingerprint = extractTodoFingerprint(issue.body) || extractHackFingerprint(issue.body);
-                  if (fingerprint) {
-                    tracked.set(fingerprint, {
-                      number: issue.number,
-                      state: issue.state,
-                      title: issue.title,
-                      markerType: extractHackFingerprint(issue.body) ? 'hack' : 'todo',
-                    });
-                  }
-                }
 
-                if (data.length < 100) {
-                  break;
+                  if (data.length < 100) {
+                    break;
+                  }
+                  page += 1;
                 }
-                page += 1;
               }
 
-              page = 1;
-              while (true) {
-                const { data } = await github.rest.issues.listForRepo({
-                  owner,
-                  repo,
-                  labels: 'bug',
-                  state: 'all',
-                  per_page: 100,
-                  page,
-                });
+              for (const labelName of new Set(['bug', bugLabel])) {
+                page = 1;
+                while (true) {
+                  const { data } = await github.rest.issues.listForRepo({
+                    owner,
+                    repo,
+                    labels: labelName,
+                    state: 'all',
+                    per_page: 100,
+                    page,
+                  });
 
-                for (const issue of data) {
-                  if (issue.pull_request) {
-                    continue;
+                  for (const issue of data) {
+                    if (issue.pull_request) {
+                      continue;
+                    }
+                    const fingerprint = extractFixmeFingerprint(issue.body);
+                    if (fingerprint) {
+                      tracked.set(fingerprint, {
+                        number: issue.number,
+                        state: issue.state,
+                        title: issue.title,
+                        markerType: 'fixme',
+                      });
+                    }
                   }
-                  const fingerprint = extractFixmeFingerprint(issue.body);
-                  if (fingerprint) {
-                    tracked.set(fingerprint, {
-                      number: issue.number,
-                      state: issue.state,
-                      title: issue.title,
-                      markerType: 'fixme',
-                    });
-                  }
-                }
 
-                if (data.length < 100) {
-                  break;
+                  if (data.length < 100) {
+                    break;
+                  }
+                  page += 1;
                 }
-                page += 1;
               }
 
               return tracked;
