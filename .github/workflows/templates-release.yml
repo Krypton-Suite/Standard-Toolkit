@@ -5,13 +5,10 @@
 # Location: Repository Settings -> Secrets and variables -> Actions -> Variables tab
 # To re-enable: Set TEMPLATES_RELEASE_DISABLED=false or delete the variable
 #
-# Stable, canary, alpha, and release-candidate templates publish from the matching
-# package workflow after NuGet publish:
-#   stable -> .github/workflows/release-stable.yml (master)
-#   canary -> .github/workflows/canary.yml and release-canary.yml (canary)
-#   alpha  -> .github/workflows/nightly.yml
-#   rc     -> .github/workflows/release-candidate.yml
-# This workflow publishes the V110 "current" channel, and can be run manually.
+# Template-only changes publish independently on their source branch. Release workflows
+# also invoke the same composite action after their package build; both paths update the
+# same channel/day tag and replace matching assets rather than creating a second release.
+# V115 maps to the V110 "current" channel. Manual dispatch supports all mapped branches.
 
 name: Visual Studio Templates Release
 
@@ -21,6 +18,7 @@ on:
       - master
       - alpha
       - canary
+      - gold
       - V115
     paths:
       - "Templates/**"

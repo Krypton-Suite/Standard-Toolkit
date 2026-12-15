@@ -7,7 +7,7 @@
 # as the release-disabled input.
 
 name: Publish Visual Studio templates
-description: Build channel Visual Studio templates and publish them as their own GitHub release.
+description: Build and validate the Item Templates and Project Templates groups independently, then publish individual ZIPs, group archives, a combined bundle, and the VSIX as a GitHub release.
 
 inputs:
   channel:
@@ -121,47 +121,70 @@ runs:
 
         $root = $env:GITHUB_WORKSPACE
         $outputRoot = Join-Path $root "artifacts\templates"
-        $itemTemplateDir = Join-Path $root "Templates\ItemTemplates\KryptonForm"
-        $ribbonItemTemplateDir = Join-Path $root "Templates\ItemTemplates\KryptonRibbonForm"
-        $projectTemplateDir = Join-Path $root "Templates\ProjectTemplates\KryptonWinFormsApp"
-        $ribbonProjectTemplateDir = Join-Path $root "Templates\ProjectTemplates\KryptonRibbonWinFormsApp"
+        $itemRoot = Join-Path $root "Templates\ItemTemplates"
+        $projectRoot = Join-Path $root "Templates\ProjectTemplates"
+        $templateDefinitions = @(
+          @{ Type = 'Item'; Name = 'KryptonForm'; Directory = (Join-Path $itemRoot 'KryptonForm'); Asset = 'item-krypton-form' },
+          @{ Type = 'Item'; Name = 'KryptonRibbonForm'; Directory = (Join-Path $itemRoot 'KryptonRibbonForm'); Asset = 'item-krypton-ribbon-form' },
+          @{ Type = 'Item'; Name = 'KryptonCaptionForm'; Directory = (Join-Path $itemRoot 'KryptonCaptionForm'); Asset = 'item-krypton-caption-form' },
+          @{ Type = 'Project'; Name = 'KryptonWinFormsApp'; Directory = (Join-Path $projectRoot 'KryptonWinFormsApp'); Asset = 'project-krypton-winforms-app' },
+          @{ Type = 'Project'; Name = 'KryptonRibbonWinFormsApp'; Directory = (Join-Path $projectRoot 'KryptonRibbonWinFormsApp'); Asset = 'project-krypton-ribbon-winforms-app' },
+          @{ Type = 'Project'; Name = 'KryptonCaptionWinFormsApp'; Directory = (Join-Path $projectRoot 'KryptonCaptionWinFormsApp'); Asset = 'project-krypton-caption-winforms-app' }
+        )
         $readmePath = Join-Path $root "Templates\README.md"
-
-        if (-not (Test-Path $itemTemplateDir)) { throw "Missing item template directory: $itemTemplateDir" }
-        if (-not (Test-Path $ribbonItemTemplateDir)) { throw "Missing ribbon item template directory: $ribbonItemTemplateDir" }
-        if (-not (Test-Path $projectTemplateDir)) { throw "Missing project template directory: $projectTemplateDir" }
-        if (-not (Test-Path $ribbonProjectTemplateDir)) { throw "Missing ribbon project template directory: $ribbonProjectTemplateDir" }
-        if (-not (Test-Path $readmePath)) { throw "Missing templates README: $readmePath" }
+        Add-Type -AssemblyName System.IO.Compression.FileSystem
+        foreach ($definition in $templateDefinitions) {
+          if (-not (Test-Path -LiteralPath $definition.Directory -PathType Container)) {
+            throw "Missing $($definition.Type.ToLowerInvariant()) template directory '$($definition.Name)': $($definition.Directory)"
+          }
+          $vstemplate = Get-ChildItem -LiteralPath $definition.Directory -Filter '*.vstemplate' -File -Recurse | Select-Object -First 1
+          if (-not $vstemplate) { throw "Template '$($definition.Name)' does not contain a .vstemplate file." }
+        }
+        if (-not (Test-Path -LiteralPath $readmePath -PathType Leaf)) { throw "Missing templates README: $readmePath" }
 
         New-Item -Path $outputRoot -ItemType Directory -Force | Out-Null
-
         $prefix = "krypton-templates-${{ steps.channel.outputs.version }}"
-        $itemZip = Join-Path $outputRoot "$prefix-item-krypton-form.zip"
-        $ribbonItemZip = Join-Path $outputRoot "$prefix-item-krypton-ribbon-form.zip"
-        $projectZip = Join-Path $outputRoot "$prefix-project-krypton-winforms-app.zip"
-        $ribbonProjectZip = Join-Path $outputRoot "$prefix-project-krypton-ribbon-winforms-app.zip"
+        $itemGroupZip = Join-Path $outputRoot "$prefix-item-templates.zip"
+        $projectGroupZip = Join-Path $outputRoot "$prefix-project-templates.zip"
         $bundleZip = Join-Path $outputRoot "$prefix-bundle.zip"
+        $assetPaths = [System.Collections.Generic.List[string]]::new()
+        $itemPaths = [System.Collections.Generic.List[string]]::new()
+        $projectPaths = [System.Collections.Generic.List[string]]::new()
 
-        if (Test-Path $itemZip) { Remove-Item $itemZip -Force }
-        if (Test-Path $ribbonItemZip) { Remove-Item $ribbonItemZip -Force }
-        if (Test-Path $projectZip) { Remove-Item $projectZip -Force }
-        if (Test-Path $ribbonProjectZip) { Remove-Item $ribbonProjectZip -Force }
-        if (Test-Path $bundleZip) { Remove-Item $bundleZip -Force }
+        Add-Type -AssemblyName System.IO.Compression.FileSystem
+        foreach ($definition in $templateDefinitions) {
+          $zipPath = Join-Path $outputRoot "$prefix-$($definition.Asset).zip"
+          if (Test-Path -LiteralPath $zipPath) { Remove-Item -LiteralPath $zipPath -Force }
+          # Individual template ZIPs have the .vstemplate at archive root for VS import.
+          Compress-Archive -Path (Join-Path $definition.Directory '*') -DestinationPath $zipPath -CompressionLevel Optimal
+          $archive = [System.IO.Compression.ZipFile]::OpenRead($zipPath)
+          try {
+            if (-not ($archive.Entries | Where-Object { $_.FullName -match '\.vstemplate$' })) {
+              throw "Packaged template '$($definition.Name)' has no .vstemplate entry: $zipPath"
+            }
+          } finally { $archive.Dispose() }
+          $assetPaths.Add($zipPath)
+          if ($definition.Type -eq 'Item') { $itemPaths.Add($zipPath) } else { $projectPaths.Add($zipPath) }
+          Write-Host "Packaged $($definition.Type) template: $($definition.Name) -> $zipPath"
+        }
 
-        # These zips are shaped for Visual Studio template installation:
-        # each zip has the .vstemplate file at the archive root.
-        Compress-Archive -Path (Join-Path $itemTemplateDir '*') -DestinationPath $itemZip -CompressionLevel Optimal
-        Compress-Archive -Path (Join-Path $ribbonItemTemplateDir '*') -DestinationPath $ribbonItemZip -CompressionLevel Optimal
-        Compress-Archive -Path (Join-Path $projectTemplateDir '*') -DestinationPath $projectZip -CompressionLevel Optimal
-        Compress-Archive -Path (Join-Path $ribbonProjectTemplateDir '*') -DestinationPath $ribbonProjectZip -CompressionLevel Optimal
+        foreach ($path in @($itemGroupZip, $projectGroupZip, $bundleZip)) {
+          if (Test-Path -LiteralPath $path) { Remove-Item -LiteralPath $path -Force }
+        }
+        # Group archives retain each named template directory; individual ZIPs remain directly installable.
+        Compress-Archive -Path (Join-Path $itemRoot '*') -DestinationPath $itemGroupZip -CompressionLevel Optimal
+        Compress-Archive -Path (Join-Path $projectRoot '*') -DestinationPath $projectGroupZip -CompressionLevel Optimal
         Compress-Archive -Path (Join-Path $root 'Templates\*') -DestinationPath $bundleZip -CompressionLevel Optimal
+        $assetPaths.Add($itemGroupZip)
+        $assetPaths.Add($projectGroupZip)
+        $assetPaths.Add($bundleZip)
 
         echo "output_dir=$outputRoot" >> $env:GITHUB_OUTPUT
-        echo "item_zip=$itemZip" >> $env:GITHUB_OUTPUT
-        echo "ribbon_item_zip=$ribbonItemZip" >> $env:GITHUB_OUTPUT
-        echo "project_zip=$projectZip" >> $env:GITHUB_OUTPUT
-        echo "ribbon_project_zip=$ribbonProjectZip" >> $env:GITHUB_OUTPUT
+        echo "item_group_zip=$itemGroupZip" >> $env:GITHUB_OUTPUT
+        echo "project_group_zip=$projectGroupZip" >> $env:GITHUB_OUTPUT
         echo "bundle_zip=$bundleZip" >> $env:GITHUB_OUTPUT
+        echo "item_template_count=$($itemPaths.Count)" >> $env:GITHUB_OUTPUT
+        echo "project_template_count=$($projectPaths.Count)" >> $env:GITHUB_OUTPUT
 
     - name: Build template VSIX package
       if: steps.templates_release_kill_switch.outputs.enabled == 'true'
@@ -225,12 +248,15 @@ runs:
           **Recommended install:** download and run the `.vsix` attached to this release, then restart Visual Studio.
 
           Included assets:
-          - VSIX package (one-click install for all templates)
-          - Item template (`Krypton Form`)
-          - Item template (`Krypton Ribbon Form`)
-          - Project template (`Krypton WinForms App`)
-          - Project template (`Krypton Ribbon WinForms App`)
-          - Bundle archive with all templates and documentation
+          - VSIX package (one-click install for all six templates)
+          - Item Templates archive (3 item templates)
+          - Project Templates archive (3 project templates)
+          - Individual installable ZIP for each of the six templates
+          - Combined bundle archive with all templates and documentation
+
+          Template groups:
+          **Item Templates:** KryptonForm, KryptonRibbonForm, KryptonCaptionForm.
+          **Project Templates:** KryptonWinFormsApp, KryptonRibbonWinFormsApp, KryptonCaptionWinFormsApp.
 
           Project templates reference the NuGet package for this channel (`Krypton.Standard.Toolkit`, `.Canary`, `.Nightly`, or `.RC`).
 
@@ -239,11 +265,7 @@ runs:
           ${{ steps.channel.outputs.channel == 'stable' && 'This stable build is also submitted to the Visual Studio Marketplace when publishing is configured.' || '' }}
         files: |
           ${{ steps.build_vsix.outputs.vsix_path }}
-          ${{ steps.package_templates.outputs.item_zip }}
-          ${{ steps.package_templates.outputs.ribbon_item_zip }}
-          ${{ steps.package_templates.outputs.project_zip }}
-          ${{ steps.package_templates.outputs.ribbon_project_zip }}
-          ${{ steps.package_templates.outputs.bundle_zip }}
+          ${{ steps.package_templates.outputs.output_dir }}/*.zip
         fail_on_unmatched_files: true
         overwrite_files: true
 

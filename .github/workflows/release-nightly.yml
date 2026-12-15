@@ -754,12 +754,12 @@ jobs:
 
       - name: Publish Visual Studio templates
         id: publish_templates
-        if: steps.nightly_release_kill_switch.outputs.enabled == 'true' && steps.push_nuget.outputs.packages_published == 'True'
+        if: steps.nightly_release_kill_switch.outputs.enabled == 'true' && steps.check_changes.outputs.has_changes == 'true'
         uses: ./.github/actions/publish-templates
         with:
           channel: alpha
           source-branch: alpha
-          release-disabled: ${{ vars.NIGHTLY_RELEASE_DISABLED }}
+          release-disabled: ${{ vars.TEMPLATES_RELEASE_DISABLED }}
 
       - name: Announce Nightly Release on Discord
         if: steps.nightly_release_kill_switch.outputs.enabled == 'true' && steps.push_nuget.outputs.packages_published == 'True'
