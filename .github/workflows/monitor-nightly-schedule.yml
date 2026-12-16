@@ -86,17 +86,20 @@ jobs:
           fi
 
           # ---------------------------------------------------------------
-          # GitHub API helper
+          # 1. GitHub API helper
           #
-          # gh api does not support --retry, --retry-delay or
-          # --retry-max-time. Retries are therefore implemented here.
+          # The HTTP method is mandatory. This prevents gh api from
+          # implicitly selecting POST when -f parameters are supplied.
           #
-          # Retry transient network failures, HTTP 429, rate limiting and
-          # HTTP 5xx responses. Do not retry authentication, permission or
-          # missing-resource errors.
+          # Retry transient network errors, HTTP 429, rate limiting and
+          # HTTP 5xx responses. Authentication, permission and ordinary
+          # missing-resource errors are not retried.
           # ---------------------------------------------------------------
 
-          api_get() {
+          api_request() {
+            local method="$1"
+            shift
+
             local attempts=3
             local delay=2
             local attempt=1
@@ -104,10 +107,19 @@ jobs:
             local status=1
             local api_error
 
+            case "$method" in
+              GET|POST|PATCH)
+                ;;
+              *)
+                echo "::error::Unsupported GitHub API method: $method"
+                return 2
+                ;;
+            esac
+
             : > "$api_error_file"
 
             while (( attempt <= attempts )); do
-              if result="$(gh api "$@" 2>"$api_error_file")"; then
+              if result="$(gh api --method "$method" "$@" 2>"$api_error_file")"; then
                 printf '%s' "$result"
                 return 0
               else
@@ -117,10 +129,11 @@ jobs:
               api_error="$(cat "$api_error_file")"
 
               if ! grep -Eiq \
-                'HTTP (429|5[0-9][0-9])|rate limit|secondary rate|timed out|timeout|connection reset|connection refused|temporary failure|could not resolve|TLS handshake|network is unreachable|unexpected EOF|EOF' \
+                'HTTP (429|5[0-9][0-9])|HTTP 403.*rate limit|rate limit|secondary rate|timed out|timeout|connection reset|connection refused|temporary failure|could not resolve|TLS handshake|network is unreachable|unexpected EOF|EOF' \
                 <<< "$api_error"; then
 
-                echo "::error::GitHub API request failed and is not considered retryable."
+                echo "::error::GitHub API $method request failed and is not considered retryable." >&2
+                cat "$api_error_file" >&2
                 return "$status"
               fi
 
@@ -133,11 +146,15 @@ jobs:
               attempt=$((attempt + 1))
             done
 
-            echo "::error::GitHub API request failed after $attempts attempts (exit code $status)."
+            echo "::error::GitHub API $method request failed after $attempts attempts (exit code $status)." >&2
             cat "$api_error_file" >&2
 
             return "$status"
           }
+
+          # ---------------------------------------------------------------
+          # 2. Monitoring and reporting helpers
+          # ---------------------------------------------------------------
 
           monitor_error() {
             local message="$1"
@@ -173,10 +190,14 @@ jobs:
             printf '%s hours, %s minutes' "$hours" "$minutes"
           }
 
+          # ---------------------------------------------------------------
+          # 3. Tracking issue helpers
+          # ---------------------------------------------------------------
+
           find_tracking_issue() {
             local issues_json
 
-            issues_json="$(api_get --paginate --slurp \
+            issues_json="$(api_request GET --paginate --slurp \
               "repos/$repo/issues" \
               -f state=open \
               -f "labels=$issue_label" \
@@ -188,10 +209,9 @@ jobs:
           }
 
           ensure_tracking_label() {
-            local label_json
             local label_error
 
-            if label_json="$(api_get "repos/$repo/labels/$issue_label")"; then
+            if api_request GET "repos/$repo/labels/$issue_label" >/dev/null; then
               echo "Tracking label already exists."
               return 0
             fi
@@ -202,10 +222,10 @@ jobs:
               monitor_error "Unable to check the tracking label: $label_error"
             fi
 
-            if ! api_get --method POST \
+            if ! api_request POST \
               "repos/$repo/labels" \
               -f "name=$issue_label" \
-              -f color="B60205" \
+              -f "color=B60205" \
               -f "description=Automated alerts for missing or unhealthy nightly schedule runs" \
               >/dev/null; then
 
@@ -213,7 +233,7 @@ jobs:
 
               # A concurrent monitor execution may have created the label
               # between the lookup and the creation request.
-              if ! api_get "repos/$repo/labels/$issue_label" >/dev/null; then
+              if ! api_request GET "repos/$repo/labels/$issue_label" >/dev/null; then
                 monitor_error "Unable to create or verify the tracking label: $label_error"
               fi
             fi
@@ -252,20 +272,26 @@ jobs:
           EOF
           }
 
-          echo "## Nightly scheduled-run monitor" >> "$GITHUB_STEP_SUMMARY"
-          echo "" >> "$GITHUB_STEP_SUMMARY"
-          echo "- Checked at (UTC): \`$checked_at\`" >> "$GITHUB_STEP_SUMMARY"
-          echo "- Repository: \`$repo\`" >> "$GITHUB_STEP_SUMMARY"
-          echo "- Default branch: \`$DEFAULT_BRANCH\`" >> "$GITHUB_STEP_SUMMARY"
-          echo "- Expected release schedule: \`$expected_cron\` UTC" >> "$GITHUB_STEP_SUMMARY"
-          echo "- Maximum successful-run age: ${max_age_hours} hours" >> "$GITHUB_STEP_SUMMARY"
-          echo "" >> "$GITHUB_STEP_SUMMARY"
-
           # ---------------------------------------------------------------
-          # 1. Discover the nightly workflow.
+          # 4. Initial monitoring summary
           # ---------------------------------------------------------------
 
-          if workflow_json="$(api_get \
+          {
+            echo "## Nightly scheduled-run monitor"
+            echo ""
+            echo "- Checked at (UTC): \`$checked_at\`"
+            echo "- Repository: \`$repo\`"
+            echo "- Default branch: \`$DEFAULT_BRANCH\`"
+            echo "- Expected release schedule: \`$expected_cron\` UTC"
+            echo "- Maximum successful-run age: ${max_age_hours} hours"
+            echo ""
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          # ---------------------------------------------------------------
+          # 5. Discover the nightly workflow
+          # ---------------------------------------------------------------
+
+          if workflow_json="$(api_request GET \
             "repos/$repo/actions/workflows/$workflow_file")"; then
 
             workflow_id="$(jq -r '.id // empty' <<< "$workflow_json")"
@@ -287,7 +313,7 @@ jobs:
           fi
 
           # ---------------------------------------------------------------
-          # 2. Validate the workflow state and its declared schedule.
+          # 6. Validate workflow state and declared schedule
           # ---------------------------------------------------------------
 
           if [[ "$workflow_id" != "unknown" ]]; then
@@ -296,13 +322,16 @@ jobs:
               add_problem "The Release (Nightly) workflow is not active (state: $workflow_state)."
             fi
 
-            if workflow_content_json="$(api_get \
+            # Explicit GET is essential here. gh api otherwise defaults to
+            # POST when form fields are supplied.
+            if workflow_content_json="$(api_request GET \
               "repos/$repo/contents/$workflow_path" \
               -f "ref=$DEFAULT_BRANCH")"; then
 
               if ! jq -e \
                 '.encoding == "base64" and (.content | type == "string" and length > 0)' \
                 <<< "$workflow_content_json" >/dev/null; then
+
                 monitor_error "GitHub returned an unexpected response when retrieving the nightly workflow source."
               fi
 
@@ -311,6 +340,7 @@ jobs:
                   tr -d '\n' |
                   base64 --decode
               )"; then
+
                 monitor_error "Unable to decode the nightly workflow file."
               fi
 
@@ -329,10 +359,11 @@ jobs:
             fi
 
             # -------------------------------------------------------------
-            # 3. Retrieve scheduled executions on the default branch.
+            # 7. Retrieve scheduled executions on the default branch
             # -------------------------------------------------------------
 
-            if runs_json="$(api_get \
+            # Explicit GET is essential here as well.
+            if runs_json="$(api_request GET \
               "repos/$repo/actions/workflows/$workflow_id/runs" \
               -f event=schedule \
               -f "branch=$DEFAULT_BRANCH" \
@@ -340,6 +371,7 @@ jobs:
 
               if ! jq -e '.workflow_runs | type == "array"' \
                 <<< "$runs_json" >/dev/null; then
+
                 monitor_error "GitHub returned an invalid scheduled-run response."
               fi
 
@@ -354,7 +386,7 @@ jobs:
               )"
 
               # -----------------------------------------------------------
-              # 4. Evaluate the latest scheduled execution.
+              # 8. Evaluate the latest scheduled execution
               # -----------------------------------------------------------
 
               if [[ -z "$latest" ]]; then
@@ -422,7 +454,7 @@ jobs:
           fi
 
           # ---------------------------------------------------------------
-          # 5. Report the diagnostic result.
+          # 9. Report workflow diagnostics
           # ---------------------------------------------------------------
 
           {
@@ -449,7 +481,7 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
           # ---------------------------------------------------------------
-          # 6. Create or update the single tracking issue when unhealthy.
+          # 10. Create or update the single tracking issue when unhealthy
           # ---------------------------------------------------------------
 
           if [[ -n "$problem" ]]; then
@@ -484,7 +516,7 @@ jobs:
 
             if [[ -n "$existing_issue" ]]; then
 
-              api_get --method PATCH \
+              api_request PATCH \
                 "repos/$repo/issues/$existing_issue" \
                 -f "body=$body" \
                 >/dev/null ||
@@ -494,7 +526,7 @@ jobs:
 
             else
 
-              api_get --method POST \
+              api_request POST \
                 "repos/$repo/issues" \
                 -f "title=$issue_title" \
                 -f "body=$body" \
@@ -510,7 +542,7 @@ jobs:
             exit 1
 
           # ---------------------------------------------------------------
-          # 7. Handle an execution that is still within its grace period.
+          # 11. Handle an execution still within its grace period
           # ---------------------------------------------------------------
 
           elif [[ "$pending" == "true" ]]; then
@@ -536,7 +568,7 @@ jobs:
             } >> "$GITHUB_STEP_SUMMARY"
 
           # ---------------------------------------------------------------
-          # 8. Healthy execution: close an existing tracking issue.
+          # 12. Healthy execution: close an existing tracking issue
           # ---------------------------------------------------------------
 
           else
@@ -585,7 +617,7 @@ jobs:
           EOF
               )"
 
-              api_get --method PATCH \
+              api_request PATCH \
                 "repos/$repo/issues/$existing_issue" \
                 -f state=closed \
                 -f "body=$resolved_body" \
