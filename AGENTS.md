@@ -918,6 +918,52 @@ dotnet test ".\Source\Unit Tests\Integration\Krypton.WinForms.Integration.Tests\
 - For completed bug fixes and features, capture a build-log screenshot per **Build Log Screenshot** into the local `Documents/PR/` description; do not leave the template placeholder, and do not upload the image to GitHub
 - When adding or changing a Toolbox control, a `Storage` subclass, or constructor palette/values stamping, run `DesignerSerializationDefaultsTests`. Every toolbox component must stay free of designer **Modified** storage (see **Designer Serialization Defaults**)
 
+### Accessibility, DPI, and touchscreen audits
+
+When changing control accessibility, palette contrast, scaling, DPI handling, or touch support, run all three suites in `Source/TestHarnesses/AccessibilityAudit`. Build once, then run each suite against its checked-in baseline:
+
+```powershell
+$ErrorActionPreference = 'Stop'
+$env:KRYPTON_HEADLESS = '1'
+
+dotnet build ".\Source\TestHarnesses\AccessibilityAudit\AccessibilityAudit.csproj" -c Debug -f net10.0-windows -m:1 -p:BuildInParallel=false -p:Platform=AnyCPU
+if ($LASTEXITCODE -ne 0) { throw 'AccessibilityAudit build failed.' }
+
+$exe = Join-Path (Get-Location) 'Source\TestHarnesses\AccessibilityAudit\bin\Debug\net10.0-windows\AccessibilityAudit.exe'
+$audits = @(
+    @{ Name = 'accessibility'; Baseline = 'Scripts\Accessibility\baseline.json'; Suite = 'accessibility' },
+    @{ Name = 'dpi'; Baseline = 'Scripts\DpiAudit\baseline.json'; Suite = 'dpi' },
+    @{ Name = 'touch'; Baseline = 'Scripts\TouchAudit\baseline.json'; Suite = 'touch' }
+)
+
+foreach ($audit in $audits) {
+    $report = Join-Path (Get-Location) "$($audit.Name)-report.md"
+    $process = Start-Process -FilePath $exe -ArgumentList @(
+        '--suite', $audit.Suite,
+        '--baseline', (Join-Path (Get-Location) $audit.Baseline),
+        '--report', $report
+    ) -WorkingDirectory (Get-Location) -Wait -PassThru
+
+    if ($process.ExitCode -ne 0) {
+        throw "$($audit.Name) audit failed (exit $($process.ExitCode)). Inspect $report and $report.log."
+    }
+
+    if (-not (Test-Path -LiteralPath $report) -or (Get-Content -LiteralPath $report -Raw) -notmatch 'Result: \*\*PASS\*\*') {
+        throw "$($audit.Name) audit did not produce a passing report. Inspect $report and $report.log."
+    }
+
+    Write-Host "[PASS] $($audit.Name) audit; report: $report"
+}
+```
+
+Check all three generated reports (`accessibility-report.md`, `dpi-report.md`, and `touch-report.md`) before considering the audits complete:
+
+- Accessibility: `Result: **PASS**`, no new contrast or control failures, and no hard role failures.
+- DPI and touchscreen: `Result: **PASS**`, no new failures, and no hard failures.
+- Review stale baseline keys as well. They do not fail a run, but may be removed when confirmed obsolete. Read each report's control/contrast details and adjacent `.log` before changing control code or a baseline. Do not run `--update-baseline` to make a failing run pass; first determine whether each new key is a real regression or an intentional, verified behavior change. Update only the relevant baseline for confirmed intentional changes, then rerun that suite **without** `--update-baseline` and verify it passes.
+
+The audits run headless and produce a detailed Markdown report plus a `.log` beside each report. CI uploads these reports as `accessibility-report`, `dpi-report`, and `touch-report` artifacts; download and inspect the relevant artifact when diagnosing a workflow failure. Full audit behavior and standalone command examples are documented in `Source/TestHarnesses/AccessibilityAudit/README.md`.
+
 ## Unit Test Scripts
 
 Use `Scripts/UnitTests/` for PowerShell scripts that drive or inspect a Debug `TestForm` build (host a demo form, synthesise mouse input, capture screenshots, probe non-client geometry). These complement NUnit. They are diagnostic helpers, not a second framework. `Invoke-AllUnitTests.ps1 -Strict` still runs every `UnitTest-*.ps1` marked `include`. Delete an assertion script once an NUnit fixture covering the same assertions has passed locally. Leave it `include` while any assertion is still only in PowerShell. The classification is in `Scripts/UnitTests/README.md`.
