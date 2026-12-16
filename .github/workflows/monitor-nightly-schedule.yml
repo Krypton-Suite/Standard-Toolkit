@@ -1,3 +1,4 @@
+
 # New BSD 3-Clause License (https://github.com/Krypton-Suite/Standard-Toolkit/blob/master/LICENSE)
 #
 # Monitors whether Release (Nightly) is being dispatched by GitHub's scheduler.
@@ -64,7 +65,6 @@ jobs:
           workflow_id="unknown"
           workflow_state="unknown"
           workflow_url=""
-          workflow_content=""
 
           run_id="none"
           run_url=""
@@ -80,12 +80,63 @@ jobs:
           now_epoch="$(date -u +%s)"
           checked_at="$(date -u +'%Y-%m-%dT%H:%M:%SZ')"
 
+          if [[ -z "$DEFAULT_BRANCH" ]]; then
+            echo "::error::The repository default branch could not be determined."
+            exit 1
+          fi
+
+          # ---------------------------------------------------------------
+          # GitHub API helper
+          #
+          # gh api does not support --retry, --retry-delay or
+          # --retry-max-time. Retries are therefore implemented here.
+          #
+          # Retry transient network failures, HTTP 429, rate limiting and
+          # HTTP 5xx responses. Do not retry authentication, permission or
+          # missing-resource errors.
+          # ---------------------------------------------------------------
+
           api_get() {
-            gh api \
-              --retry 3 \
-              --retry-delay 2 \
-              --retry-max-time 30 \
-              "$@"
+            local attempts=3
+            local delay=2
+            local attempt=1
+            local result
+            local status=1
+            local api_error
+
+            : > "$api_error_file"
+
+            while (( attempt <= attempts )); do
+              if result="$(gh api "$@" 2>"$api_error_file")"; then
+                printf '%s' "$result"
+                return 0
+              else
+                status=$?
+              fi
+
+              api_error="$(cat "$api_error_file")"
+
+              if ! grep -Eiq \
+                'HTTP (429|5[0-9][0-9])|rate limit|secondary rate|timed out|timeout|connection reset|connection refused|temporary failure|could not resolve|TLS handshake|network is unreachable|unexpected EOF|EOF' \
+                <<< "$api_error"; then
+
+                echo "::error::GitHub API request failed and is not considered retryable."
+                return "$status"
+              fi
+
+              if (( attempt < attempts )); then
+                echo "::warning::Transient GitHub API failure (attempt $attempt/$attempts). Retrying in ${delay}s." >&2
+                sleep "$delay"
+                delay=$((delay * 2))
+              fi
+
+              attempt=$((attempt + 1))
+            done
+
+            echo "::error::GitHub API request failed after $attempts attempts (exit code $status)."
+            cat "$api_error_file" >&2
+
+            return "$status"
           }
 
           monitor_error() {
@@ -128,11 +179,11 @@ jobs:
             issues_json="$(api_get --paginate --slurp \
               "repos/$repo/issues" \
               -f state=open \
-              -f labels="$issue_label" \
+              -f "labels=$issue_label" \
               -f per_page=100)" || return 1
 
             jq -r --arg title "$issue_title" \
-              '[.[][] | select(.title == $title)] | first | .number // empty' \
+              '[.[][] | select(.title == $title and (.pull_request == null))] | first | .number // empty' \
               <<< "$issues_json"
           }
 
@@ -140,32 +191,29 @@ jobs:
             local label_json
             local label_error
 
-            if label_json="$(api_get \
-              "repos/$repo/labels/$issue_label" \
-              2>"$api_error_file")"; then
+            if label_json="$(api_get "repos/$repo/labels/$issue_label")"; then
               echo "Tracking label already exists."
               return 0
             fi
 
             label_error="$(cat "$api_error_file")"
 
-            if ! grep -Eq 'HTTP 404|Not Found' <<< "$label_error"; then
+            if ! grep -Eiq 'HTTP 404|Not Found|Resource not found' <<< "$label_error"; then
               monitor_error "Unable to check the tracking label: $label_error"
             fi
 
             if ! api_get --method POST \
               "repos/$repo/labels" \
-              -f name="$issue_label" \
+              -f "name=$issue_label" \
               -f color="B60205" \
-              -f description="Automated alerts for missing or unhealthy nightly schedule runs" \
-              >/dev/null 2>"$api_error_file"; then
+              -f "description=Automated alerts for missing or unhealthy nightly schedule runs" \
+              >/dev/null; then
 
               label_error="$(cat "$api_error_file")"
 
-              # A concurrent creation may have created the label between
-              # the lookup and the POST request.
-              if ! api_get "repos/$repo/labels/$issue_label" \
-                >/dev/null 2>&1; then
+              # A concurrent monitor execution may have created the label
+              # between the lookup and the creation request.
+              if ! api_get "repos/$repo/labels/$issue_label" >/dev/null; then
                 monitor_error "Unable to create or verify the tracking label: $label_error"
               fi
             fi
@@ -218,8 +266,7 @@ jobs:
           # ---------------------------------------------------------------
 
           if workflow_json="$(api_get \
-            "repos/$repo/actions/workflows/$workflow_file" \
-            2>"$api_error_file")"; then
+            "repos/$repo/actions/workflows/$workflow_file")"; then
 
             workflow_id="$(jq -r '.id // empty' <<< "$workflow_json")"
             workflow_state="$(jq -r '.state // "unknown"' <<< "$workflow_json")"
@@ -232,7 +279,7 @@ jobs:
           else
             api_error="$(cat "$api_error_file")"
 
-            if grep -Eq 'HTTP 404|Not Found' <<< "$api_error"; then
+            if grep -Eiq 'HTTP 404|Not Found|Resource not found' <<< "$api_error"; then
               add_problem "The Release (Nightly) workflow could not be found: $workflow_file."
             else
               monitor_error "Unable to retrieve the nightly workflow: $api_error"
@@ -251,14 +298,21 @@ jobs:
 
             if workflow_content_json="$(api_get \
               "repos/$repo/contents/$workflow_path" \
-              -f ref="$DEFAULT_BRANCH" \
-              2>"$api_error_file")"; then
+              -f "ref=$DEFAULT_BRANCH")"; then
 
-              workflow_content="$(
-                jq -r '.content // empty' <<< "$workflow_content_json" |
+              if ! jq -e \
+                '.encoding == "base64" and (.content | type == "string" and length > 0)' \
+                <<< "$workflow_content_json" >/dev/null; then
+                monitor_error "GitHub returned an unexpected response when retrieving the nightly workflow source."
+              fi
+
+              if ! workflow_content="$(
+                jq -r '.content' <<< "$workflow_content_json" |
                   tr -d '\n' |
                   base64 --decode
-              )" || monitor_error "Unable to decode the nightly workflow file."
+              )"; then
+                monitor_error "Unable to decode the nightly workflow file."
+              fi
 
               cron_lines="$(
                 grep -E '^[[:space:]]*-[[:space:]]*cron:' \
@@ -281,9 +335,8 @@ jobs:
             if runs_json="$(api_get \
               "repos/$repo/actions/workflows/$workflow_id/runs" \
               -f event=schedule \
-              -f branch="$DEFAULT_BRANCH" \
-              -f per_page=30 \
-              2>"$api_error_file")"; then
+              -f "branch=$DEFAULT_BRANCH" \
+              -f per_page=30)"; then
 
               if ! jq -e '.workflow_runs | type == "array"' \
                 <<< "$runs_json" >/dev/null; then
@@ -292,9 +345,11 @@ jobs:
 
               latest="$(
                 jq -c '
-                  [.workflow_runs[]]
-                  | sort_by(.created_at)
-                  | last // empty
+                  if (.workflow_runs | length) == 0 then
+                    empty
+                  else
+                    .workflow_runs | sort_by(.created_at) | last
+                  end
                 ' <<< "$runs_json"
               )"
 
@@ -313,7 +368,7 @@ jobs:
                 run_url="$(jq -r '.html_url // empty' <<< "$latest")"
 
                 if [[ -z "$run_created" ]]; then
-                  add_problem "The latest scheduled run does not contain a valid creation timestamp."
+                  add_problem "The latest scheduled run does not contain a creation timestamp."
 
                 elif ! run_epoch="$(date -u -d "$run_created" +%s 2>/dev/null)"; then
                   add_problem "The latest scheduled run contains an invalid creation timestamp: $run_created."
@@ -339,13 +394,13 @@ jobs:
 
                       if [[ "$run_conclusion" != "success" ]]; then
                         add_problem "The latest scheduled run completed with conclusion '$run_conclusion'."
-
                       fi
 
                     elif [[ "$run_status" == "queued" ||
                             "$run_status" == "in_progress" ||
                             "$run_status" == "waiting" ||
-                            "$run_status" == "pending" ]]; then
+                            "$run_status" == "pending" ||
+                            "$run_status" == "requested" ]]; then
 
                       if (( run_age_seconds > max_run_duration_seconds )); then
                         add_problem "The latest scheduled run has remained incomplete for $run_age_display (maximum expected duration: ${max_run_duration_hours} hours). Status: $run_status."
@@ -359,6 +414,7 @@ jobs:
                   fi
                 fi
               fi
+
             else
               api_error="$(cat "$api_error_file")"
               monitor_error "Unable to retrieve scheduled nightly run history: $api_error"
@@ -374,17 +430,21 @@ jobs:
             echo ""
             echo "- Workflow ID: \`$workflow_id\`"
             echo "- Workflow state: \`$workflow_state\`"
+
             if [[ -n "$workflow_url" ]]; then
               echo "- Workflow: $workflow_url"
             fi
+
             echo "- Latest scheduled run ID: \`$run_id\`"
             echo "- Latest run created: \`$run_created\`"
             echo "- Latest run age: \`$run_age_display\`"
             echo "- Latest run status: \`$run_status\`"
             echo "- Latest run conclusion: \`$run_conclusion\`"
+
             if [[ -n "$run_url" ]]; then
               echo "- Latest run: $run_url"
             fi
+
             echo ""
           } >> "$GITHUB_STEP_SUMMARY"
 
@@ -397,7 +457,7 @@ jobs:
             echo "::error::$problem"
 
             {
-              echo "### <span style='color:red'>Alert</span>"
+              echo "### Alert"
               echo ""
               echo "$problem"
               echo ""
@@ -406,9 +466,11 @@ jobs:
               echo "- Latest run status: \`$run_status\`"
               echo "- Latest run conclusion: \`$run_conclusion\`"
               echo "- Latest run age: \`$run_age_display\`"
+
               if [[ -n "$run_url" ]]; then
                 echo "- Latest run: $run_url"
               fi
+
               echo ""
               echo "Run the [Nightly Schedule Diagnostics](https://github.com/$repo/actions/workflows/nightly-schedule-diagnostics.yml) workflow for a fuller report."
             } >> "$GITHUB_STEP_SUMMARY"
@@ -424,7 +486,7 @@ jobs:
 
               api_get --method PATCH \
                 "repos/$repo/issues/$existing_issue" \
-                -f body="$body" \
+                -f "body=$body" \
                 >/dev/null ||
                 monitor_error "Unable to update monitoring issue #$existing_issue."
 
@@ -434,14 +496,18 @@ jobs:
 
               api_get --method POST \
                 "repos/$repo/issues" \
-                -f title="$issue_title" \
-                -f body="$body" \
+                -f "title=$issue_title" \
+                -f "body=$body" \
                 -f "labels[]=$issue_label" \
                 >/dev/null ||
                 monitor_error "Unable to create the nightly monitoring issue."
 
               echo "Created a nightly schedule monitoring issue."
             fi
+
+            # The monitor successfully detected and reported an anomaly.
+            # Fail the job so the alert is also visible in Actions.
+            exit 1
 
           # ---------------------------------------------------------------
           # 7. Handle an execution that is still within its grace period.
@@ -460,9 +526,11 @@ jobs:
               echo "- Created: \`$run_created\`"
               echo "- Age: \`$run_age_display\`"
               echo "- Status: \`$run_status\`"
+
               if [[ -n "$run_url" ]]; then
                 echo "- Latest run: $run_url"
               fi
+
               echo ""
               echo "An existing tracking issue will remain open until a healthy scheduled run is confirmed."
             } >> "$GITHUB_STEP_SUMMARY"
@@ -486,6 +554,7 @@ jobs:
               echo "- Age: \`$run_age_display\`"
               echo "- Status: \`$run_status\`"
               echo "- Conclusion: \`$run_conclusion\`"
+
               if [[ -n "$run_url" ]]; then
                 echo "- Latest scheduled run: $run_url"
               fi
@@ -519,7 +588,7 @@ jobs:
               api_get --method PATCH \
                 "repos/$repo/issues/$existing_issue" \
                 -f state=closed \
-                -f body="$resolved_body" \
+                -f "body=$resolved_body" \
                 >/dev/null ||
                 monitor_error "Unable to close recovered monitoring issue #$existing_issue."
 
