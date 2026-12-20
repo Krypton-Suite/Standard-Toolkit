@@ -84,6 +84,10 @@ internal sealed class KryptonSpreadsheetGrid : Control
     private int _resizeRow;
     private int _resizeStart;
     private int _resizeOriginal;
+    private bool _fillDrag;
+    private KryptonSpreadsheetRange _fillSource;
+    private KryptonSpreadsheetAddress _fillTarget;
+    private readonly List<SpreadsheetHighlight> _highlights = new List<SpreadsheetHighlight>();
 
     public KryptonSpreadsheetGrid(KryptonSpreadsheet owner)
     {
@@ -102,6 +106,7 @@ internal sealed class KryptonSpreadsheetGrid : Control
         Controls.Add(_editor.Editor);
         _editor.Editor.KeyDown += OnEditorKeyDown;
         _editor.Editor.Leave += OnEditorLeave;
+        _editor.Editor.TextChanged += OnEditorTextChanged;
     }
 
     public IKryptonSpreadsheetCellEditor Editor => _editor;
@@ -129,11 +134,13 @@ internal sealed class KryptonSpreadsheetGrid : Control
         CancelEdit();
         _editor.Editor.KeyDown -= OnEditorKeyDown;
         _editor.Editor.Leave -= OnEditorLeave;
+        _editor.Editor.TextChanged -= OnEditorTextChanged;
         Controls.Remove(_editor.Editor);
         _editor = editor;
         _editor.Editor.Visible = false;
         _editor.Editor.KeyDown += OnEditorKeyDown;
         _editor.Editor.Leave += OnEditorLeave;
+        _editor.Editor.TextChanged += OnEditorTextChanged;
         Controls.Add(_editor.Editor);
     }
 
@@ -249,6 +256,7 @@ internal sealed class KryptonSpreadsheetGrid : Control
         }
 
         _owner.ApplyEdit(sheet, _active, text);
+        _owner.ClearFormulaAssist();
         Focus();
         Invalidate();
     }
@@ -263,7 +271,19 @@ internal sealed class KryptonSpreadsheetGrid : Control
         _editing = false;
         _editor.CancelEdit();
         _owner.SyncFormulaBar(null, true);
+        _owner.ClearFormulaAssist();
         Focus();
+    }
+
+    internal void SetFormulaHighlights(List<SpreadsheetHighlight>? highlights)
+    {
+        _highlights.Clear();
+        if (highlights != null)
+        {
+            _highlights.AddRange(highlights);
+        }
+
+        Invalidate();
     }
 
     public void CollectVisible(List<SpreadsheetVisibleCell> list)
@@ -396,6 +416,22 @@ internal sealed class KryptonSpreadsheetGrid : Control
         {
             g.DrawRectangle(activePen, active.X + 1, active.Y + 1, Math.Max(1, active.Width - 3), Math.Max(1, active.Height - 3));
         }
+
+        DrawFormulaHighlights(g);
+
+        if (_fillDrag)
+        {
+            DrawFillPreview(g, activePen);
+        }
+
+        if (TryFillHandle(out var handle))
+        {
+            // Same colour as the selection border, so a contrasting outline keeps the handle visible.
+            using var handleBrush = new SolidBrush(highlight);
+            using var handlePen = new Pen(cellText);
+            g.FillRectangle(handleBrush, handle);
+            g.DrawRectangle(handlePen, handle.X, handle.Y, Math.Max(1, handle.Width - 1), Math.Max(1, handle.Height - 1));
+        }
     }
 
     protected override void OnMouseDown(MouseEventArgs e)
@@ -419,6 +455,16 @@ internal sealed class KryptonSpreadsheetGrid : Control
             return;
         }
 
+        if (TryFillHandle(out var handle) && handle.Contains(e.Location))
+        {
+            CancelEdit();
+            _fillDrag = true;
+            _fillSource = Selection;
+            _fillTarget = new KryptonSpreadsheetAddress(Selection.Right, Selection.Bottom);
+            Capture = true;
+            return;
+        }
+
         _dragSelect = true;
         SelectFromPoint(e.Location, (ModifierKeys & Keys.Shift) == Keys.Shift, true);
         Capture = true;
@@ -433,6 +479,18 @@ internal sealed class KryptonSpreadsheetGrid : Control
             return;
         }
 
+        if (_fillDrag)
+        {
+            UpdateFillTarget(e.Location);
+            return;
+        }
+
+        if (TryFillHandle(out var handle) && handle.Contains(e.Location))
+        {
+            Cursor = Cursors.Cross;
+            return;
+        }
+
         Cursor = ResizeCursor(e.Location);
         if (_dragSelect && e.Button == MouseButtons.Left)
         {
@@ -444,6 +502,11 @@ internal sealed class KryptonSpreadsheetGrid : Control
     {
         base.OnMouseUp(e);
         _dragSelect = false;
+        if (_fillDrag)
+        {
+            CompleteFill();
+        }
+
         RecordResize();
         _resizeColumn = 0;
         _resizeRow = 0;
@@ -474,6 +537,15 @@ internal sealed class KryptonSpreadsheetGrid : Control
     {
         base.OnKeyDown(e);
         var extend = e.Shift;
+        if (_fillDrag && e.KeyCode == Keys.Escape)
+        {
+            _fillDrag = false;
+            Capture = false;
+            Invalidate();
+            e.Handled = true;
+            return;
+        }
+
         if (e is { Control: true, KeyCode: Keys.Home })
         {
             Select(new KryptonSpreadsheetAddress(1, 1), false);
@@ -801,6 +873,13 @@ internal sealed class KryptonSpreadsheetGrid : Control
 
     private void OnEditorKeyDown(object? sender, KeyEventArgs e)
     {
+        if (_owner.HandleFormulaKey(e))
+        {
+            e.Handled = true;
+            e.SuppressKeyPress = true;
+            return;
+        }
+
         if (e.KeyCode == Keys.Enter)
         {
             CommitEdit();
@@ -823,9 +902,17 @@ internal sealed class KryptonSpreadsheetGrid : Control
         }
     }
 
+    private void OnEditorTextChanged(object? sender, EventArgs e)
+    {
+        if (_editing)
+        {
+            _owner.UpdateFormulaAssist(_editor.Editor);
+        }
+    }
+
     private void OnEditorLeave(object? sender, EventArgs e)
     {
-        if (_editing && !_editor.Editor.Focused)
+        if (_editing && !_editor.Editor.Focused && !_owner.FormulaAssistHasFocus)
         {
             CommitEdit();
         }
@@ -1106,6 +1193,187 @@ internal sealed class KryptonSpreadsheetGrid : Control
                 sheet.Workbook.RecordEdit(new AxisSizeCommand(sheet.Id, true, _resizeRow, _resizeOriginal, after));
             }
         }
+    }
+
+    private bool TryFillHandle(out Rectangle handle)
+    {
+        handle = Rectangle.Empty;
+        if (!_owner.AllowAutoFill || !_owner.AllowEditing || _owner.ReadOnly || _editing)
+        {
+            return false;
+        }
+
+        if (!TrySelectionBounds(out var bounds))
+        {
+            return false;
+        }
+
+        var size = Math.Max(Px(8), 8);
+        handle = new Rectangle(bounds.Right - (size / 2), bounds.Bottom - (size / 2), size, size);
+        return true;
+    }
+
+    private bool TrySelectionBounds(out Rectangle bounds)
+    {
+        bounds = Rectangle.Empty;
+        var selection = _fillDrag ? _fillSource : Selection;
+        if (!TryCellBounds(selection.Top, selection.Left, out var topLeft)
+            || !TryCellBounds(selection.Bottom, selection.Right, out var bottomRight))
+        {
+            return false;
+        }
+
+        var left = Math.Min(topLeft.Left, bottomRight.Left);
+        var top = Math.Min(topLeft.Top, bottomRight.Top);
+        var right = Math.Max(topLeft.Right, bottomRight.Right);
+        var bottom = Math.Max(topLeft.Bottom, bottomRight.Bottom);
+        bounds = Rectangle.FromLTRB(left, top, right, bottom);
+        return bounds.Width > 0 && bounds.Height > 0;
+    }
+
+    private void UpdateFillTarget(Point point)
+    {
+        if (!HitTest(point, out var row, out var column, out var header) || header || row < 1 || column < 1)
+        {
+            return;
+        }
+
+        _fillTarget = new KryptonSpreadsheetAddress(column, row);
+        Invalidate();
+    }
+
+    private void CompleteFill()
+    {
+        _fillDrag = false;
+        var destination = FillDestination();
+        if (destination.Left == _fillSource.Left
+            && destination.Top == _fillSource.Top
+            && destination.Right == _fillSource.Right
+            && destination.Bottom == _fillSource.Bottom)
+        {
+            Invalidate();
+            return;
+        }
+
+        try
+        {
+            _owner.FillSelection(destination);
+        }
+        catch (ArgumentException)
+        {
+            Invalidate();
+        }
+    }
+
+    private KryptonSpreadsheetRange FillDestination()
+    {
+        var left = Math.Min(_fillSource.Left, _fillTarget.Column);
+        var top = Math.Min(_fillSource.Top, _fillTarget.Row);
+        var right = Math.Max(_fillSource.Right, _fillTarget.Column);
+        var bottom = Math.Max(_fillSource.Bottom, _fillTarget.Row);
+        return new KryptonSpreadsheetRange(new KryptonSpreadsheetAddress(left, top), new KryptonSpreadsheetAddress(right, bottom));
+    }
+
+    private void DrawFormulaHighlights(Graphics g)
+    {
+        if (_highlights.Count == 0)
+        {
+            return;
+        }
+
+        var colors = new[]
+        {
+            Color.FromArgb(0, 112, 192),
+            Color.FromArgb(192, 80, 0),
+            Color.FromArgb(112, 48, 160),
+            Color.FromArgb(0, 128, 64),
+            Color.FromArgb(192, 0, 64),
+            Color.FromArgb(0, 128, 128)
+        };
+        var sheetName = _owner.ActiveWorksheet?.Name ?? string.Empty;
+        for (var i = 0; i < _highlights.Count; i++)
+        {
+            var highlight = _highlights[i];
+            if (!string.IsNullOrEmpty(highlight.Sheet) && !string.Equals(highlight.Sheet, sheetName, StringComparison.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+
+            if (!TryHighlightBounds(highlight, out var bounds))
+            {
+                continue;
+            }
+
+            using var pen = new Pen(colors[i % colors.Length], 2f);
+            g.DrawRectangle(pen, bounds.X + 1, bounds.Y + 1, Math.Max(1, bounds.Width - 3), Math.Max(1, bounds.Height - 3));
+        }
+    }
+
+    private bool TryHighlightBounds(SpreadsheetHighlight highlight, out Rectangle bounds)
+    {
+        bounds = Rectangle.Empty;
+        var found = false;
+        var left = 0;
+        var top = 0;
+        var right = 0;
+        var bottom = 0;
+        foreach (var row in _rows)
+        {
+            if (row.Index < highlight.Row1 || row.Index > highlight.Row2)
+            {
+                continue;
+            }
+
+            foreach (var column in _columns)
+            {
+                if (column.Index < highlight.Column1 || column.Index > highlight.Column2)
+                {
+                    continue;
+                }
+
+                var cell = CellBounds(row, column);
+                if (!found)
+                {
+                    left = cell.Left;
+                    top = cell.Top;
+                    right = cell.Right;
+                    bottom = cell.Bottom;
+                    found = true;
+                }
+                else
+                {
+                    left = Math.Min(left, cell.Left);
+                    top = Math.Min(top, cell.Top);
+                    right = Math.Max(right, cell.Right);
+                    bottom = Math.Max(bottom, cell.Bottom);
+                }
+            }
+        }
+
+        if (!found)
+        {
+            return false;
+        }
+
+        bounds = Rectangle.FromLTRB(left, top, right, bottom);
+        return true;
+    }
+
+    private void DrawFillPreview(Graphics g, Pen pen)
+    {
+        var destination = FillDestination();
+        if (!TryCellBounds(destination.Top, destination.Left, out var topLeft)
+            || !TryCellBounds(destination.Bottom, destination.Right, out var bottomRight))
+        {
+            return;
+        }
+
+        var left = Math.Min(topLeft.Left, bottomRight.Left);
+        var top = Math.Min(topLeft.Top, bottomRight.Top);
+        var right = Math.Max(topLeft.Right, bottomRight.Right);
+        var bottom = Math.Max(topLeft.Bottom, bottomRight.Bottom);
+        using var preview = new Pen(pen.Color, 1f) { DashStyle = DashStyle.Dash };
+        g.DrawRectangle(preview, left, top, Math.Max(1, right - left - 1), Math.Max(1, bottom - top - 1));
     }
 
     private Cursor ResizeCursor(Point point)

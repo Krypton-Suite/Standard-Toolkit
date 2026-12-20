@@ -204,6 +204,10 @@ public readonly struct KryptonSpreadsheetValue : IEquatable<KryptonSpreadsheetVa
                 return KryptonSpreadsheetErrorKind.Null;
             case "#CIRCULAR!":
                 return KryptonSpreadsheetErrorKind.Circular;
+            case "#SPILL!":
+                return KryptonSpreadsheetErrorKind.Spill;
+            case "#CALC!":
+                return KryptonSpreadsheetErrorKind.Calc;
             default:
                 return KryptonSpreadsheetErrorKind.None;
         }
@@ -230,6 +234,10 @@ public readonly struct KryptonSpreadsheetValue : IEquatable<KryptonSpreadsheetVa
                 return "#NULL!";
             case KryptonSpreadsheetErrorKind.Circular:
                 return "#CIRCULAR!";
+            case KryptonSpreadsheetErrorKind.Spill:
+                return "#SPILL!";
+            case KryptonSpreadsheetErrorKind.Calc:
+                return "#CALC!";
             default:
                 return string.Empty;
         }

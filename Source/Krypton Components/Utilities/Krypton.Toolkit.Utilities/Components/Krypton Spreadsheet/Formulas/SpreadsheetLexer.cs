@@ -29,7 +29,16 @@ internal sealed class SpreadsheetLexer
 
     public SpreadsheetToken Read()
     {
+        var before = _index;
         Skip();
+        var spaced = _index > before;
+        var token = ReadCore();
+        token.LeadingSpace = spaced;
+        return token;
+    }
+
+    private SpreadsheetToken ReadCore()
+    {
         if (_index >= _text.Length)
         {
             return Kind(SpreadsheetTokenKind.End);
@@ -53,6 +62,14 @@ internal sealed class SpreadsheetLexer
 
         if (char.IsDigit(ch) || ch == '.' && _index + 1 < _text.Length && char.IsDigit(_text[_index + 1]))
         {
+            var numberStart = _index;
+            var number = ReadNumber();
+            if (number.Kind == SpreadsheetTokenKind.Number && IsIntegerText(number.Text) && TryReadWholeRow(numberStart, out var rowToken))
+            {
+                return rowToken;
+            }
+
+            _index = numberStart;
             return ReadNumber();
         }
 
@@ -75,6 +92,11 @@ internal sealed class SpreadsheetLexer
             case '(': return Kind(SpreadsheetTokenKind.LParen);
             case ')': return Kind(SpreadsheetTokenKind.RParen);
             case ':': return Kind(SpreadsheetTokenKind.Colon);
+            case ';': return Kind(SpreadsheetTokenKind.Semicolon);
+            case '{': return Kind(SpreadsheetTokenKind.LBrace);
+            case '}': return Kind(SpreadsheetTokenKind.RBrace);
+            case '[': return Kind(SpreadsheetTokenKind.LBracket);
+            case ']': return Kind(SpreadsheetTokenKind.RBracket);
             case '=': return Kind(SpreadsheetTokenKind.Equal);
             case '<':
                 if (Match('=')) return Kind(SpreadsheetTokenKind.LessOrEqual);
@@ -123,7 +145,7 @@ internal sealed class SpreadsheetLexer
         var start = _index;
         if (_text[_index] == '$' || LooksLikeCellAt(_index))
         {
-            if (TryReadAddress(out var address))
+            if (TryReadAddress(out var address) && !ContinuesIdentifier(_index))
             {
                 var token = new SpreadsheetToken
                 {
@@ -138,6 +160,11 @@ internal sealed class SpreadsheetLexer
             _index = start;
         }
 
+        if (TryReadWholeColumn(_index, out var columnToken))
+        {
+            return columnToken;
+        }
+
         while (_index < _text.Length && (char.IsLetterOrDigit(_text[_index]) || _text[_index] == '_' || _text[_index] == '.'))
         {
             _index++;
@@ -149,16 +176,11 @@ internal sealed class SpreadsheetLexer
         {
             _index++;
             var addressStart = _index;
-            if (TryReadAddress(out var address))
+            if (TryReadReference(out var reference))
             {
-                return new SpreadsheetToken
-                {
-                    Kind = SpreadsheetTokenKind.Reference,
-                    Sheet = word,
-                    Start = address,
-                    End = address,
-                    Text = word + "!" + _text.Substring(addressStart, _index - addressStart)
-                };
+                reference.Sheet = word;
+                reference.Text = word + "!" + _text.Substring(addressStart, _index - addressStart);
+                return reference;
             }
 
             return new SpreadsheetToken { Kind = SpreadsheetTokenKind.Error, Error = KryptonSpreadsheetErrorKind.Name, Text = word };
@@ -195,19 +217,163 @@ internal sealed class SpreadsheetLexer
         }
 
         _index++;
-        if (!TryReadAddress(out var address))
+        if (!TryReadReference(out var reference))
         {
             return new SpreadsheetToken { Kind = SpreadsheetTokenKind.Error, Error = KryptonSpreadsheetErrorKind.Reference, Text = builder.ToString() };
         }
 
-        return new SpreadsheetToken
+        reference.Sheet = builder.ToString();
+        return reference;
+    }
+
+    private bool TryReadReference(out SpreadsheetToken token)
+    {
+        var start = _index;
+        if (TryReadAddress(out var address) && !ContinuesIdentifier(_index))
+        {
+            token = new SpreadsheetToken
+            {
+                Kind = SpreadsheetTokenKind.Reference,
+                Start = address,
+                End = address
+            };
+            return true;
+        }
+
+        _index = start;
+
+        if (TryReadWholeColumn(_index, out token) || TryReadWholeRow(_index, out token))
+        {
+            return true;
+        }
+
+        token = default;
+        return false;
+    }
+
+    private bool TryReadWholeColumn(int start, out SpreadsheetToken token)
+    {
+        token = default;
+        var index = start;
+        if (!TryReadColumnOnly(ref index, out var firstColumn, out var firstAbsolute))
+        {
+            return false;
+        }
+
+        SkipAt(ref index);
+        if (index >= _text.Length || _text[index] != ':')
+        {
+            return false;
+        }
+
+        index++;
+        SkipAt(ref index);
+        if (!TryReadColumnOnly(ref index, out var secondColumn, out var secondAbsolute))
+        {
+            return false;
+        }
+
+        if (index < _text.Length && (char.IsLetterOrDigit(_text[index]) || _text[index] == '$' || _text[index] == '_'))
+        {
+            return false;
+        }
+
+        _index = index;
+        token = new SpreadsheetToken
         {
             Kind = SpreadsheetTokenKind.Reference,
-            Sheet = builder.ToString(),
-            Start = address,
-            End = address,
-            Text = builder.ToString()
+            WholeColumn = true,
+            IsRange = true,
+            Start = new KryptonSpreadsheetAddress(firstColumn, 1, firstAbsolute, false),
+            End = new KryptonSpreadsheetAddress(secondColumn, KryptonSpreadsheetLimits.MaxRow, secondAbsolute, false),
+            Text = _text.Substring(start, _index - start)
         };
+        return true;
+    }
+
+    private bool TryReadWholeRow(int start, out SpreadsheetToken token)
+    {
+        token = default;
+        var index = start;
+        if (!TryReadRowOnly(ref index, out var firstRow, out var firstAbsolute))
+        {
+            return false;
+        }
+
+        SkipAt(ref index);
+        if (index >= _text.Length || _text[index] != ':')
+        {
+            return false;
+        }
+
+        index++;
+        SkipAt(ref index);
+        if (!TryReadRowOnly(ref index, out var secondRow, out var secondAbsolute))
+        {
+            return false;
+        }
+
+        if (index < _text.Length && (char.IsLetterOrDigit(_text[index]) || _text[index] == '$' || _text[index] == '.'))
+        {
+            return false;
+        }
+
+        _index = index;
+        token = new SpreadsheetToken
+        {
+            Kind = SpreadsheetTokenKind.Reference,
+            WholeRow = true,
+            IsRange = true,
+            Start = new KryptonSpreadsheetAddress(1, firstRow, false, firstAbsolute),
+            End = new KryptonSpreadsheetAddress(KryptonSpreadsheetLimits.MaxColumn, secondRow, false, secondAbsolute),
+            Text = _text.Substring(start, _index - start)
+        };
+        return true;
+    }
+
+    private bool TryReadColumnOnly(ref int index, out int column, out bool absolute)
+    {
+        column = 0;
+        absolute = KryptonSpreadsheetAddress.ConsumeDollar(_text, ref index);
+        if (!KryptonSpreadsheetAddress.TryReadColumn(_text, ref index, out column))
+        {
+            return false;
+        }
+
+        return column >= 1 && column <= KryptonSpreadsheetLimits.MaxColumn;
+    }
+
+    private bool TryReadRowOnly(ref int index, out int row, out bool absolute)
+    {
+        row = 0;
+        absolute = KryptonSpreadsheetAddress.ConsumeDollar(_text, ref index);
+        return KryptonSpreadsheetAddress.TryReadRow(_text, ref index, out row);
+    }
+
+    private void SkipAt(ref int index)
+    {
+        while (index < _text.Length && char.IsWhiteSpace(_text[index]))
+        {
+            index++;
+        }
+    }
+
+    private static bool IsIntegerText(string? text)
+    {
+        if (string.IsNullOrEmpty(text))
+        {
+            return false;
+        }
+
+        for (var i = 0; i < text!.Length; i++)
+        {
+            if (text[i] < '0' || text[i] > '9')
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     private bool TryReadAddress(out KryptonSpreadsheetAddress address)
@@ -235,6 +401,9 @@ internal sealed class SpreadsheetLexer
         address = new KryptonSpreadsheetAddress(column, row, columnAbsolute, rowAbsolute);
         return true;
     }
+
+    private bool ContinuesIdentifier(int index) =>
+        index < _text.Length && (char.IsLetterOrDigit(_text[index]) || _text[index] == '_' || _text[index] == '.');
 
     private bool LooksLikeCellAt(int index)
     {
@@ -332,7 +501,16 @@ internal sealed class SpreadsheetLexer
     private SpreadsheetToken ReadError()
     {
         var start = _index;
-        while (_index < _text.Length && _text[_index] != ',' && _text[_index] != ')' && _text[_index] != '+' && _text[_index] != '-' && !char.IsWhiteSpace(_text[_index]))
+        while (_index < _text.Length
+            && _text[_index] != ','
+            && _text[_index] != ')'
+            && _text[_index] != ']'
+            && _text[_index] != '['
+            && _text[_index] != '+'
+            && _text[_index] != '-'
+            && _text[_index] != '*'
+            && _text[_index] != '/'
+            && !char.IsWhiteSpace(_text[_index]))
         {
             _index++;
         }

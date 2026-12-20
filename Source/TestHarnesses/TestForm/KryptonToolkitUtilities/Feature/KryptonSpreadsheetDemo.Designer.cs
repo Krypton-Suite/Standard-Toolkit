@@ -93,7 +93,7 @@ partial class KryptonSpreadsheetDemo
         this.labelHelp.Dock = DockStyle.Top;
         this.labelHelp.Name = "labelHelp";
         this.labelHelp.Size = new Size(1100, 36);
-        this.labelHelp.Values.Text = "Type values or formulas. Enter commits the formula bar. Ctrl+C, Ctrl+V, Ctrl+Z, and the sheet tabs exercise copy, paste, undo, and worksheets.";
+        this.labelHelp.Values.Text = "Complete names as you type. F: SUM, SUMIF, TEXT, union, array. H2 spills SEQUENCE. I2 LET. J2 LAMBDA. K: INDIRECT, OFFSET, Stock[Qty], FILTER.";
         // 
         // buttonUndo
         // 

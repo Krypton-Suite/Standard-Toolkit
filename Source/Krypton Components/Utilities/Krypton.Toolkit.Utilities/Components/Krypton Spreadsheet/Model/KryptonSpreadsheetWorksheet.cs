@@ -68,6 +68,13 @@ internal sealed class SpreadsheetCellData
     public KryptonSpreadsheetValue Cached;
     public bool Dirty = true;
     public int StyleIndex;
+    public int SpillOwnerRow;
+    public int SpillOwnerColumn;
+    public int SpillRows;
+    public int SpillColumns;
+    public bool Volatile;
+
+    public bool IsSpillCell => SpillOwnerRow > 0 && SpillOwnerColumn > 0;
 }
 
 internal sealed class SpreadsheetRowInfo
@@ -107,6 +114,7 @@ internal sealed class SpreadsheetSheetMemento
     public List<KryptonSpreadsheetRange> Merges = new List<KryptonSpreadsheetRange>();
     public List<KryptonSpreadsheetColumnFilter> Filters = new List<KryptonSpreadsheetColumnFilter>();
     public List<KryptonSpreadsheetChartDefinition> Charts = new List<KryptonSpreadsheetChartDefinition>();
+    public List<KryptonSpreadsheetTable> Tables = new List<KryptonSpreadsheetTable>();
 }
 
 /// <summary>One column filter. Matching rows stay visible. The first used row is treated as a header and is not hidden.</summary>
@@ -147,6 +155,7 @@ public sealed class KryptonSpreadsheetWorksheet
     private readonly List<KryptonSpreadsheetColumnFilter> _filters = new List<KryptonSpreadsheetColumnFilter>();
     private readonly List<KryptonSpreadsheetChartDefinition> _charts = new List<KryptonSpreadsheetChartDefinition>();
     private readonly List<(string Id, string Type, string Target)> _extraRelationships = new List<(string, string, string)>();
+    private readonly List<KryptonSpreadsheetTable> _tables = new List<KryptonSpreadsheetTable>();
     private string _name;
 
     internal KryptonSpreadsheetWorksheet(KryptonSpreadsheetWorkbook workbook, int id, string name)
@@ -198,6 +207,9 @@ public sealed class KryptonSpreadsheetWorksheet
 
     /// <summary>Gets the merged ranges.</summary>
     public IReadOnlyList<KryptonSpreadsheetRange> MergedRanges => _merges;
+
+    /// <summary>Gets the tables on this sheet.</summary>
+    public IReadOnlyList<KryptonSpreadsheetTable> Tables => _tables;
 
     /// <summary>Gets the active column filters.</summary>
     public IReadOnlyList<KryptonSpreadsheetColumnFilter> Filters => _filters;
@@ -281,6 +293,14 @@ public sealed class KryptonSpreadsheetWorksheet
     /// <summary>Applies a style. Equal styles share one table entry.</summary>
     public void SetStyle(KryptonSpreadsheetAddress address, KryptonSpreadsheetStyle? style) =>
         ChangeCell(address, () => SetStyleCore(address, style));
+
+    /// <summary>
+    /// Fills <paramref name="destination"/> from <paramref name="source"/>. The destination must contain the source.
+    /// A straight run of numbers, dates, or text ending in a number continues as a series. Other cells are tiled.
+    /// Formulas are adjusted for the new cell. The fill is one undo step. At most 100,000 destination cells are written.
+    /// </summary>
+    public void Fill(KryptonSpreadsheetRange source, KryptonSpreadsheetRange destination) =>
+        KryptonSpreadsheetFill.Apply(this, source, destination);
 
     /// <summary>Gets formatted text for the calculated value.</summary>
     public string GetDisplayText(KryptonSpreadsheetAddress address)
@@ -437,6 +457,96 @@ public sealed class KryptonSpreadsheetWorksheet
 
     /// <summary>Deletes columns.</summary>
     public void DeleteColumns(int column, int count) => Shift(false, column, count, true);
+
+    /// <summary>
+    /// Adds a table. When <paramref name="hasHeaders"/> is true, column names are read from the first row.
+    /// </summary>
+    public KryptonSpreadsheetTable AddTable(string name, KryptonSpreadsheetRange range, bool hasHeaders = true, bool hasTotals = false)
+    {
+        ThrowHelper.ThrowIfNullOrWhiteSpace(name);
+        if (Workbook.FindTable(name) != null)
+        {
+            ThrowHelper.ThrowArgumentException("A table with that name already exists.", nameof(name));
+        }
+
+        var table = new KryptonSpreadsheetTable(this, name.Trim(), range, hasHeaders, hasTotals);
+        table.RefreshColumnNames();
+        _tables.Add(table);
+        Workbook.MarkModified();
+        Workbook.MarkFormulasDirty();
+        Workbook.RecalculateIfAutomatic();
+        return table;
+    }
+
+    /// <summary>Renames a table. Structured references keep the old name until the formulas are edited.</summary>
+    public void RenameTable(string name, string newName)
+    {
+        ThrowHelper.ThrowIfNullOrWhiteSpace(newName);
+        var table = FindTable(name);
+        if (table == null)
+        {
+            ThrowHelper.ThrowArgumentException("The table was not found.", nameof(name));
+        }
+
+        if (Workbook.FindTable(newName) != null && !string.Equals(name, newName, StringComparison.OrdinalIgnoreCase))
+        {
+            ThrowHelper.ThrowArgumentException("A table with that name already exists.", nameof(newName));
+        }
+
+        table!.Name = newName.Trim();
+        Workbook.MarkModified();
+    }
+
+    /// <summary>Changes the table rectangle and refreshes column names from the header row.</summary>
+    public void ResizeTable(string name, KryptonSpreadsheetRange range)
+    {
+        var table = FindTable(name);
+        if (table == null)
+        {
+            ThrowHelper.ThrowArgumentException("The table was not found.", nameof(name));
+        }
+
+        table!.Range = range;
+        table.RefreshColumnNames();
+        Workbook.MarkModified();
+        Workbook.MarkFormulasDirty();
+        Workbook.RecalculateIfAutomatic();
+    }
+
+    /// <summary>Removes a table. Formulas that used the name then return <c>#NAME?</c> or <c>#REF!</c>.</summary>
+    public bool RemoveTable(string name)
+    {
+        var table = FindTable(name);
+        if (table == null)
+        {
+            return false;
+        }
+
+        _tables.Remove(table);
+        Workbook.MarkModified();
+        Workbook.MarkFormulasDirty();
+        Workbook.RecalculateIfAutomatic();
+        return true;
+    }
+
+    /// <summary>Finds a table on this sheet.</summary>
+    public KryptonSpreadsheetTable? FindTable(string name)
+    {
+        if (string.IsNullOrEmpty(name))
+        {
+            return null;
+        }
+
+        foreach (var table in _tables)
+        {
+            if (string.Equals(table.Name, name, StringComparison.OrdinalIgnoreCase))
+            {
+                return table;
+            }
+        }
+
+        return null;
+    }
 
     /// <summary>Adds a merged range. Existing merges that overlap are replaced.</summary>
     public void Merge(KryptonSpreadsheetRange range)
@@ -644,6 +754,8 @@ public sealed class KryptonSpreadsheetWorksheet
 
     internal void SetValueCore(KryptonSpreadsheetAddress address, KryptonSpreadsheetValue value)
     {
+        RejectSpillEdit(address);
+        ClearSpill(address);
         var data = GetOrCreate(address);
         var hadFormula = !string.IsNullOrEmpty(data.Formula);
         data.Formula = null;
@@ -676,6 +788,8 @@ public sealed class KryptonSpreadsheetWorksheet
 
     internal void SetFormulaCore(KryptonSpreadsheetAddress address, string? formula)
     {
+        RejectSpillEdit(address);
+        ClearSpill(address);
         var source = (formula ?? string.Empty).Trim();
         if (source.StartsWith("=", StringComparison.Ordinal))
         {
@@ -778,6 +892,11 @@ public sealed class KryptonSpreadsheetWorksheet
         memento.Merges.AddRange(_merges);
         memento.Filters.AddRange(_filters);
         memento.Charts.AddRange(_charts);
+        foreach (var table in _tables)
+        {
+            memento.Tables.Add(table.Clone(this));
+        }
+
         return memento;
     }
 
@@ -789,6 +908,7 @@ public sealed class KryptonSpreadsheetWorksheet
         _merges.Clear();
         _filters.Clear();
         _charts.Clear();
+        _tables.Clear();
         Workbook.Dependencies.ClearSheet(Id);
         _name = memento.Name;
         Hidden = memento.Hidden;
@@ -800,6 +920,10 @@ public sealed class KryptonSpreadsheetWorksheet
         _merges.AddRange(memento.Merges);
         _filters.AddRange(memento.Filters);
         _charts.AddRange(memento.Charts);
+        foreach (var table in memento.Tables)
+        {
+            _tables.Add(table.Clone(this));
+        }
         foreach (var pair in memento.Rows)
         {
             _rows[pair.Key] = pair.Value;
@@ -875,6 +999,7 @@ public sealed class KryptonSpreadsheetWorksheet
         }
 
         var before = CaptureMemento();
+        ClearAllSpills();
         var moved = new List<KeyValuePair<KryptonSpreadsheetAddress, SpreadsheetCellData>>();
         foreach (var pair in _cells)
         {
@@ -1154,12 +1279,17 @@ public sealed class KryptonSpreadsheetWorksheet
             Node = data.Node,
             Cached = data.Cached,
             Dirty = data.Dirty,
-            StyleIndex = data.StyleIndex
+            StyleIndex = data.StyleIndex,
+            SpillOwnerRow = data.SpillOwnerRow,
+            SpillOwnerColumn = data.SpillOwnerColumn,
+            SpillRows = data.SpillRows,
+            SpillColumns = data.SpillColumns,
+            Volatile = data.Volatile
         };
     }
 
     private static bool IsEmptyData(SpreadsheetCellData data) =>
-        data is { StyleIndex: 0, Value.IsEmpty: true } && string.IsNullOrEmpty(data.Formula);
+        data is { StyleIndex: 0, Value.IsEmpty: true } && string.IsNullOrEmpty(data.Formula) && !data.IsSpillCell;
 
     private static string Strip(string? formula)
     {
@@ -1206,6 +1336,160 @@ public sealed class KryptonSpreadsheetWorksheet
             return row != 0 ? row : a.Column.CompareTo(b.Column);
         });
         return keys;
+    }
+
+    internal void RejectSpillEdit(KryptonSpreadsheetAddress address)
+    {
+        var data = TryGet(address);
+        if (data != null && data.IsSpillCell)
+        {
+            ThrowHelper.ThrowInvalidOperationException("A spilled cell cannot be edited while the spill is live.");
+        }
+    }
+
+    internal void ClearSpill(KryptonSpreadsheetAddress anchor)
+    {
+        var data = TryGet(anchor);
+        if (data == null || data.SpillRows <= 0 || data.SpillColumns <= 0)
+        {
+            return;
+        }
+
+        var rows = data.SpillRows;
+        var columns = data.SpillColumns;
+        data.SpillRows = 0;
+        data.SpillColumns = 0;
+        for (var row = 0; row < rows; row++)
+        {
+            for (var column = 0; column < columns; column++)
+            {
+                if (row == 0 && column == 0)
+                {
+                    continue;
+                }
+
+                var address = new KryptonSpreadsheetAddress(anchor.Column + column, anchor.Row + row);
+                var spill = TryGet(address);
+                if (spill == null || spill.SpillOwnerRow != anchor.Row || spill.SpillOwnerColumn != anchor.Column)
+                {
+                    continue;
+                }
+
+                spill.Value = KryptonSpreadsheetValue.Empty;
+                spill.Cached = KryptonSpreadsheetValue.Empty;
+                spill.SpillOwnerRow = 0;
+                spill.SpillOwnerColumn = 0;
+                if (IsEmptyData(spill))
+                {
+                    Remove(address);
+                }
+
+                Workbook.InvalidateFrom(Id, address.Row, address.Column);
+                Workbook.OnCellValueChanged(this, address);
+            }
+        }
+    }
+
+    internal void ClearAllSpills()
+    {
+        var anchors = new List<KryptonSpreadsheetAddress>();
+        foreach (var pair in _cells)
+        {
+            if (pair.Value.SpillRows > 0 && pair.Value.SpillColumns > 0 && !string.IsNullOrEmpty(pair.Value.Formula))
+            {
+                anchors.Add(KryptonSpreadsheetAddress.FromKey(pair.Key));
+            }
+        }
+
+        foreach (var anchor in anchors)
+        {
+            ClearSpill(anchor);
+        }
+    }
+
+    internal bool TryWriteSpill(KryptonSpreadsheetAddress anchor, SpreadsheetValueList list)
+    {
+        var rows = Math.Max(1, list.Rows);
+        var columns = Math.Max(1, list.Columns);
+        if (anchor.Row + rows - 1 > KryptonSpreadsheetLimits.MaxRow || anchor.Column + columns - 1 > KryptonSpreadsheetLimits.MaxColumn)
+        {
+            return false;
+        }
+
+        for (var row = 0; row < rows; row++)
+        {
+            for (var column = 0; column < columns; column++)
+            {
+                var address = new KryptonSpreadsheetAddress(anchor.Column + column, anchor.Row + row);
+                if (IsMerged(address) && !(row == 0 && column == 0 && !IsMerged(anchor)))
+                {
+                    if (IsMerged(address))
+                    {
+                        return false;
+                    }
+                }
+
+                if (row == 0 && column == 0)
+                {
+                    continue;
+                }
+
+                var data = TryGet(address);
+                if (data == null)
+                {
+                    continue;
+                }
+
+                if (!string.IsNullOrEmpty(data.Formula) || !data.Value.IsEmpty || data.IsSpillCell)
+                {
+                    return false;
+                }
+            }
+        }
+
+        var owner = GetOrCreate(anchor);
+        owner.SpillRows = rows;
+        owner.SpillColumns = columns;
+        var index = 0;
+        for (var row = 0; row < rows; row++)
+        {
+            for (var column = 0; column < columns; column++)
+            {
+                var value = index < list.Count ? list[index] : KryptonSpreadsheetValue.Empty;
+                index++;
+                if (row == 0 && column == 0)
+                {
+                    continue;
+                }
+
+                var address = new KryptonSpreadsheetAddress(anchor.Column + column, anchor.Row + row);
+                var spill = GetOrCreate(address);
+                spill.Value = value;
+                spill.Cached = value;
+                spill.Formula = null;
+                spill.Node = null;
+                spill.Dirty = false;
+                spill.SpillOwnerRow = anchor.Row;
+                spill.SpillOwnerColumn = anchor.Column;
+                Workbook.InvalidateFrom(Id, address.Row, address.Column);
+                Workbook.OnCellValueChanged(this, address);
+            }
+        }
+
+        return true;
+    }
+
+    internal bool IsMerged(KryptonSpreadsheetAddress address)
+    {
+        foreach (var merge in _merges)
+        {
+            if (merge.Contains(address))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private SpreadsheetCellData GetOrCreate(KryptonSpreadsheetAddress address)

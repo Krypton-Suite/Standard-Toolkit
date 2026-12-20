@@ -24,10 +24,43 @@ internal sealed class BinaryNode : FormulaNode
 
     public FormulaNode Right { get; }
 
+    internal override void CollectReferences(SpreadsheetEvalContext context, List<SpreadsheetHighlight> into)
+    {
+        Left.CollectReferences(context, into);
+        Right.CollectReferences(context, into);
+    }
+
+    public override SpreadsheetValueList EvaluateList(SpreadsheetEvalContext context)
+    {
+        var left = Left.EvaluateList(context);
+        var right = Right.EvaluateList(context);
+        if (left.Rows <= 1 && left.Columns <= 1 && right.Rows <= 1 && right.Columns <= 1)
+        {
+            return SpreadsheetArray.Single(EvaluateScalar(context));
+        }
+
+        return SpreadsheetArray.Broadcast(left, right, (a, b) => Apply(a, b));
+    }
+
     public override KryptonSpreadsheetValue EvaluateScalar(SpreadsheetEvalContext context)
     {
         var left = Left.EvaluateScalar(context);
         var right = Right.EvaluateScalar(context);
+        if (left.IsError)
+        {
+            return left;
+        }
+
+        if (right.IsError)
+        {
+            return right;
+        }
+
+        return Apply(left, right);
+    }
+
+    private KryptonSpreadsheetValue Apply(KryptonSpreadsheetValue left, KryptonSpreadsheetValue right)
+    {
         if (left.IsError)
         {
             return left;

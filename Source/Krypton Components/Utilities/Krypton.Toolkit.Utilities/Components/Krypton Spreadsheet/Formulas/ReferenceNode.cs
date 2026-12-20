@@ -11,11 +11,13 @@ namespace Krypton.Toolkit.Utilities;
 
 internal sealed class ReferenceNode : FormulaNode
 {
-    public ReferenceNode(string sheet, KryptonSpreadsheetAddress start, KryptonSpreadsheetAddress end)
+    public ReferenceNode(string sheet, KryptonSpreadsheetAddress start, KryptonSpreadsheetAddress end, bool wholeColumn = false, bool wholeRow = false)
     {
         Sheet = sheet ?? string.Empty;
         Start = start;
         End = end;
+        WholeColumn = wholeColumn;
+        WholeRow = wholeRow;
     }
 
     public string Sheet { get; }
@@ -24,7 +26,13 @@ internal sealed class ReferenceNode : FormulaNode
 
     public KryptonSpreadsheetAddress End { get; }
 
-    public bool IsRange => Start.Row != End.Row || Start.Column != End.Column;
+    public bool WholeColumn { get; }
+
+    public bool WholeRow { get; }
+
+    public bool IsRange => WholeColumn || WholeRow || Start.Row != End.Row || Start.Column != End.Column;
+
+    internal override bool IsReferenceLike => true;
 
     public override KryptonSpreadsheetValue EvaluateScalar(SpreadsheetEvalContext context)
     {
@@ -47,15 +55,17 @@ internal sealed class ReferenceNode : FormulaNode
         }
 
         Remember(context, sheet);
-        var top = Math.Min(Start.Row, End.Row);
-        var bottom = Math.Max(Start.Row, End.Row);
-        var left = Math.Min(Start.Column, End.Column);
-        var right = Math.Max(Start.Column, End.Column);
+        GetBounds(context, sheet, out var top, out var left, out var bottom, out var right);
         var list = new SpreadsheetValueList
         {
-            Rows = bottom - top + 1,
-            Columns = right - left + 1
+            Rows = Math.Max(0, bottom - top + 1),
+            Columns = Math.Max(0, right - left + 1)
         };
+        if (list.Rows == 0 || list.Columns == 0)
+        {
+            return list;
+        }
+
         for (var row = top; row <= bottom; row++)
         {
             for (var column = left; column <= right; column++)
@@ -65,6 +75,65 @@ internal sealed class ReferenceNode : FormulaNode
         }
 
         return list;
+    }
+
+    internal override void CollectReferences(SpreadsheetEvalContext context, List<SpreadsheetHighlight> into)
+    {
+        GetBounds(context, out var top, out var left, out var bottom, out var right);
+        into.Add(new SpreadsheetHighlight(Sheet, top, left, bottom, right));
+    }
+
+    /// <summary>Bounds used for evaluation and highlighting. Whole columns and rows clip to the used range.</summary>
+    internal void GetBounds(SpreadsheetEvalContext context, out int top, out int left, out int bottom, out int right)
+    {
+        var sheet = Resolve(context, out _);
+        GetBounds(context, sheet, out top, out left, out bottom, out right);
+    }
+
+    private void GetBounds(SpreadsheetEvalContext context, KryptonSpreadsheetWorksheet? sheet, out int top, out int left, out int bottom, out int right)
+    {
+        top = Math.Min(Start.Row, End.Row);
+        bottom = Math.Max(Start.Row, End.Row);
+        left = Math.Min(Start.Column, End.Column);
+        right = Math.Max(Start.Column, End.Column);
+        if ((!WholeColumn && !WholeRow) || sheet == null || !sheet.TryGetUsedRange(out var used))
+        {
+            if (WholeColumn || WholeRow)
+            {
+                // An empty sheet has no used rows or columns to return.
+                top = 1;
+                left = WholeRow ? 1 : left;
+                bottom = 0;
+                right = WholeColumn ? right : 0;
+                if (WholeColumn)
+                {
+                    left = Math.Min(Start.Column, End.Column);
+                    right = Math.Max(Start.Column, End.Column);
+                }
+
+                if (WholeRow)
+                {
+                    top = Math.Min(Start.Row, End.Row);
+                    bottom = Math.Max(Start.Row, End.Row);
+                    left = 1;
+                    right = 0;
+                }
+            }
+
+            return;
+        }
+
+        if (WholeColumn)
+        {
+            top = used.Top;
+            bottom = used.Bottom;
+        }
+
+        if (WholeRow)
+        {
+            left = used.Left;
+            right = used.Right;
+        }
     }
 
     private KryptonSpreadsheetValue EvaluateAddress(SpreadsheetEvalContext context, KryptonSpreadsheetAddress address)
@@ -81,7 +150,11 @@ internal sealed class ReferenceNode : FormulaNode
 
     private void Remember(SpreadsheetEvalContext context, KryptonSpreadsheetWorksheet sheet)
     {
-        context.Precedents.Add(new SpreadsheetPrecedent(sheet.Id, Start.Row, Start.Column, End.Row, End.Column));
+        var top = WholeColumn ? 1 : Math.Min(Start.Row, End.Row);
+        var bottom = WholeColumn ? KryptonSpreadsheetLimits.MaxRow : Math.Max(Start.Row, End.Row);
+        var left = WholeRow ? 1 : Math.Min(Start.Column, End.Column);
+        var right = WholeRow ? KryptonSpreadsheetLimits.MaxColumn : Math.Max(Start.Column, End.Column);
+        context.Precedents.Add(new SpreadsheetPrecedent(sheet.Id, top, left, bottom, right));
     }
 
     private KryptonSpreadsheetWorksheet? Resolve(SpreadsheetEvalContext context, out KryptonSpreadsheetErrorKind error)

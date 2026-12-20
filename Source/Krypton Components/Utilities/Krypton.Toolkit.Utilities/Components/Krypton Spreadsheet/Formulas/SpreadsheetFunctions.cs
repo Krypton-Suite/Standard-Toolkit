@@ -10,9 +10,9 @@
 namespace Krypton.Toolkit.Utilities;
 
 /// <summary>
-/// Built-in spreadsheet functions. Unsupported Excel behaviours (array spilling, locale-specific names, and the rest of the Excel catalogue) are not implemented.
+/// Built-in spreadsheet functions. Locale-specific names and functions that need a network, COM, OLAP, or a pivot cache are not implemented.
 /// </summary>
-internal static class SpreadsheetFunctions
+internal static partial class SpreadsheetFunctions
 {
     public static void Register(KryptonSpreadsheetFunctionRegistry registry)
     {
@@ -61,6 +61,8 @@ internal static class SpreadsheetFunctions
         registry.Register("HLOOKUP", HLookup);
         registry.Register("INDEX", Index);
         registry.Register("MATCH", Match);
+        RegisterMore(registry);
+        RegisterCatalogue(registry);
     }
 
     private static KryptonSpreadsheetValue Sum(KryptonSpreadsheetFunctionArgs args) => Aggregate(args, 0d, true, (a, b) => a + b, emptyResult: 0d);
@@ -412,15 +414,31 @@ internal static class SpreadsheetFunctions
 
     private static KryptonSpreadsheetValue Search(KryptonSpreadsheetFunctionArgs args) => FindCore(args, StringComparison.OrdinalIgnoreCase);
 
-    private static KryptonSpreadsheetValue Today(KryptonSpreadsheetFunctionArgs args) =>
-        args.Count == 0
+    private static KryptonSpreadsheetValue Today(KryptonSpreadsheetFunctionArgs args)
+    {
+        args.Context.Volatile = true;
+        return args.Count == 0
             ? KryptonSpreadsheetValue.FromDateTime(DateTime.Today)
             : KryptonSpreadsheetValue.FromError(KryptonSpreadsheetErrorKind.Value);
+    }
 
-    private static KryptonSpreadsheetValue Now(KryptonSpreadsheetFunctionArgs args) =>
-        args.Count == 0
+    private static KryptonSpreadsheetValue Now(KryptonSpreadsheetFunctionArgs args)
+    {
+        args.Context.Volatile = true;
+        return args.Count == 0
             ? KryptonSpreadsheetValue.FromDateTime(DateTime.Now)
             : KryptonSpreadsheetValue.FromError(KryptonSpreadsheetErrorKind.Value);
+    }
+
+    internal static KryptonSpreadsheetValue FirstOrScalar(SpreadsheetValueList list)
+    {
+        if (list.Count == 0)
+        {
+            return KryptonSpreadsheetValue.Empty;
+        }
+
+        return list.Rows <= 1 && list.Columns <= 1 ? list[0] : KryptonSpreadsheetValue.FromError(KryptonSpreadsheetErrorKind.Value);
+    }
 
     private static KryptonSpreadsheetValue Date(KryptonSpreadsheetFunctionArgs args)
     {

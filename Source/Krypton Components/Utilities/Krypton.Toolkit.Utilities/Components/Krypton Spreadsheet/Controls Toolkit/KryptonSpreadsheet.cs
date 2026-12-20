@@ -33,6 +33,7 @@ public class KryptonSpreadsheet : VisualPanel
     private readonly FlowLayoutPanel _tabs = new FlowLayoutPanel();
     private readonly KryptonLabel _status = new KryptonLabel();
     private readonly KryptonSpreadsheetGrid _grid;
+    private readonly SpreadsheetFormulaAssist _assist;
     private KryptonSpreadsheetWorkbook? _workbook;
     private bool _sync;
     private bool _formulaDirty;
@@ -46,6 +47,7 @@ public class KryptonSpreadsheet : VisualPanel
         SetStyle(ControlStyles.Selectable | ControlStyles.ResizeRedraw, true);
         _workbook = new KryptonSpreadsheetWorkbook();
         _grid = new KryptonSpreadsheetGrid(this);
+        _assist = new SpreadsheetFormulaAssist(this);
         _grid.SelectionChanged += OnGridSelectionChanged;
         _grid.MouseWheel += OnGridWheel;
         Size = new Size(640, 400);
@@ -149,6 +151,11 @@ public class KryptonSpreadsheet : VisualPanel
     [Category(@"Behavior")]
     [DefaultValue(true)]
     public bool AllowFiltering { get; set; } = true;
+
+    /// <summary>Gets or sets a value indicating that the fill handle can extend the selection.</summary>
+    [Category(@"Behavior")]
+    [DefaultValue(true)]
+    public bool AllowAutoFill { get; set; } = true;
 
     /// <summary>Gets or sets a value indicating that the formula bar is visible.</summary>
     [Category(@"Appearance")]
@@ -498,6 +505,19 @@ public class KryptonSpreadsheet : VisualPanel
         }
     }
 
+    /// <summary>Fills <paramref name="destination"/> from the current selection. The destination must contain that selection.</summary>
+    public void FillSelection(KryptonSpreadsheetRange destination)
+    {
+        if (!AllowAutoFill || !AllowEditing || ReadOnly || ActiveWorksheet == null)
+        {
+            return;
+        }
+
+        ActiveWorksheet.Fill(SelectedRange, destination);
+        SelectedRange = destination;
+        RefreshView();
+    }
+
     /// <summary>Clears the selected rectangle. A selection larger than the used range clears populated cells only.</summary>
     public void ClearSelection(KryptonSpreadsheetPasteMode mode)
     {
@@ -837,6 +857,7 @@ public class KryptonSpreadsheet : VisualPanel
         }
 
         _formulaDirty = false;
+        ClearFormulaAssist();
         RefreshView();
     }
 
@@ -965,12 +986,20 @@ public class KryptonSpreadsheet : VisualPanel
 
     private void OnFormulaKeyDown(object? sender, KeyEventArgs e)
     {
+        if (HandleFormulaKey(e))
+        {
+            e.Handled = true;
+            e.SuppressKeyPress = true;
+            return;
+        }
+
         if (e.KeyCode != Keys.Enter || ActiveWorksheet == null)
         {
             return;
         }
 
         ApplyEdit(ActiveWorksheet, ActiveCell, _formula.Text);
+        ClearFormulaAssist();
         _grid.Focus();
         e.Handled = true;
         e.SuppressKeyPress = true;
@@ -981,15 +1010,55 @@ public class KryptonSpreadsheet : VisualPanel
         if (!_sync)
         {
             _formulaDirty = true;
+            UpdateFormulaAssist(_formula);
         }
     }
 
     private void OnFormulaLeave(object? sender, EventArgs e)
     {
+        if (_assist.ContainsFocus || _assist.PointerOver)
+        {
+            return;
+        }
+
+        ClearFormulaAssist();
         if (_formulaDirty && ActiveWorksheet != null)
         {
             ApplyEdit(ActiveWorksheet, ActiveCell, _formula.Text);
         }
+    }
+
+    internal bool FormulaAssistHasFocus => _assist.ContainsFocus || _assist.PointerOver;
+
+    internal bool HandleFormulaKey(KeyEventArgs e) => _assist.HandleKey(e);
+
+    internal void UpdateFormulaAssist(Control editor)
+    {
+        _assist.Attach(editor);
+        var caret = editor is KryptonTextBox box ? box.SelectionStart : editor.Text?.Length ?? 0;
+        _assist.Update(editor.Text ?? string.Empty, caret);
+        ShowFormulaHighlights(editor.Text);
+    }
+
+    internal void ClearFormulaAssist()
+    {
+        _assist.Hide();
+        _grid.SetFormulaHighlights(null);
+    }
+
+    private void ShowFormulaHighlights(string? text)
+    {
+        if (_workbook == null || ActiveWorksheet == null || string.IsNullOrEmpty(text) || text![0] != '='
+            || !SpreadsheetFormulaEngine.TryParse(text, out var node) || node == null)
+        {
+            _grid.SetFormulaHighlights(null);
+            return;
+        }
+
+        var highlights = new List<SpreadsheetHighlight>();
+        var context = new SpreadsheetEvalContext(_workbook, ActiveWorksheet, ActiveCell, new HashSet<long>());
+        node.CollectReferences(context, highlights);
+        _grid.SetFormulaHighlights(highlights);
     }
 
     private void RefreshView()

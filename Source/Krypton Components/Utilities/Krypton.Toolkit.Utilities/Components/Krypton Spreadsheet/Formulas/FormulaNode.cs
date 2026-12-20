@@ -13,10 +13,17 @@ internal abstract class FormulaNode
 {
     public abstract KryptonSpreadsheetValue EvaluateScalar(SpreadsheetEvalContext context);
 
-    public virtual SpreadsheetValueList EvaluateList(SpreadsheetEvalContext context)
+    public virtual SpreadsheetValueList EvaluateList(SpreadsheetEvalContext context) =>
+        SpreadsheetArray.Single(EvaluateScalar(context));
+
+    /// <summary>Returns a lambda when this node produces one. Most nodes return null.</summary>
+    internal virtual SpreadsheetLambda? EvaluateLambda(SpreadsheetEvalContext context) => null;
+
+    /// <summary>Collects rectangular references used by this node, for formula highlighting.</summary>
+    internal virtual void CollectReferences(SpreadsheetEvalContext context, List<SpreadsheetHighlight> into)
     {
-        var list = new SpreadsheetValueList { Rows = 1, Columns = 1 };
-        list.Add(EvaluateScalar(context));
-        return list;
     }
+
+    /// <summary>True when this node is a reference, a name, a union, or an intersection.</summary>
+    internal virtual bool IsReferenceLike => false;
 }

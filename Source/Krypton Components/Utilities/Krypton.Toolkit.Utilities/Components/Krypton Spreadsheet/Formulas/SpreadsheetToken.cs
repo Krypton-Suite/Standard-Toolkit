@@ -18,5 +18,8 @@ internal struct SpreadsheetToken
     public KryptonSpreadsheetAddress Start;
     public KryptonSpreadsheetAddress End;
     public bool IsRange;
+    public bool WholeColumn;
+    public bool WholeRow;
+    public bool LeadingSpace;
     public KryptonSpreadsheetErrorKind Error;
 }

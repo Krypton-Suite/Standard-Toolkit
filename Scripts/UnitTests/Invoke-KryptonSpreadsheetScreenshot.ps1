@@ -4,7 +4,7 @@
 
 .DESCRIPTION
     Hosts TestForm.KryptonSpreadsheetDemo (#4743) and writes PrintWindow PNGs under Documents/PR.
-    The form loads a small workbook (quantities, prices, formulas, a frozen header, and a second sheet).
+    The form loads a small workbook (quantities, prices, formulas, a frozen header, a Stock table, spill, LET, LAMBDA, and a second sheet).
 
     # UnitTest-CI: exclude
 

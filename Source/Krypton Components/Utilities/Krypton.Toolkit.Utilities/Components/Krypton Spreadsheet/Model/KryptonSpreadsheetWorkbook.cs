@@ -289,6 +289,26 @@ public sealed class KryptonSpreadsheetWorkbook
         return named != null;
     }
 
+    /// <summary>Finds a table by name on any sheet. The comparison is case-insensitive.</summary>
+    public KryptonSpreadsheetTable? FindTable(string name)
+    {
+        if (string.IsNullOrEmpty(name))
+        {
+            return null;
+        }
+
+        foreach (var sheet in _sheets)
+        {
+            var table = sheet.FindTable(name);
+            if (table != null)
+            {
+                return table;
+            }
+        }
+
+        return null;
+    }
+
     /// <summary>Finds a worksheet by name. The comparison is case-insensitive.</summary>
     public KryptonSpreadsheetWorksheet? FindWorksheet(string name)
     {
@@ -491,6 +511,20 @@ public sealed class KryptonSpreadsheetWorkbook
         }
     }
 
+    private void MarkVolatileDirty()
+    {
+        for (var i = 0; i < _sheets.Count; i++)
+        {
+            foreach (var pair in _sheets[i].EnumerateCells())
+            {
+                if (pair.Value.Volatile && !string.IsNullOrEmpty(pair.Value.Formula))
+                {
+                    pair.Value.Dirty = true;
+                }
+            }
+        }
+    }
+
     internal void OnCellValueChanged(KryptonSpreadsheetWorksheet worksheet, KryptonSpreadsheetAddress address) =>
         CellValueChanged?.Invoke(this, new KryptonSpreadsheetCellEventArgs(worksheet, address));
 
@@ -584,9 +618,36 @@ public sealed class KryptonSpreadsheetWorkbook
                 return data.Cached;
             }
 
+            sheet.ClearSpill(address);
             var context = new SpreadsheetEvalContext(this, sheet, address, stack) { Depth = depth };
-            var result = data.Node.EvaluateScalar(context);
+            var lambda = data.Node.EvaluateLambda(context);
+            SpreadsheetValueList list;
+            if (lambda != null)
+            {
+                context.Lambda = lambda;
+                list = SpreadsheetArray.Single(KryptonSpreadsheetValue.FromError(KryptonSpreadsheetErrorKind.Calc));
+            }
+            else
+            {
+                list = data.Node.EvaluateList(context);
+            }
+
             _dependencies.Replace(key, context.Precedents);
+            data.Volatile = context.Volatile;
+            KryptonSpreadsheetValue result;
+            if (list.Rows <= 1 && list.Columns <= 1)
+            {
+                result = list.Count == 0 ? KryptonSpreadsheetValue.Empty : list[0];
+            }
+            else if (!sheet.TryWriteSpill(address, list))
+            {
+                result = KryptonSpreadsheetValue.FromError(KryptonSpreadsheetErrorKind.Spill);
+            }
+            else
+            {
+                result = list.Count == 0 ? KryptonSpreadsheetValue.Empty : list[0];
+            }
+
             data.Cached = result;
             data.Dirty = false;
             if (result.IsError)
@@ -679,6 +740,7 @@ public sealed class KryptonSpreadsheetWorkbook
         CalculationStarted?.Invoke(this, EventArgs.Empty);
         try
         {
+            MarkVolatileDirty();
             for (var guard = 0; guard < 8; guard++)
             {
                 var any = false;

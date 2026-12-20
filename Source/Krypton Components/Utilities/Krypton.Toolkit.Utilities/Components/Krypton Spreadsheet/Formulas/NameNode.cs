@@ -18,8 +18,18 @@ internal sealed class NameNode : FormulaNode
 
     public string Name { get; }
 
+    internal override bool IsReferenceLike => true;
+
+    internal override SpreadsheetLambda? EvaluateLambda(SpreadsheetEvalContext context) =>
+        context.TryGetBinding(Name, out var binding) ? binding.Lambda : null;
+
     public override KryptonSpreadsheetValue EvaluateScalar(SpreadsheetEvalContext context)
     {
+        if (context.TryGetBinding(Name, out var binding))
+        {
+            return binding.Scalar;
+        }
+
         if (!context.Workbook.TryGetNamedRange(Name, out var named))
         {
             return KryptonSpreadsheetValue.FromError(KryptonSpreadsheetErrorKind.Name);
@@ -31,6 +41,11 @@ internal sealed class NameNode : FormulaNode
 
     public override SpreadsheetValueList EvaluateList(SpreadsheetEvalContext context)
     {
+        if (context.TryGetBinding(Name, out var binding))
+        {
+            return binding.Array ?? SpreadsheetArray.Single(binding.Scalar);
+        }
+
         if (!context.Workbook.TryGetNamedRange(Name, out var named))
         {
             var failed = new SpreadsheetValueList();
@@ -40,5 +55,13 @@ internal sealed class NameNode : FormulaNode
 
         var reference = new ReferenceNode(named!.SheetName, named.Range.Start, named.Range.End);
         return reference.EvaluateList(context);
+    }
+
+    internal override void CollectReferences(SpreadsheetEvalContext context, List<SpreadsheetHighlight> into)
+    {
+        if (context.Workbook.TryGetNamedRange(Name, out var named) && named != null)
+        {
+            into.Add(new SpreadsheetHighlight(named.SheetName, named.Range.Top, named.Range.Left, named.Range.Bottom, named.Range.Right));
+        }
     }
 }

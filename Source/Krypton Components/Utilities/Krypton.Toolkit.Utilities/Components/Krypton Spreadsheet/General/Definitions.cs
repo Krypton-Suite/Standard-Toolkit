@@ -139,6 +139,11 @@ internal enum SpreadsheetTokenKind
     LParen,
     RParen,
     Colon,
+    Semicolon,
+    LBrace,
+    RBrace,
+    LBracket,
+    RBracket,
     Error
 }
 
@@ -176,7 +181,13 @@ public enum KryptonSpreadsheetErrorKind
     Null,
 
     /// <summary>The formula refers to itself, directly or through other cells.</summary>
-    Circular
+    Circular,
+
+    /// <summary>A spilled result cannot be written. Displayed as <c>#SPILL!</c>.</summary>
+    Spill,
+
+    /// <summary>The formula produced a result that cannot be stored in a cell. Displayed as <c>#CALC!</c>.</summary>
+    Calc
 }
 
 #endregion

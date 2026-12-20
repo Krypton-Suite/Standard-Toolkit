@@ -129,6 +129,245 @@ public class KryptonSpreadsheetTests
     }
 
     [Test]
+    public void Formulas_CoverExtendedFunctionsAndReferences()
+    {
+        var book = new KryptonSpreadsheetWorkbook();
+        var sheet = book.ActiveWorksheet;
+        sheet.SetValue(Parse("A1"), 1d);
+        sheet.SetValue(Parse("A2"), 2d);
+        sheet.SetValue(Parse("A3"), 3d);
+        sheet.SetValue(Parse("B1"), 10d);
+        sheet.SetValue(Parse("B2"), 20d);
+        sheet.SetValue(Parse("B3"), 5d);
+        sheet.SetValue(Parse("C1"), "Nuts");
+        sheet.SetValue(Parse("C2"), "Bolts");
+        sheet.SetValue(Parse("C3"), "Nuts");
+
+        SetFormula(sheet, "D1", "=SUMIF(A1:A3,\">1\")");
+        SetFormula(sheet, "D2", "=AVERAGEIF(A1:A3,\">1\")");
+        SetFormula(sheet, "D3", "=SUMIFS(B1:B3,A1:A3,\">1\",C1:C3,\"Nuts\")");
+        SetFormula(sheet, "D4", "=AVERAGEIFS(B1:B3,C1:C3,\"Nuts\")");
+        SetFormula(sheet, "D5", "=COUNTIFS(A1:A3,\">1\",C1:C3,\"Nuts\")");
+        SetFormula(sheet, "D6", "=IFNA(MATCH(99,A1:A3,0),7)");
+        SetFormula(sheet, "D7", "=IFS(FALSE,1,TRUE,2)");
+        SetFormula(sheet, "D8", "=SWITCH(2,1,\"a\",2,\"b\",\"c\")");
+        SetFormula(sheet, "D9", "=XOR(TRUE,FALSE,TRUE)");
+        SetFormula(sheet, "D10", "=ISBLANK(Z1)");
+        SetFormula(sheet, "D11", "=ISNUMBER(A1)");
+        SetFormula(sheet, "D12", "=ISTEXT(C1)");
+        SetFormula(sheet, "D13", "=ISERROR(1/0)");
+        SetFormula(sheet, "D14", "=ISNA(MATCH(99,A1:A3,0))");
+        SetFormula(sheet, "D15", "=ISLOGICAL(TRUE)");
+        SetFormula(sheet, "D16", "=ROW(A3)");
+        SetFormula(sheet, "D17", "=COLUMN(B1)");
+        SetFormula(sheet, "E16", "=ROW()");
+        SetFormula(sheet, "E17", "=COLUMN()");
+        SetFormula(sheet, "D18", "=ROWS(A1:B3)");
+        SetFormula(sheet, "D19", "=COLUMNS(A1:B3)");
+        SetFormula(sheet, "D20", "=TEXT(1.5,\"0.00\")");
+        SetFormula(sheet, "D21", "=VALUE(\"12.5\")");
+        SetFormula(sheet, "D22", "=TEXTJOIN(\",\",TRUE,C1:C3)");
+        SetFormula(sheet, "D23", "=REPLACE(\"abcd\",2,2,\"XY\")");
+        SetFormula(sheet, "D24", "=REPT(\"ab\",3)");
+        SetFormula(sheet, "D25", "=EXACT(\"A\",\"a\")");
+        SetFormula(sheet, "D26", "=PROPER(\"nUTS bOLTS\")");
+        SetFormula(sheet, "D27", "=CEILING(2.5,1)");
+        SetFormula(sheet, "D28", "=FLOOR(2.5,1)");
+        SetFormula(sheet, "D29", "=MEDIAN(A1:A3)");
+        SetFormula(sheet, "D30", "=SUMPRODUCT(A1:A3,B1:B3)");
+        SetFormula(sheet, "D31", "=SUMPRODUCT(A1:A2,B1:B3)");
+        SetFormula(sheet, "D32", "=DATE(2026,12,20)");
+        SetFormula(sheet, "D33", "=WEEKDAY(D32)");
+        SetFormula(sheet, "D34", "=DAYS(DATE(2026,12,22),DATE(2026,12,20))");
+        SetFormula(sheet, "D35", "=EDATE(DATE(2026,1,31),1)");
+        SetFormula(sheet, "D36", "=EOMONTH(DATE(2026,1,15),1)");
+        SetFormula(sheet, "D37", "=TIME(6,0,0)");
+        SetFormula(sheet, "D38", "=SUM(A:A)");
+        SetFormula(sheet, "D39", "=ROWS(A:A)");
+        SetFormula(sheet, "D40", "=SUM(A1:B2 B2:C3)");
+        SetFormula(sheet, "D41", "=SUM((A1,B1))");
+        SetFormula(sheet, "D42", "=SUM({1,2,3})");
+        SetFormula(sheet, "D43", "={1,2;3,4}");
+        SetFormula(sheet, "F43", "=SUM({1,2;3,4})");
+
+        Assert.That(Number(sheet, "D1"), Is.EqualTo(5d));
+        Assert.That(Number(sheet, "D2"), Is.EqualTo(2.5d).Within(1e-9));
+        Assert.That(Number(sheet, "D3"), Is.EqualTo(5d));
+        Assert.That(Number(sheet, "D4"), Is.EqualTo(7.5d).Within(1e-9));
+        Assert.That(Number(sheet, "D5"), Is.EqualTo(1d));
+        Assert.That(Number(sheet, "D6"), Is.EqualTo(7d));
+        Assert.That(Number(sheet, "D7"), Is.EqualTo(2d));
+        Assert.That(sheet.GetValue(Parse("D8")).Text, Is.EqualTo("b"));
+        Assert.That(sheet.GetValue(Parse("D9")).Boolean, Is.False);
+        Assert.That(sheet.GetValue(Parse("D10")).Boolean, Is.True);
+        Assert.That(sheet.GetValue(Parse("D11")).Boolean, Is.True);
+        Assert.That(sheet.GetValue(Parse("D12")).Boolean, Is.True);
+        Assert.That(sheet.GetValue(Parse("D13")).Boolean, Is.True);
+        Assert.That(sheet.GetValue(Parse("D14")).Boolean, Is.True);
+        Assert.That(sheet.GetValue(Parse("D15")).Boolean, Is.True);
+        Assert.That(Number(sheet, "D16"), Is.EqualTo(3d));
+        Assert.That(Number(sheet, "D17"), Is.EqualTo(2d));
+        Assert.That(Number(sheet, "E16"), Is.EqualTo(16d));
+        Assert.That(Number(sheet, "E17"), Is.EqualTo(5d));
+        Assert.That(Number(sheet, "D18"), Is.EqualTo(3d));
+        Assert.That(Number(sheet, "D19"), Is.EqualTo(2d));
+        Assert.That(sheet.GetValue(Parse("D20")).Text, Is.EqualTo("1.50"));
+        Assert.That(Number(sheet, "D21"), Is.EqualTo(12.5d).Within(1e-9));
+        Assert.That(sheet.GetValue(Parse("D22")).Text, Is.EqualTo("Nuts,Bolts,Nuts"));
+        Assert.That(sheet.GetValue(Parse("D23")).Text, Is.EqualTo("aXYd"));
+        Assert.That(sheet.GetValue(Parse("D24")).Text, Is.EqualTo("ababab"));
+        Assert.That(sheet.GetValue(Parse("D25")).Boolean, Is.False);
+        Assert.That(sheet.GetValue(Parse("D26")).Text, Is.EqualTo("Nuts Bolts"));
+        Assert.That(Number(sheet, "D27"), Is.EqualTo(3d));
+        Assert.That(Number(sheet, "D28"), Is.EqualTo(2d));
+        Assert.That(Number(sheet, "D29"), Is.EqualTo(2d));
+        Assert.That(Number(sheet, "D30"), Is.EqualTo(65d));
+        Assert.That(sheet.GetValue(Parse("D31")).Error, Is.EqualTo(KryptonSpreadsheetErrorKind.Value));
+        Assert.That(Number(sheet, "D33"), Is.EqualTo(1d));
+        Assert.That(Number(sheet, "D34"), Is.EqualTo(2d));
+        Assert.That(sheet.GetValue(Parse("D35")).DateTime, Is.EqualTo(new DateTime(2026, 2, 28)));
+        Assert.That(sheet.GetValue(Parse("D36")).DateTime, Is.EqualTo(new DateTime(2026, 2, 28)));
+        Assert.That(Number(sheet, "D37"), Is.EqualTo(0.25d).Within(1e-9));
+        Assert.That(Number(sheet, "D38"), Is.EqualTo(6d));
+        book.Calculate();
+        Assert.That(sheet.TryGetUsedRange(out var used), Is.True);
+        Assert.That(Number(sheet, "D39"), Is.EqualTo((double)used.Bottom - used.Top + 1));
+        Assert.That(Number(sheet, "D40"), Is.EqualTo(20d));
+        Assert.That(Number(sheet, "D41"), Is.EqualTo(11d));
+        Assert.That(Number(sheet, "D42"), Is.EqualTo(6d));
+        Assert.That(Number(sheet, "D43"), Is.EqualTo(1d));
+        Assert.That(Number(sheet, "E43"), Is.EqualTo(2d));
+        Assert.That(Number(sheet, "D44"), Is.EqualTo(3d));
+        Assert.That(Number(sheet, "E44"), Is.EqualTo(4d));
+        Assert.That(Number(sheet, "F43"), Is.EqualTo(10d));
+
+        sheet.SetValue(Parse("A20"), 4d);
+        Assert.That(Number(sheet, "D38"), Is.EqualTo(10d));
+
+        SetFormula(sheet, "F1", "=$A:$A");
+        SetFormula(sheet, "F2", "=A:A");
+        sheet.Fill(KryptonSpreadsheetRange.Parse("F1:F2"), KryptonSpreadsheetRange.Parse("F1:G2"));
+        Assert.That(sheet.GetFormula(Parse("G1")), Is.EqualTo("=$A:$A"));
+        Assert.That(sheet.GetFormula(Parse("G2")), Is.EqualTo("=B:B"));
+
+        SetFormula(sheet, "H1", "=SUM(A:A)");
+        sheet.InsertColumns(1, 1);
+        Assert.That(sheet.GetFormula(Parse("I1")), Is.EqualTo("=SUM(B:B)"));
+        sheet.InsertRows(1, 1);
+        Assert.That(sheet.GetFormula(Parse("I2")), Is.EqualTo("=SUM(B:B)"));
+    }
+
+    [Test]
+    public void Formulas_SpillLambdaTablesAndCatalogue()
+    {
+        var book = new KryptonSpreadsheetWorkbook();
+        var sheet = book.ActiveWorksheet;
+
+        SetFormula(sheet, "A1", "=SEQUENCE(3)");
+        Assert.That(Number(sheet, "A1"), Is.EqualTo(1d));
+        Assert.That(Number(sheet, "A2"), Is.EqualTo(2d));
+        Assert.That(Number(sheet, "A3"), Is.EqualTo(3d));
+        Assert.Throws<InvalidOperationException>(() => sheet.SetValue(Parse("A2"), 9d));
+
+        sheet.SetValue(Parse("C2"), 99d);
+        SetFormula(sheet, "C1", "=SEQUENCE(3)");
+        Assert.That(sheet.GetValue(Parse("C1")).Error, Is.EqualTo(KryptonSpreadsheetErrorKind.Spill));
+        Assert.That(sheet.GetValue(Parse("C3")).IsEmpty, Is.True);
+
+        sheet.SetFormula(Parse("A1"), string.Empty);
+        Assert.That(sheet.GetValue(Parse("A2")).IsEmpty, Is.True);
+        Assert.That(sheet.GetValue(Parse("A3")).IsEmpty, Is.True);
+
+        SetFormula(sheet, "E1", "=LET(x,2,y,x+3,x*y)");
+        Assert.That(Number(sheet, "E1"), Is.EqualTo(10d));
+        SetFormula(sheet, "E2", "=LAMBDA(x,x+1)(3)");
+        Assert.That(Number(sheet, "E2"), Is.EqualTo(4d));
+        SetFormula(sheet, "E3", "=LAMBDA(x,x+1)");
+        Assert.That(sheet.GetValue(Parse("E3")).Error, Is.EqualTo(KryptonSpreadsheetErrorKind.Calc));
+        SetFormula(sheet, "E4", "=MAP(SEQUENCE(3),LAMBDA(x,x*2))");
+        Assert.That(Number(sheet, "E4"), Is.EqualTo(2d));
+        Assert.That(Number(sheet, "E5"), Is.EqualTo(4d));
+        Assert.That(Number(sheet, "E6"), Is.EqualTo(6d));
+
+        sheet.SetValue(Parse("G1"), 10d);
+        sheet.SetValue(Parse("G2"), 20d);
+        sheet.SetValue(Parse("G3"), 30d);
+        SetFormula(sheet, "H1", "=INDIRECT(\"G2\")");
+        Assert.That(Number(sheet, "H1"), Is.EqualTo(20d));
+        SetFormula(sheet, "H2", "=OFFSET(G1,1,0)");
+        Assert.That(Number(sheet, "H2"), Is.EqualTo(20d));
+        SetFormula(sheet, "H3", "=SUM(OFFSET(G1,0,0,3,1))");
+        Assert.That(Number(sheet, "H3"), Is.EqualTo(60d));
+
+        sheet.SetValue(Parse("A10"), "Item");
+        sheet.SetValue(Parse("B10"), "Qty");
+        sheet.SetValue(Parse("A11"), "Bolts");
+        sheet.SetValue(Parse("B11"), 12d);
+        sheet.SetValue(Parse("A12"), "Nuts");
+        sheet.SetValue(Parse("B12"), 40d);
+        sheet.AddTable("Stock", KryptonSpreadsheetRange.Parse("A10:B12"));
+        SetFormula(sheet, "D10", "=SUM(Stock[Qty])");
+        Assert.That(Number(sheet, "D10"), Is.EqualTo(52d));
+        SetFormula(sheet, "D11", "=INDEX(Stock[Qty],2)");
+        Assert.That(Number(sheet, "D11"), Is.EqualTo(40d));
+        SetFormula(sheet, "C11", "=Stock[[#This Row],[Qty]]*2");
+        Assert.That(sheet.GetValue(Parse("C11")).IsError, Is.False, sheet.GetValue(Parse("C11")).ToGeneralString(CultureInfo.InvariantCulture));
+        Assert.That(Number(sheet, "C11"), Is.EqualTo(24d));
+
+        SetFormula(sheet, "F10", "=ROUND(1.235,2)");
+        Assert.That(Number(sheet, "F10"), Is.EqualTo(1.24d).Within(1e-9));
+        SetFormula(sheet, "F11", "=STDEV.S(G1:G3)");
+        Assert.That(Number(sheet, "F11"), Is.EqualTo(10d).Within(1e-9));
+        SetFormula(sheet, "F12", "=TEXTBEFORE(\"alpha-beta\",\"-\")");
+        Assert.That(sheet.GetValue(Parse("F12")).Text, Is.EqualTo("alpha"));
+        SetFormula(sheet, "F13", "=DAYS360(DATE(2026,1,1),DATE(2026,2,1))");
+        Assert.That(Number(sheet, "F13"), Is.EqualTo(30d));
+        SetFormula(sheet, "F14", "=XLOOKUP(20,G1:G3,G1:G3)");
+        Assert.That(Number(sheet, "F14"), Is.EqualTo(20d));
+        SetFormula(sheet, "F15", "=ISFORMULA(H1)");
+        Assert.That(sheet.GetValue(Parse("F15")).Boolean, Is.True);
+        SetFormula(sheet, "F16", "=PMT(0.05/12,12,1000)");
+        Assert.That(Number(sheet, "F16"), Is.EqualTo(-85.60748d).Within(1e-4));
+        SetFormula(sheet, "F17", "=DEC2HEX(255)");
+        Assert.That(sheet.GetValue(Parse("F17")).Text, Is.EqualTo("FF"));
+        sheet.SetValue(Parse("A20"), "Name");
+        sheet.SetValue(Parse("B20"), "Qty");
+        sheet.SetValue(Parse("A21"), "Bolts");
+        sheet.SetValue(Parse("B21"), 12d);
+        sheet.SetValue(Parse("A22"), "Nuts");
+        sheet.SetValue(Parse("B22"), 40d);
+        sheet.SetValue(Parse("A24"), "Name");
+        sheet.SetValue(Parse("A25"), "Nuts");
+        SetFormula(sheet, "F18", "=DSUM(A20:B22,\"Qty\",A24:A25)");
+        Assert.That(Number(sheet, "F18"), Is.EqualTo(40d));
+        SetFormula(sheet, "F19", "=SUM(FILTER(G1:G3,G1:G3>15))");
+        Assert.That(Number(sheet, "F19"), Is.EqualTo(50d));
+        SetFormula(sheet, "F20", "=DATEDIF(DATE(2020,1,15),DATE(2026,3,20),\"Y\")");
+        Assert.That(Number(sheet, "F20"), Is.EqualTo(6d));
+        SetFormula(sheet, "F21", "=BETA.DIST(0.5,2,2,TRUE)");
+        Assert.That(Number(sheet, "F21"), Is.EqualTo(0.5d).Within(1e-6));
+
+        SetFormula(sheet, "A1", "=SEQUENCE(3)");
+        Assert.That(Number(sheet, "A2"), Is.EqualTo(2d));
+
+        var directory = Path.Combine(Path.GetTempPath(), "krypton-sheet-table-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(directory);
+        try
+        {
+            var path = Path.Combine(directory, "table.xlsx");
+            book.Save(path);
+            var loaded = KryptonSpreadsheetWorkbook.Load(path);
+            Assert.That(loaded.FindTable("Stock"), Is.Not.Null);
+            Assert.That(loaded.ActiveWorksheet.GetValue(Parse("D10")).Number, Is.EqualTo(52d).Within(1e-9));
+            Assert.That(loaded.ActiveWorksheet.GetValue(Parse("A2")).Number, Is.EqualTo(2d).Within(1e-9));
+        }
+        finally
+        {
+            Directory.Delete(directory, true);
+        }
+    }
+
+    [Test]
     public void CustomFunction_IsCalledFromAFormula()
     {
         var book = new KryptonSpreadsheetWorkbook();
@@ -249,6 +488,48 @@ public class KryptonSpreadsheetTests
             }
 
             Assert.That(document.PageCount, Is.GreaterThan(0));
+        }
+    }
+
+    [Test]
+    public void Editing_FillContinuesSeriesAndAdjustsFormulas()
+    {
+        var book = new KryptonSpreadsheetWorkbook();
+        var sheet = book.ActiveWorksheet;
+        sheet.SetValue(Parse("A1"), 1d);
+        sheet.SetValue(Parse("A2"), 3d);
+        sheet.Fill(KryptonSpreadsheetRange.Parse("A1:A2"), KryptonSpreadsheetRange.Parse("A1:A5"));
+        Assert.That(Number(sheet, "A3"), Is.EqualTo(5d));
+        Assert.That(Number(sheet, "A5"), Is.EqualTo(9d));
+        Assert.That(book.History.UndoName, Is.EqualTo("Edit cells"));
+        book.History.Undo();
+        Assert.That(sheet.GetValue(Parse("A5")).IsEmpty, Is.True);
+        book.History.Redo();
+        Assert.That(Number(sheet, "A5"), Is.EqualTo(9d));
+
+        sheet.SetValue(Parse("B1"), 10d);
+        sheet.Fill(KryptonSpreadsheetRange.Parse("B1"), KryptonSpreadsheetRange.Parse("B1:B3"));
+        Assert.That(Number(sheet, "B3"), Is.EqualTo(10d));
+
+        sheet.SetValue(Parse("C1"), "Item01");
+        sheet.Fill(KryptonSpreadsheetRange.Parse("C1"), KryptonSpreadsheetRange.Parse("C1:C3"));
+        Assert.That(sheet.GetValue(Parse("C2")).Text, Is.EqualTo("Item02"));
+        Assert.That(sheet.GetValue(Parse("C3")).Text, Is.EqualTo("Item03"));
+
+        sheet.SetValue(Parse("D1"), 4d);
+        SetFormula(sheet, "E1", "=D1*2");
+        sheet.Fill(KryptonSpreadsheetRange.Parse("E1"), KryptonSpreadsheetRange.Parse("E1:E2"));
+        Assert.That(sheet.GetFormula(Parse("E2")), Is.EqualTo("=D2*2"));
+        Assert.That(Number(sheet, "E2"), Is.EqualTo(0d));
+
+        sheet.SetValue(Parse("D2"), 5d);
+        Assert.That(Number(sheet, "E2"), Is.EqualTo(10d));
+
+        using (var grid = new KryptonSpreadsheet { Workbook = book })
+        {
+            grid.SelectedRange = KryptonSpreadsheetRange.Parse("A1:A2");
+            grid.FillSelection(KryptonSpreadsheetRange.Parse("A1:A4"));
+            Assert.That(Number(sheet, "A4"), Is.EqualTo(7d));
         }
     }
 

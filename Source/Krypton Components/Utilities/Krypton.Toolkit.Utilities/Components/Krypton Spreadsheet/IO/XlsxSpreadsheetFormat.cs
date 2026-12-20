@@ -98,6 +98,7 @@ internal sealed class XlsxSpreadsheetFormat : IKryptonSpreadsheetFormatProvider
 
                 sheet.Hidden = info.Hidden;
                 ReadWorksheet(sheet, sheetBytes, strings, styles, parts, partName, warnings);
+                ReadTables(sheet, parts, partName, warnings);
             }
 
             if (parts.ContainsKey("xl/calcChain.xml"))
@@ -147,6 +148,11 @@ internal sealed class XlsxSpreadsheetFormat : IKryptonSpreadsheetFormatProvider
             rewritten.Add("xl/worksheets/_rels/sheet" + (i + 1).ToString(CultureInfo.InvariantCulture) + ".xml.rels");
             foreach (var pair in workbook.Worksheets[i].EnumerateCells())
             {
+                if (pair.Value.IsSpillCell)
+                {
+                    continue;
+                }
+
                 if (pair.Value.Value.Kind == KryptonSpreadsheetValueKind.Text && string.IsNullOrEmpty(pair.Value.Formula))
                 {
                     if (!sharedIndex.ContainsKey(pair.Value.Value.Text))
@@ -168,7 +174,8 @@ internal sealed class XlsxSpreadsheetFormat : IKryptonSpreadsheetFormatProvider
                     continue;
                 }
 
-                if (pair.Key.StartsWith("xl/worksheets/sheet", StringComparison.OrdinalIgnoreCase))
+                if (pair.Key.StartsWith("xl/worksheets/sheet", StringComparison.OrdinalIgnoreCase)
+                    || pair.Key.StartsWith("xl/tables/", StringComparison.OrdinalIgnoreCase))
                 {
                     continue;
                 }
@@ -183,15 +190,22 @@ internal sealed class XlsxSpreadsheetFormat : IKryptonSpreadsheetFormatProvider
             WriteBytes(archive, "xl/_rels/workbook.xml.rels", WorkbookRels(workbook));
             WriteBytes(archive, "xl/sharedStrings.xml", SharedStringsXml(shared));
             WriteBytes(archive, "xl/styles.xml", StylesXml(workbook));
+            var tableIndex = 1;
             for (var i = 0; i < workbook.Worksheets.Count; i++)
             {
                 cancellation.ThrowIfCancellationRequested();
                 var name = "xl/worksheets/sheet" + (i + 1).ToString(CultureInfo.InvariantCulture) + ".xml";
-                WriteBytes(archive, name, WorksheetXml(workbook.Worksheets[i], sharedIndex));
-                var rels = SheetRels(workbook.Worksheets[i]);
+                WriteBytes(archive, name, WorksheetXml(workbook.Worksheets[i], sharedIndex, tableIndex));
+                var rels = SheetRels(workbook.Worksheets[i], tableIndex);
                 if (rels != null)
                 {
                     WriteBytes(archive, "xl/worksheets/_rels/sheet" + (i + 1).ToString(CultureInfo.InvariantCulture) + ".xml.rels", rels);
+                }
+
+                foreach (var table in workbook.Worksheets[i].Tables)
+                {
+                    WriteBytes(archive, "xl/tables/table" + tableIndex.ToString(CultureInfo.InvariantCulture) + ".xml", TableXml(table, tableIndex));
+                    tableIndex++;
                 }
             }
         }
@@ -866,7 +880,8 @@ internal sealed class XlsxSpreadsheetFormat : IKryptonSpreadsheetFormatProvider
                         var id = reader.GetAttribute("Id");
                         var type = reader.GetAttribute("Type");
                         var target = reader.GetAttribute("Target");
-                        if (!string.IsNullOrEmpty(id) && type != null && target != null)
+                        if (!string.IsNullOrEmpty(id) && type != null && target != null
+                            && type.IndexOf("/table", StringComparison.OrdinalIgnoreCase) < 0)
                         {
                             sheet.ExtraRelationships.Add((id, type, target));
                             warnings.Add("Preserved worksheet relationship " + type + ".");
@@ -874,6 +889,110 @@ internal sealed class XlsxSpreadsheetFormat : IKryptonSpreadsheetFormatProvider
                     }
                 }
             }
+        }
+    }
+
+    private static void ReadTables(KryptonSpreadsheetWorksheet sheet, Dictionary<string, byte[]> parts, string partName, List<string> warnings)
+    {
+        var relName = Path.GetDirectoryName(partName)?.Replace('\\', '/') + "/_rels/" + Path.GetFileName(partName) + ".rels";
+        if (!parts.TryGetValue(relName, out var relBytes))
+        {
+            return;
+        }
+
+        using (var reader = Open(relBytes))
+        {
+            while (reader.Read())
+            {
+                if (reader is { NodeType: XmlNodeType.Element, LocalName: "Relationship" })
+                {
+                    var type = reader.GetAttribute("Type");
+                    var target = reader.GetAttribute("Target");
+                    if (type == null || target == null || type.IndexOf("/table", StringComparison.OrdinalIgnoreCase) < 0)
+                    {
+                        continue;
+                    }
+
+                    var tablePart = Normalize("xl/", target.Replace("../", string.Empty));
+                    if (!tablePart.StartsWith("xl/tables/", StringComparison.OrdinalIgnoreCase))
+                    {
+                        tablePart = "xl/tables/" + Path.GetFileName(target);
+                    }
+
+                    if (!parts.TryGetValue(tablePart, out var tableBytes))
+                    {
+                        warnings.Add("Missing table part " + tablePart + ".");
+                        continue;
+                    }
+
+                    ReadTable(sheet, tableBytes);
+                }
+            }
+        }
+    }
+
+    private static void ReadTable(KryptonSpreadsheetWorksheet sheet, byte[] bytes)
+    {
+        using (var reader = Open(bytes))
+        {
+            string? name = null;
+            string? reference = null;
+            var header = true;
+            var totals = false;
+            while (reader.Read())
+            {
+                if (reader.NodeType != XmlNodeType.Element || reader.LocalName != "table")
+                {
+                    continue;
+                }
+
+                name = reader.GetAttribute("displayName") ?? reader.GetAttribute("name");
+                reference = reader.GetAttribute("ref");
+                header = !string.Equals(reader.GetAttribute("headerRowCount"), "0", StringComparison.Ordinal);
+                totals = string.Equals(reader.GetAttribute("totalsRowCount"), "1", StringComparison.Ordinal);
+                break;
+            }
+
+            if (string.IsNullOrEmpty(name) || !KryptonSpreadsheetRange.TryParse(reference, out var range))
+            {
+                return;
+            }
+
+            sheet.AddTable(name!, range, header, totals);
+        }
+    }
+
+    private static byte[] TableXml(KryptonSpreadsheetTable table, int id)
+    {
+        var settings = WriterSettings();
+        using (var memory = new MemoryStream())
+        using (var writer = XmlWriter.Create(memory, settings))
+        {
+            writer.WriteStartElement("table", SpreadsheetNs);
+            writer.WriteAttributeString("id", id.ToString(CultureInfo.InvariantCulture));
+            writer.WriteAttributeString("name", table.Name);
+            writer.WriteAttributeString("displayName", table.Name);
+            writer.WriteAttributeString("ref", table.Range.TopLeft + ":" + new KryptonSpreadsheetAddress(table.Range.Right, table.Range.Bottom));
+            writer.WriteAttributeString("headerRowCount", table.HasHeaders ? "1" : "0");
+            if (table.HasTotals)
+            {
+                writer.WriteAttributeString("totalsRowCount", "1");
+            }
+
+            writer.WriteStartElement("tableColumns");
+            writer.WriteAttributeString("count", table.ColumnNames.Count.ToString(CultureInfo.InvariantCulture));
+            for (var i = 0; i < table.ColumnNames.Count; i++)
+            {
+                writer.WriteStartElement("tableColumn");
+                writer.WriteAttributeString("id", (i + 1).ToString(CultureInfo.InvariantCulture));
+                writer.WriteAttributeString("name", table.ColumnNames[i]);
+                writer.WriteEndElement();
+            }
+
+            writer.WriteEndElement();
+            writer.WriteEndElement();
+            writer.Flush();
+            return memory.ToArray();
         }
     }
 
@@ -1038,6 +1157,16 @@ internal sealed class XlsxSpreadsheetFormat : IKryptonSpreadsheetFormatProvider
                 WriteOverride(writer, "/xl/worksheets/sheet" + (i + 1).ToString(CultureInfo.InvariantCulture) + ".xml", "application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml");
             }
 
+            var tableIndex = 1;
+            for (var i = 0; i < workbook.Worksheets.Count; i++)
+            {
+                foreach (var table in workbook.Worksheets[i].Tables)
+                {
+                    WriteOverride(writer, "/xl/tables/table" + tableIndex.ToString(CultureInfo.InvariantCulture) + ".xml", "application/vnd.openxmlformats-officedocument.spreadsheetml.table+xml");
+                    tableIndex++;
+                }
+            }
+
             writer.WriteEndElement();
             writer.Flush();
             return memory.ToArray();
@@ -1066,21 +1195,22 @@ internal sealed class XlsxSpreadsheetFormat : IKryptonSpreadsheetFormatProvider
         return Relationships(items.ToArray());
     }
 
-    private static byte[]? SheetRels(KryptonSpreadsheetWorksheet sheet)
+    private static byte[]? SheetRels(KryptonSpreadsheetWorksheet sheet, int tableIndex)
     {
-        if (sheet.ExtraRelationships.Count == 0)
-        {
-            return null;
-        }
-
-        var items = new (string, string, string)[sheet.ExtraRelationships.Count];
-        for (var i = 0; i < items.Length; i++)
+        var items = new List<(string, string, string)>();
+        for (var i = 0; i < sheet.ExtraRelationships.Count; i++)
         {
             var item = sheet.ExtraRelationships[i];
-            items[i] = (item.Id, item.Type, item.Target);
+            items.Add((item.Id, item.Type, item.Target));
         }
 
-        return Relationships(items);
+        for (var i = 0; i < sheet.Tables.Count; i++)
+        {
+            items.Add(("rIdTable" + (i + 1).ToString(CultureInfo.InvariantCulture), "http://schemas.openxmlformats.org/officeDocument/2006/relationships/table", "../tables/table" + tableIndex.ToString(CultureInfo.InvariantCulture) + ".xml"));
+            tableIndex++;
+        }
+
+        return items.Count == 0 ? null : Relationships(items.ToArray());
     }
 
     private static byte[] Relationships(params (string Id, string Type, string Target)[] items)
@@ -1324,12 +1454,17 @@ internal sealed class XlsxSpreadsheetFormat : IKryptonSpreadsheetFormatProvider
         }
     }
 
-    private static byte[] WorksheetXml(KryptonSpreadsheetWorksheet sheet, Dictionary<string, int> sharedIndex)
+    private static byte[] WorksheetXml(KryptonSpreadsheetWorksheet sheet, Dictionary<string, int> sharedIndex, int tableIndex)
     {
         var settings = WriterSettings();
         var rows = new SortedDictionary<int, List<KeyValuePair<long, SpreadsheetCellData>>>();
         foreach (var pair in sheet.EnumerateCells())
         {
+            if (pair.Value.IsSpillCell)
+            {
+                continue;
+            }
+
             var address = KryptonSpreadsheetAddress.FromKey(pair.Key);
             if (!rows.TryGetValue(address.Row, out var list))
             {
@@ -1427,6 +1562,20 @@ internal sealed class XlsxSpreadsheetFormat : IKryptonSpreadsheetFormatProvider
             {
                 writer.WriteStartElement("sheetProtection");
                 writer.WriteAttributeString("sheet", "1");
+                writer.WriteEndElement();
+            }
+
+            if (sheet.Tables.Count > 0)
+            {
+                writer.WriteStartElement("tableParts");
+                writer.WriteAttributeString("count", sheet.Tables.Count.ToString(CultureInfo.InvariantCulture));
+                for (var i = 0; i < sheet.Tables.Count; i++)
+                {
+                    writer.WriteStartElement("tablePart");
+                    writer.WriteAttributeString("id", RelationshipNs, "rIdTable" + (i + 1).ToString(CultureInfo.InvariantCulture));
+                    writer.WriteEndElement();
+                }
+
                 writer.WriteEndElement();
             }
 
@@ -1663,7 +1812,8 @@ internal sealed class XlsxSpreadsheetFormat : IKryptonSpreadsheetFormatProvider
                || name.Equals("xl/_rels/workbook.xml.rels", StringComparison.OrdinalIgnoreCase)
                || name.Equals("xl/sharedStrings.xml", StringComparison.OrdinalIgnoreCase)
                || name.Equals("xl/styles.xml", StringComparison.OrdinalIgnoreCase)
-               || name.StartsWith("xl/worksheets/", StringComparison.OrdinalIgnoreCase);
+               || name.StartsWith("xl/worksheets/", StringComparison.OrdinalIgnoreCase)
+               || name.StartsWith("xl/tables/", StringComparison.OrdinalIgnoreCase);
     }
 
     private static string Normalize(string root, string target)

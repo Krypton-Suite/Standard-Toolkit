@@ -21,9 +21,17 @@ internal sealed class UnaryNode : FormulaNode
 
     public FormulaNode Operand { get; }
 
-    public override KryptonSpreadsheetValue EvaluateScalar(SpreadsheetEvalContext context)
+    internal override void CollectReferences(SpreadsheetEvalContext context, List<SpreadsheetHighlight> into) =>
+        Operand.CollectReferences(context, into);
+
+    public override SpreadsheetValueList EvaluateList(SpreadsheetEvalContext context) =>
+        SpreadsheetArray.Map(Operand.EvaluateList(context), Apply);
+
+    public override KryptonSpreadsheetValue EvaluateScalar(SpreadsheetEvalContext context) =>
+        Apply(Operand.EvaluateScalar(context));
+
+    private KryptonSpreadsheetValue Apply(KryptonSpreadsheetValue value)
     {
-        var value = Operand.EvaluateScalar(context);
         if (value.IsError)
         {
             return value;

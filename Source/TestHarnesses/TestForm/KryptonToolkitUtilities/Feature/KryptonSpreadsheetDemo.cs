@@ -45,6 +45,24 @@ public partial class KryptonSpreadsheetDemo : KryptonForm
             sheet.SetValue(Cell("C4"), 0.08d);
             sheet.SetFormula(Cell("D4"), "=B4*C4");
             sheet.SetFormula(Cell("D5"), "=SUM(D2:D4)");
+            sheet.SetValue(Cell("F1"), "Checks");
+            sheet.SetFormula(Cell("F2"), "=SUM(B:B)");
+            sheet.SetFormula(Cell("F3"), "=SUMIF(B2:B4,\">10\")");
+            sheet.SetFormula(Cell("F4"), "=TEXT(D5,\"0.00\")");
+            sheet.SetFormula(Cell("F5"), "=SUM((D2,D4))");
+            sheet.SetFormula(Cell("F6"), "=SUM({1,2,3})");
+            sheet.AddTable("Stock", KryptonSpreadsheetRange.Parse("A1:D4"));
+            sheet.SetValue(Cell("H1"), "Spill");
+            sheet.SetFormula(Cell("H2"), "=SEQUENCE(3)");
+            sheet.SetValue(Cell("I1"), "LET");
+            sheet.SetFormula(Cell("I2"), "=LET(x,2,y,x+3,x*y)");
+            sheet.SetValue(Cell("J1"), "LAMBDA");
+            sheet.SetFormula(Cell("J2"), "=LAMBDA(x,x+1)(3)");
+            sheet.SetValue(Cell("K1"), "Lookup");
+            sheet.SetFormula(Cell("K2"), "=INDIRECT(\"B2\")");
+            sheet.SetFormula(Cell("K3"), "=OFFSET(B2,1,0)");
+            sheet.SetFormula(Cell("K4"), "=SUM(Stock[Qty])");
+            sheet.SetFormula(Cell("K5"), "=SUM(FILTER(B2:B4,B2:B4>10))");
             var header = sheet.GetStyle(Cell("A1")).Clone();
             header.Bold = true;
             for (var column = 1; column <= 4; column++)

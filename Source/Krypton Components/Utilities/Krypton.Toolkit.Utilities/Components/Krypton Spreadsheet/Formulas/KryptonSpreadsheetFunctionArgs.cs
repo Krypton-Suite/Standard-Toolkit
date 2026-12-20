@@ -50,6 +50,20 @@ public sealed class KryptonSpreadsheetFunctionArgs
         return _cache[index];
     }
 
+    /// <summary>The evaluation context for the formula that owns these arguments.</summary>
+    internal SpreadsheetEvalContext Context => _context;
+
+    /// <summary>Gets the unevaluated node for argument <paramref name="index"/>.</summary>
+    internal FormulaNode Node(int index)
+    {
+        if (index < 0 || index >= _nodes.Length)
+        {
+            ThrowHelper.ThrowArgumentOutOfRangeException(nameof(index));
+        }
+
+        return _nodes[index];
+    }
+
     /// <summary>Gets argument <paramref name="index"/>, expanding a range in row-major order.</summary>
     public SpreadsheetValueList GetValues(int index)
     {
