@@ -454,35 +454,48 @@ public class KryptonSpreadsheet : VisualPanel
             return;
         }
 
-        if (text.StartsWith("KSS1", StringComparison.Ordinal))
+        var book = _workbook;
+        if (book == null)
         {
-            PastePayload(text, mode);
             return;
         }
 
-        var lines = text.Replace("\r\n", "\n").Replace('\r', '\n').Split('\n');
-        for (var row = 0; row < lines.Length; row++)
+        book.BeginUpdate();
+        try
         {
-            if (row == lines.Length - 1 && lines[row].Length == 0)
+            if (text.StartsWith("KSS1", StringComparison.Ordinal))
             {
-                break;
+                PastePayload(text, mode);
+                return;
             }
 
-            var cells = lines[row].Split('\t');
-            for (var column = 0; column < cells.Length; column++)
+            var lines = text.Replace("\r\n", "\n").Replace('\r', '\n').Split('\n');
+            for (var row = 0; row < lines.Length; row++)
             {
-                var targetRow = ActiveCell.Row + row;
-                var targetColumn = ActiveCell.Column + column;
-                if (targetRow > KryptonSpreadsheetLimits.MaxRow || targetColumn > KryptonSpreadsheetLimits.MaxColumn)
+                if (row == lines.Length - 1 && lines[row].Length == 0)
                 {
-                    continue;
+                    break;
                 }
 
-                ApplyEdit(ActiveWorksheet, new KryptonSpreadsheetAddress(targetColumn, targetRow), cells[column]);
+                var cells = lines[row].Split('\t');
+                for (var column = 0; column < cells.Length; column++)
+                {
+                    var targetRow = ActiveCell.Row + row;
+                    var targetColumn = ActiveCell.Column + column;
+                    if (targetRow > KryptonSpreadsheetLimits.MaxRow || targetColumn > KryptonSpreadsheetLimits.MaxColumn)
+                    {
+                        continue;
+                    }
+
+                    ApplyEdit(ActiveWorksheet, new KryptonSpreadsheetAddress(targetColumn, targetRow), cells[column]);
+                }
             }
         }
-
-        RefreshView();
+        finally
+        {
+            book.EndUpdate();
+            RefreshView();
+        }
     }
 
     /// <summary>Clears the selected rectangle. A selection larger than the used range clears populated cells only.</summary>

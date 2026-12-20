@@ -39,25 +39,33 @@ public static class KryptonSpreadsheetData
     {
         ThrowHelper.ThrowIfNull(worksheet);
         ThrowHelper.ThrowIfNull(table);
-        var row = origin.Row;
-        if (headers)
+        worksheet.Workbook.BeginUpdate();
+        try
         {
-            for (var column = 0; column < table.Columns.Count; column++)
+            var row = origin.Row;
+            if (headers)
             {
-                worksheet.SetValue(new KryptonSpreadsheetAddress(origin.Column + column, row), table.Columns[column].ColumnName);
+                for (var column = 0; column < table.Columns.Count; column++)
+                {
+                    worksheet.SetValue(new KryptonSpreadsheetAddress(origin.Column + column, row), table.Columns[column].ColumnName);
+                }
+
+                row++;
             }
 
-            row++;
+            for (var record = 0; record < table.Rows.Count; record++)
+            {
+                for (var column = 0; column < table.Columns.Count; column++)
+                {
+                    worksheet.SetValue(new KryptonSpreadsheetAddress(origin.Column + column, row), KryptonSpreadsheetValue.FromObject(table.Rows[record][column]));
+                }
+
+                row++;
+            }
         }
-
-        for (var record = 0; record < table.Rows.Count; record++)
+        finally
         {
-            for (var column = 0; column < table.Columns.Count; column++)
-            {
-                worksheet.SetValue(new KryptonSpreadsheetAddress(origin.Column + column, row), KryptonSpreadsheetValue.FromObject(table.Rows[record][column]));
-            }
-
-            row++;
+            worksheet.Workbook.EndUpdate();
         }
     }
 
@@ -87,27 +95,35 @@ public static class KryptonSpreadsheetData
             }
         }
 
-        var row = origin.Row;
-        if (headers)
+        worksheet.Workbook.BeginUpdate();
+        try
         {
-            for (var column = 0; column < maps.Count; column++)
+            var row = origin.Row;
+            if (headers)
             {
-                worksheet.SetValue(new KryptonSpreadsheetAddress(origin.Column + column, row), maps[column].Header);
+                for (var column = 0; column < maps.Count; column++)
+                {
+                    worksheet.SetValue(new KryptonSpreadsheetAddress(origin.Column + column, row), maps[column].Header);
+                }
+
+                row++;
             }
 
-            row++;
+            foreach (var item in items)
+            {
+                for (var column = 0; column < maps.Count; column++)
+                {
+                    var property = item == null ? null : item.GetType().GetProperty(maps[column].PropertyName);
+                    var value = property == null || item == null ? null : property.GetValue(item, null);
+                    worksheet.SetValue(new KryptonSpreadsheetAddress(origin.Column + column, row), KryptonSpreadsheetValue.FromObject(value));
+                }
+
+                row++;
+            }
         }
-
-        foreach (var item in items)
+        finally
         {
-            for (var column = 0; column < maps.Count; column++)
-            {
-                var property = item == null ? null : item.GetType().GetProperty(maps[column].PropertyName);
-                var value = property == null || item == null ? null : property.GetValue(item, null);
-                worksheet.SetValue(new KryptonSpreadsheetAddress(origin.Column + column, row), KryptonSpreadsheetValue.FromObject(value));
-            }
-
-            row++;
+            worksheet.Workbook.EndUpdate();
         }
     }
 
@@ -116,29 +132,37 @@ public static class KryptonSpreadsheetData
     {
         ThrowHelper.ThrowIfNull(worksheet);
         ThrowHelper.ThrowIfNull(values);
-        if (values.Rank == 1)
-        {
-            for (var row = 0; row < values.Length; row++)
-            {
-                worksheet.SetValue(new KryptonSpreadsheetAddress(origin.Column, origin.Row + row), KryptonSpreadsheetValue.FromObject(values.GetValue(row)));
-            }
-
-            return;
-        }
-
-        if (values.Rank != 2)
+        if (values.Rank != 1 && values.Rank != 2)
         {
             ThrowHelper.ThrowArgumentException("Only one- and two-dimensional arrays can be imported.", nameof(values));
         }
 
-        var rows = values.GetLength(0);
-        var columns = values.GetLength(1);
-        for (var row = 0; row < rows; row++)
+        worksheet.Workbook.BeginUpdate();
+        try
         {
-            for (var column = 0; column < columns; column++)
+            if (values.Rank == 1)
             {
-                worksheet.SetValue(new KryptonSpreadsheetAddress(origin.Column + column, origin.Row + row), KryptonSpreadsheetValue.FromObject(values.GetValue(row, column)));
+                for (var row = 0; row < values.Length; row++)
+                {
+                    worksheet.SetValue(new KryptonSpreadsheetAddress(origin.Column, origin.Row + row), KryptonSpreadsheetValue.FromObject(values.GetValue(row)));
+                }
+
+                return;
             }
+
+            var rows = values.GetLength(0);
+            var columns = values.GetLength(1);
+            for (var row = 0; row < rows; row++)
+            {
+                for (var column = 0; column < columns; column++)
+                {
+                    worksheet.SetValue(new KryptonSpreadsheetAddress(origin.Column + column, origin.Row + row), KryptonSpreadsheetValue.FromObject(values.GetValue(row, column)));
+                }
+            }
+        }
+        finally
+        {
+            worksheet.Workbook.EndUpdate();
         }
     }
 

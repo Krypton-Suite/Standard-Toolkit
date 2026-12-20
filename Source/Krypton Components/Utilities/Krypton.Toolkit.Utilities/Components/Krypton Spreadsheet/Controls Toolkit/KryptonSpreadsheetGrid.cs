@@ -444,6 +444,7 @@ internal sealed class KryptonSpreadsheetGrid : Control
     {
         base.OnMouseUp(e);
         _dragSelect = false;
+        RecordResize();
         _resizeColumn = 0;
         _resizeRow = 0;
         Capture = false;
@@ -1070,14 +1071,40 @@ internal sealed class KryptonSpreadsheetGrid : Control
         if (_resizeColumn > 0)
         {
             var width = _resizeOriginal + (int)Math.Round((point.X - _resizeStart) / scale);
-            sheet.SetColumnWidth(_resizeColumn, Math.Max(1, width));
+            sheet.SetColumnWidthDirect(_resizeColumn, Math.Max(1, width));
             Invalidate();
         }
         else if (_resizeRow > 0)
         {
             var height = _resizeOriginal + (int)Math.Round((point.Y - _resizeStart) / scale);
-            sheet.SetRowHeight(_resizeRow, Math.Max(1, height));
+            sheet.SetRowHeightDirect(_resizeRow, Math.Max(1, height));
             Invalidate();
+        }
+    }
+
+    private void RecordResize()
+    {
+        var sheet = _owner.ActiveWorksheet;
+        if (sheet == null)
+        {
+            return;
+        }
+
+        if (_resizeColumn > 0)
+        {
+            var after = sheet.GetColumnWidth(_resizeColumn);
+            if (after != _resizeOriginal)
+            {
+                sheet.Workbook.RecordEdit(new AxisSizeCommand(sheet.Id, false, _resizeColumn, _resizeOriginal, after));
+            }
+        }
+        else if (_resizeRow > 0)
+        {
+            var after = sheet.GetRowHeight(_resizeRow);
+            if (after != _resizeOriginal)
+            {
+                sheet.Workbook.RecordEdit(new AxisSizeCommand(sheet.Id, true, _resizeRow, _resizeOriginal, after));
+            }
         }
     }
 

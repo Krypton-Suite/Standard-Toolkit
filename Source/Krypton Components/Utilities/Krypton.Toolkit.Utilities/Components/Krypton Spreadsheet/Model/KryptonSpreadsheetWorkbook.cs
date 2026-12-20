@@ -22,6 +22,9 @@ public sealed class KryptonSpreadsheetWorkbook
     private bool _modified;
     private KryptonSpreadsheetWorksheet _active;
     private bool _calculating;
+    private int _updateDepth;
+    private bool _pendingRecalc;
+    private CellBatchCommand? _batch;
 
     /// <summary>Creates a workbook with one sheet named <c>Sheet1</c>.</summary>
     public KryptonSpreadsheetWorkbook()
@@ -305,20 +308,62 @@ public sealed class KryptonSpreadsheetWorkbook
         return null;
     }
 
+    /// <summary>Gets a value indicating that <see cref="BeginUpdate"/> is in effect.</summary>
+    public bool IsUpdating => _updateDepth > 0;
+
+    /// <summary>
+    /// Starts a batch. Cell edits share one undo step, and formulas are recalculated when the matching <see cref="EndUpdate"/> runs.
+    /// Calls nest. Each <see cref="BeginUpdate"/> needs its own <see cref="EndUpdate"/>.
+    /// </summary>
+    public void BeginUpdate()
+    {
+        if (_updateDepth == 0)
+        {
+            SuspendCalculation = true;
+            _batch = new CellBatchCommand();
+            _pendingRecalc = false;
+        }
+
+        _updateDepth++;
+    }
+
+    /// <summary>Ends a batch started by <see cref="BeginUpdate"/> and recalculates when this is the outer call.</summary>
+    /// <exception cref="InvalidOperationException">Thrown when no batch is open.</exception>
+    public void EndUpdate()
+    {
+        if (_updateDepth == 0)
+        {
+            ThrowHelper.ThrowInvalidOperationException("EndUpdate was called without BeginUpdate.");
+        }
+
+        _updateDepth--;
+        if (_updateDepth > 0)
+        {
+            return;
+        }
+
+        var batch = _batch;
+        _batch = null;
+        var pending = _pendingRecalc;
+        _pendingRecalc = false;
+        SuspendCalculation = false;
+        if (pending)
+        {
+            MarkFormulasDirty();
+        }
+
+        if (batch is { Count: > 0 } && !SuppressHistory && History.Limit > 0)
+        {
+            History.Remember(batch);
+        }
+
+        RecalculateIfAutomatic();
+    }
+
     /// <summary>Recalculates every formula.</summary>
     public void Calculate()
     {
-        foreach (var sheet in _sheets)
-        {
-            foreach (var pair in sheet.EnumerateCells())
-            {
-                if (!string.IsNullOrEmpty(pair.Value.Formula))
-                {
-                    pair.Value.Dirty = true;
-                }
-            }
-        }
-
+        MarkFormulasDirty();
         RecalculateDirty();
     }
 
@@ -413,6 +458,38 @@ public sealed class KryptonSpreadsheetWorkbook
     }
 
     internal void MarkModified() => _modified = true;
+
+    internal void RecordEdit(KryptonSpreadsheetCommand command)
+    {
+        if (command == null || SuppressHistory || History.Limit == 0)
+        {
+            return;
+        }
+
+        if (_updateDepth > 0 && _batch != null)
+        {
+            _batch.Add(command);
+            return;
+        }
+
+        History.Remember(command);
+    }
+
+    internal void NotePendingRecalc() => _pendingRecalc = true;
+
+    internal void MarkFormulasDirty()
+    {
+        for (var i = 0; i < _sheets.Count; i++)
+        {
+            foreach (var pair in _sheets[i].EnumerateCells())
+            {
+                if (!string.IsNullOrEmpty(pair.Value.Formula))
+                {
+                    pair.Value.Dirty = true;
+                }
+            }
+        }
+    }
 
     internal void OnCellValueChanged(KryptonSpreadsheetWorksheet worksheet, KryptonSpreadsheetAddress address) =>
         CellValueChanged?.Invoke(this, new KryptonSpreadsheetCellEventArgs(worksheet, address));

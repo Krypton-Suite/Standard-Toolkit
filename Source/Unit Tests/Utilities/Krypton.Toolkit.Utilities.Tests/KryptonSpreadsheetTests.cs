@@ -253,6 +253,102 @@ public class KryptonSpreadsheetTests
     }
 
     [Test]
+    public void Editing_BatchesUndoAndResizes()
+    {
+        var book = new KryptonSpreadsheetWorkbook();
+        var sheet = book.ActiveWorksheet;
+        book.BeginUpdate();
+        sheet.SetValue(Parse("A1"), 1d);
+        sheet.SetValue(Parse("A2"), 2d);
+        SetFormula(sheet, "A3", "=A1+A2");
+        book.EndUpdate();
+        Assert.That(Number(sheet, "A3"), Is.EqualTo(3d));
+        Assert.That(book.History.UndoName, Is.EqualTo("Edit cells"));
+        book.History.Undo();
+        Assert.That(sheet.GetValue(Parse("A1")).IsEmpty, Is.True);
+        Assert.That(sheet.GetValue(Parse("A2")).IsEmpty, Is.True);
+        Assert.That(sheet.GetFormula(Parse("A3")), Is.Empty);
+        book.History.Redo();
+        Assert.That(Number(sheet, "A3"), Is.EqualTo(3d));
+
+        var height = sheet.GetRowHeight(1);
+        sheet.SetRowHeight(1, height + 12);
+        Assert.That(sheet.GetRowHeight(1), Is.EqualTo(height + 12));
+        Assert.That(book.History.UndoName, Is.EqualTo("Resize row"));
+        book.History.Undo();
+        Assert.That(sheet.GetRowHeight(1), Is.EqualTo(height));
+        book.History.Redo();
+        Assert.That(sheet.GetRowHeight(1), Is.EqualTo(height + 12));
+
+        var width = sheet.GetColumnWidth(1);
+        sheet.SetColumnWidth(1, width + 16);
+        book.History.Undo();
+        Assert.That(sheet.GetColumnWidth(1), Is.EqualTo(width));
+    }
+
+    [Test]
+    public void Files_RoundTripStyles()
+    {
+        var directory = Path.Combine(Path.GetTempPath(), "krypton-sheet-style-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(directory);
+        try
+        {
+            var book = new KryptonSpreadsheetWorkbook();
+            var sheet = book.ActiveWorksheet;
+            sheet.SetValue(Parse("A1"), 12.5d);
+            var style = sheet.GetStyle(Parse("A1")).Clone();
+            style.Bold = true;
+            style.HorizontalAlignment = KryptonSpreadsheetHorizontalAlignment.Center;
+            style.VerticalAlignment = KryptonSpreadsheetVerticalAlignment.Center;
+            style.WrapText = true;
+            style.NumberFormat = KryptonSpreadsheetNumberFormat.Currency(2);
+            style.Borders.Bottom = new KryptonSpreadsheetBorderEdge
+            {
+                Style = KryptonSpreadsheetBorderLineStyle.Thin,
+                Color = Color.FromArgb(255, 192, 0, 0)
+            };
+            sheet.SetStyle(Parse("A1"), style);
+
+            sheet.SetValue(Parse("B1"), 3d);
+            var accounting = sheet.GetStyle(Parse("B1")).Clone();
+            accounting.NumberFormat = KryptonSpreadsheetNumberFormat.Accounting(2);
+            sheet.SetStyle(Parse("B1"), accounting);
+
+            sheet.SetValue(Parse("C1"), 4d);
+            var custom = sheet.GetStyle(Parse("C1")).Clone();
+            custom.NumberFormat = KryptonSpreadsheetNumberFormat.Custom("#,##0.000");
+            sheet.SetStyle(Parse("C1"), custom);
+
+            sheet.SetValue(Parse("D1"), 5d);
+            var number = sheet.GetStyle(Parse("D1")).Clone();
+            number.NumberFormat = KryptonSpreadsheetNumberFormat.Number(3);
+            sheet.SetStyle(Parse("D1"), number);
+
+            var path = Path.Combine(directory, "styles.xlsx");
+            book.Save(path);
+            var loaded = KryptonSpreadsheetWorkbook.Load(path).ActiveWorksheet;
+            var restored = loaded.GetStyle(Parse("A1"));
+            Assert.That(restored.Bold, Is.True);
+            Assert.That(restored.HorizontalAlignment, Is.EqualTo(KryptonSpreadsheetHorizontalAlignment.Center));
+            Assert.That(restored.VerticalAlignment, Is.EqualTo(KryptonSpreadsheetVerticalAlignment.Center));
+            Assert.That(restored.WrapText, Is.True);
+            Assert.That(restored.NumberFormat.Kind, Is.EqualTo(KryptonSpreadsheetNumberFormatKind.Currency));
+            Assert.That(restored.NumberFormat.DecimalPlaces, Is.EqualTo(2));
+            Assert.That(restored.Borders.Bottom.Style, Is.EqualTo(KryptonSpreadsheetBorderLineStyle.Thin));
+            Assert.That(restored.Borders.Bottom.Color.ToArgb(), Is.EqualTo(Color.FromArgb(255, 192, 0, 0).ToArgb()));
+            Assert.That(loaded.GetStyle(Parse("B1")).NumberFormat.Kind, Is.EqualTo(KryptonSpreadsheetNumberFormatKind.Accounting));
+            Assert.That(loaded.GetStyle(Parse("C1")).NumberFormat.Kind, Is.EqualTo(KryptonSpreadsheetNumberFormatKind.Custom));
+            Assert.That(loaded.GetStyle(Parse("C1")).NumberFormat.Format, Is.EqualTo("#,##0.000"));
+            Assert.That(loaded.GetStyle(Parse("D1")).NumberFormat.Kind, Is.EqualTo(KryptonSpreadsheetNumberFormatKind.Number));
+            Assert.That(loaded.GetStyle(Parse("D1")).NumberFormat.DecimalPlaces, Is.EqualTo(3));
+        }
+        finally
+        {
+            Directory.Delete(directory, true);
+        }
+    }
+
+    [Test]
     [Explicit]
     public void Performance_FillsAndRecalculates()
     {
@@ -268,12 +364,21 @@ public class KryptonSpreadsheetTests
         var book = new KryptonSpreadsheetWorkbook();
         var sheet = book.ActiveWorksheet;
         var watch = System.Diagnostics.Stopwatch.StartNew();
-        for (var i = 1; i <= count; i++)
+        book.BeginUpdate();
+        try
         {
-            sheet.SetValue(new KryptonSpreadsheetAddress(1, i), i);
+            for (var i = 1; i <= count; i++)
+            {
+                sheet.SetValue(new KryptonSpreadsheetAddress(1, i), i);
+            }
+
+            SetFormula(sheet, "B1", "=SUM(A1:A" + count.ToString(CultureInfo.InvariantCulture) + ")");
+        }
+        finally
+        {
+            book.EndUpdate();
         }
 
-        SetFormula(sheet, "B1", "=SUM(A1:A" + count.ToString(CultureInfo.InvariantCulture) + ")");
         watch.Stop();
         Assert.That(Number(sheet, "B1"), Is.EqualTo(count * (count + 1d) / 2d));
         report.Append(count.ToString(CultureInfo.InvariantCulture));

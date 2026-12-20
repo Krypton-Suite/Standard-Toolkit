@@ -306,12 +306,40 @@ public sealed class KryptonSpreadsheetWorksheet
     /// <summary>Sets the row height in pixels.</summary>
     public void SetRowHeight(int row, int height)
     {
-        Row(row).Height = height < 1 ? 1 : height;
-        Workbook.MarkModified();
+        var before = GetRowHeight(row);
+        var after = height < 1 ? 1 : height;
+        if (before == after)
+        {
+            return;
+        }
+
+        SetRowHeightDirect(row, after);
+        Workbook.RecordEdit(new AxisSizeCommand(Id, true, row, before, after));
     }
 
     /// <summary>Sets the column width in pixels.</summary>
     public void SetColumnWidth(int column, int width)
+    {
+        var before = GetColumnWidth(column);
+        var after = width < 1 ? 1 : width;
+        if (before == after)
+        {
+            return;
+        }
+
+        SetColumnWidthDirect(column, after);
+        Workbook.RecordEdit(new AxisSizeCommand(Id, false, column, before, after));
+    }
+
+    /// <summary>Sets the row height without recording history. Used while a header is dragged and when a resize is undone.</summary>
+    internal void SetRowHeightDirect(int row, int height)
+    {
+        Row(row).Height = height < 1 ? 1 : height;
+        Workbook.MarkModified();
+    }
+
+    /// <summary>Sets the column width without recording history. Used while a header is dragged and when a resize is undone.</summary>
+    internal void SetColumnWidthDirect(int column, int width)
     {
         Column(column).Width = width < 1 ? 1 : width;
         Workbook.MarkModified();
@@ -624,7 +652,15 @@ public sealed class KryptonSpreadsheetWorksheet
         data.Cached = value;
         data.Dirty = false;
         Workbook.Dependencies.Clear(SpreadsheetKeys.Cell(Id, address.Row, address.Column));
-        Workbook.InvalidateFrom(Id, address.Row, address.Column);
+        if (Workbook.IsUpdating)
+        {
+            Workbook.NotePendingRecalc();
+        }
+        else
+        {
+            Workbook.InvalidateFrom(Id, address.Row, address.Column);
+        }
+
         Workbook.MarkModified();
         Workbook.OnCellValueChanged(this, address);
         if (hadFormula)
@@ -632,7 +668,10 @@ public sealed class KryptonSpreadsheetWorksheet
             Workbook.OnCellFormulaChanged(this, address);
         }
 
-        Workbook.RecalculateIfAutomatic();
+        if (!Workbook.IsUpdating)
+        {
+            Workbook.RecalculateIfAutomatic();
+        }
     }
 
     internal void SetFormulaCore(KryptonSpreadsheetAddress address, string? formula)
@@ -650,10 +689,21 @@ public sealed class KryptonSpreadsheetWorksheet
         data.Value = KryptonSpreadsheetValue.Empty;
         data.Dirty = true;
         data.Cached = KryptonSpreadsheetValue.Empty;
-        Workbook.InvalidateFrom(Id, address.Row, address.Column);
+        if (Workbook.IsUpdating)
+        {
+            Workbook.NotePendingRecalc();
+        }
+        else
+        {
+            Workbook.InvalidateFrom(Id, address.Row, address.Column);
+        }
+
         Workbook.MarkModified();
         Workbook.OnCellFormulaChanged(this, address);
-        Workbook.RecalculateIfAutomatic();
+        if (!Workbook.IsUpdating)
+        {
+            Workbook.RecalculateIfAutomatic();
+        }
     }
 
     internal void SetStyleCore(KryptonSpreadsheetAddress address, KryptonSpreadsheetStyle? style)
@@ -806,10 +856,7 @@ public sealed class KryptonSpreadsheetWorksheet
     {
         var before = CaptureCell(address);
         change();
-        if (Workbook is { SuppressHistory: false, History.Limit: > 0 })
-        {
-            Workbook.History.Remember(new CellChangeCommand(Id, before, CaptureCell(address)));
-        }
+        Workbook.RecordEdit(new CellChangeCommand(Id, before, CaptureCell(address)));
     }
 
     private void RememberStructure(SpreadsheetSheetMemento before)

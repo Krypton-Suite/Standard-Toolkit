@@ -53,6 +53,7 @@ internal sealed class XlsxSpreadsheetFormat : IKryptonSpreadsheetFormatProvider
         var preserved = new List<string>();
         var workbook = new KryptonSpreadsheetWorkbook();
         workbook.SuspendCalculation = true;
+        workbook.SuppressHistory = true;
         try
         {
             while (workbook.Worksheets.Count is > 0 and > 1)
@@ -107,6 +108,7 @@ internal sealed class XlsxSpreadsheetFormat : IKryptonSpreadsheetFormatProvider
         finally
         {
             workbook.SuspendCalculation = false;
+            workbook.SuppressHistory = false;
         }
 
         foreach (var name in parts.Keys)
@@ -302,6 +304,7 @@ internal sealed class XlsxSpreadsheetFormat : IKryptonSpreadsheetFormatProvider
 
         var fonts = new List<KryptonSpreadsheetStyle>();
         var fills = new List<Color>();
+        var borders = new List<KryptonSpreadsheetBorders>();
         var numberFormats = new Dictionary<int, string>();
         using (var reader = Open(bytes))
         {
@@ -329,12 +332,16 @@ internal sealed class XlsxSpreadsheetFormat : IKryptonSpreadsheetFormatProvider
                 {
                     fills.Add(ReadFill(reader));
                 }
-                else if (reader is { LocalName: "xf", Depth: > 1 })
+                else if (reader is { LocalName: "border", Depth: > 1 })
                 {
-                    var parent = reader.Name;
-                    // cellXfs is the list used by cells. The first xf list is cellStyleXfs when it appears first.
+                    borders.Add(ReadBorder(reader));
                 }
             }
+        }
+
+        if (borders.Count == 0)
+        {
+            borders.Add(new KryptonSpreadsheetBorders());
         }
 
         styles.Clear();
@@ -353,7 +360,7 @@ internal sealed class XlsxSpreadsheetFormat : IKryptonSpreadsheetFormatProvider
                 }
                 else if (inCellXfs && reader is { NodeType: XmlNodeType.Element, LocalName: "xf" })
                 {
-                    styles.Add(ReadCellXf(reader, fonts, fills, numberFormats));
+                    styles.Add(ReadCellXf(reader, fonts, fills, borders, numberFormats));
                 }
             }
         }
@@ -431,7 +438,105 @@ internal sealed class XlsxSpreadsheetFormat : IKryptonSpreadsheetFormatProvider
         return color;
     }
 
-    private static KryptonSpreadsheetStyle ReadCellXf(XmlReader reader, List<KryptonSpreadsheetStyle> fonts, List<Color> fills, Dictionary<int, string> numberFormats)
+    private static KryptonSpreadsheetBorders ReadBorder(XmlReader reader)
+    {
+        var borders = new KryptonSpreadsheetBorders();
+        if (reader.IsEmptyElement)
+        {
+            return borders;
+        }
+
+        var depth = reader.Depth;
+        while (reader.Read() && !(reader.NodeType == XmlNodeType.EndElement && reader.Depth == depth))
+        {
+            if (reader.NodeType != XmlNodeType.Element)
+            {
+                continue;
+            }
+
+            var edge = ReadBorderEdge(reader);
+            switch (reader.LocalName)
+            {
+                case "left":
+                    borders.Left = edge;
+                    break;
+                case "right":
+                    borders.Right = edge;
+                    break;
+                case "top":
+                    borders.Top = edge;
+                    break;
+                case "bottom":
+                    borders.Bottom = edge;
+                    break;
+            }
+        }
+
+        return borders;
+    }
+
+    private static KryptonSpreadsheetBorderEdge ReadBorderEdge(XmlReader reader)
+    {
+        var edge = new KryptonSpreadsheetBorderEdge { Style = BorderStyleFromName(reader.GetAttribute("style")) };
+        if (reader.IsEmptyElement || edge.Style == KryptonSpreadsheetBorderLineStyle.None)
+        {
+            return edge;
+        }
+
+        var depth = reader.Depth;
+        while (reader.Read() && !(reader.NodeType == XmlNodeType.EndElement && reader.Depth == depth))
+        {
+            if (reader is { NodeType: XmlNodeType.Element, LocalName: "color" })
+            {
+                edge.Color = ReadColor(reader.GetAttribute("rgb")) ?? Color.Empty;
+            }
+        }
+
+        return edge;
+    }
+
+    private static KryptonSpreadsheetBorderLineStyle BorderStyleFromName(string? name)
+    {
+        switch (name)
+        {
+            case "thin":
+            case "hair":
+                return KryptonSpreadsheetBorderLineStyle.Thin;
+            case "medium":
+            case "mediumDashed":
+            case "mediumDashDot":
+            case "mediumDashDotDot":
+                return KryptonSpreadsheetBorderLineStyle.Medium;
+            case "thick":
+                return KryptonSpreadsheetBorderLineStyle.Thick;
+            case "dashed":
+            case "dashDot":
+            case "dashDotDot":
+                return KryptonSpreadsheetBorderLineStyle.Dashed;
+            case "dotted":
+                return KryptonSpreadsheetBorderLineStyle.Dotted;
+            case "double":
+                return KryptonSpreadsheetBorderLineStyle.Double;
+            default:
+                return KryptonSpreadsheetBorderLineStyle.None;
+        }
+    }
+
+    private static string BorderStyleName(KryptonSpreadsheetBorderLineStyle style)
+    {
+        switch (style)
+        {
+            case KryptonSpreadsheetBorderLineStyle.Thin: return "thin";
+            case KryptonSpreadsheetBorderLineStyle.Medium: return "medium";
+            case KryptonSpreadsheetBorderLineStyle.Thick: return "thick";
+            case KryptonSpreadsheetBorderLineStyle.Dashed: return "dashed";
+            case KryptonSpreadsheetBorderLineStyle.Dotted: return "dotted";
+            case KryptonSpreadsheetBorderLineStyle.Double: return "double";
+            default: return string.Empty;
+        }
+    }
+
+    private static KryptonSpreadsheetStyle ReadCellXf(XmlReader reader, List<KryptonSpreadsheetStyle> fonts, List<Color> fills, List<KryptonSpreadsheetBorders> borders, Dictionary<int, string> numberFormats)
     {
         var style = new KryptonSpreadsheetStyle();
         if (int.TryParse(reader.GetAttribute("fontId"), NumberStyles.Integer, CultureInfo.InvariantCulture, out var fontId)
@@ -453,12 +558,35 @@ internal sealed class XlsxSpreadsheetFormat : IKryptonSpreadsheetFormatProvider
             style.FillColor = fills[fillId];
         }
 
+        if (int.TryParse(reader.GetAttribute("borderId"), NumberStyles.Integer, CultureInfo.InvariantCulture, out var borderId)
+            && borderId >= 0 && borderId < borders.Count)
+        {
+            style.Borders = borders[borderId].Clone();
+        }
+
         if (int.TryParse(reader.GetAttribute("numFmtId"), NumberStyles.Integer, CultureInfo.InvariantCulture, out var formatId))
         {
             style.NumberFormat = NumberFormatFromId(formatId, numberFormats);
         }
 
-        var horizontal = reader.GetAttribute("horizontal");
+        ApplyAlignment(style, reader.GetAttribute("horizontal"), reader.GetAttribute("vertical"), reader.GetAttribute("wrapText"));
+        if (!reader.IsEmptyElement)
+        {
+            var depth = reader.Depth;
+            while (reader.Read() && !(reader.NodeType == XmlNodeType.EndElement && reader.Depth == depth))
+            {
+                if (reader is { NodeType: XmlNodeType.Element, LocalName: "alignment" })
+                {
+                    ApplyAlignment(style, reader.GetAttribute("horizontal"), reader.GetAttribute("vertical"), reader.GetAttribute("wrapText"));
+                }
+            }
+        }
+
+        return style;
+    }
+
+    private static void ApplyAlignment(KryptonSpreadsheetStyle style, string? horizontal, string? vertical, string? wrap)
+    {
         if (horizontal == "left")
         {
             style.HorizontalAlignment = KryptonSpreadsheetHorizontalAlignment.Left;
@@ -472,7 +600,23 @@ internal sealed class XlsxSpreadsheetFormat : IKryptonSpreadsheetFormatProvider
             style.HorizontalAlignment = KryptonSpreadsheetHorizontalAlignment.Right;
         }
 
-        return style;
+        if (vertical == "top")
+        {
+            style.VerticalAlignment = KryptonSpreadsheetVerticalAlignment.Top;
+        }
+        else if (vertical == "center")
+        {
+            style.VerticalAlignment = KryptonSpreadsheetVerticalAlignment.Center;
+        }
+        else if (vertical == "bottom")
+        {
+            style.VerticalAlignment = KryptonSpreadsheetVerticalAlignment.Bottom;
+        }
+
+        if (wrap == "1" || string.Equals(wrap, "true", StringComparison.OrdinalIgnoreCase))
+        {
+            style.WrapText = true;
+        }
     }
 
     private static KryptonSpreadsheetNumberFormat NumberFormatFromId(int id, Dictionary<int, string> custom)
@@ -480,20 +624,93 @@ internal sealed class XlsxSpreadsheetFormat : IKryptonSpreadsheetFormatProvider
         switch (id)
         {
             case 0: return KryptonSpreadsheetNumberFormat.General;
-            case 1: return KryptonSpreadsheetNumberFormat.Number(0);
-            case 2: return KryptonSpreadsheetNumberFormat.Number(2);
+            case 1:
+            case 3: return KryptonSpreadsheetNumberFormat.Number(0);
+            case 2:
+            case 4: return KryptonSpreadsheetNumberFormat.Number(2);
+            case 5:
+            case 6:
+            case 7:
+            case 8: return KryptonSpreadsheetNumberFormat.Currency(2);
             case 9:
             case 10: return KryptonSpreadsheetNumberFormat.Percentage(id == 10 ? 2 : 0);
             case 11: return KryptonSpreadsheetNumberFormat.Scientific(2);
             case 14: return KryptonSpreadsheetNumberFormat.Date();
             case 20:
             case 21: return KryptonSpreadsheetNumberFormat.Time();
+            case 37:
+            case 38:
+            case 39:
+            case 40: return KryptonSpreadsheetNumberFormat.Accounting(2);
             case 49: return KryptonSpreadsheetNumberFormat.Text();
             default:
                 return custom.TryGetValue(id, out var code)
-                    ? KryptonSpreadsheetNumberFormat.Custom(code)
+                    ? NumberFormatFromCode(code)
                     : KryptonSpreadsheetNumberFormat.General;
         }
+    }
+
+    private static KryptonSpreadsheetNumberFormat NumberFormatFromCode(string code)
+    {
+        if (code.StartsWith("_($#,##0", StringComparison.Ordinal))
+        {
+            return KryptonSpreadsheetNumberFormat.Accounting(DecimalPlacesIn(code));
+        }
+
+        if (code.StartsWith("$#,##0", StringComparison.Ordinal))
+        {
+            return KryptonSpreadsheetNumberFormat.Currency(DecimalPlacesIn(code));
+        }
+
+        if (code.Length > 0 && code[0] == '0')
+        {
+            var percent = code.EndsWith("%", StringComparison.Ordinal);
+            var body = percent ? code.Substring(0, code.Length - 1) : code;
+            if (body == "0" || (body.StartsWith("0.", StringComparison.Ordinal) && AllZeros(body, 2)))
+            {
+                var places = body.Length == 1 ? 0 : body.Length - 2;
+                return percent
+                    ? KryptonSpreadsheetNumberFormat.Percentage(places)
+                    : KryptonSpreadsheetNumberFormat.Number(places);
+            }
+        }
+
+        return KryptonSpreadsheetNumberFormat.Custom(code);
+    }
+
+    private static int DecimalPlacesIn(string code)
+    {
+        var dot = code.IndexOf('.');
+        if (dot < 0)
+        {
+            return 0;
+        }
+
+        var places = 0;
+        for (var i = dot + 1; i < code.Length && code[i] == '0'; i++)
+        {
+            places++;
+        }
+
+        return places;
+    }
+
+    private static bool AllZeros(string text, int start)
+    {
+        if (start >= text.Length)
+        {
+            return false;
+        }
+
+        for (var i = start; i < text.Length; i++)
+        {
+            if (text[i] != '0')
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     private static List<SheetInfo> ReadSheetList(byte[] workbookXml)
@@ -974,6 +1191,29 @@ internal sealed class XlsxSpreadsheetFormat : IKryptonSpreadsheetFormatProvider
         using (var writer = XmlWriter.Create(memory, settings))
         {
             writer.WriteStartElement("styleSheet", SpreadsheetNs);
+            var customFormats = new Dictionary<string, int>(StringComparer.Ordinal);
+            var nextFormatId = 164;
+            var formatIds = new int[workbook.Styles.Count];
+            for (var i = 0; i < workbook.Styles.Count; i++)
+            {
+                formatIds[i] = AssignNumberFormatId(workbook.Styles[i].NumberFormat, customFormats, ref nextFormatId);
+            }
+
+            if (customFormats.Count > 0)
+            {
+                writer.WriteStartElement("numFmts");
+                writer.WriteAttributeString("count", customFormats.Count.ToString(CultureInfo.InvariantCulture));
+                foreach (var pair in customFormats)
+                {
+                    writer.WriteStartElement("numFmt");
+                    writer.WriteAttributeString("numFmtId", pair.Value.ToString(CultureInfo.InvariantCulture));
+                    writer.WriteAttributeString("formatCode", pair.Key);
+                    writer.WriteEndElement();
+                }
+
+                writer.WriteEndElement();
+            }
+
             writer.WriteStartElement("fonts");
             writer.WriteAttributeString("count", workbook.Styles.Count.ToString(CultureInfo.InvariantCulture));
             for (var i = 0; i < workbook.Styles.Count; i++)
@@ -1028,14 +1268,12 @@ internal sealed class XlsxSpreadsheetFormat : IKryptonSpreadsheetFormatProvider
 
             writer.WriteEndElement();
             writer.WriteStartElement("borders");
-            writer.WriteAttributeString("count", "1");
-            writer.WriteStartElement("border");
-            writer.WriteElementString("left", string.Empty);
-            writer.WriteElementString("right", string.Empty);
-            writer.WriteElementString("top", string.Empty);
-            writer.WriteElementString("bottom", string.Empty);
-            writer.WriteElementString("diagonal", string.Empty);
-            writer.WriteEndElement();
+            writer.WriteAttributeString("count", workbook.Styles.Count.ToString(CultureInfo.InvariantCulture));
+            for (var i = 0; i < workbook.Styles.Count; i++)
+            {
+                WriteBorder(writer, workbook.Styles[i].Borders);
+            }
+
             writer.WriteEndElement();
             writer.WriteStartElement("cellXfs");
             writer.WriteAttributeString("count", workbook.Styles.Count.ToString(CultureInfo.InvariantCulture));
@@ -1043,19 +1281,36 @@ internal sealed class XlsxSpreadsheetFormat : IKryptonSpreadsheetFormatProvider
             {
                 var style = workbook.Styles[i];
                 writer.WriteStartElement("xf");
-                writer.WriteAttributeString("numFmtId", NumberFormatId(style.NumberFormat).ToString(CultureInfo.InvariantCulture));
+                writer.WriteAttributeString("numFmtId", formatIds[i].ToString(CultureInfo.InvariantCulture));
                 writer.WriteAttributeString("fontId", i.ToString(CultureInfo.InvariantCulture));
                 writer.WriteAttributeString("fillId", (i + 2).ToString(CultureInfo.InvariantCulture));
-                writer.WriteAttributeString("borderId", "0");
+                writer.WriteAttributeString("borderId", i.ToString(CultureInfo.InvariantCulture));
                 writer.WriteAttributeString("xfId", "0");
                 writer.WriteAttributeString("applyFont", "1");
                 writer.WriteAttributeString("applyFill", "1");
+                writer.WriteAttributeString("applyBorder", "1");
                 writer.WriteAttributeString("applyNumberFormat", "1");
-                if (style.HorizontalAlignment != KryptonSpreadsheetHorizontalAlignment.General)
+                if (style.HorizontalAlignment != KryptonSpreadsheetHorizontalAlignment.General
+                    || style.VerticalAlignment != KryptonSpreadsheetVerticalAlignment.Bottom
+                    || style.WrapText)
                 {
                     writer.WriteAttributeString("applyAlignment", "1");
                     writer.WriteStartElement("alignment");
-                    writer.WriteAttributeString("horizontal", style.HorizontalAlignment.ToString().ToLowerInvariant());
+                    if (style.HorizontalAlignment != KryptonSpreadsheetHorizontalAlignment.General)
+                    {
+                        writer.WriteAttributeString("horizontal", style.HorizontalAlignment.ToString().ToLowerInvariant());
+                    }
+
+                    if (style.VerticalAlignment != KryptonSpreadsheetVerticalAlignment.Bottom)
+                    {
+                        writer.WriteAttributeString("vertical", style.VerticalAlignment.ToString().ToLowerInvariant());
+                    }
+
+                    if (style.WrapText)
+                    {
+                        writer.WriteAttributeString("wrapText", "1");
+                    }
+
                     writer.WriteEndElement();
                 }
 
@@ -1301,7 +1556,7 @@ internal sealed class XlsxSpreadsheetFormat : IKryptonSpreadsheetFormatProvider
         writer.WriteEndElement();
     }
 
-    private static int NumberFormatId(KryptonSpreadsheetNumberFormat format)
+    private static int AssignNumberFormatId(KryptonSpreadsheetNumberFormat format, Dictionary<string, int> customFormats, ref int nextFormatId)
     {
         if (format == null)
         {
@@ -1310,10 +1565,14 @@ internal sealed class XlsxSpreadsheetFormat : IKryptonSpreadsheetFormatProvider
 
         switch (format.Kind)
         {
-            case KryptonSpreadsheetNumberFormatKind.Number:
-                return format.DecimalPlaces == 0 ? 1 : 2;
-            case KryptonSpreadsheetNumberFormatKind.Percentage:
-                return format.DecimalPlaces >= 2 ? 10 : 9;
+            case KryptonSpreadsheetNumberFormatKind.Number when format.DecimalPlaces == 0:
+                return 1;
+            case KryptonSpreadsheetNumberFormatKind.Number when format.DecimalPlaces == 2:
+                return 2;
+            case KryptonSpreadsheetNumberFormatKind.Percentage when format.DecimalPlaces == 0:
+                return 9;
+            case KryptonSpreadsheetNumberFormatKind.Percentage when format.DecimalPlaces >= 2:
+                return 10;
             case KryptonSpreadsheetNumberFormatKind.Scientific:
                 return 11;
             case KryptonSpreadsheetNumberFormatKind.Date:
@@ -1322,9 +1581,77 @@ internal sealed class XlsxSpreadsheetFormat : IKryptonSpreadsheetFormatProvider
                 return 20;
             case KryptonSpreadsheetNumberFormatKind.Text:
                 return 49;
-            default:
+            case KryptonSpreadsheetNumberFormatKind.General:
                 return 0;
         }
+
+        var code = FormatCode(format);
+        if (!customFormats.TryGetValue(code, out var id))
+        {
+            id = nextFormatId++;
+            customFormats.Add(code, id);
+        }
+
+        return id;
+    }
+
+    private static string FormatCode(KryptonSpreadsheetNumberFormat format)
+    {
+        switch (format.Kind)
+        {
+            case KryptonSpreadsheetNumberFormatKind.Number:
+                return DecimalCode("0", format.DecimalPlaces);
+            case KryptonSpreadsheetNumberFormatKind.Currency:
+                return DecimalCode("$#,##0", format.DecimalPlaces);
+            case KryptonSpreadsheetNumberFormatKind.Accounting:
+                return "_(" + DecimalCode("$#,##0", format.DecimalPlaces) + "_)";
+            case KryptonSpreadsheetNumberFormatKind.Percentage:
+                return DecimalCode("0", format.DecimalPlaces) + "%";
+            case KryptonSpreadsheetNumberFormatKind.Custom:
+                return string.IsNullOrEmpty(format.Format) ? "General" : format.Format;
+            default:
+                return "General";
+        }
+    }
+
+    private static string DecimalCode(string prefix, int decimalPlaces)
+    {
+        if (decimalPlaces <= 0)
+        {
+            return prefix;
+        }
+
+        return prefix + "." + new string('0', decimalPlaces);
+    }
+
+    private static void WriteBorder(XmlWriter writer, KryptonSpreadsheetBorders? borders)
+    {
+        borders ??= new KryptonSpreadsheetBorders();
+        writer.WriteStartElement("border");
+        WriteBorderEdge(writer, "left", borders.Left);
+        WriteBorderEdge(writer, "right", borders.Right);
+        WriteBorderEdge(writer, "top", borders.Top);
+        WriteBorderEdge(writer, "bottom", borders.Bottom);
+        writer.WriteElementString("diagonal", string.Empty);
+        writer.WriteEndElement();
+    }
+
+    private static void WriteBorderEdge(XmlWriter writer, string name, KryptonSpreadsheetBorderEdge edge)
+    {
+        var style = BorderStyleName(edge.Style);
+        writer.WriteStartElement(name);
+        if (style.Length > 0)
+        {
+            writer.WriteAttributeString("style", style);
+            if (edge.Color != Color.Empty)
+            {
+                writer.WriteStartElement("color");
+                writer.WriteAttributeString("rgb", ToRgb(edge.Color));
+                writer.WriteEndElement();
+            }
+        }
+
+        writer.WriteEndElement();
     }
 
     private static bool IsRewrittenPart(string name)
