@@ -261,7 +261,7 @@ public sealed class PaletteOffice2010Blue_BaseScheme : KryptonColorSchemeBase
     public override Color TransferSpeedGraphBorder         { get; set; } = Color.FromArgb(89, 107, 129);
     public override Color TransferSpeedGraphLabel          { get; set; } = Color.FromArgb(30, 57, 91);
 
-    public override Color TransferSpeedGraphCrest          { get; set; } = Color.FromArgb(74, 81, 89);
+    public override Color TransferSpeedGraphCrest          { get; set; } = Color.Green;
     public override Color EqualizerFace                    { get; set; } = Color.FromArgb(187, 206, 230);
     public override Color EqualizerLabel                   { get; set; } = Color.FromArgb(30, 57, 91);
     public override Color EqualizerLow                     { get; set; } = Color.FromArgb(30, 57, 91);
