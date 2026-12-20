@@ -247,6 +247,7 @@ public static class MaterializeSchemeHelper
         scheme.TransferSpeedGraphGrid = buttonBorder;
         scheme.TransferSpeedGraphBorder = buttonBorder;
         scheme.TransferSpeedGraphLabel = Color.Black;
+        scheme.TransferSpeedGraphCrest = header1;
         scheme.ProgressBarValue = header1;
         scheme.ProgressBarLow = Color.Red;
         scheme.ProgressBarMedium = Color.Orange;
@@ -256,6 +257,7 @@ public static class MaterializeSchemeHelper
         scheme.TransferProgressGraphGrid = scheme.TransferSpeedGraphGrid;
         scheme.TransferProgressGraphBorder = scheme.TransferSpeedGraphBorder;
         scheme.TransferProgressGraphLabel = scheme.TransferSpeedGraphLabel;
+        scheme.TransferProgressGraphCrest = scheme.TransferSpeedGraphCrest;
 
     }
 
@@ -595,6 +597,7 @@ public static class MaterializeSchemeHelper
         scheme.TransferSpeedGraphGrid = borderMuted;
         scheme.TransferSpeedGraphBorder = borderMuted;
         scheme.TransferSpeedGraphLabel = lightText;
+        scheme.TransferSpeedGraphCrest = panelAccent;
         scheme.ProgressBarValue = panelAccent;
         scheme.ProgressBarLow = Color.Red;
         scheme.ProgressBarMedium = Color.Orange;
@@ -604,6 +607,7 @@ public static class MaterializeSchemeHelper
         scheme.TransferProgressGraphGrid = scheme.TransferSpeedGraphGrid;
         scheme.TransferProgressGraphBorder = scheme.TransferSpeedGraphBorder;
         scheme.TransferProgressGraphLabel = scheme.TransferSpeedGraphLabel;
+        scheme.TransferProgressGraphCrest = scheme.TransferSpeedGraphCrest;
 
     }
 

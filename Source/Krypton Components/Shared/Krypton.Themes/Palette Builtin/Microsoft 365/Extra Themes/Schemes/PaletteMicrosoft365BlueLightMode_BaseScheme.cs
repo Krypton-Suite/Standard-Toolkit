@@ -255,10 +255,11 @@ public sealed class PaletteMicrosoft365BlueLightMode_BaseScheme : KryptonColorSc
     public override Color TrackBarOutsidePosition          { get; set; } = Color.FromArgb(64, Color.White);
     public override Color TrackBarBorderPosition           { get; set; } = Color.FromArgb(63, 101, 152);
     public override Color TransferSpeedGraphPlot           { get; set; } = Color.FromArgb(230, 239, 249);
-    public override Color TransferSpeedGraphSeries         { get; set; } = Color.FromArgb(200, 219, 240);
+    public override Color TransferSpeedGraphSeries         { get; set; } = Color.FromArgb(110, 121, 133);
     public override Color TransferSpeedGraphGrid           { get; set; } = Color.FromArgb(101, 147, 207);
-    public override Color TransferSpeedGraphBorder         { get; set; } = Color.FromArgb(101, 147, 207);
-    public override Color TransferSpeedGraphLabel          { get; set; } = Color.FromArgb(21, 66, 139);
+    public override Color TransferSpeedGraphBorder         { get; set; } = Color.FromArgb(83, 121, 170);
+    public override Color TransferSpeedGraphLabel          { get; set; } = Color.FromArgb(21, 66, 139);
+    public override Color TransferSpeedGraphCrest          { get; set; } = Color.FromArgb(90, 99, 109);
     public override Color EqualizerFace                    { get; set; } = Color.FromArgb(230, 239, 249);
     public override Color EqualizerLabel                   { get; set; } = Color.FromArgb(21, 66, 139);
     public override Color EqualizerLow                     { get; set; } = Color.FromArgb(21, 66, 139);
@@ -272,9 +273,10 @@ public sealed class PaletteMicrosoft365BlueLightMode_BaseScheme : KryptonColorSc
     public override Color ProgressBarMedium                { get; set; } = Color.Orange;
     public override Color ProgressBarHigh                  { get; set; } = SharedStaticVariables.EMPTY_COLOR;
     public override Color TransferProgressGraphPlot        { get; set; } = Color.FromArgb(230, 239, 249);
-    public override Color TransferProgressGraphSeries      { get; set; } = Color.FromArgb(76, 175, 80);
+    public override Color TransferProgressGraphSeries      { get; set; } = Color.FromArgb(62, 144, 66);
     public override Color TransferProgressGraphGrid        { get; set; } = Color.FromArgb(101, 147, 207);
-    public override Color TransferProgressGraphBorder      { get; set; } = Color.FromArgb(101, 147, 207);
-    public override Color TransferProgressGraphLabel       { get; set; } = Color.FromArgb(21, 66, 139);
+    public override Color TransferProgressGraphBorder      { get; set; } = Color.FromArgb(83, 121, 170);
+    public override Color TransferProgressGraphLabel       { get; set; } = Color.FromArgb(21, 66, 139);
+    public override Color TransferProgressGraphCrest       { get; set; } = Color.FromArgb(51, 118, 54);
 
 }

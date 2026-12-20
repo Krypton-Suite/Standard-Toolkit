@@ -68,6 +68,7 @@ public class KryptonTransferDualGraph : Control
         StateNormal = new PaletteTransferSpeedGraphStates(StateCommon, OnNeedPaintHandler);
         ProgressSeries = new PaletteTransferSpeedGraphColorRedirect(_paletteRedirect, TransferSpeedGraphPaletteColor.Series, OnNeedPaintHandler, PaletteElement.TransferProgressGraph);
         ProgressLabel = new PaletteTransferSpeedGraphColorRedirect(_paletteRedirect, TransferSpeedGraphPaletteColor.Label, OnNeedPaintHandler, PaletteElement.TransferProgressGraph);
+        ProgressCrest = new PaletteTransferSpeedGraphColorRedirect(_paletteRedirect, TransferSpeedGraphPaletteColor.Crest, OnNeedPaintHandler, PaletteElement.TransferProgressGraph);
     }
 
     #endregion
@@ -124,6 +125,14 @@ public class KryptonTransferDualGraph : Control
     public PaletteTransferSpeedGraphColorRedirect ProgressLabel { get; }
 
     private bool ShouldSerializeProgressLabel() => !ProgressLabel.IsDefault;
+
+    /// <summary>Gets the progress series crest colour (TransferProgressGraphCrest).</summary>
+    [Category(@"Visuals")]
+    [Description(@"Progress series crest from TransferProgressGraphCrest.")]
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
+    public PaletteTransferSpeedGraphColorRedirect ProgressCrest { get; }
+
+    private bool ShouldSerializeProgressCrest() => !ProgressCrest.IsDefault;
 
     /// <summary>Gets or sets whether the progress series is painted.</summary>
     [Category(@"Behavior")]
@@ -241,13 +250,33 @@ public class KryptonTransferDualGraph : Control
 
         PaletteState paletteState = Enabled ? PaletteState.Normal : PaletteState.Disabled;
         PaletteTransferSpeedGraphStates state = Enabled ? StateNormal : StateDisabled;
-
-        Color back = ResolveColor(state.Plot.GetElementColor1(paletteState), SystemColors.Window);
-        Color border = ResolveColor(state.Border.GetElementColor1(paletteState), SystemColors.ControlDark);
-        Color speedFill = EnsureSeriesContrast(ResolveColor(state.Series.GetElementColor1(paletteState), Color.SeaGreen), back);
-        Color speedText = ResolveColor(state.Label.GetElementColor1(paletteState), SystemColors.WindowText);
-        Color progressFill = EnsureSeriesContrast(ResolveColor(ProgressSeries.GetElementColor1(paletteState), Color.DodgerBlue), back);
-        Color progressText = ResolveColor(ProgressLabel.GetElementColor1(paletteState), SystemColors.WindowText);
+        TransferGraphChrome chrome = TransferGraphStyle.ResolveChrome(state, StateCommon, paletteState);
+        TransferGraphSeriesStyle speedSeries = TransferGraphStyle.ResolveSeries(
+            state.Series,
+            StateCommon.Series,
+            state.Label,
+            StateCommon.Label,
+            paletteState,
+            chrome.Plot,
+            Color.SeaGreen,
+            state.Crest,
+            StateCommon.Crest);
+        TransferGraphSeriesStyle progressSeries = TransferGraphStyle.ResolveSeries(
+            ProgressSeries,
+            null,
+            ProgressLabel,
+            null,
+            paletteState,
+            chrome.Plot,
+            Color.DodgerBlue,
+            ProgressCrest,
+            null);
+        Color back = chrome.Plot;
+        Color border = chrome.Border;
+        Color speedText = speedSeries.Label;
+        Color progressText = progressSeries.Label;
+        float gridWidth = TransferGraphStyle.PenWidth(this, 1f);
+        float borderWidth = TransferGraphStyle.PenWidth(this, 1f);
 
         using (var backBrush = new SolidBrush(back))
         {
@@ -263,10 +292,9 @@ public class KryptonTransferDualGraph : Control
 
         if (Values.ShowGrid)
         {
-            Color gridSource = ResolveColor(state.Grid.GetElementColor1(paletteState), border);
-            Color grid = Color.FromArgb(60, gridSource.R, gridSource.G, gridSource.B);
+            Color grid = chrome.Grid;
             int midY = chart.Top + (chart.Height / 2);
-            using (var gridPen = new Pen(grid))
+            using (var gridPen = new Pen(grid, gridWidth))
             {
                 g.DrawLine(gridPen, chart.Left, midY, chart.Right, midY);
                 int stepX = Math.Max(12, chart.Width / 8);
@@ -291,12 +319,12 @@ public class KryptonTransferDualGraph : Control
         // Progress behind speed so the rate series stays the dominant stroke.
         if (Values.ShowProgressSeries)
         {
-            PaintSeries(g, chart, _progressSamples, _progressCount, _progressWrite, _progressPeak, progressFill, progressText);
+            PaintSeries(g, chart, _progressSamples, _progressCount, _progressWrite, _progressPeak, progressSeries);
         }
 
-        PaintSeries(g, chart, _speedSamples, _speedCount, _speedWrite, _speedPeak, speedFill, speedText);
+        PaintSeries(g, chart, _speedSamples, _speedCount, _speedWrite, _speedPeak, speedSeries);
 
-        using (var borderPen = new Pen(border))
+        using (var borderPen = new Pen(border, borderWidth))
         {
             g.DrawRectangle(borderPen, chart.Left, chart.Top, chart.Width - 1, chart.Height - 1);
         }
@@ -351,18 +379,21 @@ public class KryptonTransferDualGraph : Control
         Invalidate();
     }
 
-    private void PaintSeries(Graphics g, Rectangle chart, double[] samples, int count, int write, double peak, Color fill, Color text)
+    private void PaintSeries(Graphics g, Rectangle chart, double[] samples, int count, int write, double peak, TransferGraphSeriesStyle series)
     {
+        Color fill = series.Fill;
         double max = peak <= 0 ? 1 : peak / 0.65;
         float step = chart.Width / (float)(Math.Max(_capacity, 2) - 1);
+        float edgeWidth = TransferGraphStyle.PenWidth(this, 1.5f);
+        float crestWidth = TransferGraphStyle.PenWidth(this, 1.75f);
 
         if (count == 1)
         {
             float x = chart.Left;
             float y = YFor(SampleAt(samples, count, write, 0), max, chart);
             float columnWidth = Math.Max(3f, step * 0.65f);
-            using (var columnBrush = new SolidBrush(Color.FromArgb(160, fill)))
-            using (var edgePen = new Pen(ContrastEdge(fill, text), 1.5f))
+            using (var columnBrush = new SolidBrush(Color.FromArgb(200, fill)))
+            using (var edgePen = new Pen(series.Edge, edgeWidth))
             {
                 g.FillRectangle(columnBrush, x, y, columnWidth, chart.Bottom - y);
                 g.DrawLine(edgePen, x, y, x + columnWidth, y);
@@ -415,9 +446,9 @@ public class KryptonTransferDualGraph : Control
             using (var gradient = new LinearGradientBrush(
                        new PointF(chart.Left, bottom),
                        new PointF(chart.Left, top),
-                       Color.FromArgb(160, fill),
-                       Color.FromArgb(50, fill)))
-            using (var edgePen = new Pen(ContrastEdge(fill, text), 1.75f))
+                       Color.FromArgb(210, fill),
+                       Color.FromArgb(120, fill)))
+            using (var edgePen = new Pen(series.Edge, crestWidth))
             {
                 g.FillPath(gradient, area);
                 g.DrawPath(edgePen, edge);
@@ -520,32 +551,6 @@ public class KryptonTransferDualGraph : Control
         return (float)(chart.Bottom - (ratio * chart.Height));
     }
 
-    private static Color EnsureSeriesContrast(Color fill, Color back)
-    {
-        if (fill.IsEmpty)
-        {
-            fill = Color.SeaGreen;
-        }
-
-        float fillBrightness = fill.GetBrightness();
-        float backBrightness = back.GetBrightness();
-        if (backBrightness > 0.55f)
-        {
-            return fillBrightness > 0.5f ? ControlPaint.Dark(fill, 0.4f) : fill;
-        }
-
-        return fillBrightness < 0.55f ? ControlPaint.Light(fill, 0.7f) : fill;
-    }
-
-    private static Color ContrastEdge(Color fill, Color text)
-    {
-        Color edge = ControlPaint.Dark(fill, 0.15f);
-        return edge.GetBrightness() > 0.8f ? Color.FromArgb(220, text) : edge;
-    }
-
-    private static Color ResolveColor(Color color, Color fallback) =>
-        color.IsEmpty ? fallback : color;
-
     private static string FormatSample(double value, TransferGraphSampleDisplay display)
     {
         switch (display)
@@ -587,6 +592,7 @@ public class KryptonTransferDualGraph : Control
         StateCommon.SetRedirector(_paletteRedirect);
         ProgressSeries.SetRedirector(_paletteRedirect);
         ProgressLabel.SetRedirector(_paletteRedirect);
+        ProgressCrest.SetRedirector(_paletteRedirect);
         if (_palette != null)
         {
             _palette.PalettePaint += OnPalettePaint;

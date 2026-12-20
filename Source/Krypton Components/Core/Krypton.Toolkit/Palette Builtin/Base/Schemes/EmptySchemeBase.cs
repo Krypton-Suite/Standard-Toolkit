@@ -276,5 +276,7 @@ public sealed class EmptySchemeBase : KryptonColorSchemeBase
     public override Color TransferProgressGraphGrid        { get; set; } = SharedStaticVariables.EMPTY_COLOR;
     public override Color TransferProgressGraphBorder      { get; set; } = SharedStaticVariables.EMPTY_COLOR;
     public override Color TransferProgressGraphLabel       { get; set; } = SharedStaticVariables.EMPTY_COLOR;
+    public override Color TransferSpeedGraphCrest          { get; set; } = SharedStaticVariables.EMPTY_COLOR;
+    public override Color TransferProgressGraphCrest       { get; set; } = SharedStaticVariables.EMPTY_COLOR;
 
 }

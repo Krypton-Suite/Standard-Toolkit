@@ -4205,6 +4205,10 @@ public abstract class PaletteMicrosoft365BlackDarkModeAlternateBase : PaletteBas
                 return GetTransferSpeedGraphElementColor(1, state);
             case PaletteElement.TransferProgressGraph:
                 return GetTransferProgressGraphElementColor(1, state);
+            case PaletteElement.TransferSpeedGraphCrest:
+                return GetTransferSpeedGraphCrestElementColor(state);
+            case PaletteElement.TransferProgressGraphCrest:
+                return GetTransferProgressGraphCrestElementColor(state);
             default:
                 // Should never happen!
                 Debug.Assert(false);
@@ -4247,6 +4251,10 @@ public abstract class PaletteMicrosoft365BlackDarkModeAlternateBase : PaletteBas
                 return GetTransferSpeedGraphElementColor(2, state);
             case PaletteElement.TransferProgressGraph:
                 return GetTransferProgressGraphElementColor(2, state);
+            case PaletteElement.TransferSpeedGraphCrest:
+                return GetTransferSpeedGraphCrestElementColor(state);
+            case PaletteElement.TransferProgressGraphCrest:
+                return GetTransferProgressGraphCrestElementColor(state);
             default:
                 // Should never happen!
                 Debug.Assert(false);
@@ -4292,6 +4300,10 @@ public abstract class PaletteMicrosoft365BlackDarkModeAlternateBase : PaletteBas
                 return GetTransferSpeedGraphElementColor(3, state);
             case PaletteElement.TransferProgressGraph:
                 return GetTransferProgressGraphElementColor(3, state);
+            case PaletteElement.TransferSpeedGraphCrest:
+                return GetTransferSpeedGraphCrestElementColor(state);
+            case PaletteElement.TransferProgressGraphCrest:
+                return GetTransferProgressGraphCrestElementColor(state);
             default:
                 // Should never happen!
                 Debug.Assert(false);
@@ -4344,6 +4356,10 @@ public abstract class PaletteMicrosoft365BlackDarkModeAlternateBase : PaletteBas
                 return GetTransferSpeedGraphElementColor(4, state);
             case PaletteElement.TransferProgressGraph:
                 return GetTransferProgressGraphElementColor(4, state);
+            case PaletteElement.TransferSpeedGraphCrest:
+                return GetTransferSpeedGraphCrestElementColor(state);
+            case PaletteElement.TransferProgressGraphCrest:
+                return GetTransferProgressGraphCrestElementColor(state);
             default:
                 // Should never happen!
                 Debug.Assert(false);
@@ -4397,6 +4413,10 @@ public abstract class PaletteMicrosoft365BlackDarkModeAlternateBase : PaletteBas
                 return GetTransferSpeedGraphElementColor(5, state);
             case PaletteElement.TransferProgressGraph:
                 return GetTransferProgressGraphElementColor(5, state);
+            case PaletteElement.TransferSpeedGraphCrest:
+                return GetTransferSpeedGraphCrestElementColor(state);
+            case PaletteElement.TransferProgressGraphCrest:
+                return GetTransferProgressGraphCrestElementColor(state);
             default:
                 // Should never happen!
                 Debug.Assert(false);

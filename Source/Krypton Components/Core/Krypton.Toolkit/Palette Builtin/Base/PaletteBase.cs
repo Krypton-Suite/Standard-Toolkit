@@ -1901,6 +1901,39 @@ public abstract class PaletteBase : Component
             _ => Color.Red
         };
     }
+
+    /// <summary>
+    /// Resolves the transfer-speed graph crest from <see cref="SchemeBaseColors.TransferSpeedGraphCrest"/>.
+    /// </summary>
+    /// <param name="state">Palette state.</param>
+    /// <returns>
+    /// Theme crest colour, or <see cref="Color.Empty"/> when the scheme slot is unset so the graph can derive a crest.
+    /// </returns>
+    protected Color GetTransferSpeedGraphCrestElementColor(PaletteState state) =>
+        GetTransferGraphCrestElementColor(SchemeBaseColors.TransferSpeedGraphCrest, state);
+
+    /// <summary>
+    /// Resolves the transfer-progress graph crest from <see cref="SchemeBaseColors.TransferProgressGraphCrest"/>.
+    /// </summary>
+    /// <param name="state">Palette state.</param>
+    /// <returns>
+    /// Theme crest colour, or <see cref="Color.Empty"/> when the scheme slot is unset so the graph can derive a crest.
+    /// </returns>
+    protected Color GetTransferProgressGraphCrestElementColor(PaletteState state) =>
+        GetTransferGraphCrestElementColor(SchemeBaseColors.TransferProgressGraphCrest, state);
+
+    private Color GetTransferGraphCrestElementColor(SchemeBaseColors slot, PaletteState state)
+    {
+        Color fromScheme = SchemeBaseColorsExtensions.Get(SchemeColors, slot);
+        if (SchemeBaseColorsExtensions.IsEmptySchemeColor(fromScheme))
+        {
+            return Color.Empty;
+        }
+
+        return state == PaletteState.Disabled
+            ? ControlPaint.Light(fromScheme)
+            : fromScheme;
+    }
     #endregion
 
     #region DragDrop

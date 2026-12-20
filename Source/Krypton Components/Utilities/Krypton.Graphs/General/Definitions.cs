@@ -27,7 +27,13 @@ internal enum TransferSpeedGraphPaletteColor
     Border = 4,
 
     /// <summary>Speed-label text (palette element Color5).</summary>
-    Label = 5
+    Label = 5,
+
+    /// <summary>
+    /// Series crest stroke. Inherited from <see cref="PaletteElement.TransferSpeedGraphCrest"/>
+    /// or <see cref="PaletteElement.TransferProgressGraphCrest"/> Color1.
+    /// </summary>
+    Crest = 6
 }
 
 

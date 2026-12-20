@@ -1945,6 +1945,8 @@ public class KryptonCustomPaletteBase : PaletteBase
         {
             PaletteElement.TransferSpeedGraph => GetTransferSpeedGraphElementColor(1, state),
             PaletteElement.TransferProgressGraph => GetTransferProgressGraphElementColor(1, state),
+            PaletteElement.TransferSpeedGraphCrest => GetTransferSpeedGraphCrestElementColor(state),
+            PaletteElement.TransferProgressGraphCrest => GetTransferProgressGraphCrestElementColor(state),
             _ => GetTrackBar(element, state).GetElementColor1(state)
         };
 
@@ -1959,6 +1961,8 @@ public class KryptonCustomPaletteBase : PaletteBase
         {
             PaletteElement.TransferSpeedGraph => GetTransferSpeedGraphElementColor(2, state),
             PaletteElement.TransferProgressGraph => GetTransferProgressGraphElementColor(2, state),
+            PaletteElement.TransferSpeedGraphCrest => GetTransferSpeedGraphCrestElementColor(state),
+            PaletteElement.TransferProgressGraphCrest => GetTransferProgressGraphCrestElementColor(state),
             _ => GetTrackBar(element, state).GetElementColor2(state)
         };
 
@@ -1973,6 +1977,8 @@ public class KryptonCustomPaletteBase : PaletteBase
         {
             PaletteElement.TransferSpeedGraph => GetTransferSpeedGraphElementColor(3, state),
             PaletteElement.TransferProgressGraph => GetTransferProgressGraphElementColor(3, state),
+            PaletteElement.TransferSpeedGraphCrest => GetTransferSpeedGraphCrestElementColor(state),
+            PaletteElement.TransferProgressGraphCrest => GetTransferProgressGraphCrestElementColor(state),
             _ => GetTrackBar(element, state).GetElementColor3(state)
         };
 
@@ -1987,6 +1993,8 @@ public class KryptonCustomPaletteBase : PaletteBase
         {
             PaletteElement.TransferSpeedGraph => GetTransferSpeedGraphElementColor(4, state),
             PaletteElement.TransferProgressGraph => GetTransferProgressGraphElementColor(4, state),
+            PaletteElement.TransferSpeedGraphCrest => GetTransferSpeedGraphCrestElementColor(state),
+            PaletteElement.TransferProgressGraphCrest => GetTransferProgressGraphCrestElementColor(state),
             _ => GetTrackBar(element, state).GetElementColor4(state)
         };
 
@@ -2001,6 +2009,8 @@ public class KryptonCustomPaletteBase : PaletteBase
         {
             PaletteElement.TransferSpeedGraph => GetTransferSpeedGraphElementColor(5, state),
             PaletteElement.TransferProgressGraph => GetTransferProgressGraphElementColor(5, state),
+            PaletteElement.TransferSpeedGraphCrest => GetTransferSpeedGraphCrestElementColor(state),
+            PaletteElement.TransferProgressGraphCrest => GetTransferProgressGraphCrestElementColor(state),
             _ => GetTrackBar(element, state).GetElementColor5(state)
         };
 

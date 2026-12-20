@@ -48,6 +48,14 @@
 
 ## 2027-11-xx - Build 2711 (V120 Nightly) - November 2027
 
+- Implemented [#4985](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4985), The time series graph colours need work
+  - Transfer graphs now expose crest theme slots and contrast-safe builtin graph colours.
+  - Palettes can set `TransferSpeedGraphCrest` and `TransferProgressGraphCrest`. Speed, progress, and dual graphs paint `StateCommon.Crest` / `ProgressCrest`, and derive a crest only when the slot is empty.
+  - Black themes store a black plot, cyan speed series, a white label, and the original Black-theme grid and border colours. Sparkle and other low-contrast builtin graph slots store readable plot, series, grid, border, label, and crest colours.
+  - To use, you will need to download the [Krypton.Standard.Toolkit](https://www.nuget.org/packages/Krypton.Standard.Toolkit) NuGet package, as this control is part of the `Krypton.Graphs` assembly.
+- Resolved [#4985](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4985), The time series graph colours need work
+  - Transfer progress graphs on Black themes use a black plot, cyan speed series, white label, and the original Black-theme grid and border colours.
+  - To use, you will need to download the [Krypton.Standard.Toolkit](https://www.nuget.org/packages/Krypton.Standard.Toolkit) NuGet package, as this control is part of the `Krypton.Graphs` assembly.
 - Resolved [#4950](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4950), Krypton Gauges need some TLC
   - Improved analogue gauge layout and animation for thermometer captions, circular gauge captions and peak needles, and ampere-meter scale labels.
 - Implemented, **[Breaking Change]** Move Krypton Log Viewer to `Krypton.Dialogs`
@@ -59,9 +67,9 @@
 - Implemented [#4762](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4762), Release workflows can publish `.nupkg` and `.snupkg` files as downloadable GitHub Actions run artifacts.
   - Set the `NUGET_ARTIFACTS_ENABLED` repository variable to `true`, or enable `nuget_artifacts` when manually dispatching a release workflow. The feature is opt-in and disabled when neither option is enabled.
 - Implemented, **[Breaking Change]** Move the Krypton System Information dialog to `Krypton.Dialogs`
- - `KryptonSystemInformation` now lives in the `Krypton.Dialogs` assembly, which is part of the [Krypton.Standard.Toolkit](https://www.nuget.org/packages/Krypton.Standard.Toolkit) NuGet package. The assembly name and namespace are all changed.
+  - `KryptonSystemInformation` now lives in the `Krypton.Dialogs` assembly, which is part of the [Krypton.Standard.Toolkit](https://www.nuget.org/packages/Krypton.Standard.Toolkit) NuGet package. The assembly name and namespace are all changed.
 - Implemented [#4747](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4747), **[Breaking Change]** Move the Krypton AboutBox to `Krypton.Dialogs`
- - `KryptonAboutBox` now lives in the `Krypton.Dialogs` assembly, which is part of the [Krypton.Standard.Toolkit](https://www.nuget.org/packages/Krypton.Standard.Toolkit) NuGet package. The assembly name and namespace are all changed.
+  - `KryptonAboutBox` now lives in the `Krypton.Dialogs` assembly, which is part of the [Krypton.Standard.Toolkit](https://www.nuget.org/packages/Krypton.Standard.Toolkit) NuGet package. The assembly name and namespace are all changed.
 - Resolved missing accessible roles across Krypton controls and improved Material palette text contrast in low-contrast states.
 - Resolved, The DPI audit now respects fixed-size control dimensions, and an empty `KryptonDateRangePicker` keeps its default height after scaling.
 - Resolved [#4907](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4907), `Krypton.Shared.dll` is not included in the `Krypton.Standard.Toolkit` NuGet package
@@ -1375,7 +1383,7 @@
 - [#1238](https://github.com/Krypton-Suite/Standard-Toolkit/issues/1238), New `KryptonToastManager`
 - [#1239](https://github.com/Krypton-Suite/Standard-Toolkit/issues/1239), Toasts should behave like a `KryptonMessageBox`
 - [#1240](https://github.com/Krypton-Suite/Standard-Toolkit/issues/1240), New fade in/out ability for `KryptonForm`s
-    - **Note:** The developer must explicitly enable this feature, as it is turned off by default
+  - **Note:** The developer must explicitly enable this feature, as it is turned off by default
 - [#1281](https://github.com/Krypton-Suite/Standard-Toolkit/issues/1281), Implement User Input Types
 - [#1291](https://github.com/Krypton-Suite/Standard-Toolkit/issues/1291), Make `KryptonToastNotification` RTL Aware
 - [#1292](https://github.com/Krypton-Suite/Standard-Toolkit/issues/1292), `KryptonToastNotification`: Add support for border colouring

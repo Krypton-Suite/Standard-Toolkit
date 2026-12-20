@@ -258,7 +258,8 @@ public sealed class PaletteHighContrast_BaseScheme : KryptonColorSchemeBase
     public override Color TransferSpeedGraphSeries         { get; set; } = Color.FromArgb(0, 255, 0);
     public override Color TransferSpeedGraphGrid           { get; set; } = Color.White;
     public override Color TransferSpeedGraphBorder         { get; set; } = Color.White;
-    public override Color TransferSpeedGraphLabel          { get; set; } = Color.White;
+    public override Color TransferSpeedGraphLabel          { get; set; } = Color.White;
+    public override Color TransferSpeedGraphCrest          { get; set; } = Color.FromArgb(46, 255, 46);
     public override Color EqualizerFace                     { get; set; } = Color.Black;
     public override Color EqualizerLabel                    { get; set; } = Color.White;
     public override Color EqualizerLow                      { get; set; } = Color.White;
@@ -275,6 +276,7 @@ public sealed class PaletteHighContrast_BaseScheme : KryptonColorSchemeBase
     public override Color TransferProgressGraphSeries      { get; set; } = Color.FromArgb(76, 175, 80);
     public override Color TransferProgressGraphGrid        { get; set; } = Color.White;
     public override Color TransferProgressGraphBorder      { get; set; } = Color.White;
-    public override Color TransferProgressGraphLabel       { get; set; } = Color.White;
+    public override Color TransferProgressGraphLabel       { get; set; } = Color.White;
+    public override Color TransferProgressGraphCrest       { get; set; } = Color.FromArgb(108, 189, 112);
 
 }

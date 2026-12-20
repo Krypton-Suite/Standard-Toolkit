@@ -108,14 +108,16 @@ public sealed class PaletteRetroBlue_BaseScheme : PaletteRetroGreen_BaseScheme
 
         TransferSpeedGraphPlot = DosBlue;
         TransferSpeedGraphSeries = DosCyan;
-        TransferSpeedGraphGrid = Color.Black;
-        TransferSpeedGraphBorder = Color.Black;
+        TransferSpeedGraphGrid = DosCyan;
+        TransferSpeedGraphBorder = DosCyan;
         TransferSpeedGraphLabel = Color.White;
+        TransferSpeedGraphCrest = Color.White;
         TransferProgressGraphPlot = DosBlue;
         TransferProgressGraphSeries = DosYellow;
-        TransferProgressGraphGrid = Color.Black;
-        TransferProgressGraphBorder = Color.Black;
+        TransferProgressGraphGrid = DosCyan;
+        TransferProgressGraphBorder = DosCyan;
         TransferProgressGraphLabel = Color.White;
+        TransferProgressGraphCrest = Color.White;
         EqualizerFace = DosBlue;
         EqualizerLabel = Color.White;
         EqualizerLow = Color.White;

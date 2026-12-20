@@ -4610,7 +4610,13 @@ public enum SchemeBaseColors
     TransferProgressGraphBorder = 263,
 
     /// <summary>Progress-label text for the transfer-progress graph.</summary>
-    TransferProgressGraphLabel = 264
+    TransferProgressGraphLabel = 264,
+
+    /// <summary>Series crest stroke for the transfer-speed graph.</summary>
+    TransferSpeedGraphCrest = 265,
+
+    /// <summary>Series crest stroke for the transfer-progress graph.</summary>
+    TransferProgressGraphCrest = 266
 }
 
 #endregion

@@ -261,8 +261,9 @@ public sealed class PaletteVisualStudio2026Dark_BaseScheme : KryptonColorSchemeB
     public override Color TransferSpeedGraphPlot           { get; set; } = Color.FromArgb(28, 28, 28);
     public override Color TransferSpeedGraphSeries         { get; set; } = Color.FromArgb(145, 132, 238);
     public override Color TransferSpeedGraphGrid           { get; set; } = Color.FromArgb(80, 80, 80);
-    public override Color TransferSpeedGraphBorder         { get; set; } = Color.FromArgb(80, 80, 80);
-    public override Color TransferSpeedGraphLabel          { get; set; } = Color.White;
+    public override Color TransferSpeedGraphBorder         { get; set; } = Color.FromArgb(112, 112, 112);
+    public override Color TransferSpeedGraphLabel          { get; set; } = Color.White;
+    public override Color TransferSpeedGraphCrest          { get; set; } = Color.FromArgb(165, 154, 241);
     public override Color EqualizerFace                    { get; set; } = Color.FromArgb(28, 28, 28);
     public override Color EqualizerLabel                   { get; set; } = Color.White;
     public override Color EqualizerLow                     { get; set; } = Color.White;
@@ -278,7 +279,8 @@ public sealed class PaletteVisualStudio2026Dark_BaseScheme : KryptonColorSchemeB
     public override Color TransferProgressGraphPlot        { get; set; } = Color.FromArgb(28, 28, 28);
     public override Color TransferProgressGraphSeries      { get; set; } = Color.FromArgb(76, 175, 80);
     public override Color TransferProgressGraphGrid        { get; set; } = Color.FromArgb(80, 80, 80);
-    public override Color TransferProgressGraphBorder      { get; set; } = Color.FromArgb(80, 80, 80);
-    public override Color TransferProgressGraphLabel       { get; set; } = Color.White;
+    public override Color TransferProgressGraphBorder      { get; set; } = Color.FromArgb(112, 112, 112);
+    public override Color TransferProgressGraphLabel       { get; set; } = Color.White;
+    public override Color TransferProgressGraphCrest       { get; set; } = Color.FromArgb(108, 189, 112);
 
 }

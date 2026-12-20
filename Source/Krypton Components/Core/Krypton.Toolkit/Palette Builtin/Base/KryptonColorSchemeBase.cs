@@ -279,6 +279,24 @@ public abstract class KryptonColorSchemeBase
     public abstract Color TransferProgressGraphBorder      { get; set; }
     public abstract Color TransferProgressGraphLabel       { get; set; }
 
+    /// <summary>
+    /// Series crest stroke for the transfer-speed graph.
+    /// </summary>
+    /// <remarks>
+    /// Virtual so existing <see cref="KryptonColorSchemeBase"/> subclasses keep compiling.
+    /// <see cref="Color.Empty"/> lets the graph derive a crest from the series fill.
+    /// </remarks>
+    public virtual Color TransferSpeedGraphCrest { get; set; } = Color.Empty;
+
+    /// <summary>
+    /// Series crest stroke for the transfer-progress graph.
+    /// </summary>
+    /// <remarks>
+    /// Virtual so existing <see cref="KryptonColorSchemeBase"/> subclasses keep compiling.
+    /// <see cref="Color.Empty"/> lets the graph derive a crest from the series fill.
+    /// </remarks>
+    public virtual Color TransferProgressGraphCrest { get; set; } = Color.Empty;
+
 
     #endregion
 }

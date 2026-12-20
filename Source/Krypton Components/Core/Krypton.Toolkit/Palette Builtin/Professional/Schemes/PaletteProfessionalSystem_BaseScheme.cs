@@ -258,7 +258,8 @@ public sealed class PaletteProfessionalSystem_BaseScheme : KryptonColorSchemeBas
     public override Color TransferSpeedGraphSeries         { get; set; } = Color.FromArgb(255, 0, 0);
     public override Color TransferSpeedGraphGrid           { get; set; } = Color.FromArgb(255, 0, 0);
     public override Color TransferSpeedGraphBorder         { get; set; } = Color.FromArgb(255, 0, 0);
-    public override Color TransferSpeedGraphLabel          { get; set; } = Color.FromArgb(255, 0, 0);
+    public override Color TransferSpeedGraphLabel          { get; set; } = Color.FromArgb(255, 0, 0);
+    public override Color TransferSpeedGraphCrest          { get; set; } = SharedStaticVariables.EMPTY_COLOR;
     public override Color EqualizerFace                    { get; set; } = Color.FromArgb(255, 0, 0);
     public override Color EqualizerLabel                   { get; set; } = Color.FromArgb(255, 0, 0);
     public override Color EqualizerLow                     { get; set; } = Color.FromArgb(255, 0, 0);
@@ -275,6 +276,7 @@ public sealed class PaletteProfessionalSystem_BaseScheme : KryptonColorSchemeBas
     public override Color TransferProgressGraphSeries      { get; set; } = Color.FromArgb(255, 0, 0);
     public override Color TransferProgressGraphGrid        { get; set; } = Color.FromArgb(255, 0, 0);
     public override Color TransferProgressGraphBorder      { get; set; } = Color.FromArgb(255, 0, 0);
-    public override Color TransferProgressGraphLabel       { get; set; } = Color.FromArgb(255, 0, 0);
+    public override Color TransferProgressGraphLabel       { get; set; } = Color.FromArgb(255, 0, 0);
+    public override Color TransferProgressGraphCrest       { get; set; } = SharedStaticVariables.EMPTY_COLOR;
 
 }

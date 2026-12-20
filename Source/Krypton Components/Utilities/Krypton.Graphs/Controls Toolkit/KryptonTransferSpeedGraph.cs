@@ -100,7 +100,8 @@ public class KryptonTransferSpeedGraph : Control
     /// <see cref="PaletteTransferSpeedGraphRedirect.Series"/> is the series fill,
     /// <see cref="PaletteTransferSpeedGraphRedirect.Grid"/> draws the grid,
     /// <see cref="PaletteTransferSpeedGraphRedirect.Border"/> draws the frame,
-    /// and <see cref="PaletteTransferSpeedGraphRedirect.Label"/> draws the speed label.
+    /// <see cref="PaletteTransferSpeedGraphRedirect.Label"/> draws the speed label,
+    /// and <see cref="PaletteTransferSpeedGraphRedirect.Crest"/> draws the series crest.
     /// </remarks>
     [Category(@"Visuals")]
     [Description(@"Overrides for defining common transfer-speed graph appearance that other states can override.")]
@@ -228,11 +229,25 @@ public class KryptonTransferSpeedGraph : Control
 
         PaletteState paletteState = Enabled ? PaletteState.Normal : PaletteState.Disabled;
         PaletteTransferSpeedGraphStates state = Enabled ? StateNormal : StateDisabled;
-
-        Color back = ResolveColor(state.Plot.GetElementColor1(paletteState), SystemColors.Window);
-        Color border = ResolveColor(state.Border.GetElementColor1(paletteState), SystemColors.ControlDark);
-        Color fill = EnsureSeriesContrast(ResolveColor(state.Series.GetElementColor1(paletteState), Color.SeaGreen), back);
-        Color text = ResolveColor(state.Label.GetElementColor1(paletteState), SystemColors.WindowText);
+        TransferGraphChrome chrome = TransferGraphStyle.ResolveChrome(state, StateCommon, paletteState);
+        TransferGraphSeriesStyle series = TransferGraphStyle.ResolveSeries(
+            state.Series,
+            StateCommon.Series,
+            state.Label,
+            StateCommon.Label,
+            paletteState,
+            chrome.Plot,
+            Color.SeaGreen,
+            state.Crest,
+            StateCommon.Crest);
+        Color back = chrome.Plot;
+        Color border = chrome.Border;
+        Color fill = series.Fill;
+        Color text = series.Label;
+        float gridWidth = TransferGraphStyle.PenWidth(this, 1f);
+        float edgeWidth = TransferGraphStyle.PenWidth(this, 1.75f);
+        float crestWidth = TransferGraphStyle.PenWidth(this, 2f);
+        float borderWidth = TransferGraphStyle.PenWidth(this, 1f);
 
         using (var backBrush = new SolidBrush(back))
         {
@@ -248,10 +263,9 @@ public class KryptonTransferSpeedGraph : Control
 
         if (Values.ShowGrid)
         {
-            Color gridSource = ResolveColor(state.Grid.GetElementColor1(paletteState), border);
-            Color grid = Color.FromArgb(60, gridSource.R, gridSource.G, gridSource.B);
+            Color grid = chrome.Grid;
             int midY = chart.Top + (chart.Height / 2);
-            using (var gridPen = new Pen(grid))
+            using (var gridPen = new Pen(grid, gridWidth))
             {
                 g.DrawLine(gridPen, chart.Left, midY, chart.Right, midY);
                 int stepX = Math.Max(12, chart.Width / 8);
@@ -286,7 +300,7 @@ public class KryptonTransferSpeedGraph : Control
             float y = YFor(SampleAt(0), max, chart);
             float columnWidth = Math.Max(3f, step * 0.65f);
             using (var columnBrush = new SolidBrush(Color.FromArgb(200, fill)))
-            using (var edgePen = new Pen(ContrastEdge(fill, text), 1.75f))
+            using (var edgePen = new Pen(series.Edge, edgeWidth))
             {
                 g.FillRectangle(columnBrush, x, y, columnWidth, chart.Bottom - y);
                 g.DrawLine(edgePen, x, y, x + columnWidth, y);
@@ -331,13 +345,12 @@ public class KryptonTransferSpeedGraph : Control
                     top = bottom - 1f;
                 }
 
-                Color edgeColor = ContrastEdge(fill, text);
                 using (var gradient = new LinearGradientBrush(
                            new PointF(chart.Left, bottom),
                            new PointF(chart.Left, top),
                            Color.FromArgb(220, fill),
                            Color.FromArgb(90, fill)))
-                using (var edgePen = new Pen(edgeColor, 2f))
+                using (var edgePen = new Pen(series.Edge, crestWidth))
                 {
                     g.FillPath(gradient, area);
                     g.DrawPath(edgePen, edge);
@@ -345,7 +358,7 @@ public class KryptonTransferSpeedGraph : Control
             }
         }
 
-        using (var borderPen = new Pen(border))
+        using (var borderPen = new Pen(border, borderWidth))
         {
             g.DrawRectangle(borderPen, chart.Left, chart.Top, chart.Width - 1, chart.Height - 1);
         }
@@ -380,40 +393,6 @@ public class KryptonTransferSpeedGraph : Control
 
         Invalidate();
     }
-
-    private static Color EnsureSeriesContrast(Color fill, Color back)
-    {
-        if (fill.IsEmpty)
-        {
-            fill = Color.SeaGreen;
-        }
-
-        float fillBrightness = fill.GetBrightness();
-        float backBrightness = back.GetBrightness();
-
-        // Light plot: keep the series clearly darker than the chart face.
-        if (backBrightness > 0.55f)
-        {
-            return fillBrightness > 0.5f ? ControlPaint.Dark(fill, 0.4f) : fill;
-        }
-
-        // Dark plot: lift muted accents so the fill stays visible (CheckedNormal can be near-black).
-        return fillBrightness < 0.55f ? ControlPaint.Light(fill, 0.7f) : fill;
-    }
-
-    private static Color ContrastEdge(Color fill, Color text)
-    {
-        Color edge = ControlPaint.Dark(fill, 0.15f);
-        if (edge.GetBrightness() > 0.8f)
-        {
-            return Color.FromArgb(220, text);
-        }
-
-        return edge;
-    }
-
-    private static Color ResolveColor(Color color, Color fallback) =>
-        color.IsEmpty ? fallback : color;
 
     private static float YFor(double sample, double max, Rectangle chart)
     {
