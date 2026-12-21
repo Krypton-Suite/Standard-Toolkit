@@ -297,6 +297,231 @@ public abstract class KryptonColorSchemeBase
     /// </remarks>
     public virtual Color TransferProgressGraphCrest { get; set; } = Color.Empty;
 
+    /// <summary>Plot background for the paused transfer-speed graph. Empty falls back to the normal plot.</summary>
+    public virtual Color TransferSpeedGraphPausedPlot { get; set; } = Color.Empty;
+
+    /// <summary>Series fill for the paused transfer-speed graph. Empty falls back to the normal series.</summary>
+    public virtual Color TransferSpeedGraphPausedSeries { get; set; } = Color.Empty;
+
+    /// <summary>Grid lines for the paused transfer-speed graph. Empty falls back to the normal grid.</summary>
+    public virtual Color TransferSpeedGraphPausedGrid { get; set; } = Color.Empty;
+
+    /// <summary>Chart frame border for the paused transfer-speed graph. Empty falls back to the normal border.</summary>
+    public virtual Color TransferSpeedGraphPausedBorder { get; set; } = Color.Empty;
+
+    /// <summary>Speed-label text for the paused transfer-speed graph. Empty falls back to the normal label.</summary>
+    public virtual Color TransferSpeedGraphPausedLabel { get; set; } = Color.Empty;
+
+    /// <summary>Series crest stroke for the paused transfer-speed graph. Empty falls back to the normal crest.</summary>
+    public virtual Color TransferSpeedGraphPausedCrest { get; set; } = Color.Empty;
+
+    /// <summary>Plot background for the cancelled transfer-speed graph. Empty falls back to the normal plot.</summary>
+    public virtual Color TransferSpeedGraphCancelledPlot { get; set; } = Color.Empty;
+
+    /// <summary>Series fill for the cancelled transfer-speed graph. Empty falls back to the normal series.</summary>
+    public virtual Color TransferSpeedGraphCancelledSeries { get; set; } = Color.Empty;
+
+    /// <summary>Grid lines for the cancelled transfer-speed graph. Empty falls back to the normal grid.</summary>
+    public virtual Color TransferSpeedGraphCancelledGrid { get; set; } = Color.Empty;
+
+    /// <summary>Chart frame border for the cancelled transfer-speed graph. Empty falls back to the normal border.</summary>
+    public virtual Color TransferSpeedGraphCancelledBorder { get; set; } = Color.Empty;
+
+    /// <summary>Speed-label text for the cancelled transfer-speed graph. Empty falls back to the normal label.</summary>
+    public virtual Color TransferSpeedGraphCancelledLabel { get; set; } = Color.Empty;
+
+    /// <summary>Series crest stroke for the cancelled transfer-speed graph. Empty falls back to the normal crest.</summary>
+    public virtual Color TransferSpeedGraphCancelledCrest { get; set; } = Color.Empty;
+
+    /// <summary>Plot background for the error transfer-speed graph. Empty falls back to the normal plot.</summary>
+    public virtual Color TransferSpeedGraphErrorPlot { get; set; } = Color.Empty;
+
+    /// <summary>Series fill for the error transfer-speed graph. Empty falls back to the normal series.</summary>
+    public virtual Color TransferSpeedGraphErrorSeries { get; set; } = Color.Empty;
+
+    /// <summary>Grid lines for the error transfer-speed graph. Empty falls back to the normal grid.</summary>
+    public virtual Color TransferSpeedGraphErrorGrid { get; set; } = Color.Empty;
+
+    /// <summary>Chart frame border for the error transfer-speed graph. Empty falls back to the normal border.</summary>
+    public virtual Color TransferSpeedGraphErrorBorder { get; set; } = Color.Empty;
+
+    /// <summary>Speed-label text for the error transfer-speed graph. Empty falls back to the normal label.</summary>
+    public virtual Color TransferSpeedGraphErrorLabel { get; set; } = Color.Empty;
+
+    /// <summary>Series crest stroke for the error transfer-speed graph. Empty falls back to the normal crest.</summary>
+    public virtual Color TransferSpeedGraphErrorCrest { get; set; } = Color.Empty;
+
+    /// <summary>Plot background for the paused transfer-progress graph. Empty falls back to the normal plot.</summary>
+    public virtual Color TransferProgressGraphPausedPlot { get; set; } = Color.Empty;
+
+    /// <summary>Series fill for the paused transfer-progress graph. Empty falls back to the normal series.</summary>
+    public virtual Color TransferProgressGraphPausedSeries { get; set; } = Color.Empty;
+
+    /// <summary>Grid lines for the paused transfer-progress graph. Empty falls back to the normal grid.</summary>
+    public virtual Color TransferProgressGraphPausedGrid { get; set; } = Color.Empty;
+
+    /// <summary>Chart frame border for the paused transfer-progress graph. Empty falls back to the normal border.</summary>
+    public virtual Color TransferProgressGraphPausedBorder { get; set; } = Color.Empty;
+
+    /// <summary>Progress-label text for the paused transfer-progress graph. Empty falls back to the normal label.</summary>
+    public virtual Color TransferProgressGraphPausedLabel { get; set; } = Color.Empty;
+
+    /// <summary>Series crest stroke for the paused transfer-progress graph. Empty falls back to the normal crest.</summary>
+    public virtual Color TransferProgressGraphPausedCrest { get; set; } = Color.Empty;
+
+    /// <summary>Plot background for the cancelled transfer-progress graph. Empty falls back to the normal plot.</summary>
+    public virtual Color TransferProgressGraphCancelledPlot { get; set; } = Color.Empty;
+
+    /// <summary>Series fill for the cancelled transfer-progress graph. Empty falls back to the normal series.</summary>
+    public virtual Color TransferProgressGraphCancelledSeries { get; set; } = Color.Empty;
+
+    /// <summary>Grid lines for the cancelled transfer-progress graph. Empty falls back to the normal grid.</summary>
+    public virtual Color TransferProgressGraphCancelledGrid { get; set; } = Color.Empty;
+
+    /// <summary>Chart frame border for the cancelled transfer-progress graph. Empty falls back to the normal border.</summary>
+    public virtual Color TransferProgressGraphCancelledBorder { get; set; } = Color.Empty;
+
+    /// <summary>Progress-label text for the cancelled transfer-progress graph. Empty falls back to the normal label.</summary>
+    public virtual Color TransferProgressGraphCancelledLabel { get; set; } = Color.Empty;
+
+    /// <summary>Series crest stroke for the cancelled transfer-progress graph. Empty falls back to the normal crest.</summary>
+    public virtual Color TransferProgressGraphCancelledCrest { get; set; } = Color.Empty;
+
+    /// <summary>Plot background for the error transfer-progress graph. Empty falls back to the normal plot.</summary>
+    public virtual Color TransferProgressGraphErrorPlot { get; set; } = Color.Empty;
+
+    /// <summary>Series fill for the error transfer-progress graph. Empty falls back to the normal series.</summary>
+    public virtual Color TransferProgressGraphErrorSeries { get; set; } = Color.Empty;
+
+    /// <summary>Grid lines for the error transfer-progress graph. Empty falls back to the normal grid.</summary>
+    public virtual Color TransferProgressGraphErrorGrid { get; set; } = Color.Empty;
+
+    /// <summary>Chart frame border for the error transfer-progress graph. Empty falls back to the normal border.</summary>
+    public virtual Color TransferProgressGraphErrorBorder { get; set; } = Color.Empty;
+
+    /// <summary>Progress-label text for the error transfer-progress graph. Empty falls back to the normal label.</summary>
+    public virtual Color TransferProgressGraphErrorLabel { get; set; } = Color.Empty;
+
+    /// <summary>Series crest stroke for the error transfer-progress graph. Empty falls back to the normal crest.</summary>
+    public virtual Color TransferProgressGraphErrorCrest { get; set; } = Color.Empty;
+
+    /// <summary>
+    /// Authors paused, cancelled, and error graph slots from the current Normal plot, series, grid, border, label, and crest.
+    /// </summary>
+    /// <remarks>
+    /// Helpers that overwrite Normal graph colours at runtime call this so state looks stay contrast-safe.
+    /// Paused series are muted, cancelled series are gray, and error series are red-tinted.
+    /// </remarks>
+    public void ApplyTransferGraphStateDefaults()
+    {
+        ApplyTransferGraphFamilyStateDefaults(false);
+        ApplyTransferGraphFamilyStateDefaults(true);
+    }
+
+    private void ApplyTransferGraphFamilyStateDefaults(bool progress)
+    {
+        Color plot = progress ? TransferProgressGraphPlot : TransferSpeedGraphPlot;
+        Color series = progress ? TransferProgressGraphSeries : TransferSpeedGraphSeries;
+        Color grid = progress ? TransferProgressGraphGrid : TransferSpeedGraphGrid;
+        Color border = progress ? TransferProgressGraphBorder : TransferSpeedGraphBorder;
+        Color label = progress ? TransferProgressGraphLabel : TransferSpeedGraphLabel;
+        Color crest = progress ? TransferProgressGraphCrest : TransferSpeedGraphCrest;
+
+        Color pausedSeries = MuteGraphSeries(series, plot);
+        Color cancelledSeries = CancelGraphSeries(series, plot);
+        Color errorSeries = ErrorGraphSeries(plot);
+        Color pausedCrest = MuteGraphSeries(crest.IsEmpty ? series : crest, plot);
+        Color cancelledCrest = CancelGraphSeries(crest.IsEmpty ? series : crest, plot);
+        Color errorCrest = ErrorGraphSeries(plot);
+
+        if (progress)
+        {
+            TransferProgressGraphPausedPlot = plot;
+            TransferProgressGraphPausedSeries = pausedSeries;
+            TransferProgressGraphPausedGrid = grid;
+            TransferProgressGraphPausedBorder = border;
+            TransferProgressGraphPausedLabel = label;
+            TransferProgressGraphPausedCrest = pausedCrest;
+            TransferProgressGraphCancelledPlot = plot;
+            TransferProgressGraphCancelledSeries = cancelledSeries;
+            TransferProgressGraphCancelledGrid = grid;
+            TransferProgressGraphCancelledBorder = border;
+            TransferProgressGraphCancelledLabel = label;
+            TransferProgressGraphCancelledCrest = cancelledCrest;
+            TransferProgressGraphErrorPlot = plot;
+            TransferProgressGraphErrorSeries = errorSeries;
+            TransferProgressGraphErrorGrid = grid;
+            TransferProgressGraphErrorBorder = border;
+            TransferProgressGraphErrorLabel = label;
+            TransferProgressGraphErrorCrest = errorCrest;
+        }
+        else
+        {
+            TransferSpeedGraphPausedPlot = plot;
+            TransferSpeedGraphPausedSeries = pausedSeries;
+            TransferSpeedGraphPausedGrid = grid;
+            TransferSpeedGraphPausedBorder = border;
+            TransferSpeedGraphPausedLabel = label;
+            TransferSpeedGraphPausedCrest = pausedCrest;
+            TransferSpeedGraphCancelledPlot = plot;
+            TransferSpeedGraphCancelledSeries = cancelledSeries;
+            TransferSpeedGraphCancelledGrid = grid;
+            TransferSpeedGraphCancelledBorder = border;
+            TransferSpeedGraphCancelledLabel = label;
+            TransferSpeedGraphCancelledCrest = cancelledCrest;
+            TransferSpeedGraphErrorPlot = plot;
+            TransferSpeedGraphErrorSeries = errorSeries;
+            TransferSpeedGraphErrorGrid = grid;
+            TransferSpeedGraphErrorBorder = border;
+            TransferSpeedGraphErrorLabel = label;
+            TransferSpeedGraphErrorCrest = errorCrest;
+        }
+    }
+
+    private static Color MuteGraphSeries(Color series, Color plot)
+    {
+        int gray = (int)Math.Round((0.2126 * series.R) + (0.7152 * series.G) + (0.0722 * series.B));
+        Color muted = BlendGraphColor(series, Color.FromArgb(gray, gray, gray), 0.45);
+        muted = BlendGraphColor(muted, plot, 0.18);
+        return EnsureGraphContrast(muted, plot);
+    }
+
+    private static Color CancelGraphSeries(Color series, Color plot)
+    {
+        int gray = (int)Math.Round((0.2126 * series.R) + (0.7152 * series.G) + (0.0722 * series.B));
+        gray = GraphLuma(plot) < 128 ? Math.Max(gray, 150) : Math.Min(gray, 110);
+        return EnsureGraphContrast(Color.FromArgb(gray, gray, gray), plot);
+    }
+
+    private static Color ErrorGraphSeries(Color plot)
+    {
+        Color red = GraphLuma(plot) < 128
+            ? Color.FromArgb(232, 88, 88)
+            : Color.FromArgb(176, 32, 32);
+        return EnsureGraphContrast(red, plot);
+    }
+
+    private static Color EnsureGraphContrast(Color foreground, Color background)
+    {
+        Color result = foreground;
+        for (int i = 0; i < 24 && !CommonHelper.HasReadableContrast(result, background, 3.0); i++)
+        {
+            result = GraphLuma(background) < 128
+                ? BlendGraphColor(result, Color.White, 0.12)
+                : BlendGraphColor(result, Color.Black, 0.12);
+        }
+
+        return result;
+    }
+
+    private static Color BlendGraphColor(Color from, Color to, double amount) =>
+        Color.FromArgb(
+            (int)Math.Round(from.R * (1 - amount) + to.R * amount),
+            (int)Math.Round(from.G * (1 - amount) + to.G * amount),
+            (int)Math.Round(from.B * (1 - amount) + to.B * amount));
+
+    private static double GraphLuma(Color color) =>
+        (0.2126 * color.R) + (0.7152 * color.G) + (0.0722 * color.B);
 
     #endregion
 }

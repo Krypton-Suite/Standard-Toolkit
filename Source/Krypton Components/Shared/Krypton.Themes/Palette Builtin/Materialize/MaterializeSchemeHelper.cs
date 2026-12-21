@@ -258,6 +258,7 @@ public static class MaterializeSchemeHelper
         scheme.TransferProgressGraphBorder = scheme.TransferSpeedGraphBorder;
         scheme.TransferProgressGraphLabel = scheme.TransferSpeedGraphLabel;
         scheme.TransferProgressGraphCrest = scheme.TransferSpeedGraphCrest;
+        scheme.ApplyTransferGraphStateDefaults();
 
     }
 
@@ -608,6 +609,7 @@ public static class MaterializeSchemeHelper
         scheme.TransferProgressGraphBorder = scheme.TransferSpeedGraphBorder;
         scheme.TransferProgressGraphLabel = scheme.TransferSpeedGraphLabel;
         scheme.TransferProgressGraphCrest = scheme.TransferSpeedGraphCrest;
+        scheme.ApplyTransferGraphStateDefaults();
 
     }
 

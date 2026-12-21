@@ -4492,6 +4492,11 @@ public abstract class PaletteOffice2010SilverDarkModeBase : PaletteBase
             return SharedStaticVariables.EMPTY_COLOR;
         }
 
+        if (TryGetTransferGraphPaletteColor(element, 1, state, out Color transferGraphColor))
+        {
+            return transferGraphColor;
+        }
+
         switch (element)
         {
             case PaletteElement.TrackBarTick:
@@ -4539,6 +4544,11 @@ public abstract class PaletteOffice2010SilverDarkModeBase : PaletteBase
         if (CommonHelper.IsOverrideState(state))
         {
             return SharedStaticVariables.EMPTY_COLOR;
+        }
+
+        if (TryGetTransferGraphPaletteColor(element, 2, state, out Color transferGraphColor))
+        {
+            return transferGraphColor;
         }
 
         switch (element)
@@ -4593,6 +4603,11 @@ public abstract class PaletteOffice2010SilverDarkModeBase : PaletteBase
             return SharedStaticVariables.EMPTY_COLOR;
         }
 
+        if (TryGetTransferGraphPaletteColor(element, 3, state, out Color transferGraphColor))
+        {
+            return transferGraphColor;
+        }
+
         switch (element)
         {
             case PaletteElement.TrackBarTick:
@@ -4641,6 +4656,11 @@ public abstract class PaletteOffice2010SilverDarkModeBase : PaletteBase
         if (_ribbonColors is null || _ribbonColors.Length == 0)
         {
             return SharedStaticVariables.EMPTY_COLOR;
+        }
+
+        if (TryGetTransferGraphPaletteColor(element, 4, state, out Color transferGraphColor))
+        {
+            return transferGraphColor;
         }
 
         switch (element)
@@ -4703,6 +4723,11 @@ public abstract class PaletteOffice2010SilverDarkModeBase : PaletteBase
         if (_ribbonColors is null || _ribbonColors.Length == 0)
         {
             return SharedStaticVariables.EMPTY_COLOR;
+        }
+
+        if (TryGetTransferGraphPaletteColor(element, 5, state, out Color transferGraphColor))
+        {
+            return transferGraphColor;
         }
 
         switch (element)

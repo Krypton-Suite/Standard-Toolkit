@@ -279,4 +279,42 @@ public sealed class PaletteVisualStudio2013Dark_BaseScheme : KryptonColorSchemeB
     public override Color TransferProgressGraphLabel       { get; set; } = Color.White;
     public override Color TransferProgressGraphCrest       { get; set; } = Color.FromArgb(108, 189, 112);
 
+    public override Color TransferSpeedGraphPausedPlot           { get; set; } = Color.FromArgb(45, 45, 48);
+    public override Color TransferSpeedGraphPausedSeries         { get; set; } = Color.FromArgb(167, 167, 167);
+    public override Color TransferSpeedGraphPausedGrid           { get; set; } = Color.FromArgb(112, 112, 112);
+    public override Color TransferSpeedGraphPausedBorder         { get; set; } = Color.FromArgb(138, 138, 138);
+    public override Color TransferSpeedGraphPausedLabel          { get; set; } = Color.White;
+    public override Color TransferSpeedGraphPausedCrest          { get; set; } = Color.FromArgb(168, 168, 168);
+    public override Color TransferSpeedGraphCancelledPlot           { get; set; } = Color.FromArgb(45, 45, 48);
+    public override Color TransferSpeedGraphCancelledSeries         { get; set; } = Color.FromArgb(163, 163, 163);
+    public override Color TransferSpeedGraphCancelledGrid           { get; set; } = Color.FromArgb(112, 112, 112);
+    public override Color TransferSpeedGraphCancelledBorder         { get; set; } = Color.FromArgb(138, 138, 138);
+    public override Color TransferSpeedGraphCancelledLabel          { get; set; } = Color.White;
+    public override Color TransferSpeedGraphCancelledCrest          { get; set; } = Color.FromArgb(163, 163, 163);
+    public override Color TransferSpeedGraphErrorPlot           { get; set; } = Color.FromArgb(45, 45, 48);
+    public override Color TransferSpeedGraphErrorSeries         { get; set; } = Color.FromArgb(232, 88, 88);
+    public override Color TransferSpeedGraphErrorGrid           { get; set; } = Color.FromArgb(112, 112, 112);
+    public override Color TransferSpeedGraphErrorBorder         { get; set; } = Color.FromArgb(138, 138, 138);
+    public override Color TransferSpeedGraphErrorLabel          { get; set; } = Color.White;
+    public override Color TransferSpeedGraphErrorCrest          { get; set; } = Color.FromArgb(232, 88, 88);
+
+    public override Color TransferProgressGraphPausedPlot           { get; set; } = Color.FromArgb(45, 45, 48);
+    public override Color TransferProgressGraphPausedSeries         { get; set; } = Color.FromArgb(148, 178, 149);
+    public override Color TransferProgressGraphPausedGrid           { get; set; } = Color.FromArgb(112, 112, 112);
+    public override Color TransferProgressGraphPausedBorder         { get; set; } = Color.FromArgb(138, 138, 138);
+    public override Color TransferProgressGraphPausedLabel          { get; set; } = Color.White;
+    public override Color TransferProgressGraphPausedCrest          { get; set; } = Color.FromArgb(149, 178, 150);
+    public override Color TransferProgressGraphCancelledPlot           { get; set; } = Color.FromArgb(45, 45, 48);
+    public override Color TransferProgressGraphCancelledSeries         { get; set; } = Color.FromArgb(163, 163, 163);
+    public override Color TransferProgressGraphCancelledGrid           { get; set; } = Color.FromArgb(112, 112, 112);
+    public override Color TransferProgressGraphCancelledBorder         { get; set; } = Color.FromArgb(138, 138, 138);
+    public override Color TransferProgressGraphCancelledLabel          { get; set; } = Color.White;
+    public override Color TransferProgressGraphCancelledCrest          { get; set; } = Color.FromArgb(166, 166, 166);
+    public override Color TransferProgressGraphErrorPlot           { get; set; } = Color.FromArgb(45, 45, 48);
+    public override Color TransferProgressGraphErrorSeries         { get; set; } = Color.FromArgb(232, 88, 88);
+    public override Color TransferProgressGraphErrorGrid           { get; set; } = Color.FromArgb(112, 112, 112);
+    public override Color TransferProgressGraphErrorBorder         { get; set; } = Color.FromArgb(138, 138, 138);
+    public override Color TransferProgressGraphErrorLabel          { get; set; } = Color.White;
+    public override Color TransferProgressGraphErrorCrest          { get; set; } = Color.FromArgb(232, 88, 88);
+
 }

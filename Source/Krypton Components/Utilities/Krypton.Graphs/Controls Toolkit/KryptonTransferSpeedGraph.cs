@@ -32,6 +32,11 @@ public class KryptonTransferSpeedGraph : Control
     private double _trough;
     private PaletteBase? _palette;
     private readonly PaletteRedirect _paletteRedirect;
+    private readonly PaletteTransferSpeedGraphRedirect _pausedRedirect;
+    private readonly PaletteTransferSpeedGraphRedirect _cancelledRedirect;
+    private readonly PaletteTransferSpeedGraphRedirect _errorRedirect;
+    private TransferGraphStatus _status;
+    private bool _updatingStatus;
 
     #endregion
 
@@ -73,6 +78,12 @@ public class KryptonTransferSpeedGraph : Control
         StateCommon = new PaletteTransferSpeedGraphRedirect(_paletteRedirect, OnNeedPaintHandler, paletteElement);
         StateDisabled = new PaletteTransferSpeedGraphStates(StateCommon, OnNeedPaintHandler);
         StateNormal = new PaletteTransferSpeedGraphStates(StateCommon, OnNeedPaintHandler);
+        _pausedRedirect = new PaletteTransferSpeedGraphRedirect(_paletteRedirect, OnNeedPaintHandler, PaletteTransferSpeedGraphColorInheritRedirect.PausedElement(paletteElement));
+        _cancelledRedirect = new PaletteTransferSpeedGraphRedirect(_paletteRedirect, OnNeedPaintHandler, PaletteTransferSpeedGraphColorInheritRedirect.CancelledElement(paletteElement));
+        _errorRedirect = new PaletteTransferSpeedGraphRedirect(_paletteRedirect, OnNeedPaintHandler, PaletteTransferSpeedGraphColorInheritRedirect.ErrorElement(paletteElement));
+        StatePaused = new PaletteTransferSpeedGraphStates(_pausedRedirect, OnNeedPaintHandler);
+        StateCancelled = new PaletteTransferSpeedGraphStates(_cancelledRedirect, OnNeedPaintHandler);
+        StateError = new PaletteTransferSpeedGraphStates(_errorRedirect, OnNeedPaintHandler);
     }
 
     #endregion
@@ -131,6 +142,70 @@ public class KryptonTransferSpeedGraph : Control
     private bool ShouldSerializeStateNormal() => !StateNormal.IsDefault;
 
     /// <summary>
+    /// Gets access to the paused appearance entries.
+    /// </summary>
+    /// <remarks>
+    /// Unset colours inherit from the paused graph palette element, not from <see cref="StateCommon"/>.
+    /// </remarks>
+    [Category(@"Visuals")]
+    [Description(@"Overrides for defining paused transfer-speed graph appearance.")]
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
+    public PaletteTransferSpeedGraphStates StatePaused { get; }
+
+    private bool ShouldSerializeStatePaused() => !StatePaused.IsDefault;
+
+    /// <summary>
+    /// Gets access to the cancelled appearance entries.
+    /// </summary>
+    /// <remarks>
+    /// Unset colours inherit from the cancelled graph palette element, not from <see cref="StateCommon"/>.
+    /// </remarks>
+    [Category(@"Visuals")]
+    [Description(@"Overrides for defining cancelled transfer-speed graph appearance.")]
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
+    public PaletteTransferSpeedGraphStates StateCancelled { get; }
+
+    private bool ShouldSerializeStateCancelled() => !StateCancelled.IsDefault;
+
+    /// <summary>
+    /// Gets access to the error appearance entries.
+    /// </summary>
+    /// <remarks>
+    /// Unset colours inherit from the error graph palette element, not from <see cref="StateCommon"/>.
+    /// </remarks>
+    [Category(@"Visuals")]
+    [Description(@"Overrides for defining error transfer-speed graph appearance.")]
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
+    public PaletteTransferSpeedGraphStates StateError { get; }
+
+    private bool ShouldSerializeStateError() => !StateError.IsDefault;
+
+    /// <summary>
+    /// Gets or sets the runtime graph status that selects paused, cancelled, or error chrome.
+    /// </summary>
+    /// <remarks>
+    /// Disabled chrome still wins when <see cref="Control.Enabled"/> is <c>false</c>.
+    /// <see cref="TransferGraphStatus.Paused"/>, <see cref="TransferGraphStatus.Cancelled"/>, and
+    /// <see cref="TransferGraphStatus.Error"/> freeze samples.
+    /// </remarks>
+    [Category(@"Behavior")]
+    [DefaultValue(TransferGraphStatus.Normal)]
+    [Description(@"Selects normal, paused, cancelled, or error graph chrome.")]
+    public TransferGraphStatus Status
+    {
+        get => _status;
+        set
+        {
+            if (!Enum.IsDefined(typeof(TransferGraphStatus), value))
+            {
+                ThrowHelper.ThrowArgumentOutOfRangeException(nameof(value));
+            }
+
+            SetStatus(value);
+        }
+    }
+
+    /// <summary>
     /// Gets the highest sample in the current window, in bytes per second.
     /// </summary>
     /// <remarks>Returns <c>0</c> when the chart has no samples.</remarks>
@@ -181,17 +256,46 @@ public class KryptonTransferSpeedGraph : Control
     }
 
     /// <summary>
-    /// Stops accepting samples so the chart stays frozen.
+    /// Stops accepting samples so the chart stays frozen and paints <see cref="StatePaused"/>.
     /// </summary>
-    public void Pause() => Values.Paused = true;
+    public void Pause() => SetStatus(TransferGraphStatus.Paused);
 
     /// <summary>
     /// Starts accepting samples again after <see cref="Pause"/>.
     /// </summary>
-    public void Resume() => Values.Paused = false;
+    /// <remarks>Ignored unless <see cref="Status"/> is <see cref="TransferGraphStatus.Paused"/>.</remarks>
+    public void Resume()
+    {
+        if (_status == TransferGraphStatus.Paused)
+        {
+            SetStatus(TransferGraphStatus.Normal);
+        }
+    }
 
     /// <summary>
-    /// Removes every sample.
+    /// Freezes samples and paints <see cref="StateCancelled"/>.
+    /// </summary>
+    public void Cancel() => SetStatus(TransferGraphStatus.Cancelled);
+
+    /// <summary>
+    /// Paints <see cref="StateError"/> and freezes samples.
+    /// </summary>
+    public void SetError() => SetStatus(TransferGraphStatus.Error);
+
+    /// <summary>
+    /// Clears <see cref="TransferGraphStatus.Error"/> and returns to <see cref="TransferGraphStatus.Normal"/>.
+    /// </summary>
+    /// <remarks>Ignored unless <see cref="Status"/> is <see cref="TransferGraphStatus.Error"/>.</remarks>
+    public void ClearError()
+    {
+        if (_status == TransferGraphStatus.Error)
+        {
+            SetStatus(TransferGraphStatus.Normal);
+        }
+    }
+
+    /// <summary>
+    /// Removes every sample and returns <see cref="Status"/> to <see cref="TransferGraphStatus.Normal"/>.
     /// </summary>
     public void Clear()
     {
@@ -200,6 +304,7 @@ public class KryptonTransferSpeedGraph : Control
         _write = 0;
         _peak = 0;
         _trough = 0;
+        SetStatus(TransferGraphStatus.Normal);
         Invalidate();
     }
 
@@ -228,18 +333,18 @@ public class KryptonTransferSpeedGraph : Control
         g.SmoothingMode = SmoothingMode.AntiAlias;
 
         PaletteState paletteState = Enabled ? PaletteState.Normal : PaletteState.Disabled;
-        PaletteTransferSpeedGraphStates state = Enabled ? StateNormal : StateDisabled;
-        TransferGraphChrome chrome = TransferGraphStyle.ResolveChrome(state, StateCommon, paletteState);
+        GetPaintBags(out PaletteTransferSpeedGraphStates state, out PaletteTransferSpeedGraphRedirect inherit);
+        TransferGraphChrome chrome = TransferGraphStyle.ResolveChrome(state, inherit, paletteState);
         TransferGraphSeriesStyle series = TransferGraphStyle.ResolveSeries(
             state.Series,
-            StateCommon.Series,
+            inherit.Series,
             state.Label,
-            StateCommon.Label,
+            inherit.Label,
             paletteState,
             chrome.Plot,
             Color.SeaGreen,
             state.Crest,
-            StateCommon.Crest);
+            inherit.Crest);
         Color back = chrome.Plot;
         Color border = chrome.Border;
         Color fill = series.Fill;
@@ -385,6 +490,18 @@ public class KryptonTransferSpeedGraph : Control
     /// </summary>
     internal void OnSpeedGraphValuesChanged()
     {
+        if (!_updatingStatus)
+        {
+            if (Values.Paused && _status == TransferGraphStatus.Normal)
+            {
+                SetStatus(TransferGraphStatus.Paused);
+            }
+            else if (!Values.Paused && _status == TransferGraphStatus.Paused)
+            {
+                SetStatus(TransferGraphStatus.Normal);
+            }
+        }
+
         if (_capacity != Values.Capacity)
         {
             ResizeBuffer(Values.Capacity);
@@ -502,6 +619,9 @@ public class KryptonTransferSpeedGraph : Control
         _palette = KryptonManager.CurrentGlobalPalette;
         _paletteRedirect.Target = _palette;
         StateCommon.SetRedirector(_paletteRedirect);
+        _pausedRedirect.SetRedirector(_paletteRedirect);
+        _cancelledRedirect.SetRedirector(_paletteRedirect);
+        _errorRedirect.SetRedirector(_paletteRedirect);
         if (_palette != null)
         {
             _palette.PalettePaint += OnPalettePaint;
@@ -513,6 +633,67 @@ public class KryptonTransferSpeedGraph : Control
     private void OnPalettePaint(object? sender, PaletteLayoutEventArgs e) => Invalidate();
 
     private void OnNeedPaintHandler(object? sender, NeedLayoutEventArgs e) => Invalidate();
+
+    /// <summary>
+    /// Applies a runtime status, keeps <see cref="SpeedGraphValues.Paused"/> in step, and repaints.
+    /// </summary>
+    /// <param name="status">Normal, paused, cancelled, or error.</param>
+    private void SetStatus(TransferGraphStatus status)
+    {
+        if (_status == status)
+        {
+            bool frozen = status != TransferGraphStatus.Normal;
+            if (Values.Paused != frozen)
+            {
+                _updatingStatus = true;
+                Values.Paused = frozen;
+                _updatingStatus = false;
+            }
+
+            return;
+        }
+
+        _status = status;
+        _updatingStatus = true;
+        Values.Paused = status != TransferGraphStatus.Normal;
+        _updatingStatus = false;
+        Invalidate();
+    }
+
+    /// <summary>
+    /// Selects the state bag and inherit redirect for the current enabled flag and <see cref="Status"/>.
+    /// </summary>
+    /// <param name="state">State overrides to paint.</param>
+    /// <param name="inherit">Palette redirect those overrides inherit from.</param>
+    private void GetPaintBags(out PaletteTransferSpeedGraphStates state, out PaletteTransferSpeedGraphRedirect inherit)
+    {
+        if (!Enabled)
+        {
+            state = StateDisabled;
+            inherit = StateCommon;
+            return;
+        }
+
+        switch (_status)
+        {
+            case TransferGraphStatus.Error:
+                state = StateError;
+                inherit = _errorRedirect;
+                return;
+            case TransferGraphStatus.Cancelled:
+                state = StateCancelled;
+                inherit = _cancelledRedirect;
+                return;
+            case TransferGraphStatus.Paused:
+                state = StatePaused;
+                inherit = _pausedRedirect;
+                return;
+            default:
+                state = StateNormal;
+                inherit = StateCommon;
+                return;
+        }
+    }
 
     private static string FormatSample(double value, TransferGraphSampleDisplay display)
     {

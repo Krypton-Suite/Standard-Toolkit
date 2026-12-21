@@ -266,6 +266,47 @@ public class KryptonTransferProgressPanel : UserControl
         _dualGraph.Resume();
     }
 
+    /// <summary>Freezes samples and paints cancelled chrome on the child graphs.</summary>
+    public void Cancel()
+    {
+        _graph.Cancel();
+        _progressGraph.Cancel();
+        _dualGraph.Cancel();
+    }
+
+    /// <summary>Paints error chrome on the child graphs.</summary>
+    public void SetError()
+    {
+        _graph.SetError();
+        _progressGraph.SetError();
+        _dualGraph.SetError();
+    }
+
+    /// <summary>Clears error chrome on the child graphs.</summary>
+    public void ClearError()
+    {
+        _graph.ClearError();
+        _progressGraph.ClearError();
+        _dualGraph.ClearError();
+    }
+
+    /// <summary>
+    /// Gets or sets the runtime status of the child graphs.
+    /// </summary>
+    [Category(@"Behavior")]
+    [DefaultValue(TransferGraphStatus.Normal)]
+    [Description(@"Selects normal, paused, cancelled, or error graph chrome.")]
+    public TransferGraphStatus Status
+    {
+        get => _graph.Status;
+        set
+        {
+            _graph.Status = value;
+            _progressGraph.Status = value;
+            _dualGraph.Status = value;
+        }
+    }
+
     private void ApplyLayout()
     {
         bool dual = _chartLayout == TransferProgressChartLayout.DualSeries;

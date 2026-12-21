@@ -1941,14 +1941,9 @@ public class KryptonCustomPaletteBase : PaletteBase
     /// <param name="state">Palette value should be applicable to this state.</param>
     /// <returns>Color value.</returns>
     public override Color GetElementColor1(PaletteElement element, PaletteState state) =>
-        element switch
-        {
-            PaletteElement.TransferSpeedGraph => GetTransferSpeedGraphElementColor(1, state),
-            PaletteElement.TransferProgressGraph => GetTransferProgressGraphElementColor(1, state),
-            PaletteElement.TransferSpeedGraphCrest => GetTransferSpeedGraphCrestElementColor(state),
-            PaletteElement.TransferProgressGraphCrest => GetTransferProgressGraphCrestElementColor(state),
-            _ => GetTrackBar(element, state).GetElementColor1(state)
-        };
+        TryGetTransferGraphPaletteColor(element, 1, state, out Color transferGraphColor)
+            ? transferGraphColor
+            : GetTrackBar(element, state).GetElementColor1(state);
 
     /// <summary>
     /// Gets the second element color.
@@ -1957,14 +1952,9 @@ public class KryptonCustomPaletteBase : PaletteBase
     /// <param name="state">Palette value should be applicable to this state.</param>
     /// <returns>Color value.</returns>
     public override Color GetElementColor2(PaletteElement element, PaletteState state) =>
-        element switch
-        {
-            PaletteElement.TransferSpeedGraph => GetTransferSpeedGraphElementColor(2, state),
-            PaletteElement.TransferProgressGraph => GetTransferProgressGraphElementColor(2, state),
-            PaletteElement.TransferSpeedGraphCrest => GetTransferSpeedGraphCrestElementColor(state),
-            PaletteElement.TransferProgressGraphCrest => GetTransferProgressGraphCrestElementColor(state),
-            _ => GetTrackBar(element, state).GetElementColor2(state)
-        };
+        TryGetTransferGraphPaletteColor(element, 2, state, out Color transferGraphColor)
+            ? transferGraphColor
+            : GetTrackBar(element, state).GetElementColor2(state);
 
     /// <summary>
     /// Gets the third element color.
@@ -1973,14 +1963,9 @@ public class KryptonCustomPaletteBase : PaletteBase
     /// <param name="state">Palette value should be applicable to this state.</param>
     /// <returns>Color value.</returns>
     public override Color GetElementColor3(PaletteElement element, PaletteState state) =>
-        element switch
-        {
-            PaletteElement.TransferSpeedGraph => GetTransferSpeedGraphElementColor(3, state),
-            PaletteElement.TransferProgressGraph => GetTransferProgressGraphElementColor(3, state),
-            PaletteElement.TransferSpeedGraphCrest => GetTransferSpeedGraphCrestElementColor(state),
-            PaletteElement.TransferProgressGraphCrest => GetTransferProgressGraphCrestElementColor(state),
-            _ => GetTrackBar(element, state).GetElementColor3(state)
-        };
+        TryGetTransferGraphPaletteColor(element, 3, state, out Color transferGraphColor)
+            ? transferGraphColor
+            : GetTrackBar(element, state).GetElementColor3(state);
 
     /// <summary>
     /// Gets the fourth element color.
@@ -1989,14 +1974,9 @@ public class KryptonCustomPaletteBase : PaletteBase
     /// <param name="state">Palette value should be applicable to this state.</param>
     /// <returns>Color value.</returns>
     public override Color GetElementColor4(PaletteElement element, PaletteState state) =>
-        element switch
-        {
-            PaletteElement.TransferSpeedGraph => GetTransferSpeedGraphElementColor(4, state),
-            PaletteElement.TransferProgressGraph => GetTransferProgressGraphElementColor(4, state),
-            PaletteElement.TransferSpeedGraphCrest => GetTransferSpeedGraphCrestElementColor(state),
-            PaletteElement.TransferProgressGraphCrest => GetTransferProgressGraphCrestElementColor(state),
-            _ => GetTrackBar(element, state).GetElementColor4(state)
-        };
+        TryGetTransferGraphPaletteColor(element, 4, state, out Color transferGraphColor)
+            ? transferGraphColor
+            : GetTrackBar(element, state).GetElementColor4(state);
 
     /// <summary>
     /// Gets the fifth element color.
@@ -2005,14 +1985,9 @@ public class KryptonCustomPaletteBase : PaletteBase
     /// <param name="state">Palette value should be applicable to this state.</param>
     /// <returns>Color value.</returns>
     public override Color GetElementColor5(PaletteElement element, PaletteState state) =>
-        element switch
-        {
-            PaletteElement.TransferSpeedGraph => GetTransferSpeedGraphElementColor(5, state),
-            PaletteElement.TransferProgressGraph => GetTransferProgressGraphElementColor(5, state),
-            PaletteElement.TransferSpeedGraphCrest => GetTransferSpeedGraphCrestElementColor(state),
-            PaletteElement.TransferProgressGraphCrest => GetTransferProgressGraphCrestElementColor(state),
-            _ => GetTrackBar(element, state).GetElementColor5(state)
-        };
+        TryGetTransferGraphPaletteColor(element, 5, state, out Color transferGraphColor)
+            ? transferGraphColor
+            : GetTrackBar(element, state).GetElementColor5(state);
 
     #endregion
 

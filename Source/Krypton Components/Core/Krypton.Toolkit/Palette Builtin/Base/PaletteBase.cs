@@ -1823,27 +1823,123 @@ public abstract class PaletteBase : Component
     /// <param name="colorIndex">One-based colour slot (1–5).</param>
     /// <param name="state">Palette state.</param>
     /// <returns>Theme colour for the graph role.</returns>
-    protected Color GetTransferSpeedGraphElementColor(int colorIndex, PaletteState state)
-    {
-        SchemeBaseColors slot = colorIndex switch
-        {
-            1 => SchemeBaseColors.TransferSpeedGraphPlot,
-            2 => SchemeBaseColors.TransferSpeedGraphSeries,
-            3 => SchemeBaseColors.TransferSpeedGraphGrid,
-            4 => SchemeBaseColors.TransferSpeedGraphBorder,
-            5 => SchemeBaseColors.TransferSpeedGraphLabel,
-            _ => (SchemeBaseColors)(-1)
-        };
+    protected Color GetTransferSpeedGraphElementColor(int colorIndex, PaletteState state) =>
+        GetTransferGraphChromeElementColor(false, 0, colorIndex, state);
 
-        if ((int)slot >= 0)
+    /// <summary>
+    /// Resolves a transfer-progress graph colour from scheme slots when set;
+    /// otherwise falls back to panel, accent, border, and label styles.
+    /// Color1 = plot, Color2 = series, Color3 = grid, Color4 = frame, Color5 = progress label.
+    /// </summary>
+    /// <param name="colorIndex">One-based colour slot (1–5).</param>
+    /// <param name="state">Palette state.</param>
+    /// <returns>Theme colour for the graph role.</returns>
+    protected Color GetTransferProgressGraphElementColor(int colorIndex, PaletteState state) =>
+        GetTransferGraphChromeElementColor(true, 0, colorIndex, state);
+
+    /// <summary>
+    /// Resolves the transfer-speed graph crest from <see cref="SchemeBaseColors.TransferSpeedGraphCrest"/>.
+    /// </summary>
+    /// <param name="state">Palette state.</param>
+    /// <returns>
+    /// Theme crest colour, or <see cref="Color.Empty"/> when the scheme slot is unset so the graph can derive a crest.
+    /// </returns>
+    protected Color GetTransferSpeedGraphCrestElementColor(PaletteState state) =>
+        GetTransferGraphCrestElementColor(false, 0, state);
+
+    /// <summary>
+    /// Resolves the transfer-progress graph crest from <see cref="SchemeBaseColors.TransferProgressGraphCrest"/>.
+    /// </summary>
+    /// <param name="state">Palette state.</param>
+    /// <returns>
+    /// Theme crest colour, or <see cref="Color.Empty"/> when the scheme slot is unset so the graph can derive a crest.
+    /// </returns>
+    protected Color GetTransferProgressGraphCrestElementColor(PaletteState state) =>
+        GetTransferGraphCrestElementColor(true, 0, state);
+
+    /// <summary>
+    /// Resolves a transfer-graph palette element, including paused, cancelled, and error chrome.
+    /// Empty state slots fall back to the matching Normal slot.
+    /// </summary>
+    /// <param name="element">Palette element requested by the graph.</param>
+    /// <param name="colorIndex">One-based colour slot (1–5). Crest elements ignore this and use Color1.</param>
+    /// <param name="state">Palette state. <see cref="PaletteState.Disabled"/> lightens the resolved colour.</param>
+    /// <param name="color">Resolved colour when this method returns <see langword="true"/>.</param>
+    /// <returns><see langword="true"/> when <paramref name="element"/> is a transfer-graph element.</returns>
+    protected bool TryGetTransferGraphPaletteColor(PaletteElement element, int colorIndex, PaletteState state, out Color color)
+    {
+        switch (element)
         {
-            Color fromScheme = SchemeBaseColorsExtensions.Get(SchemeColors, slot);
-            if (!SchemeBaseColorsExtensions.IsEmptySchemeColor(fromScheme))
-            {
-                return state == PaletteState.Disabled
-                    ? ControlPaint.Light(fromScheme)
-                    : fromScheme;
-            }
+            case PaletteElement.TransferSpeedGraph:
+                color = GetTransferGraphChromeElementColor(false, 0, colorIndex, state);
+                return true;
+            case PaletteElement.TransferProgressGraph:
+                color = GetTransferGraphChromeElementColor(true, 0, colorIndex, state);
+                return true;
+            case PaletteElement.TransferSpeedGraphCrest:
+                color = GetTransferGraphCrestElementColor(false, 0, state);
+                return true;
+            case PaletteElement.TransferProgressGraphCrest:
+                color = GetTransferGraphCrestElementColor(true, 0, state);
+                return true;
+            case PaletteElement.TransferSpeedGraphPaused:
+                color = GetTransferGraphChromeElementColor(false, 1, colorIndex, state);
+                return true;
+            case PaletteElement.TransferSpeedGraphPausedCrest:
+                color = GetTransferGraphCrestElementColor(false, 1, state);
+                return true;
+            case PaletteElement.TransferSpeedGraphCancelled:
+                color = GetTransferGraphChromeElementColor(false, 2, colorIndex, state);
+                return true;
+            case PaletteElement.TransferSpeedGraphCancelledCrest:
+                color = GetTransferGraphCrestElementColor(false, 2, state);
+                return true;
+            case PaletteElement.TransferSpeedGraphError:
+                color = GetTransferGraphChromeElementColor(false, 3, colorIndex, state);
+                return true;
+            case PaletteElement.TransferSpeedGraphErrorCrest:
+                color = GetTransferGraphCrestElementColor(false, 3, state);
+                return true;
+            case PaletteElement.TransferProgressGraphPaused:
+                color = GetTransferGraphChromeElementColor(true, 1, colorIndex, state);
+                return true;
+            case PaletteElement.TransferProgressGraphPausedCrest:
+                color = GetTransferGraphCrestElementColor(true, 1, state);
+                return true;
+            case PaletteElement.TransferProgressGraphCancelled:
+                color = GetTransferGraphChromeElementColor(true, 2, colorIndex, state);
+                return true;
+            case PaletteElement.TransferProgressGraphCancelledCrest:
+                color = GetTransferGraphCrestElementColor(true, 2, state);
+                return true;
+            case PaletteElement.TransferProgressGraphError:
+                color = GetTransferGraphChromeElementColor(true, 3, colorIndex, state);
+                return true;
+            case PaletteElement.TransferProgressGraphErrorCrest:
+                color = GetTransferGraphCrestElementColor(true, 3, state);
+                return true;
+            default:
+                color = Color.Empty;
+                return false;
+        }
+    }
+
+    /// <summary>
+    /// Resolves plot, series, grid, border, or label for a speed or progress graph state.
+    /// </summary>
+    /// <param name="progress">When <see langword="true"/>, use progress-graph slots; otherwise speed-graph slots.</param>
+    /// <param name="stateKind">0 = Normal, 1 = Paused, 2 = Cancelled, 3 = Error.</param>
+    /// <param name="colorIndex">One-based chrome slot (1–5).</param>
+    /// <param name="state">Palette state used for disabled lightening and fallback styles.</param>
+    /// <returns>Theme colour for the graph role.</returns>
+    private Color GetTransferGraphChromeElementColor(bool progress, int stateKind, int colorIndex, PaletteState state)
+    {
+        Color fromScheme = GetTransferGraphSchemeColor(progress, stateKind, colorIndex);
+        if (!SchemeBaseColorsExtensions.IsEmptySchemeColor(fromScheme))
+        {
+            return state == PaletteState.Disabled
+                ? ControlPaint.Light(fromScheme)
+                : fromScheme;
         }
 
         return colorIndex switch
@@ -1860,71 +1956,17 @@ public abstract class PaletteBase : Component
     }
 
     /// <summary>
-    /// Resolves a transfer-progress graph colour from scheme slots when set;
-    /// otherwise falls back to panel, accent, border, and label styles.
-    /// Color1 = plot, Color2 = series, Color3 = grid, Color4 = frame, Color5 = progress label.
+    /// Resolves the crest stroke for a speed or progress graph state.
     /// </summary>
-    /// <param name="colorIndex">One-based colour slot (1–5).</param>
-    /// <param name="state">Palette state.</param>
-    /// <returns>Theme colour for the graph role.</returns>
-    protected Color GetTransferProgressGraphElementColor(int colorIndex, PaletteState state)
-    {
-        SchemeBaseColors slot = colorIndex switch
-        {
-            1 => SchemeBaseColors.TransferProgressGraphPlot,
-            2 => SchemeBaseColors.TransferProgressGraphSeries,
-            3 => SchemeBaseColors.TransferProgressGraphGrid,
-            4 => SchemeBaseColors.TransferProgressGraphBorder,
-            5 => SchemeBaseColors.TransferProgressGraphLabel,
-            _ => (SchemeBaseColors)(-1)
-        };
-
-        if ((int)slot >= 0)
-        {
-            Color fromScheme = SchemeBaseColorsExtensions.Get(SchemeColors, slot);
-            if (!SchemeBaseColorsExtensions.IsEmptySchemeColor(fromScheme))
-            {
-                return state == PaletteState.Disabled
-                    ? ControlPaint.Light(fromScheme)
-                    : fromScheme;
-            }
-        }
-
-        return colorIndex switch
-        {
-            1 => GetBackColor1(PaletteBackStyle.PanelClient, state),
-            2 => GetBackColor1(PaletteBackStyle.ButtonStandalone,
-                state == PaletteState.Disabled ? PaletteState.Disabled : PaletteState.CheckedNormal),
-            3 => GetBorderColor1(PaletteBorderStyle.ControlClient, state),
-            4 => GetBorderColor1(PaletteBorderStyle.ControlClient, state),
-            5 => GetContentShortTextColor1(PaletteContentStyle.LabelNormalControl, state),
-            _ => Color.Red
-        };
-    }
-
-    /// <summary>
-    /// Resolves the transfer-speed graph crest from <see cref="SchemeBaseColors.TransferSpeedGraphCrest"/>.
-    /// </summary>
-    /// <param name="state">Palette state.</param>
+    /// <param name="progress">When <see langword="true"/>, use progress-graph crest slots.</param>
+    /// <param name="stateKind">0 = Normal, 1 = Paused, 2 = Cancelled, 3 = Error.</param>
+    /// <param name="state">Palette state used for disabled lightening.</param>
     /// <returns>
     /// Theme crest colour, or <see cref="Color.Empty"/> when the scheme slot is unset so the graph can derive a crest.
     /// </returns>
-    protected Color GetTransferSpeedGraphCrestElementColor(PaletteState state) =>
-        GetTransferGraphCrestElementColor(SchemeBaseColors.TransferSpeedGraphCrest, state);
-
-    /// <summary>
-    /// Resolves the transfer-progress graph crest from <see cref="SchemeBaseColors.TransferProgressGraphCrest"/>.
-    /// </summary>
-    /// <param name="state">Palette state.</param>
-    /// <returns>
-    /// Theme crest colour, or <see cref="Color.Empty"/> when the scheme slot is unset so the graph can derive a crest.
-    /// </returns>
-    protected Color GetTransferProgressGraphCrestElementColor(PaletteState state) =>
-        GetTransferGraphCrestElementColor(SchemeBaseColors.TransferProgressGraphCrest, state);
-
-    private Color GetTransferGraphCrestElementColor(SchemeBaseColors slot, PaletteState state)
+    private Color GetTransferGraphCrestElementColor(bool progress, int stateKind, PaletteState state)
     {
-        Color fromScheme = SchemeBaseColorsExtensions.Get(SchemeColors, slot);
+        Color fromScheme = GetTransferGraphSchemeColor(progress, stateKind, 6);
         if (SchemeBaseColorsExtensions.IsEmptySchemeColor(fromScheme))
         {
             return Color.Empty;
@@ -1933,6 +1975,118 @@ public abstract class PaletteBase : Component
         return state == PaletteState.Disabled
             ? ControlPaint.Light(fromScheme)
             : fromScheme;
+    }
+
+    /// <summary>
+    /// Reads a graph scheme slot. Empty paused, cancelled, or error slots fall back to the matching Normal slot.
+    /// </summary>
+    /// <param name="progress">When <see langword="true"/>, use progress-graph slots.</param>
+    /// <param name="stateKind">0 = Normal, 1 = Paused, 2 = Cancelled, 3 = Error.</param>
+    /// <param name="colorIndex">1–5 chrome, 6 crest.</param>
+    /// <returns>The scheme colour, or empty when neither the state slot nor the Normal slot is set.</returns>
+    private Color GetTransferGraphSchemeColor(bool progress, int stateKind, int colorIndex)
+    {
+        SchemeBaseColors slot = GetTransferGraphSchemeSlot(progress, stateKind, colorIndex);
+        Color fromScheme = SchemeBaseColorsExtensions.Get(SchemeColors, slot);
+        if (!SchemeBaseColorsExtensions.IsEmptySchemeColor(fromScheme) || stateKind == 0)
+        {
+            return fromScheme;
+        }
+
+        return SchemeBaseColorsExtensions.Get(SchemeColors, GetTransferGraphSchemeSlot(progress, 0, colorIndex));
+    }
+
+    /// <summary>
+    /// Maps a graph family, state, and colour role onto a <see cref="SchemeBaseColors"/> slot.
+    /// </summary>
+    /// <param name="progress">When <see langword="true"/>, use progress-graph slots.</param>
+    /// <param name="stateKind">0 = Normal, 1 = Paused, 2 = Cancelled, 3 = Error.</param>
+    /// <param name="colorIndex">1–5 chrome, 6 crest.</param>
+    /// <returns>The matching scheme slot.</returns>
+    private static SchemeBaseColors GetTransferGraphSchemeSlot(bool progress, int stateKind, int colorIndex)
+    {
+        if (!progress)
+        {
+            return stateKind switch
+            {
+                1 => colorIndex switch
+                {
+                    1 => SchemeBaseColors.TransferSpeedGraphPausedPlot,
+                    2 => SchemeBaseColors.TransferSpeedGraphPausedSeries,
+                    3 => SchemeBaseColors.TransferSpeedGraphPausedGrid,
+                    4 => SchemeBaseColors.TransferSpeedGraphPausedBorder,
+                    5 => SchemeBaseColors.TransferSpeedGraphPausedLabel,
+                    _ => SchemeBaseColors.TransferSpeedGraphPausedCrest
+                },
+                2 => colorIndex switch
+                {
+                    1 => SchemeBaseColors.TransferSpeedGraphCancelledPlot,
+                    2 => SchemeBaseColors.TransferSpeedGraphCancelledSeries,
+                    3 => SchemeBaseColors.TransferSpeedGraphCancelledGrid,
+                    4 => SchemeBaseColors.TransferSpeedGraphCancelledBorder,
+                    5 => SchemeBaseColors.TransferSpeedGraphCancelledLabel,
+                    _ => SchemeBaseColors.TransferSpeedGraphCancelledCrest
+                },
+                3 => colorIndex switch
+                {
+                    1 => SchemeBaseColors.TransferSpeedGraphErrorPlot,
+                    2 => SchemeBaseColors.TransferSpeedGraphErrorSeries,
+                    3 => SchemeBaseColors.TransferSpeedGraphErrorGrid,
+                    4 => SchemeBaseColors.TransferSpeedGraphErrorBorder,
+                    5 => SchemeBaseColors.TransferSpeedGraphErrorLabel,
+                    _ => SchemeBaseColors.TransferSpeedGraphErrorCrest
+                },
+                _ => colorIndex switch
+                {
+                    1 => SchemeBaseColors.TransferSpeedGraphPlot,
+                    2 => SchemeBaseColors.TransferSpeedGraphSeries,
+                    3 => SchemeBaseColors.TransferSpeedGraphGrid,
+                    4 => SchemeBaseColors.TransferSpeedGraphBorder,
+                    5 => SchemeBaseColors.TransferSpeedGraphLabel,
+                    _ => SchemeBaseColors.TransferSpeedGraphCrest
+                }
+            };
+        }
+
+        return stateKind switch
+        {
+            1 => colorIndex switch
+            {
+                1 => SchemeBaseColors.TransferProgressGraphPausedPlot,
+                2 => SchemeBaseColors.TransferProgressGraphPausedSeries,
+                3 => SchemeBaseColors.TransferProgressGraphPausedGrid,
+                4 => SchemeBaseColors.TransferProgressGraphPausedBorder,
+                5 => SchemeBaseColors.TransferProgressGraphPausedLabel,
+                _ => SchemeBaseColors.TransferProgressGraphPausedCrest
+            },
+            2 => colorIndex switch
+            {
+                1 => SchemeBaseColors.TransferProgressGraphCancelledPlot,
+                2 => SchemeBaseColors.TransferProgressGraphCancelledSeries,
+                3 => SchemeBaseColors.TransferProgressGraphCancelledGrid,
+                4 => SchemeBaseColors.TransferProgressGraphCancelledBorder,
+                5 => SchemeBaseColors.TransferProgressGraphCancelledLabel,
+                _ => SchemeBaseColors.TransferProgressGraphCancelledCrest
+            },
+            3 => colorIndex switch
+            {
+                1 => SchemeBaseColors.TransferProgressGraphErrorPlot,
+                2 => SchemeBaseColors.TransferProgressGraphErrorSeries,
+                3 => SchemeBaseColors.TransferProgressGraphErrorGrid,
+                4 => SchemeBaseColors.TransferProgressGraphErrorBorder,
+                5 => SchemeBaseColors.TransferProgressGraphErrorLabel,
+                _ => SchemeBaseColors.TransferProgressGraphErrorCrest
+            },
+            _ => colorIndex switch
+            {
+                1 => SchemeBaseColors.TransferProgressGraphPlot,
+                2 => SchemeBaseColors.TransferProgressGraphSeries,
+                3 => SchemeBaseColors.TransferProgressGraphGrid,
+                4 => SchemeBaseColors.TransferProgressGraphBorder,
+                5 => SchemeBaseColors.TransferProgressGraphLabel,
+                _ => SchemeBaseColors.TransferProgressGraphCrest
+            }
+        };
     }
     #endregion
 

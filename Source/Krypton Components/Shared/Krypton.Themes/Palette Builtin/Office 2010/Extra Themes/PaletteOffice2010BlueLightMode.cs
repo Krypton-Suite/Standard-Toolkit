@@ -4414,6 +4414,11 @@ public abstract class PaletteOffice2010BlueLightModeBase : PaletteBase
             return SharedStaticVariables.EMPTY_COLOR;
         }
 
+        if (TryGetTransferGraphPaletteColor(element, 1, state, out Color transferGraphColor))
+        {
+            return transferGraphColor;
+        }
+
         switch (element)
         {
             case PaletteElement.TrackBarTick:
@@ -4455,6 +4460,11 @@ public abstract class PaletteOffice2010BlueLightModeBase : PaletteBase
         if (CommonHelper.IsOverrideState(state))
         {
             return SharedStaticVariables.EMPTY_COLOR;
+        }
+
+        if (TryGetTransferGraphPaletteColor(element, 2, state, out Color transferGraphColor))
+        {
+            return transferGraphColor;
         }
 
         switch (element)
@@ -4503,6 +4513,11 @@ public abstract class PaletteOffice2010BlueLightModeBase : PaletteBase
             return SharedStaticVariables.EMPTY_COLOR;
         }
 
+        if (TryGetTransferGraphPaletteColor(element, 3, state, out Color transferGraphColor))
+        {
+            return transferGraphColor;
+        }
+
         switch (element)
         {
             case PaletteElement.TrackBarTick:
@@ -4547,6 +4562,11 @@ public abstract class PaletteOffice2010BlueLightModeBase : PaletteBase
     /// <returns>Color value.</returns>
     public override Color GetElementColor4(PaletteElement element, PaletteState state)
     {
+        if (TryGetTransferGraphPaletteColor(element, 4, state, out Color transferGraphColor))
+        {
+            return transferGraphColor;
+        }
+
         switch (element)
         {
             case PaletteElement.TrackBarTick:
@@ -4603,6 +4623,11 @@ public abstract class PaletteOffice2010BlueLightModeBase : PaletteBase
     /// <returns>Color value.</returns>
     public override Color GetElementColor5(PaletteElement element, PaletteState state)
     {
+        if (TryGetTransferGraphPaletteColor(element, 5, state, out Color transferGraphColor))
+        {
+            return transferGraphColor;
+        }
+
         switch (element)
         {
             case PaletteElement.TrackBarTick:

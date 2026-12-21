@@ -35,6 +35,14 @@ public class KryptonTransferDualGraph : Control
     private double _progressPeak;
     private PaletteBase? _palette;
     private readonly PaletteRedirect _paletteRedirect;
+    private readonly PaletteTransferSpeedGraphRedirect _pausedRedirect;
+    private readonly PaletteTransferSpeedGraphRedirect _cancelledRedirect;
+    private readonly PaletteTransferSpeedGraphRedirect _errorRedirect;
+    private readonly PaletteTransferSpeedGraphRedirect _progressPausedRedirect;
+    private readonly PaletteTransferSpeedGraphRedirect _progressCancelledRedirect;
+    private readonly PaletteTransferSpeedGraphRedirect _progressErrorRedirect;
+    private TransferGraphStatus _status;
+    private bool _updatingStatus;
 
     #endregion
 
@@ -66,9 +74,21 @@ public class KryptonTransferDualGraph : Control
         StateCommon = new PaletteTransferSpeedGraphRedirect(_paletteRedirect, OnNeedPaintHandler, PaletteElement.TransferSpeedGraph);
         StateDisabled = new PaletteTransferSpeedGraphStates(StateCommon, OnNeedPaintHandler);
         StateNormal = new PaletteTransferSpeedGraphStates(StateCommon, OnNeedPaintHandler);
+        _pausedRedirect = new PaletteTransferSpeedGraphRedirect(_paletteRedirect, OnNeedPaintHandler, PaletteElement.TransferSpeedGraphPaused);
+        _cancelledRedirect = new PaletteTransferSpeedGraphRedirect(_paletteRedirect, OnNeedPaintHandler, PaletteElement.TransferSpeedGraphCancelled);
+        _errorRedirect = new PaletteTransferSpeedGraphRedirect(_paletteRedirect, OnNeedPaintHandler, PaletteElement.TransferSpeedGraphError);
+        StatePaused = new PaletteTransferSpeedGraphStates(_pausedRedirect, OnNeedPaintHandler);
+        StateCancelled = new PaletteTransferSpeedGraphStates(_cancelledRedirect, OnNeedPaintHandler);
+        StateError = new PaletteTransferSpeedGraphStates(_errorRedirect, OnNeedPaintHandler);
         ProgressSeries = new PaletteTransferSpeedGraphColorRedirect(_paletteRedirect, TransferSpeedGraphPaletteColor.Series, OnNeedPaintHandler, PaletteElement.TransferProgressGraph);
         ProgressLabel = new PaletteTransferSpeedGraphColorRedirect(_paletteRedirect, TransferSpeedGraphPaletteColor.Label, OnNeedPaintHandler, PaletteElement.TransferProgressGraph);
         ProgressCrest = new PaletteTransferSpeedGraphColorRedirect(_paletteRedirect, TransferSpeedGraphPaletteColor.Crest, OnNeedPaintHandler, PaletteElement.TransferProgressGraph);
+        _progressPausedRedirect = new PaletteTransferSpeedGraphRedirect(_paletteRedirect, OnNeedPaintHandler, PaletteElement.TransferProgressGraphPaused);
+        _progressCancelledRedirect = new PaletteTransferSpeedGraphRedirect(_paletteRedirect, OnNeedPaintHandler, PaletteElement.TransferProgressGraphCancelled);
+        _progressErrorRedirect = new PaletteTransferSpeedGraphRedirect(_paletteRedirect, OnNeedPaintHandler, PaletteElement.TransferProgressGraphError);
+        ProgressStatePaused = new PaletteTransferProgressSeriesStates(_progressPausedRedirect, OnNeedPaintHandler);
+        ProgressStateCancelled = new PaletteTransferProgressSeriesStates(_progressCancelledRedirect, OnNeedPaintHandler);
+        ProgressStateError = new PaletteTransferProgressSeriesStates(_progressErrorRedirect, OnNeedPaintHandler);
     }
 
     #endregion
@@ -110,6 +130,30 @@ public class KryptonTransferDualGraph : Control
 
     private bool ShouldSerializeStateNormal() => !StateNormal.IsDefault;
 
+    /// <summary>Gets paused speed appearance overrides.</summary>
+    [Category(@"Visuals")]
+    [Description(@"Paused overrides for speed chart chrome and series.")]
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
+    public PaletteTransferSpeedGraphStates StatePaused { get; }
+
+    private bool ShouldSerializeStatePaused() => !StatePaused.IsDefault;
+
+    /// <summary>Gets cancelled speed appearance overrides.</summary>
+    [Category(@"Visuals")]
+    [Description(@"Cancelled overrides for speed chart chrome and series.")]
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
+    public PaletteTransferSpeedGraphStates StateCancelled { get; }
+
+    private bool ShouldSerializeStateCancelled() => !StateCancelled.IsDefault;
+
+    /// <summary>Gets error speed appearance overrides.</summary>
+    [Category(@"Visuals")]
+    [Description(@"Error overrides for speed chart chrome and series.")]
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
+    public PaletteTransferSpeedGraphStates StateError { get; }
+
+    private bool ShouldSerializeStateError() => !StateError.IsDefault;
+
     /// <summary>Gets the progress series colour (TransferProgressGraph Series).</summary>
     [Category(@"Visuals")]
     [Description(@"Progress series fill from TransferProgressGraph.")]
@@ -133,6 +177,50 @@ public class KryptonTransferDualGraph : Control
     public PaletteTransferSpeedGraphColorRedirect ProgressCrest { get; }
 
     private bool ShouldSerializeProgressCrest() => !ProgressCrest.IsDefault;
+
+    /// <summary>Gets paused progress-series appearance overrides.</summary>
+    [Category(@"Visuals")]
+    [Description(@"Paused overrides for the progress series, label, and crest.")]
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
+    public PaletteTransferProgressSeriesStates ProgressStatePaused { get; }
+
+    private bool ShouldSerializeProgressStatePaused() => !ProgressStatePaused.IsDefault;
+
+    /// <summary>Gets cancelled progress-series appearance overrides.</summary>
+    [Category(@"Visuals")]
+    [Description(@"Cancelled overrides for the progress series, label, and crest.")]
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
+    public PaletteTransferProgressSeriesStates ProgressStateCancelled { get; }
+
+    private bool ShouldSerializeProgressStateCancelled() => !ProgressStateCancelled.IsDefault;
+
+    /// <summary>Gets error progress-series appearance overrides.</summary>
+    [Category(@"Visuals")]
+    [Description(@"Error overrides for the progress series, label, and crest.")]
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
+    public PaletteTransferProgressSeriesStates ProgressStateError { get; }
+
+    private bool ShouldSerializeProgressStateError() => !ProgressStateError.IsDefault;
+
+    /// <summary>
+    /// Gets or sets the runtime graph status that selects paused, cancelled, or error chrome.
+    /// </summary>
+    [Category(@"Behavior")]
+    [DefaultValue(TransferGraphStatus.Normal)]
+    [Description(@"Selects normal, paused, cancelled, or error graph chrome.")]
+    public TransferGraphStatus Status
+    {
+        get => _status;
+        set
+        {
+            if (!Enum.IsDefined(typeof(TransferGraphStatus), value))
+            {
+                ThrowHelper.ThrowArgumentOutOfRangeException(nameof(value));
+            }
+
+            SetStatus(value);
+        }
+    }
 
     /// <summary>Gets or sets whether the progress series is painted.</summary>
     [Category(@"Behavior")]
@@ -204,13 +292,36 @@ public class KryptonTransferDualGraph : Control
         Invalidate();
     }
 
-    /// <summary>Stops accepting samples so the chart stays frozen.</summary>
-    public void Pause() => Values.Paused = true;
+    /// <summary>Stops accepting samples so the chart stays frozen and paints <see cref="StatePaused"/>.</summary>
+    public void Pause() => SetStatus(TransferGraphStatus.Paused);
 
     /// <summary>Starts accepting samples again after <see cref="Pause"/>.</summary>
-    public void Resume() => Values.Paused = false;
+    /// <remarks>Ignored unless <see cref="Status"/> is <see cref="TransferGraphStatus.Paused"/>.</remarks>
+    public void Resume()
+    {
+        if (_status == TransferGraphStatus.Paused)
+        {
+            SetStatus(TransferGraphStatus.Normal);
+        }
+    }
 
-    /// <summary>Removes every sample from both series.</summary>
+    /// <summary>Freezes samples and paints <see cref="StateCancelled"/>.</summary>
+    public void Cancel() => SetStatus(TransferGraphStatus.Cancelled);
+
+    /// <summary>Paints <see cref="StateError"/> and freezes samples.</summary>
+    public void SetError() => SetStatus(TransferGraphStatus.Error);
+
+    /// <summary>Clears <see cref="TransferGraphStatus.Error"/> and returns to <see cref="TransferGraphStatus.Normal"/>.</summary>
+    /// <remarks>Ignored unless <see cref="Status"/> is <see cref="TransferGraphStatus.Error"/>.</remarks>
+    public void ClearError()
+    {
+        if (_status == TransferGraphStatus.Error)
+        {
+            SetStatus(TransferGraphStatus.Normal);
+        }
+    }
+
+    /// <summary>Removes every sample from both series and returns <see cref="Status"/> to <see cref="TransferGraphStatus.Normal"/>.</summary>
     public void Clear()
     {
         Array.Clear(_speedSamples, 0, _speedSamples.Length);
@@ -221,6 +332,7 @@ public class KryptonTransferDualGraph : Control
         _progressWrite = 0;
         _speedPeak = 0;
         _progressPeak = 0;
+        SetStatus(TransferGraphStatus.Normal);
         Invalidate();
     }
 
@@ -249,28 +361,36 @@ public class KryptonTransferDualGraph : Control
         g.SmoothingMode = SmoothingMode.AntiAlias;
 
         PaletteState paletteState = Enabled ? PaletteState.Normal : PaletteState.Disabled;
-        PaletteTransferSpeedGraphStates state = Enabled ? StateNormal : StateDisabled;
-        TransferGraphChrome chrome = TransferGraphStyle.ResolveChrome(state, StateCommon, paletteState);
+        GetPaintBags(
+            out PaletteTransferSpeedGraphStates state,
+            out PaletteTransferSpeedGraphRedirect inherit,
+            out PaletteElementColor progressSeriesColor,
+            out PaletteElementColor? progressSeriesInherit,
+            out PaletteElementColor progressLabelColor,
+            out PaletteElementColor? progressLabelInherit,
+            out PaletteElementColor progressCrestColor,
+            out PaletteElementColor? progressCrestInherit);
+        TransferGraphChrome chrome = TransferGraphStyle.ResolveChrome(state, inherit, paletteState);
         TransferGraphSeriesStyle speedSeries = TransferGraphStyle.ResolveSeries(
             state.Series,
-            StateCommon.Series,
+            inherit.Series,
             state.Label,
-            StateCommon.Label,
+            inherit.Label,
             paletteState,
             chrome.Plot,
             Color.SeaGreen,
             state.Crest,
-            StateCommon.Crest);
+            inherit.Crest);
         TransferGraphSeriesStyle progressSeries = TransferGraphStyle.ResolveSeries(
-            ProgressSeries,
-            null,
-            ProgressLabel,
-            null,
+            progressSeriesColor,
+            progressSeriesInherit,
+            progressLabelColor,
+            progressLabelInherit,
             paletteState,
             chrome.Plot,
             Color.DodgerBlue,
-            ProgressCrest,
-            null);
+            progressCrestColor,
+            progressCrestInherit);
         Color back = chrome.Plot;
         Color border = chrome.Border;
         Color speedText = speedSeries.Label;
@@ -370,6 +490,18 @@ public class KryptonTransferDualGraph : Control
     /// <summary>Applies changes from <see cref="Values"/>.</summary>
     internal void OnDualGraphValuesChanged()
     {
+        if (!_updatingStatus)
+        {
+            if (Values.Paused && _status == TransferGraphStatus.Normal)
+            {
+                SetStatus(TransferGraphStatus.Paused);
+            }
+            else if (!Values.Paused && _status == TransferGraphStatus.Paused)
+            {
+                SetStatus(TransferGraphStatus.Normal);
+            }
+        }
+
         if (_capacity != Values.Capacity)
         {
             ResizeBuffers(Values.Capacity);
@@ -590,9 +722,15 @@ public class KryptonTransferDualGraph : Control
         _palette = KryptonManager.CurrentGlobalPalette;
         _paletteRedirect.Target = _palette;
         StateCommon.SetRedirector(_paletteRedirect);
+        _pausedRedirect.SetRedirector(_paletteRedirect);
+        _cancelledRedirect.SetRedirector(_paletteRedirect);
+        _errorRedirect.SetRedirector(_paletteRedirect);
         ProgressSeries.SetRedirector(_paletteRedirect);
         ProgressLabel.SetRedirector(_paletteRedirect);
         ProgressCrest.SetRedirector(_paletteRedirect);
+        _progressPausedRedirect.SetRedirector(_paletteRedirect);
+        _progressCancelledRedirect.SetRedirector(_paletteRedirect);
+        _progressErrorRedirect.SetRedirector(_paletteRedirect);
         if (_palette != null)
         {
             _palette.PalettePaint += OnPalettePaint;
@@ -604,6 +742,98 @@ public class KryptonTransferDualGraph : Control
     private void OnPalettePaint(object? sender, PaletteLayoutEventArgs e) => Invalidate();
 
     private void OnNeedPaintHandler(object? sender, NeedLayoutEventArgs e) => Invalidate();
+
+    /// <summary>
+    /// Applies a runtime status, keeps <see cref="DualGraphValues.Paused"/> in step, and repaints.
+    /// </summary>
+    /// <param name="status">Normal, paused, cancelled, or error.</param>
+    private void SetStatus(TransferGraphStatus status)
+    {
+        if (_status == status)
+        {
+            bool frozen = status != TransferGraphStatus.Normal;
+            if (Values.Paused != frozen)
+            {
+                _updatingStatus = true;
+                Values.Paused = frozen;
+                _updatingStatus = false;
+            }
+
+            return;
+        }
+
+        _status = status;
+        _updatingStatus = true;
+        Values.Paused = status != TransferGraphStatus.Normal;
+        _updatingStatus = false;
+        Invalidate();
+    }
+
+    /// <summary>
+    /// Selects speed chrome and progress-series bags for the current enabled flag and <see cref="Status"/>.
+    /// </summary>
+    private void GetPaintBags(
+        out PaletteTransferSpeedGraphStates state,
+        out PaletteTransferSpeedGraphRedirect inherit,
+        out PaletteElementColor progressSeriesColor,
+        out PaletteElementColor? progressSeriesInherit,
+        out PaletteElementColor progressLabelColor,
+        out PaletteElementColor? progressLabelInherit,
+        out PaletteElementColor progressCrestColor,
+        out PaletteElementColor? progressCrestInherit)
+    {
+        progressSeriesColor = ProgressSeries;
+        progressSeriesInherit = null;
+        progressLabelColor = ProgressLabel;
+        progressLabelInherit = null;
+        progressCrestColor = ProgressCrest;
+        progressCrestInherit = null;
+
+        if (!Enabled)
+        {
+            state = StateDisabled;
+            inherit = StateCommon;
+            return;
+        }
+
+        switch (_status)
+        {
+            case TransferGraphStatus.Error:
+                state = StateError;
+                inherit = _errorRedirect;
+                progressSeriesColor = ProgressStateError.Series;
+                progressSeriesInherit = _progressErrorRedirect.Series;
+                progressLabelColor = ProgressStateError.Label;
+                progressLabelInherit = _progressErrorRedirect.Label;
+                progressCrestColor = ProgressStateError.Crest;
+                progressCrestInherit = _progressErrorRedirect.Crest;
+                return;
+            case TransferGraphStatus.Cancelled:
+                state = StateCancelled;
+                inherit = _cancelledRedirect;
+                progressSeriesColor = ProgressStateCancelled.Series;
+                progressSeriesInherit = _progressCancelledRedirect.Series;
+                progressLabelColor = ProgressStateCancelled.Label;
+                progressLabelInherit = _progressCancelledRedirect.Label;
+                progressCrestColor = ProgressStateCancelled.Crest;
+                progressCrestInherit = _progressCancelledRedirect.Crest;
+                return;
+            case TransferGraphStatus.Paused:
+                state = StatePaused;
+                inherit = _pausedRedirect;
+                progressSeriesColor = ProgressStatePaused.Series;
+                progressSeriesInherit = _progressPausedRedirect.Series;
+                progressLabelColor = ProgressStatePaused.Label;
+                progressLabelInherit = _progressPausedRedirect.Label;
+                progressCrestColor = ProgressStatePaused.Crest;
+                progressCrestInherit = _progressPausedRedirect.Crest;
+                return;
+            default:
+                state = StateNormal;
+                inherit = StateCommon;
+                return;
+        }
+    }
 
     #endregion
 

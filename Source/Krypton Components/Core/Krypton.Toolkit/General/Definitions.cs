@@ -4616,7 +4616,115 @@ public enum SchemeBaseColors
     TransferSpeedGraphCrest = 265,
 
     /// <summary>Series crest stroke for the transfer-progress graph.</summary>
-    TransferProgressGraphCrest = 266
+    TransferProgressGraphCrest = 266,
+
+    /// <summary>Plot background for the paused transfer-speed graph.</summary>
+    TransferSpeedGraphPausedPlot = 267,
+
+    /// <summary>Series fill for the paused transfer-speed graph.</summary>
+    TransferSpeedGraphPausedSeries = 268,
+
+    /// <summary>Grid lines for the paused transfer-speed graph.</summary>
+    TransferSpeedGraphPausedGrid = 269,
+
+    /// <summary>Chart frame border for the paused transfer-speed graph.</summary>
+    TransferSpeedGraphPausedBorder = 270,
+
+    /// <summary>Speed-label text for the paused transfer-speed graph.</summary>
+    TransferSpeedGraphPausedLabel = 271,
+
+    /// <summary>Series crest stroke for the paused transfer-speed graph.</summary>
+    TransferSpeedGraphPausedCrest = 272,
+
+    /// <summary>Plot background for the cancelled transfer-speed graph.</summary>
+    TransferSpeedGraphCancelledPlot = 273,
+
+    /// <summary>Series fill for the cancelled transfer-speed graph.</summary>
+    TransferSpeedGraphCancelledSeries = 274,
+
+    /// <summary>Grid lines for the cancelled transfer-speed graph.</summary>
+    TransferSpeedGraphCancelledGrid = 275,
+
+    /// <summary>Chart frame border for the cancelled transfer-speed graph.</summary>
+    TransferSpeedGraphCancelledBorder = 276,
+
+    /// <summary>Speed-label text for the cancelled transfer-speed graph.</summary>
+    TransferSpeedGraphCancelledLabel = 277,
+
+    /// <summary>Series crest stroke for the cancelled transfer-speed graph.</summary>
+    TransferSpeedGraphCancelledCrest = 278,
+
+    /// <summary>Plot background for the error transfer-speed graph.</summary>
+    TransferSpeedGraphErrorPlot = 279,
+
+    /// <summary>Series fill for the error transfer-speed graph.</summary>
+    TransferSpeedGraphErrorSeries = 280,
+
+    /// <summary>Grid lines for the error transfer-speed graph.</summary>
+    TransferSpeedGraphErrorGrid = 281,
+
+    /// <summary>Chart frame border for the error transfer-speed graph.</summary>
+    TransferSpeedGraphErrorBorder = 282,
+
+    /// <summary>Speed-label text for the error transfer-speed graph.</summary>
+    TransferSpeedGraphErrorLabel = 283,
+
+    /// <summary>Series crest stroke for the error transfer-speed graph.</summary>
+    TransferSpeedGraphErrorCrest = 284,
+
+    /// <summary>Plot background for the paused transfer-progress graph.</summary>
+    TransferProgressGraphPausedPlot = 285,
+
+    /// <summary>Series fill for the paused transfer-progress graph.</summary>
+    TransferProgressGraphPausedSeries = 286,
+
+    /// <summary>Grid lines for the paused transfer-progress graph.</summary>
+    TransferProgressGraphPausedGrid = 287,
+
+    /// <summary>Chart frame border for the paused transfer-progress graph.</summary>
+    TransferProgressGraphPausedBorder = 288,
+
+    /// <summary>Progress-label text for the paused transfer-progress graph.</summary>
+    TransferProgressGraphPausedLabel = 289,
+
+    /// <summary>Series crest stroke for the paused transfer-progress graph.</summary>
+    TransferProgressGraphPausedCrest = 290,
+
+    /// <summary>Plot background for the cancelled transfer-progress graph.</summary>
+    TransferProgressGraphCancelledPlot = 291,
+
+    /// <summary>Series fill for the cancelled transfer-progress graph.</summary>
+    TransferProgressGraphCancelledSeries = 292,
+
+    /// <summary>Grid lines for the cancelled transfer-progress graph.</summary>
+    TransferProgressGraphCancelledGrid = 293,
+
+    /// <summary>Chart frame border for the cancelled transfer-progress graph.</summary>
+    TransferProgressGraphCancelledBorder = 294,
+
+    /// <summary>Progress-label text for the cancelled transfer-progress graph.</summary>
+    TransferProgressGraphCancelledLabel = 295,
+
+    /// <summary>Series crest stroke for the cancelled transfer-progress graph.</summary>
+    TransferProgressGraphCancelledCrest = 296,
+
+    /// <summary>Plot background for the error transfer-progress graph.</summary>
+    TransferProgressGraphErrorPlot = 297,
+
+    /// <summary>Series fill for the error transfer-progress graph.</summary>
+    TransferProgressGraphErrorSeries = 298,
+
+    /// <summary>Grid lines for the error transfer-progress graph.</summary>
+    TransferProgressGraphErrorGrid = 299,
+
+    /// <summary>Chart frame border for the error transfer-progress graph.</summary>
+    TransferProgressGraphErrorBorder = 300,
+
+    /// <summary>Progress-label text for the error transfer-progress graph.</summary>
+    TransferProgressGraphErrorLabel = 301,
+
+    /// <summary>Series crest stroke for the error transfer-progress graph.</summary>
+    TransferProgressGraphErrorCrest = 302
 }
 
 #endregion

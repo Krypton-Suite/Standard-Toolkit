@@ -84,8 +84,8 @@ function Update-DemoStatus {
 
     $status = $FormType.GetField('kwlblStatus', $flags).GetValue($Form)
     if ($null -ne $status) {
-        $status.Text = ("Received {0:N0} of {1} bytes. Layout={2}; Mode={3}; ShowProgress={4}; Theme={5}." -f `
-            $Received, $TotalText, $Panel.ChartLayout, $Panel.ProgressSampleMode, $Panel.ShowProgressGraph, [Krypton.Toolkit.KryptonManager]::CurrentGlobalPaletteMode)
+        $status.Text = ("Received {0:N0} of {1} bytes. Layout={2}; Mode={3}; ShowProgress={4}; Status={5}; Theme={6}." -f `
+            $Received, $TotalText, $Panel.ChartLayout, $Panel.ProgressSampleMode, $Panel.ShowProgressGraph, $Panel.Status, [Krypton.Toolkit.KryptonManager]::CurrentGlobalPaletteMode)
     }
 }
 
@@ -154,7 +154,9 @@ function Capture-Theme {
         [string]$FileName,
         [string]$LayoutName = 'DualSeries',
         [switch]$UnknownTotal,
-        [switch]$Empty
+        [switch]$Empty,
+        [ValidateSet('Normal', 'Paused', 'Cancelled', 'Error')]
+        [string]$StatusName = 'Normal'
     )
 
     $mode = [Enum]::Parse($paletteType, $ModeName)
@@ -164,6 +166,13 @@ function Capture-Theme {
         Show-DemoForm -Form $form
         Set-DemoLayout -Form $form -FormType $formType -LayoutName $LayoutName
         Seed-Samples -Form $form -FormType $formType -UnknownTotal:$UnknownTotal -Empty:$Empty
+        $panel = Get-DemoPanel -Form $form -FormType $formType
+        switch ($StatusName) {
+            'Paused' { $panel.Pause() }
+            'Cancelled' { $panel.Cancel() }
+            'Error' { $panel.SetError() }
+        }
+        Update-DemoStatus -Form $form -FormType $formType -Panel $panel -Received 8557433 -TotalText '10,000,000'
         Start-Sleep -Milliseconds 250
         $path = Join-Path $OutputDirectory $FileName
         Save-UnitTestWindowPng -Form $form -Path $path -SettleMs 200
@@ -221,4 +230,10 @@ Capture-Theme -ModeName 'Microsoft365Black' -FileName '4985-transfer-graph-side-
 Capture-Theme -ModeName 'Microsoft365BlackDarkMode' -FileName '4985-transfer-graph-empty-dark.png' -Empty
 Capture-Theme -ModeName 'Microsoft365BlackDarkMode' -FileName '4985-transfer-graph-unknown-dark.png' -UnknownTotal
 Capture-RuntimeSwitch
+Capture-Theme -ModeName 'Microsoft365Blue' -FileName '4985-transfer-graph-paused-light.png' -StatusName 'Paused'
+Capture-Theme -ModeName 'Microsoft365BlackDarkMode' -FileName '4985-transfer-graph-paused-dark.png' -StatusName 'Paused'
+Capture-Theme -ModeName 'Microsoft365Blue' -FileName '4985-transfer-graph-cancelled-light.png' -StatusName 'Cancelled'
+Capture-Theme -ModeName 'Microsoft365BlackDarkMode' -FileName '4985-transfer-graph-cancelled-dark.png' -StatusName 'Cancelled'
+Capture-Theme -ModeName 'Microsoft365Blue' -FileName '4985-transfer-graph-error-light.png' -StatusName 'Error'
+Capture-Theme -ModeName 'Microsoft365BlackDarkMode' -FileName '4985-transfer-graph-error-dark.png' -StatusName 'Error'
 Write-Host 'Transfer graph screenshots complete.'

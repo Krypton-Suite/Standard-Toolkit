@@ -265,6 +265,7 @@ public static class LimeGreenSchemeHelper
         scheme.TransferProgressGraphBorder = scheme.TransferSpeedGraphBorder;
         scheme.TransferProgressGraphLabel = scheme.TransferSpeedGraphLabel;
         scheme.TransferProgressGraphCrest = scheme.TransferSpeedGraphCrest;
+        scheme.ApplyTransferGraphStateDefaults();
     }
 
     /// <summary>
@@ -601,5 +602,6 @@ public static class LimeGreenSchemeHelper
         scheme.TransferProgressGraphBorder = scheme.TransferSpeedGraphBorder;
         scheme.TransferProgressGraphLabel = scheme.TransferSpeedGraphLabel;
         scheme.TransferProgressGraphCrest = scheme.TransferSpeedGraphCrest;
+        scheme.ApplyTransferGraphStateDefaults();
     }
 }

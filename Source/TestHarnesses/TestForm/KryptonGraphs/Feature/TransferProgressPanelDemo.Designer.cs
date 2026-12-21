@@ -28,6 +28,9 @@
             this.btnPause = new Krypton.Toolkit.KryptonButton();
             this.btnResume = new Krypton.Toolkit.KryptonButton();
             this.btnClear = new Krypton.Toolkit.KryptonButton();
+            this.btnCancel = new Krypton.Toolkit.KryptonButton();
+            this.btnError = new Krypton.Toolkit.KryptonButton();
+            this.btnClearError = new Krypton.Toolkit.KryptonButton();
             this.chkUnknownTotal = new Krypton.Toolkit.KryptonCheckBox();
             this.chkShowProgress = new Krypton.Toolkit.KryptonCheckBox();
             this.klblMode = new Krypton.Toolkit.KryptonLabel();
@@ -68,7 +71,7 @@
             this.tableLayout.Name = "tableLayout";
             this.tableLayout.RowCount = 4;
             this.tableLayout.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 56F));
-            this.tableLayout.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 44F));
+            this.tableLayout.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 76F));
             this.tableLayout.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
             this.tableLayout.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 36F));
             this.tableLayout.Size = new System.Drawing.Size(696, 296);
@@ -81,7 +84,7 @@
             this.kwlblInfo.Location = new System.Drawing.Point(3, 3);
             this.kwlblInfo.Name = "kwlblInfo";
             this.kwlblInfo.Size = new System.Drawing.Size(690, 50);
-            this.kwlblInfo.Text = "KryptonTransferProgressPanel: SideBySide (speed + progress charts) or DualSeries (one chart, two series). Toggle Show progress, sample mode, and chart layout. Unknown total uses Auto→bytes. Switch Theme to confirm Black palettes use a black plot, cyan speed series, original dark-gray grid and border, and white label.";
+            this.kwlblInfo.Text = "KryptonTransferProgressPanel: SideBySide (speed + progress charts) or DualSeries (one chart, two series). Toggle Show progress, sample mode, and chart layout. Unknown total uses Auto→bytes. Pause, Cancel, and Error paint the matching theme slots. Switch Theme to confirm Black palettes use a black plot, cyan speed series, original dark-gray grid and border, and white label.";
             // 
             // flowToolbar
             // 
@@ -91,6 +94,9 @@
             this.flowToolbar.Controls.Add(this.btnPause);
             this.flowToolbar.Controls.Add(this.btnResume);
             this.flowToolbar.Controls.Add(this.btnClear);
+            this.flowToolbar.Controls.Add(this.btnCancel);
+            this.flowToolbar.Controls.Add(this.btnError);
+            this.flowToolbar.Controls.Add(this.btnClearError);
             this.flowToolbar.Controls.Add(this.chkUnknownTotal);
             this.flowToolbar.Controls.Add(this.chkShowProgress);
             this.flowToolbar.Controls.Add(this.klblMode);
@@ -100,7 +106,7 @@
             this.flowToolbar.Dock = System.Windows.Forms.DockStyle.Fill;
             this.flowToolbar.Location = new System.Drawing.Point(3, 59);
             this.flowToolbar.Name = "flowToolbar";
-            this.flowToolbar.Size = new System.Drawing.Size(690, 38);
+            this.flowToolbar.Size = new System.Drawing.Size(690, 70);
             this.flowToolbar.TabIndex = 1;
             // 
             // klblTheme
@@ -156,6 +162,33 @@
             this.btnClear.TabIndex = 5;
             this.btnClear.Values.Text = "Clear";
             this.btnClear.Click += new System.EventHandler(this.btnClear_Click);
+            // 
+            // btnCancel
+            // 
+            this.btnCancel.Location = new System.Drawing.Point(552, 3);
+            this.btnCancel.Name = "btnCancel";
+            this.btnCancel.Size = new System.Drawing.Size(72, 28);
+            this.btnCancel.TabIndex = 6;
+            this.btnCancel.Values.Text = "Cancel";
+            this.btnCancel.Click += new System.EventHandler(this.btnCancel_Click);
+            // 
+            // btnError
+            // 
+            this.btnError.Location = new System.Drawing.Point(630, 3);
+            this.btnError.Name = "btnError";
+            this.btnError.Size = new System.Drawing.Size(72, 28);
+            this.btnError.TabIndex = 7;
+            this.btnError.Values.Text = "Error";
+            this.btnError.Click += new System.EventHandler(this.btnError_Click);
+            // 
+            // btnClearError
+            // 
+            this.btnClearError.Location = new System.Drawing.Point(3, 37);
+            this.btnClearError.Name = "btnClearError";
+            this.btnClearError.Size = new System.Drawing.Size(88, 28);
+            this.btnClearError.TabIndex = 8;
+            this.btnClearError.Values.Text = "Clear error";
+            this.btnClearError.Click += new System.EventHandler(this.btnClearError_Click);
             // 
             // chkUnknownTotal
             // 
@@ -233,7 +266,7 @@
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(720, 320);
+            this.ClientSize = new System.Drawing.Size(780, 360);
             this.Controls.Add(this.kryptonPanel1);
             this.Name = "TransferProgressPanelDemo";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
@@ -264,6 +297,9 @@
         private Krypton.Toolkit.KryptonButton btnPause;
         private Krypton.Toolkit.KryptonButton btnResume;
         private Krypton.Toolkit.KryptonButton btnClear;
+        private Krypton.Toolkit.KryptonButton btnCancel;
+        private Krypton.Toolkit.KryptonButton btnError;
+        private Krypton.Toolkit.KryptonButton btnClearError;
         private Krypton.Toolkit.KryptonCheckBox chkUnknownTotal;
         private Krypton.Toolkit.KryptonCheckBox chkShowProgress;
         private Krypton.Toolkit.KryptonLabel klblMode;

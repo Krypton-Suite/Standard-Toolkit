@@ -78,3 +78,21 @@ public enum TransferGraphSampleDisplay
     /// <summary>Percent complete (0–100).</summary>
     Percent = 2
 }
+
+/// <summary>
+/// Runtime look of a transfer graph. Disabled chrome still wins when the control is disabled.
+/// </summary>
+public enum TransferGraphStatus
+{
+    /// <summary>Accepting samples and painting <c>StateNormal</c>.</summary>
+    Normal = 0,
+
+    /// <summary>Samples are frozen and the graph paints <c>StatePaused</c>.</summary>
+    Paused = 1,
+
+    /// <summary>Samples are frozen and the graph paints <c>StateCancelled</c>.</summary>
+    Cancelled = 2,
+
+    /// <summary>The graph paints <c>StateError</c>.</summary>
+    Error = 3
+}
