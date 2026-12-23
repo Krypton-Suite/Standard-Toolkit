@@ -55,6 +55,17 @@
   - `KryptonSpreadsheet` batches cell edits into one undo step, writes borders and number formats to XLSX, and undoes a row or column resize.
   - `BeginUpdate` and `EndUpdate` suspend recalculation until the batch ends. Paste and data import use the same batch.
   - To use, you will need to download the [Krypton.Standard.Toolkit](https://www.nuget.org/packages/Krypton.Standard.Toolkit) NuGet package, as this control is part of the `Krypton.Toolkit.Utilities` assembly.
+- Implemented [#4985](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4985), The time series graph colours need work
+  - Transfer graphs now expose crest theme slots and contrast-safe builtin graph colours.
+  - Palettes can set `TransferSpeedGraphCrest` and `TransferProgressGraphCrest`. Speed, progress, and dual graphs paint `StateCommon.Crest` / `ProgressCrest`, and derive a crest only when the slot is empty.
+  - Black themes store a black plot, cyan speed series, a white label, and the original Black-theme grid and border colours. Sparkle and other low-contrast builtin graph slots store readable plot, series, grid, border, label, and crest colours.
+  - Transfer graphs now paint paused, cancelled, and error theme states
+  - Speed, progress, dual graphs, and the transfer progress panel expose `Status`, `StatePaused` / `StateCancelled` / `StateError`, and `Cancel` / `SetError` / `ClearError`.
+  - Palettes can set paused, cancelled, and error plot, series, grid, border, label, and crest slots. Empty state slots fall back to the matching Normal colours.
+  - To use, you will need to download the [Krypton.Standard.Toolkit](https://www.nuget.org/packages/Krypton.Standard.Toolkit) NuGet package, as this control is part of the `Krypton.Graphs` assembly.
+- Resolved [#4985](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4985), The time series graph colours need work
+  - Transfer progress graphs on Black themes use a black plot, cyan speed series, white label, and the original Black-theme grid and border colours.
+  - To use, you will need to download the [Krypton.Standard.Toolkit](https://www.nuget.org/packages/Krypton.Standard.Toolkit) NuGet package, as this control is part of the `Krypton.Graphs` assembly.
 - Resolved [#4950](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4950), Krypton Gauges need some TLC
   - Improved analogue gauge layout and animation for thermometer captions, circular gauge captions and peak needles, and ampere-meter scale labels.
 - Implemented, **[Breaking Change]** Move Krypton Log Viewer to `Krypton.Dialogs`

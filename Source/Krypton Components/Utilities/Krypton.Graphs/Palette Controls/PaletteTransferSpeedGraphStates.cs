@@ -27,6 +27,7 @@ public class PaletteTransferSpeedGraphStates : Storage
         Grid = new PaletteElementColor(redirect.Grid, needPaint);
         Border = new PaletteElementColor(redirect.Border, needPaint);
         Label = new PaletteElementColor(redirect.Label, needPaint);
+        Crest = new PaletteElementColor(redirect.Crest, needPaint);
     }
 
     /// <inheritdoc />
@@ -37,7 +38,8 @@ public class PaletteTransferSpeedGraphStates : Storage
         Series.IsDefault &&
         Grid.IsDefault &&
         Border.IsDefault &&
-        Label.IsDefault;
+        Label.IsDefault &&
+        Crest.IsDefault;
 
     /// <summary>
     /// Gets the plot background colour.
@@ -93,4 +95,15 @@ public class PaletteTransferSpeedGraphStates : Storage
     public PaletteElementColor Label { get; }
 
     private bool ShouldSerializeLabel() => !Label.IsDefault;
+
+    /// <summary>
+    /// Gets the series crest stroke colour.
+    /// </summary>
+    [KryptonPersist]
+    [Category(@"Visuals")]
+    [Description(@"Series crest stroke.")]
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
+    public PaletteElementColor Crest { get; }
+
+    private bool ShouldSerializeCrest() => !Crest.IsDefault;
 }

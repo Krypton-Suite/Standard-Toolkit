@@ -1,11 +1,14 @@
 ﻿<#
 .SYNOPSIS
-    Hosts TransferProgressPanelDemo in DualSeries layout and captures light/dark stills.
+    Hosts TransferProgressPanelDemo and captures transfer-graph stills.
 
 .DESCRIPTION
-    Loads the Debug TestForm build in-process (STA), seeds speed/progress samples on the
-    dual-series chart, and writes Documents/PR/4669-transfer-dual-graph-*-light.png and
-    *-dark.png via PrintWindow. Local PR assets only; do not commit them.
+    Loads the Debug TestForm build in-process (STA), seeds speed/progress samples,
+    and writes Documents/PR stills via PrintWindow. Local PR assets only; do not commit them.
+
+    Default captures keep the #4669 DualSeries Microsoft 365 Blue / Black Dark Mode pair
+    and also write #4985 shots for Microsoft 365 Black, SideBySide, empty, unknown total,
+    and a runtime palette switch.
 
     # UnitTest-CI: exclude
 
@@ -35,6 +38,7 @@ Add-Type -AssemblyName System.Windows.Forms
 Initialize-UnitTestNativeInput
 [void][System.Reflection.Assembly]::LoadFrom((Join-Path $bin 'Krypton.Toolkit.dll'))
 [void][System.Reflection.Assembly]::LoadFrom((Join-Path $bin 'Krypton.Toolkit.Utilities.dll'))
+[void][System.Reflection.Assembly]::LoadFrom((Join-Path $bin 'Krypton.Graphs.dll'))
 $themesPath = Join-Path $bin 'Krypton.Themes.dll'
 if (Test-Path -LiteralPath $themesPath) {
     [void][System.Reflection.Assembly]::LoadFrom($themesPath)
@@ -53,25 +57,61 @@ if (-not $formType) {
 }
 
 $paletteType = [Krypton.Toolkit.PaletteMode]
-$layoutType = [Krypton.Toolkit.Utilities.TransferProgressChartLayout]
+$layoutType = [Krypton.Graphs.TransferProgressChartLayout]
 $manager = New-Object Krypton.Toolkit.KryptonManager
 $flags = [System.Reflection.BindingFlags]'Instance,NonPublic'
 [void][Krypton.Toolkit.KryptonThemeCatalog]::DiscoverThemes()
 
-function Seed-DualSamples {
+function Get-DemoPanel {
     param($Form, $FormType)
+    return $FormType.GetField('transferProgressPanel', $flags).GetValue($Form)
+}
 
-    $panel = $FormType.GetField('transferProgressPanel', $flags).GetValue($Form)
+function Set-DemoLayout {
+    param($Form, $FormType, [string]$LayoutName)
+
+    $panel = Get-DemoPanel -Form $Form -FormType $FormType
     $layoutCombo = $FormType.GetField('kcmbLayout', $flags).GetValue($Form)
-    $status = $FormType.GetField('kwlblStatus', $flags).GetValue($Form)
-    $dual = [Enum]::Parse($layoutType, 'DualSeries')
-    $panel.ChartLayout = $dual
+    $layout = [Enum]::Parse($layoutType, $LayoutName)
+    $panel.ChartLayout = $layout
     if ($null -ne $layoutCombo) {
-        $layoutCombo.SelectedItem = $dual
+        $layoutCombo.SelectedItem = $layout
     }
+}
+
+function Update-DemoStatus {
+    param($Form, $FormType, $Panel, [long]$Received, [string]$TotalText)
+
+    $status = $FormType.GetField('kwlblStatus', $flags).GetValue($Form)
+    if ($null -ne $status) {
+        $status.Text = ("Received {0:N0} of {1} bytes. Layout={2}; Mode={3}; ShowProgress={4}; Status={5}; Theme={6}." -f `
+            $Received, $TotalText, $Panel.ChartLayout, $Panel.ProgressSampleMode, $Panel.ShowProgressGraph, $Panel.Status, [Krypton.Toolkit.KryptonManager]::CurrentGlobalPaletteMode)
+    }
+}
+
+function Seed-Samples {
+    param(
+        $Form,
+        $FormType,
+        [switch]$UnknownTotal,
+        [switch]$Empty
+    )
+
+    $panel = Get-DemoPanel -Form $Form -FormType $FormType
+    $unknown = $FormType.GetField('chkUnknownTotal', $flags).GetValue($Form)
     $panel.ShowProgressGraph = $true
     $panel.Clear()
     $panel.Resume()
+
+    if ($null -ne $unknown) {
+        $unknown.Checked = [bool]$UnknownTotal
+    }
+
+    if ($Empty) {
+        Update-DemoStatus -Form $Form -FormType $FormType -Panel $panel -Received 0 -TotalText $(if ($UnknownTotal) { 'unknown' } else { '10,000,000' })
+        [System.Windows.Forms.Application]::DoEvents()
+        return
+    }
 
     [long]$received = 0
     [long]$total = 10000000
@@ -79,43 +119,95 @@ function Seed-DualSamples {
     for ($i = 0; $i -lt 40; $i++) {
         $delta = 180000 + $rand.Next(0, 80000)
         $received += $delta
-        if ($received -gt $total) { $received = $total }
-        $panel.SetProgress($received, $total)
+        if (-not $UnknownTotal -and $received -gt $total) { $received = $total }
+        if ($UnknownTotal) {
+            $panel.SetProgress($received, $null)
+        }
+        else {
+            $panel.SetProgress($received, $total)
+        }
         $panel.AddSample([double]($delta / 0.28))
     }
 
-    if ($null -ne $status) {
-        $status.Text = ("Received {0:N0} of {1:N0} bytes. Layout={2}; Mode={3}; ShowProgress={4}; Theme={5}." -f `
-            $received, $total, $panel.ChartLayout, $panel.ProgressSampleMode, $panel.ShowProgressGraph, [Krypton.Toolkit.KryptonManager]::CurrentGlobalPaletteMode)
-    }
-
+    $totalText = if ($UnknownTotal) { 'unknown' } else { '{0:N0}' -f $total }
+    Update-DemoStatus -Form $Form -FormType $FormType -Panel $panel -Received $received -TotalText $totalText
     [System.Windows.Forms.Application]::DoEvents()
+}
+
+function Show-DemoForm {
+    param($Form)
+
+    $Form.StartPosition = [System.Windows.Forms.FormStartPosition]::Manual
+    $Form.Location = New-Object System.Drawing.Point 60, 60
+    $Form.TopMost = $true
+    $Form.Show()
+    $Form.Activate()
+    $Form.BringToFront()
+    [void][UnitTestNative]::SetForegroundWindow($Form.Handle)
+    [System.Windows.Forms.Application]::DoEvents()
+    Start-Sleep -Milliseconds 350
 }
 
 function Capture-Theme {
     param(
         [string]$ModeName,
-        [string]$Suffix
+        [string]$FileName,
+        [string]$LayoutName = 'DualSeries',
+        [switch]$UnknownTotal,
+        [switch]$Empty,
+        [ValidateSet('Normal', 'Paused', 'Cancelled', 'Error')]
+        [string]$StatusName = 'Normal'
     )
 
     $mode = [Enum]::Parse($paletteType, $ModeName)
     $manager.GlobalPaletteMode = $mode
     $form = [System.Activator]::CreateInstance($formType)
     try {
-        $form.StartPosition = [System.Windows.Forms.FormStartPosition]::Manual
-        $form.Location = New-Object System.Drawing.Point 60, 60
-        $form.TopMost = $true
-        $form.Show()
-        $form.Activate()
-        $form.BringToFront()
-        [void][UnitTestNative]::SetForegroundWindow($form.Handle)
-        [System.Windows.Forms.Application]::DoEvents()
-        Start-Sleep -Milliseconds 350
-        Seed-DualSamples -Form $form -FormType $formType
+        Show-DemoForm -Form $form
+        Set-DemoLayout -Form $form -FormType $formType -LayoutName $LayoutName
+        Seed-Samples -Form $form -FormType $formType -UnknownTotal:$UnknownTotal -Empty:$Empty
+        $panel = Get-DemoPanel -Form $form -FormType $formType
+        switch ($StatusName) {
+            'Paused' { $panel.Pause() }
+            'Cancelled' { $panel.Cancel() }
+            'Error' { $panel.SetError() }
+        }
+        Update-DemoStatus -Form $form -FormType $formType -Panel $panel -Received 8557433 -TotalText '10,000,000'
         Start-Sleep -Milliseconds 250
-        $path = Join-Path $OutputDirectory ("4669-transfer-dual-graph-default-$Suffix.png")
+        $path = Join-Path $OutputDirectory $FileName
         Save-UnitTestWindowPng -Form $form -Path $path -SettleMs 200
         Write-Host "Wrote $path"
+    }
+    finally {
+        $form.Close()
+        $form.Dispose()
+    }
+}
+
+function Capture-RuntimeSwitch {
+    $manager.GlobalPaletteMode = [Enum]::Parse($paletteType, 'Microsoft365Blue')
+    $form = [System.Activator]::CreateInstance($formType)
+    try {
+        Show-DemoForm -Form $form
+        Set-DemoLayout -Form $form -FormType $formType -LayoutName 'SideBySide'
+        Seed-Samples -Form $form -FormType $formType
+        Start-Sleep -Milliseconds 250
+        $lightPath = Join-Path $OutputDirectory '4985-transfer-graph-switch-light.png'
+        Save-UnitTestWindowPng -Form $form -Path $lightPath -SettleMs 200
+        Write-Host "Wrote $lightPath"
+
+        $manager.GlobalPaletteMode = [Enum]::Parse($paletteType, 'Microsoft365BlackDarkMode')
+        $themeCombo = $formType.GetField('kcmbTheme', $flags).GetValue($form)
+        if ($null -ne $themeCombo) {
+            $themeCombo.SelectedItem = 'Microsoft 365 - Black (Dark Mode)'
+        }
+        $panel = Get-DemoPanel -Form $form -FormType $formType
+        Update-DemoStatus -Form $form -FormType $formType -Panel $panel -Received 8557433 -TotalText '10,000,000'
+        [System.Windows.Forms.Application]::DoEvents()
+        Start-Sleep -Milliseconds 250
+        $darkPath = Join-Path $OutputDirectory '4985-transfer-graph-switch-dark.png'
+        Save-UnitTestWindowPng -Form $form -Path $darkPath -SettleMs 200
+        Write-Host "Wrote $darkPath"
     }
     finally {
         $form.Close()
@@ -127,6 +219,21 @@ if (-not (Test-Path -LiteralPath $OutputDirectory)) {
     New-Item -ItemType Directory -Path $OutputDirectory | Out-Null
 }
 
-Capture-Theme -ModeName 'Microsoft365Blue' -Suffix 'light'
-Capture-Theme -ModeName 'Microsoft365BlackDarkMode' -Suffix 'dark'
-Write-Host 'Transfer dual-graph screenshots complete.'
+Capture-Theme -ModeName 'Microsoft365Blue' -FileName '4669-transfer-dual-graph-default-light.png'
+Capture-Theme -ModeName 'Microsoft365BlackDarkMode' -FileName '4669-transfer-dual-graph-default-dark.png'
+Capture-Theme -ModeName 'Microsoft365Blue' -FileName '4985-transfer-graph-dual-light.png'
+Capture-Theme -ModeName 'Microsoft365BlackDarkMode' -FileName '4985-transfer-graph-dual-dark.png'
+Capture-Theme -ModeName 'Microsoft365Black' -FileName '4985-transfer-graph-dual-black.png'
+Capture-Theme -ModeName 'Microsoft365Blue' -FileName '4985-transfer-graph-side-light.png' -LayoutName 'SideBySide'
+Capture-Theme -ModeName 'Microsoft365BlackDarkMode' -FileName '4985-transfer-graph-side-dark.png' -LayoutName 'SideBySide'
+Capture-Theme -ModeName 'Microsoft365Black' -FileName '4985-transfer-graph-side-black.png' -LayoutName 'SideBySide'
+Capture-Theme -ModeName 'Microsoft365BlackDarkMode' -FileName '4985-transfer-graph-empty-dark.png' -Empty
+Capture-Theme -ModeName 'Microsoft365BlackDarkMode' -FileName '4985-transfer-graph-unknown-dark.png' -UnknownTotal
+Capture-RuntimeSwitch
+Capture-Theme -ModeName 'Microsoft365Blue' -FileName '4985-transfer-graph-paused-light.png' -StatusName 'Paused'
+Capture-Theme -ModeName 'Microsoft365BlackDarkMode' -FileName '4985-transfer-graph-paused-dark.png' -StatusName 'Paused'
+Capture-Theme -ModeName 'Microsoft365Blue' -FileName '4985-transfer-graph-cancelled-light.png' -StatusName 'Cancelled'
+Capture-Theme -ModeName 'Microsoft365BlackDarkMode' -FileName '4985-transfer-graph-cancelled-dark.png' -StatusName 'Cancelled'
+Capture-Theme -ModeName 'Microsoft365Blue' -FileName '4985-transfer-graph-error-light.png' -StatusName 'Error'
+Capture-Theme -ModeName 'Microsoft365BlackDarkMode' -FileName '4985-transfer-graph-error-dark.png' -StatusName 'Error'
+Write-Host 'Transfer graph screenshots complete.'
