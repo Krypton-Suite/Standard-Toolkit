@@ -209,15 +209,33 @@ jobs:
             exit 0
           }
 
+          # The test certificate is intentionally self-signed and is not trusted by Windows.
+          # Capture SignTool's diagnostic without treating its expected non-zero exit as a
+          # successful trust verification. The signer thumbprint and timestamp presence
+          # were checked independently in the preceding step.
           $output = & $signTool.FullName verify /pa /all /v $env:SIGNPATH_SIGNED 2>&1
-          $exitCode = $LASTEXITCODE
+          $signToolExitCode = $LASTEXITCODE
           $output | ForEach-Object { Write-Host $_ }
-          if ($exitCode -ne 0 -and (($output | Out-String) -notmatch 'root\s+certificate which is not trusted')) {
-            throw "SignTool verification failed for a reason other than the expected untrusted self-signed test certificate (exit code $exitCode)."
+          $diagnostic = $output | Out-String
+
+          if ($signToolExitCode -ne 0) {
+            if ($diagnostic -match 'root\s+certificate which is not trusted' -and
+                $diagnostic -match 'The signature is timestamped:' -and
+                $diagnostic -match 'Timestamp Verified by:') {
+              Write-Warning 'SignTool could not establish trust for the intentionally self-signed test certificate. It did report a timestamp and its timestamp chain. This is recorded as an expected test-certificate trust limitation, not as a successful Authenticode trust verification.'
+            }
+            else {
+              throw "SignTool reported an unexpected verification failure (exit code $signToolExitCode)."
+            }
           }
-          if ($exitCode -ne 0) {
-            Write-Warning 'SignTool reports the expected untrusted test-certificate root. The workflow separately checks the expected signer thumbprint and timestamp.'
+          else {
+            Write-Host 'SignTool verification passed under the configured Windows trust policy.'
           }
+
+          # Do not let the expected SignTool non-zero native exit code become the
+          # PowerShell step's process exit code.
+          $global:LASTEXITCODE = 0
+          exit 0
 
       - name: Stage validation artifacts
         shell: pwsh
