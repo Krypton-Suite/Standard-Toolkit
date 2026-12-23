@@ -11,15 +11,25 @@ namespace Krypton.Shared;
 
 public class SharedStaticConstants
 {
+    /// <summary>The empty color</summary>
+    public static Color EMPTY_COLOR = Color.Empty;
+
     /// <summary>The default date and time value</summary>
     public static DateTime DEFAULT_DATE_TIME_VALUE = DateTime.Now;
 
     /// <summary>The default UAC shield icon custom size</summary>
     public static Size DEFAULT_UAC_SHIELD_ICON_CUSTOM_SIZE = new Size(16, 16);
 
+    /// <summary>The default use stack trace</summary>
     internal const bool DEFAULT_USE_STACK_TRACE = true;
+
+    /// <summary>The default use exception message</summary>
     internal const bool DEFAULT_USE_EXCEPTION_MESSAGE = true;
+
+    /// <summary>The default use inner exception</summary>
     internal const bool DEFAULT_USE_INNER_EXCEPTION = true;
+
+    /// <summary>The default toggle switch animation speed</summary>
     internal const int DEFAULT_TOGGLE_SWITCH_ANIMATION_SPEED = 10;
 
     /// Used for 'Material' themes
@@ -49,6 +59,7 @@ public class SharedStaticConstants
     /// <summary>The default countdown value</summary>
     internal const int DEFAULT_COUNTDOWN_VALUE = 60;
 
+    /// <summary>The default padding</summary>
     internal const int DEFAULT_PADDING = 10;
 
     /// <summary>The current supported palette version</summary>

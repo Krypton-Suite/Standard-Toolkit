@@ -246,7 +246,8 @@ public sealed class PaletteOffice2007Blue_BaseScheme : KryptonColorSchemeBase
     public override Color MenuMarginGradientMiddle         { get; set; } = SharedStaticVariables.EMPTY_COLOR;
     public override Color MenuMarginGradientEnd            { get; set; } = SharedStaticVariables.EMPTY_COLOR;
     public override Color DisabledMenuItemText             { get; set; } = SharedStaticVariables.EMPTY_COLOR;
-    public override Color MenuStripText                    { get; set; } = SharedStaticVariables.EMPTY_COLOR;
+    public override Color MenuStripText                    { get; set; } = SharedStaticVariables.EMPTY_COLOR;
+
     public override Color ToolStripText                    { get; set; } = SharedStaticVariables.EMPTY_COLOR;
     public override Color TrackBarTickMarks                { get; set; } = Color.FromArgb(116, 150, 194);
     public override Color TrackBarTopTrack                 { get; set; } = Color.FromArgb(116, 150, 194);
@@ -258,7 +259,8 @@ public sealed class PaletteOffice2007Blue_BaseScheme : KryptonColorSchemeBase
     public override Color TransferSpeedGraphSeries         { get; set; } = Color.FromArgb(21, 66, 139);
     public override Color TransferSpeedGraphGrid           { get; set; } = Color.FromArgb(101, 147, 207);
     public override Color TransferSpeedGraphBorder         { get; set; } = Color.FromArgb(83, 121, 170);
-    public override Color TransferSpeedGraphLabel          { get; set; } = Color.FromArgb( 21, 66, 139);
+    public override Color TransferSpeedGraphLabel          { get; set; } = Color.FromArgb( 21, 66, 139);
+
     public override Color TransferSpeedGraphCrest          { get; set; } = Color.FromArgb(17, 54, 114);
     public override Color EqualizerFace                    { get; set; } = Color.FromArgb(191, 219, 255);
     public override Color EqualizerLabel                   { get; set; } = Color.FromArgb( 21, 66, 139);
@@ -276,15 +278,16 @@ public sealed class PaletteOffice2007Blue_BaseScheme : KryptonColorSchemeBase
     public override Color TransferProgressGraphSeries      { get; set; } = Color.FromArgb(21, 66, 139);
     public override Color TransferProgressGraphGrid        { get; set; } = Color.FromArgb(101, 147, 207);
     public override Color TransferProgressGraphBorder      { get; set; } = Color.FromArgb(83, 121, 170);
-    public override Color TransferProgressGraphLabel       { get; set; } = Color.FromArgb( 21, 66, 139);
+    public override Color TransferProgressGraphLabel       { get; set; } = Color.FromArgb( 21, 66, 139);
+
     public override Color TransferProgressGraphCrest       { get; set; } = Color.FromArgb(17, 54, 114);
 
-    public override Color TransferSpeedGraphPausedPlot           { get; set; } = Color.FromArgb(191, 219, 255);
-    public override Color TransferSpeedGraphPausedSeries         { get; set; } = Color.FromArgb(45, 62, 89);
+    public override Color TransferSpeedGraphPausedPlot           { get; set; } = Color.FromArgb(75, 71, 37);
+    public override Color TransferSpeedGraphPausedSeries         { get; set; } = Color.FromArgb(252, 225, 0);
     public override Color TransferSpeedGraphPausedGrid           { get; set; } = Color.FromArgb(101, 147, 207);
     public override Color TransferSpeedGraphPausedBorder         { get; set; } = Color.FromArgb(83, 121, 170);
     public override Color TransferSpeedGraphPausedLabel          { get; set; } = Color.FromArgb( 21, 66, 139);
-    public override Color TransferSpeedGraphPausedCrest          { get; set; } = Color.FromArgb(48, 63, 90);
+    public override Color TransferSpeedGraphPausedCrest          { get; set; } = Color.FromArgb(201, 179, 0);
     public override Color TransferSpeedGraphCancelledPlot           { get; set; } = Color.FromArgb(191, 219, 255);
     public override Color TransferSpeedGraphCancelledSeries         { get; set; } = Color.FromArgb(62, 62, 62);
     public override Color TransferSpeedGraphCancelledGrid           { get; set; } = Color.FromArgb(101, 147, 207);

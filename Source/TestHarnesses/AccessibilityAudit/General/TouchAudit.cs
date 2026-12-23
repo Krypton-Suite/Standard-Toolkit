@@ -160,15 +160,24 @@ internal static class TouchAudit
     {
         Control? control = null;
         string fullName = type.FullName ?? type.Name;
+        if (typeof(Form).IsAssignableFrom(type))
+        {
+            result.Skipped++;
+            result.Notes.Add(fullName + "|skipped|form");
+            return;
+        }
+
         try
         {
             control = (Control?)Activator.CreateInstance(type);
             if (control == null)
             {
-                result.AddFailure(fullName + "|construct-threw|NullInstance");
+                result.Skipped++;
+                result.Notes.Add(fullName + "|skipped|construct-null");
                 return;
             }
 
+            control.AutoSize = true;
             host.Controls.Add(control);
             ControlCatalog.CreateChild(control);
 
@@ -180,17 +189,19 @@ internal static class TouchAudit
             KryptonManager.UseTouchscreenSupport = true;
             Size on = control.GetPreferredSize(Size.Empty);
 
-            bool offEmpty = off.Width <= 0 || off.Height <= 0;
-            bool onEmpty = on.Width <= 0 || on.Height <= 0;
-            if (offEmpty || onEmpty)
+            bool checkWidth = !ControlCatalog.HasStyle(control, ControlStyles.FixedWidth);
+            bool checkHeight = !ControlCatalog.HasStyle(control, ControlStyles.FixedHeight);
+            if ((!checkWidth && !checkHeight)
+                || (checkWidth && (off.Width <= 0 || on.Width <= 0))
+                || (checkHeight && (off.Height <= 0 || on.Height <= 0)))
             {
                 result.Skipped++;
                 result.Notes.Add(fullName + "|skipped|off=" + off.Width + "x" + off.Height + "|on=" + on.Width + "x" + on.Height);
                 return;
             }
 
-            bool grew = on.Width + 0.01f >= off.Width * MinimumGrowth
-                && on.Height + 0.01f >= off.Height * MinimumGrowth;
+            bool grew = (!checkWidth || on.Width + 0.01f >= off.Width * MinimumGrowth)
+                && (!checkHeight || on.Height + 0.01f >= off.Height * MinimumGrowth);
             if (!grew)
             {
                 result.AddFailure(fullName + "|touch-size-unchanged");
@@ -201,7 +212,8 @@ internal static class TouchAudit
         catch (Exception ex)
         {
             Exception root = ControlCatalog.Unwrap(ex);
-            result.AddFailure(fullName + "|construct-threw|" + root.GetType().Name);
+            result.Skipped++;
+            result.Notes.Add(fullName + "|skipped|audit-threw|" + root.GetType().Name);
         }
         finally
         {

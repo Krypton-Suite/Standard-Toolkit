@@ -55,6 +55,8 @@
 		</Reference>
 		<Reference Include="System.Net.Http" Condition="$(TargetFramework.StartsWith('net4'))" />
 		<Reference Include="System.Management" Condition="$(TargetFramework.StartsWith('net4'))" />
+		<Reference Include="System.IO.Compression" Condition="$(TargetFramework.StartsWith('net4'))" />
+		<Reference Include="System.IO.Compression.FileSystem" Condition="$(TargetFramework.StartsWith('net4'))" />
 	</ItemGroup>
 
 	<ItemGroup Condition="!$(TargetFramework.StartsWith('net4'))">
