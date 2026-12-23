@@ -256,12 +256,12 @@ public sealed class PaletteOffice2010Blue_BaseScheme : KryptonColorSchemeBase
     public override Color TrackBarOutsidePosition          { get; set; } = Color.FromArgb(64, Color.White);
     public override Color TrackBarBorderPosition           { get; set; } = Color.FromArgb(63, 101, 152);
     public override Color TransferSpeedGraphPlot           { get; set; } = Color.FromArgb(187, 206, 230);
-    public override Color TransferSpeedGraphSeries         { get; set; } = Color.FromArgb(174, 194, 219);
+    public override Color TransferSpeedGraphSeries         { get; set; } = Color.FromArgb(53, 100, 154);
     public override Color TransferSpeedGraphGrid           { get; set; } = Color.FromArgb(109, 130, 157);
     public override Color TransferSpeedGraphBorder         { get; set; } = Color.FromArgb(89, 107, 129);
     public override Color TransferSpeedGraphLabel          { get; set; } = Color.FromArgb(30, 57, 91);
 
-    public override Color TransferSpeedGraphCrest          { get; set; } = Color.FromArgb(174, 194, 219);
+    public override Color TransferSpeedGraphCrest         { get; set; } = Color.FromArgb(53, 100, 154);
     public override Color EqualizerFace                    { get; set; } = Color.FromArgb(187, 206, 230);
     public override Color EqualizerLabel                   { get; set; } = Color.FromArgb(30, 57, 91);
     public override Color EqualizerLow                     { get; set; } = Color.FromArgb(30, 57, 91);
