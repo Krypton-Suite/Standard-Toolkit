@@ -282,12 +282,12 @@ public sealed class PaletteMicrosoft365Blue_BaseScheme : KryptonColorSchemeBase
 
     public override Color TransferProgressGraphCrest       { get; set; } = Color.FromArgb(42, 97, 44);
 
-    public override Color TransferSpeedGraphPausedPlot           { get; set; } = Color.FromArgb(187, 206, 230);
-    public override Color TransferSpeedGraphPausedSeries         { get; set; } = Color.FromArgb(35, 68, 40);
+    public override Color TransferSpeedGraphPausedPlot           { get; set; } = Color.FromArgb(75, 71, 37);
+    public override Color TransferSpeedGraphPausedSeries         { get; set; } = Color.FromArgb(252, 225, 0);
     public override Color TransferSpeedGraphPausedGrid           { get; set; } = Color.FromArgb(109, 130, 157);
     public override Color TransferSpeedGraphPausedBorder         { get; set; } = Color.FromArgb(89, 107, 129);
     public override Color TransferSpeedGraphPausedLabel          { get; set; } = Color.FromArgb(30, 57, 91);
-    public override Color TransferSpeedGraphPausedCrest          { get; set; } = Color.FromArgb(35, 68, 40);
+    public override Color TransferSpeedGraphPausedCrest          { get; set; } = Color.FromArgb(201, 179, 0);
     public override Color TransferSpeedGraphCancelledPlot           { get; set; } = Color.FromArgb(187, 206, 230);
     public override Color TransferSpeedGraphCancelledSeries         { get; set; } = Color.FromArgb(55, 55, 55);
     public override Color TransferSpeedGraphCancelledGrid           { get; set; } = Color.FromArgb(109, 130, 157);
