@@ -32,6 +32,7 @@ jobs:
       SIGNPATH_PROJECT_SLUG: 'Standard-Toolkit'
       SIGNPATH_POLICY_SLUG: 'test-signing'
       SIGNPATH_ARTIFACT_CONFIGURATION_SLUG: 'initial'
+      SIGNPATH_NUGET_ARTIFACT_CONFIGURATION_SLUG: 'nuget-package'
       EXPECTED_TEST_CERTIFICATE_THUMBPRINT: '3875D866AD7C14B551EDCD4C54E7871E093E623A'
 
     steps:
@@ -237,6 +238,111 @@ jobs:
           $global:LASTEXITCODE = 0
           exit 0
 
+      - name: Pack Krypton.Toolkit NuGet package for signing validation
+        id: nuget_package
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $project = 'Source/Krypton Components/Krypton.Toolkit/Krypton.Toolkit 2022.csproj'
+          if (-not (Test-Path -LiteralPath $project)) { throw "Project not found: $project" }
+
+          $unsignedDir = Join-Path $env:RUNNER_TEMP 'signpath-nuget-unsigned'
+          $signedDir = Join-Path $env:RUNNER_TEMP 'signpath-nuget-signed'
+          New-Item -ItemType Directory -Force -Path $unsignedDir, $signedDir | Out-Null
+          $version = "0.0.0-signpath-test.$env:GITHUB_RUN_NUMBER"
+          dotnet pack $project --configuration Release --framework net10.0-windows --no-restore "-p:PackageVersion=$version" --output $unsignedDir
+          if ($LASTEXITCODE -ne 0) { throw "dotnet pack failed with exit code $LASTEXITCODE" }
+          $packages = @(Get-ChildItem -LiteralPath $unsignedDir -Filter 'Krypton.Toolkit.*.nupkg' -File)
+          if ($packages.Count -ne 1) { throw "Expected exactly one Krypton.Toolkit test package; found $($packages.Count)." }
+          $unsigned = $packages[0].FullName
+          $signed = Join-Path $signedDir $packages[0].Name
+          "unsigned_nupkg_path=$unsigned" >> $env:GITHUB_OUTPUT
+          "signed_nupkg_path=$signed" >> $env:GITHUB_OUTPUT
+          Write-Host "Package: $($packages[0].Name)"
+          Get-FileHash -LiteralPath $unsigned -Algorithm SHA256 | Format-List
+
+      - name: Submit NuGet package to SignPath test-signing
+        shell: pwsh
+        env:
+          SIGNPATH_API_TOKEN: ${{ secrets.SIGNPATH_API_TOKEN }}
+          SIGNPATH_NUGET_INPUT: ${{ steps.nuget_package.outputs.unsigned_nupkg_path }}
+          SIGNPATH_NUGET_OUTPUT: ${{ steps.nuget_package.outputs.signed_nupkg_path }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Import-Module SignPath -RequiredVersion 4.4.6 -Force
+          Submit-SigningRequest `
+            -InputArtifactPath $env:SIGNPATH_NUGET_INPUT `
+            -OutputArtifactPath $env:SIGNPATH_NUGET_OUTPUT `
+            -ApiToken $env:SIGNPATH_API_TOKEN `
+            -OrganizationId $env:SIGNPATH_ORGANIZATION_ID `
+            -ProjectSlug $env:SIGNPATH_PROJECT_SLUG `
+            -SigningPolicySlug $env:SIGNPATH_POLICY_SLUG `
+            -ArtifactConfigurationSlug $env:SIGNPATH_NUGET_ARTIFACT_CONFIGURATION_SLUG `
+            -Description "Standard-Toolkit issue #4953 NuGet package test signing ($env:GITHUB_SHA)" `
+            -WaitForCompletion
+          if (-not (Test-Path -LiteralPath $env:SIGNPATH_NUGET_OUTPUT)) {
+            throw 'SignPath completed without producing the signed NuGet package.'
+          }
+
+      - name: Verify NuGet package signature and signer identity
+        shell: pwsh
+        env:
+          SIGNED_NUPKG: ${{ steps.nuget_package.outputs.signed_nupkg_path }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Add-Type -AssemblyName System.IO.Compression
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          Add-Type -AssemblyName System.Security.Cryptography.Pkcs
+          $archive = [System.IO.Compression.ZipFile]::OpenRead($env:SIGNED_NUPKG)
+          try {
+            $entry = $archive.GetEntry('.signature.p7s')
+            if (-not $entry) { throw 'Signed .nupkg is missing .signature.p7s.' }
+            $stream = $entry.Open()
+            try {
+              $memory = [System.IO.MemoryStream]::new()
+              try {
+                $stream.CopyTo($memory)
+                $cms = [System.Security.Cryptography.Pkcs.SignedCms]::new()
+                $cms.Decode($memory.ToArray())
+                $cms.CheckSignature($true)
+                if ($cms.SignerInfos.Count -lt 1) { throw 'NuGet signature has no signer.' }
+                $certificate = $cms.SignerInfos[0].Certificate
+                if (-not $certificate) { throw 'NuGet signature does not embed its signer certificate.' }
+                $thumbprint = $certificate.Thumbprint.Replace(' ', '').ToUpperInvariant()
+                if ($thumbprint -ne $env:EXPECTED_TEST_CERTIFICATE_THUMBPRINT) { throw "Unexpected NuGet signer thumbprint: $thumbprint" }
+                [ordered]@{
+                  Package = [IO.Path]::GetFileName($env:SIGNED_NUPKG)
+                  PackageSHA256 = (Get-FileHash -LiteralPath $env:SIGNED_NUPKG -Algorithm SHA256).Hash
+                  SignatureEntry = '.signature.p7s'
+                  CryptographicSignatureValid = $true
+                  SignerSubject = $certificate.Subject
+                  SignerThumbprint = $thumbprint
+                  Note = 'CMS signature integrity and signer identity checked; certificate-chain trust is reported separately.'
+                } | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath (Join-Path $env:RUNNER_TEMP 'signpath-nuget-test-report.json') -Encoding utf8
+              } finally { $memory.Dispose() }
+            } finally { $stream.Dispose() }
+          } finally { $archive.Dispose() }
+          Get-Content -LiteralPath (Join-Path $env:RUNNER_TEMP 'signpath-nuget-test-report.json') -Raw
+
+      - name: Verify NuGet package with NuGet client
+        shell: pwsh
+        env:
+          SIGNED_NUPKG: ${{ steps.nuget_package.outputs.signed_nupkg_path }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $output = & dotnet nuget verify $env:SIGNED_NUPKG --all --verbosity detailed 2>&1
+          $verifyExitCode = $LASTEXITCODE
+          $output | ForEach-Object { Write-Host $_ }
+          $diagnostic = $output | Out-String
+          if ($verifyExitCode -ne 0) {
+            if ($diagnostic -match 'NU3018|not trusted|untrusted root|certificate chain') {
+              Write-Warning 'NuGet client reported the expected trust limitation for the self-signed test certificate. The preceding CMS integrity and signer checks passed.'
+            } else {
+              throw "NuGet verification failed unexpectedly (exit code $verifyExitCode)."
+            }
+          } else { Write-Host 'NuGet client verification passed.' }
+          $global:LASTEXITCODE = 0
+          exit 0
       - name: Stage validation artifacts
         shell: pwsh
         env:
@@ -248,8 +354,11 @@ jobs:
           New-Item -ItemType Directory -Force -Path $output | Out-Null
           Copy-Item -LiteralPath $env:UNSIGNED_PATH -Destination (Join-Path $output 'Krypton.Toolkit-unsigned.dll')
           Copy-Item -LiteralPath $env:SIGNED_PATH -Destination (Join-Path $output 'Krypton.Toolkit-signed.dll')
+          Copy-Item -LiteralPath '${{ steps.nuget_package.outputs.unsigned_nupkg_path }}' -Destination $output
+          Copy-Item -LiteralPath '${{ steps.nuget_package.outputs.signed_nupkg_path }}' -Destination $output
           Copy-Item -LiteralPath (Join-Path $env:RUNNER_TEMP 'signpath-test-report.json') -Destination $output
-          Get-FileHash -Path (Join-Path $output '*.dll') -Algorithm SHA256 |
+          Copy-Item -LiteralPath (Join-Path $env:RUNNER_TEMP 'signpath-nuget-test-report.json') -Destination $output
+          Get-ChildItem -LiteralPath $output -File | Get-FileHash -Algorithm SHA256 |
             Select-Object Path, Algorithm, Hash |
             Export-Csv -NoTypeInformation -Path (Join-Path $output 'sha256.csv')
 
