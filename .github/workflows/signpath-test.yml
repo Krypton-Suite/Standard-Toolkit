@@ -250,7 +250,7 @@ jobs:
           $signedDir = Join-Path $env:RUNNER_TEMP 'signpath-nuget-signed'
           New-Item -ItemType Directory -Force -Path $unsignedDir, $signedDir | Out-Null
           $version = "0.0.0-signpath-test.$env:GITHUB_RUN_NUMBER"
-          dotnet pack $project --configuration Release --no-restore "-p:TargetFramework=net10.0-windows" "-p:PackageVersion=$version" --output $unsignedDir
+          dotnet pack $project --configuration Release "-p:TargetFramework=net10.0-windows" "-p:PackageVersion=$version" "-p:UseArtifactsOutput=true" --output $unsignedDir
           if ($LASTEXITCODE -ne 0) { throw "dotnet pack failed with exit code $LASTEXITCODE" }
           $packages = @(Get-ChildItem -LiteralPath $unsignedDir -Filter 'Krypton.Toolkit.*.nupkg' -File)
           if ($packages.Count -ne 1) { throw "Expected exactly one Krypton.Toolkit test package; found $($packages.Count)." }
