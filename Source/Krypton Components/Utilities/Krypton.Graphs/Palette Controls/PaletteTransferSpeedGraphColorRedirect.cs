@@ -37,6 +37,54 @@ internal sealed class PaletteTransferSpeedGraphColorInheritRedirect : PaletteEle
         _element = element;
     }
 
+    /// <summary>
+    /// Crest palette element that matches the speed or progress graph element.
+    /// </summary>
+    /// <param name="element">Speed or progress graph palette element.</param>
+    /// <returns>The matching crest element.</returns>
+    internal static PaletteElement CrestElement(PaletteElement element) =>
+        element switch
+        {
+            PaletteElement.TransferProgressGraph => PaletteElement.TransferProgressGraphCrest,
+            PaletteElement.TransferProgressGraphPaused => PaletteElement.TransferProgressGraphPausedCrest,
+            PaletteElement.TransferProgressGraphCancelled => PaletteElement.TransferProgressGraphCancelledCrest,
+            PaletteElement.TransferProgressGraphError => PaletteElement.TransferProgressGraphErrorCrest,
+            PaletteElement.TransferSpeedGraphPaused => PaletteElement.TransferSpeedGraphPausedCrest,
+            PaletteElement.TransferSpeedGraphCancelled => PaletteElement.TransferSpeedGraphCancelledCrest,
+            PaletteElement.TransferSpeedGraphError => PaletteElement.TransferSpeedGraphErrorCrest,
+            _ => PaletteElement.TransferSpeedGraphCrest
+        };
+
+    /// <summary>
+    /// Paused chrome element that matches the speed or progress graph element.
+    /// </summary>
+    /// <param name="element">Speed or progress graph palette element.</param>
+    /// <returns>The matching paused chrome element.</returns>
+    internal static PaletteElement PausedElement(PaletteElement element) =>
+        IsProgressElement(element) ? PaletteElement.TransferProgressGraphPaused : PaletteElement.TransferSpeedGraphPaused;
+
+    /// <summary>
+    /// Cancelled chrome element that matches the speed or progress graph element.
+    /// </summary>
+    /// <param name="element">Speed or progress graph palette element.</param>
+    /// <returns>The matching cancelled chrome element.</returns>
+    internal static PaletteElement CancelledElement(PaletteElement element) =>
+        IsProgressElement(element) ? PaletteElement.TransferProgressGraphCancelled : PaletteElement.TransferSpeedGraphCancelled;
+
+    /// <summary>
+    /// Error chrome element that matches the speed or progress graph element.
+    /// </summary>
+    /// <param name="element">Speed or progress graph palette element.</param>
+    /// <returns>The matching error chrome element.</returns>
+    internal static PaletteElement ErrorElement(PaletteElement element) =>
+        IsProgressElement(element) ? PaletteElement.TransferProgressGraphError : PaletteElement.TransferSpeedGraphError;
+
+    private static bool IsProgressElement(PaletteElement element) =>
+        element == PaletteElement.TransferProgressGraph ||
+        element == PaletteElement.TransferProgressGraphPaused ||
+        element == PaletteElement.TransferProgressGraphCancelled ||
+        element == PaletteElement.TransferProgressGraphError;
+
     #endregion
 
     #region Implementation
@@ -55,6 +103,7 @@ internal sealed class PaletteTransferSpeedGraphColorInheritRedirect : PaletteEle
             TransferSpeedGraphPaletteColor.Series => _redirect.GetElementColor2(_element, state),
             TransferSpeedGraphPaletteColor.Grid => _redirect.GetElementColor3(_element, state),
             TransferSpeedGraphPaletteColor.Border => _redirect.GetElementColor4(_element, state),
+            TransferSpeedGraphPaletteColor.Crest => _redirect.GetElementColor1(CrestElement(_element), state),
             _ => _redirect.GetElementColor5(_element, state)
         };
 

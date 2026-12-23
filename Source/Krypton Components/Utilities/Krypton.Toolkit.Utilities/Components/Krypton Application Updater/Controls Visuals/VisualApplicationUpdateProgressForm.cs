@@ -148,7 +148,7 @@ internal partial class VisualApplicationUpdateProgressForm : KryptonForm
         btnRestart.Enabled = true;
         btnClose.Visible = true;
         btnClose.Enabled = true;
-        transferProgressPanel.Pause();
+        transferProgressPanel.SetError();
         SetStatus(message);
         return source.Task;
     }
@@ -429,6 +429,7 @@ internal partial class VisualApplicationUpdateProgressForm : KryptonForm
     {
         CancelRequested = true;
         btnCancel.Enabled = false;
+        transferProgressPanel.Cancel();
         CancelClicked?.Invoke(this, EventArgs.Empty);
     }
 

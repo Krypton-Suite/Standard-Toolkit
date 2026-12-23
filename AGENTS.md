@@ -23,7 +23,7 @@ These are recurring issues observed when using AI coding agents and shell wrappe
 
 Before considering a task complete:
 
-- For every code change, build the complete suite in the Visual Studio IDE using `Source\Krypton Components\Krypton Toolkit Suite 2022 - VS2022.slnx` (Debug by default). Open the solution in Visual Studio 2022 and run **Build > Build Solution** (`Ctrl+Shift+B`). Record the result; a command-line or project-only build does not replace this IDE validation. If Visual Studio is unavailable, report that the required IDE build was not run.
+- For every code change, build the complete suite in the Visual Studio IDE using `Source\Krypton Components\Krypton Toolkit Suite 2022 - VS2022.slnx` (Debug by default). Open the solution in Visual Studio 2022 or Visual Studio 2026 and run **Build > Build Solution** (`Ctrl+Shift+B`). Record the result; a command-line or project-only build does not replace this IDE validation. If Visual Studio is unavailable, report that the required IDE build was not run.
 - Build the affected project if instructed.
 - Fix any compiler or analyzer warnings introduced by the change; treat new warnings as part of the build (do not leave them for later). Prefer fixing pre-existing warnings in files you already touch when the fix is small and local; do not expand into a repo-wide warning cleanup unless asked.
 - Check files you create or edit for UTF-8 BOM encoding issues and fix them (see **Coding Style & Naming Conventions**). Do not leave UTF-8-without-BOM or wrong-encoding files when the repo expects UTF-8 with BOM; do not expand into a repo-wide encoding cleanup unless asked.
@@ -48,7 +48,7 @@ Before considering a task complete:
 ## Environment
 
 - OS: Windows
-- Tools: Visual Studio 2022 (v17) and appropriate .NET SDKs starting with `net472`
+- Tools: Visual Studio 2022 (v17) or Visual Studio 2026 (v18) and appropriate .NET SDKs starting with `net472`
 - Build scripts are Windows `.cmd` files under `Scripts/`; do not run them unless explicitly instructed (see **Build, Test, and Development Commands**)
 
 ## Project Structure & Module Organization
@@ -296,7 +296,7 @@ When startup or a hot path is the task, time it before and after. Reuse `Scripts
 ## Build, Test, and Development Commands
 
 - Script/CI builds use phased orchestration (`Scripts/Build/Krypton.Orchestration.targets`) with `msbuild /m` for parallel TFMs; do not build all `Krypton.*` projects in one parallel batch (shared `Bin/<Configuration>/<tfm>/` outputs).
-- Required full-suite IDE build (Debug): open `.\Source\Krypton Components\Krypton Toolkit Suite 2022 - VS2022.slnx` in Visual Studio 2022 and run **Build > Build Solution** (`Ctrl+Shift+B`). A CLI build is supplemental and does not satisfy the IDE validation requirement.
+- Required full-suite IDE build (Debug): open `.\Source\Krypton Components\Krypton Toolkit Suite 2022 - VS2022.slnx` in Visual Studio 2022 or Visual Studio 2026 and run **Build > Build Solution** (`Ctrl+Shift+B`). A CLI build is supplemental and does not satisfy the IDE validation requirement.
 - Optional command-line build for additional diagnostics:
   - `dotnet build ".\Source\Krypton Components\Krypton Toolkit Suite 2022 - VS2022.slnx" -c Debug`
 - Run sample app:
@@ -897,7 +897,7 @@ Commit, push, or open a Demos pull request only when the user explicitly asks. W
 
 ## Testing Guidelines
 
-The automated suite is NUnit only. Do not add xUnit or MSTest projects. `NUnit.WinForms` 4.2611.27 is the control-tester library on that runner, referenced by `Krypton.Test.WinForms`. It is not a second framework. NUnit stays at 4.6.1 because that package requires NUnit >= 4.6.1. Stock testers such as `ButtonTester` match BCL controls. Krypton controls use `KryptonControlTester<TControl, TThis>`. `KryptonButtonTester.Click` calls `PerformClick` on a visible, enabled button. That raises `Click` through `OnClick`. It does not send pointer input, so drag and tear-out tests stay `[Category("InteractiveDesktop")]` or PowerShell. Test Explorer in the Visual Studio 2022 solution discovers `Source/Unit Tests`. Every test and helper project targets `net472` only, so it binds to the assembly Full MSBuild actually builds.
+The automated suite is NUnit only. Do not add xUnit or MSTest projects. `NUnit.WinForms` 4.2611.27 is the control-tester library on that runner, referenced by `Krypton.Test.WinForms`. It is not a second framework. NUnit stays at 4.6.1 because that package requires NUnit >= 4.6.1. Stock testers such as `ButtonTester` match BCL controls. Krypton controls use `KryptonControlTester<TControl, TThis>`. `KryptonButtonTester.Click` calls `PerformClick` on a visible, enabled button. That raises `Click` through `OnClick`. It does not send pointer input, so drag and tear-out tests stay `[Category("InteractiveDesktop")]` or PowerShell. Test Explorer in the Visual Studio 2022 or Visual Studio 2026 solution discovers `Source/Unit Tests`. Every test and helper project targets `net472` only, so it binds to the assembly Full MSBuild actually builds.
 
 ```powershell
 dotnet test ".\Source\Unit Tests\Krypton.UnitTests.slnx" -c Debug -f net472
@@ -1056,7 +1056,7 @@ This is separate from **UI Screenshots / GIFs**. A build-log PNG is required eve
 
 ### What to capture
 
-- One **PNG** of a successful **full solution** Debug build performed in Visual Studio 2022 using `Source/Krypton Components/Krypton Toolkit Suite 2022 - VS2022.slnx` (unless the change is configuration-specific, then use that configuration).
+- One **PNG** of a successful **full solution** Debug build performed in Visual Studio 2022 or Visual Studio 2026 using `Source/Krypton Components/Krypton Toolkit Suite 2022 - VS2022.slnx` (unless the change is configuration-specific, then use that configuration).
 - Do **not** substitute a single-project or TestForm-only build for the PR build-log artefact. Targeted builds are fine during development; the screenshot recorded under **Validation** must cover the entire suite solution.
 - The image must show the build command or solution name, the configuration (for example `Debug`), and the success summary (`Build succeeded` / `0 Error(s)`; include the warning count when the tool prints it). Prefer `0 Warning(s)` when practical; fix warnings introduced by the change (and small local pre-existing warnings in files already touched) before capturing.
 - One shot is enough. Do not screenshot every TFM unless the change is TFM-specific.

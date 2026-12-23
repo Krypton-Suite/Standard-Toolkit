@@ -48,6 +48,8 @@ public partial class TransferProgressPanelDemo : KryptonForm
         chkShowProgress.Checked = transferProgressPanel.ShowProgressGraph;
         transferProgressPanel.ProgressGraph.Values.SpeedLabelFormat = "Progress: {0}";
         transferProgressPanel.Clear();
+        btnCancel.Enabled = false;
+        btnError.Enabled = false;
         UpdateStatus();
     }
 
@@ -60,6 +62,8 @@ public partial class TransferProgressPanelDemo : KryptonForm
         btnStart.Enabled = false;
         btnPause.Enabled = true;
         btnResume.Enabled = false;
+        btnCancel.Enabled = true;
+        btnError.Enabled = true;
         UpdateStatus();
     }
 
@@ -89,6 +93,43 @@ public partial class TransferProgressPanelDemo : KryptonForm
         btnStart.Enabled = true;
         btnPause.Enabled = false;
         btnResume.Enabled = false;
+        btnCancel.Enabled = false;
+        btnError.Enabled = false;
+        UpdateStatus();
+    }
+
+    private void btnCancel_Click(object? sender, EventArgs e)
+    {
+        _timer.Stop();
+        transferProgressPanel.Cancel();
+        btnStart.Enabled = true;
+        btnPause.Enabled = false;
+        btnResume.Enabled = false;
+        btnCancel.Enabled = false;
+        btnError.Enabled = false;
+        UpdateStatus();
+    }
+
+    private void btnError_Click(object? sender, EventArgs e)
+    {
+        _timer.Stop();
+        transferProgressPanel.SetError();
+        btnStart.Enabled = true;
+        btnPause.Enabled = false;
+        btnResume.Enabled = false;
+        btnCancel.Enabled = false;
+        btnError.Enabled = false;
+        UpdateStatus();
+    }
+
+    private void btnClearError_Click(object? sender, EventArgs e)
+    {
+        transferProgressPanel.ClearError();
+        if (transferProgressPanel.Status == TransferGraphStatus.Normal)
+        {
+            btnStart.Enabled = true;
+        }
+
         UpdateStatus();
     }
 
@@ -148,7 +189,7 @@ public partial class TransferProgressPanelDemo : KryptonForm
         kwlblStatus.Text =
             $"Received {_received:N0} of {totalText} bytes. Layout={transferProgressPanel.ChartLayout}; " +
             $"Mode={transferProgressPanel.ProgressSampleMode}; ShowProgress={transferProgressPanel.ShowProgressGraph}; " +
-            $"Theme={KryptonManager.CurrentGlobalPaletteMode}.";
+            $"Status={transferProgressPanel.Status}; Theme={KryptonManager.CurrentGlobalPaletteMode}.";
     }
 
     protected override void OnFormClosed(FormClosedEventArgs e)
