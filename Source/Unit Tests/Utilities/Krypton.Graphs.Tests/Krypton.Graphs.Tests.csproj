@@ -1,6 +1,8 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 	<ItemGroup>
+		<ProjectReference Include="..\..\Shared\Krypton.Test.Common\Krypton.Test.Common.csproj" />
 		<ProjectReference Include="..\..\Shared\Krypton.Test.WinForms\Krypton.Test.WinForms.csproj" />
+		<ProjectReference Include="..\..\..\Krypton Components\Shared\Krypton.Themes\Krypton.Themes.csproj" />
 		<ProjectReference Include="..\..\..\Krypton Components\Utilities\Krypton.Graphs\Krypton.Graphs.csproj" />
 	</ItemGroup>
 </Project>
