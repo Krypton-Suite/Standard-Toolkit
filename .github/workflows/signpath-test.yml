@@ -7,6 +7,9 @@
 name: SignPath Test Signing
 
 on:
+  push:
+    branches:
+      - 4953-feature-request-use-signed-certificates-for-nuget-packages
   workflow_dispatch:
 
 permissions:
