@@ -212,7 +212,7 @@ jobs:
           $output = & $signTool.FullName verify /pa /all /v $env:SIGNPATH_SIGNED 2>&1
           $exitCode = $LASTEXITCODE
           $output | ForEach-Object { Write-Host $_ }
-          if ($exitCode -ne 0 -and (($output | Out-String) -notmatch 'root certificate which is not trusted')) {
+          if ($exitCode -ne 0 -and (($output | Out-String) -notmatch 'root\s+certificate which is not trusted')) {
             throw "SignTool verification failed for a reason other than the expected untrusted self-signed test certificate (exit code $exitCode)."
           }
           if ($exitCode -ne 0) {
