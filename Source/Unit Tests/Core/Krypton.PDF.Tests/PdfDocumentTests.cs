@@ -1,6 +1,9 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Linq;
+
 using Krypton.PDF;
+
 using NUnit.Framework;
 
 namespace Krypton.PDF.Tests
@@ -80,7 +83,7 @@ namespace Krypton.PDF.Tests
             using (var document = new PdfDocument())
             {
                 document.AddPage();
-                Assert.That(document.Pages.IsReadOnly, Is.True);
+                Assert.That(((IList<PdfPage>)document.Pages).IsReadOnly, Is.True);
             }
         }
 
