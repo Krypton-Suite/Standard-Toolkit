@@ -1,4 +1,4 @@
-# Dependency Graph and Requirements Traceability
+﻿# Dependency Graph and Requirements Traceability
 
 ## Dependency graph
 
@@ -45,7 +45,7 @@ flowchart TD
  DIALOGS --> UTIL
 ```
 
-The core must have no project references and must not reference WinForms, WindowsDesktop, GDI+, System.Drawing, Toolkit, Shared, Utilities, Dialogs, Themes, Drawing or Design assemblies. See [M01 Architecture Review](M01-ARCHITECTURE-REVIEW.md) for the verified repository facts, TFM decision, package contract, override requirements and validation gates.
+The core must have no project references and must not reference WinForms, WindowsDesktop, GDI+, System.Drawing, Toolkit, Shared, Utilities, Dialogs, Themes, Drawing or Design assemblies. The M02 project, model, tests and aggregate package wiring are now present; the net472 reference, evaluated properties, built assembly references and produced nupkg remain unverified. See [M01 Architecture Review](M01-ARCHITECTURE-REVIEW.md) and [M02 Implementation Review](M02-IMPLEMENTATION-REVIEW.md).
 
 ## Traceability
 
@@ -55,8 +55,8 @@ The core must have no project references and must not reference WinForms, Window
 | Independent PDF core | M01/M02 | Architecture tests for forbidden assembly/type references |
 | netstandard2.0/net472 compatibility | M01/M02 | Evaluated MSBuild properties and an actual net472 consumer build spike |
 | Clean-room/no forbidden engine | M01–M05/M12 | Dependency and licence audit |
-| Aggregate package includes core | M01/M02/M12 | Inspect produced nupkg DLL/XML/PDB paths and dependency groups |
-| Document/page/object/resource model | M02 | NUnit model/lifecycle tests |
+| Aggregate package includes core | M01/M02/M12 | Explicit project and DLL/XML/PDB package wiring added; inspect produced nupkg paths and dependency groups (pending) |
+| Document/page/geometry/metadata model | M02 | NUnit model, geometry, lifecycle and architecture tests (authored; execution pending) |
 | Safe PDF parsing | M03/M12 | Malformed corpus, limits, cancellation |
 | PDF creation/serialization | M04 | Load-save-load and independent-viewer interoperability |
 | Shared platform-neutral rendering | M05 | Recording render target, geometry tests |
