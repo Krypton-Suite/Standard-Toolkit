@@ -357,6 +357,8 @@ If you want to contribute to this project, please follow [these](https://krypton
 
 The Standard Toolkit project documents its code-signing scope, certificate use, verification requirements, and release safeguards in the [Code Signing Policy](CODE_SIGNING_POLICY.md). When SignPath Foundation signing is used, the project will provide the programme-required attribution.
 
+Free code signing provided by SignPath.io, certificate by SignPath Foundation.
+
 ## Individual Components
 
 ### Krypton Toolkit
