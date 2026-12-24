@@ -24,6 +24,9 @@ namespace Krypton.PDF
         /// <summary>Gets the width in points.</summary>
         public double Width { get; }
 
+        /// <summary>Gets whether this value contains valid positive finite dimensions.</summary>
+        public bool IsValid => IsFinitePositive(Width) && IsFinitePositive(Height);
+
         /// <summary>Gets the height in points.</summary>
         public double Height { get; }
 
@@ -48,9 +51,11 @@ namespace Krypton.PDF
         /// <summary>Determines whether two sizes are different.</summary>
         public static bool operator !=(PdfSize left, PdfSize right) => !left.Equals(right);
 
+        private static bool IsFinitePositive(double value) => !double.IsNaN(value) && !double.IsInfinity(value) && value > 0d;
+
         private static void ValidateDimension(double value, string parameterName)
         {
-            if (double.IsNaN(value) || double.IsInfinity(value) || value <= 0d)
+            if (!IsFinitePositive(value))
             {
                 throw new ArgumentOutOfRangeException(parameterName, value, "A PDF page dimension must be finite and greater than zero.");
             }
@@ -92,9 +97,13 @@ namespace Krypton.PDF
         /// <summary>Determines whether two points are different.</summary>
         public static bool operator !=(PdfPoint left, PdfPoint right) => !left.Equals(right);
 
+        private static bool IsFinite(double value) => !double.IsNaN(value) && !double.IsInfinity(value);
+
+        private static bool IsFinitePositive(double value) => IsFinite(value) && value > 0d;
+
         private static void ValidateCoordinate(double value, string parameterName)
         {
-            if (double.IsNaN(value) || double.IsInfinity(value))
+            if (!IsFinite(value))
             {
                 throw new ArgumentOutOfRangeException(parameterName, value, "A PDF coordinate must be finite.");
             }
@@ -144,8 +153,15 @@ namespace Krypton.PDF
         /// <summary>Gets the top coordinate.</summary>
         public double Top => Y + Height;
 
+        /// <summary>Gets whether this value is a valid finite rectangle with positive dimensions.</summary>
+        public bool IsValid =>
+            IsFinite(X) && IsFinite(Y) &&
+            IsFinitePositive(Width) && IsFinitePositive(Height) &&
+            IsFinite(Right) && IsFinite(Top);
+
         /// <summary>Determines whether this rectangle fully contains another rectangle.</summary>
         public bool Contains(PdfRectangle rectangle) =>
+            IsValid && rectangle.IsValid &&
             rectangle.X >= X &&
             rectangle.Y >= Y &&
             rectangle.Right <= Right &&
@@ -189,7 +205,7 @@ namespace Krypton.PDF
 
         private static void ValidateDimension(double value, string parameterName)
         {
-            if (double.IsNaN(value) || double.IsInfinity(value) || value <= 0d)
+            if (!IsFinitePositive(value))
             {
                 throw new ArgumentOutOfRangeException(parameterName, value, "A rectangle dimension must be finite and greater than zero.");
             }
