@@ -9,7 +9,7 @@
 
 ### Runtime project
 
-Created `Source/Krypton Components/Core/Krypton.PDF/Krypton.PDF.csproj`:
+Created `Source/Krypton Components/Utilities/Krypton.PDF/Krypton.PDF.csproj`:
 
 - Assembly/root namespace: `Krypton.PDF`.
 - Target framework: `netstandard2.0` only.

@@ -4,7 +4,7 @@ The detailed M01 review and M02 implementation/validation status are recorded in
 
 ## ADR-001 — Dedicated PDF core
 
-**Resolved as the M01 recommendation.** Create `Source/Krypton Components/Core/Krypton.PDF/Krypton.PDF.csproj`, assembly/root namespace `Krypton.PDF`. Sign with the existing `$(KryptonStrongNameKeyFile)`. The core has zero project references and contains no UI/platform-specific implementation. Initially `IsPackable=false`; the existing `Krypton.Standard.Toolkit` aggregate package explicitly bundles the assembly. No separate package ID is introduced.
+**Resolved as the M01 recommendation.** Create `Source/Krypton Components/Utilities/Krypton.PDF/Krypton.PDF.csproj`, assembly/root namespace `Krypton.PDF`. Sign with the existing `$(KryptonStrongNameKeyFile)`. The core has zero project references and contains no UI/platform-specific implementation. Initially `IsPackable=false`; the existing `Krypton.Standard.Toolkit` aggregate package explicitly bundles the assembly. No separate package ID is introduced.
 
 ## ADR-002 — Core target frameworks
 
