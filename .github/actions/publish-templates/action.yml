@@ -1,5 +1,5 @@
 # Publishes one Visual Studio templates GitHub release for a toolkit channel.
-# Called from the stable, canary, nightly, and release-candidate workflows after NuGet
+# Called from stable, canary, nightly, release-candidate, and configurable LTS workflows after NuGet
 # publish, and from templates-release.yml for the V110 current channel.
 #
 # KILL-SWITCH: repository variable TEMPLATES_RELEASE_DISABLED=true skips publishing.
