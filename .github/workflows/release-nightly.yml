@@ -46,6 +46,8 @@ on:
 
 jobs:
   release-nightly:
+    outputs:
+      templates_tag: ${{ steps.publish_templates.outputs.tag }}
     runs-on: windows-2025-vs2026
     environment: production  # Requires approval before publishing
 
@@ -828,3 +830,36 @@ jobs:
           Invoke-RestMethod -Uri $env:DISCORD_NIGHTLY_ANNOUNCEMENT_WEBHOOK -Method Post -Body $payload -ContentType "application/json"
         env:
           DISCORD_NIGHTLY_ANNOUNCEMENT_WEBHOOK: ${{ secrets.DISCORD_NIGHTLY_ANNOUNCEMENT_WEBHOOK }}
+
+  publish-templates-marketplace:
+    needs: release-nightly
+    if: needs.release-nightly.result == 'success' && needs.release-nightly.outputs.templates_tag != ''
+    runs-on: windows-2025-vs2026
+    environment: production
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Download alpha templates VSIX
+        uses: actions/download-artifact@v8
+        with:
+          name: templates-alpha
+          path: artifacts/templates
+
+      - name: Publish alpha VSIX to the Visual Studio Marketplace
+        shell: pwsh
+        env:
+          VSMARKETPLACE_PRIVATE: ${{ vars.VSMARKETPLACE_PRIVATE }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $vsix = Get-ChildItem -Path "artifacts\templates" -Filter *.vsix -Recurse -File |
+            Sort-Object LastWriteTime -Descending |
+            Select-Object -First 1
+          if (-not $vsix) { throw "alpha templates artifact did not contain a VSIX." }
+          & "$env:GITHUB_WORKSPACE/Scripts/CI/Publish-TemplatesMarketplace.ps1" `
+            -VsixPath $vsix.FullName `
+            -RepoRoot $env:GITHUB_WORKSPACE `
+            -Channel 'alpha'
