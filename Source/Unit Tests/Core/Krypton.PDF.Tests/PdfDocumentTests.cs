@@ -62,6 +62,8 @@ namespace Krypton.PDF.Tests
 
                 Assert.Throws<ArgumentException>(() => page.CropBox = new PdfRectangle(0d, 0d, 700d, 700d));
                 Assert.Throws<ArgumentException>(() => page.MediaBox = new PdfRectangle(0d, 0d, 100d, 100d));
+                Assert.Throws<ArgumentException>(() => page.CropBox = default(PdfRectangle));
+                Assert.Throws<ArgumentException>(() => page.MediaBox = default(PdfRectangle));
             }
         }
 
@@ -126,7 +128,7 @@ namespace Krypton.PDF.Tests
             Assert.That(document.IsDisposed, Is.True);
             Assert.Throws<ObjectDisposedException>(() => document.AddPage());
             Assert.Throws<ObjectDisposedException>(() => document.Pages.ToArray());
-            Assert.Throws<ObjectDisposedException>(() => { var ignored = document.Metadata; });
+            Assert.Throws<ObjectDisposedException>(() => { GC.KeepAlive(document.Metadata); });
         }
 
         [Test]
