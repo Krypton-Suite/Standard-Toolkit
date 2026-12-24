@@ -119,7 +119,7 @@ namespace Krypton.PDF.Tests
             {
                 original.Metadata.Title = "Krypton PDF";
                 original.Metadata.Author = "Krypton Suite";
-                original.Metadata.CreationDate = new DateTime(2026, 12, 24, 10, 30, 0, DateTimeKind.Utc);
+                original.Metadata.CreationDate = new DateTimeOffset(2026, 12, 24, 10, 30, 0, TimeSpan.Zero);
                 var page = original.AddPage(new PdfSize(400d, 600d));
                 page.CropBox = new PdfRectangle(5d, 6d, 300d, 500d);
                 page.Rotation = PdfPageRotation.Rotate90;
