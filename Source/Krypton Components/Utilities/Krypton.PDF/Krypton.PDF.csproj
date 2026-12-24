@@ -1,38 +1,22 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
 	  
-     <OutputType>Library</OutputType>
-	 <RootNamespace>Krypton.PDF</RootNamespace>
-	 <AssemblyName>Krypton.PDF</AssemblyName>  
- 
-	   
+	  <OutputType>Library</OutputType>
+	  <RootNamespace>Krypton.PDF</RootNamespace>
+	  <AssemblyName>Krypton.PDF</AssemblyName>  
 	  <UseWindowsForms>false</UseWindowsForms>
-      <GenerateResourceUsePreserializedResources>false</GenerateResourceUsePreserializedResources>
-
-	  
-
+	  <GenerateResourceUsePreserializedResources>false</GenerateResourceUsePreserializedResources>
 	  <ImplicitUsings>disable</ImplicitUsings>
-
 	  <IsPackable>false</IsPackable>
-
 	  <CheckEolTargetFramework>false</CheckEolTargetFramework>
-
 	  <SignAssembly>true</SignAssembly>
-
 	  <AssemblyOriginatorKeyFile>$(KryptonStrongNameKeyFile)</AssemblyOriginatorKeyFile>
-
 	  <DelaySign>false</DelaySign>
-
 	  <PlatformTarget>AnyCPU</PlatformTarget>
-
 	  <EnableNETAnalyzers>true</EnableNETAnalyzers>
-
 	  <GenerateDocumentationFile>true</GenerateDocumentationFile>
-
 	  <DisableImplicitNamespaceImports>true</DisableImplicitNamespaceImports>
-
 	  <Configurations>Debug;Release;Installer;Nightly;Canary;RC;LTS</Configurations>
-
 	  <Description>Platform-independent native PDF document model and foundational contracts for the Krypton Suite.</Description>
 	  
   </PropertyGroup>
