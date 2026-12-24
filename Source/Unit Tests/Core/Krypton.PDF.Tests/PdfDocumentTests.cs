@@ -142,6 +142,33 @@ namespace Krypton.PDF.Tests
         }
 
         [Test]
+        public void Diagnostics_ExposeStableCodeSeverityAndMessage()
+        {
+            var diagnostic = new PdfDiagnostic("PDF0001", "Unsupported content.", PdfDiagnosticSeverity.Warning);
+
+            Assert.That(diagnostic.Code, Is.EqualTo("PDF0001"));
+            Assert.That(diagnostic.Message, Is.EqualTo("Unsupported content."));
+            Assert.That(diagnostic.Severity, Is.EqualTo(PdfDiagnosticSeverity.Warning));
+            Assert.Throws<ArgumentException>(() => new PdfDiagnostic(" ", "Message", PdfDiagnosticSeverity.Error));
+            Assert.Throws<ArgumentOutOfRangeException>(() => new PdfDiagnostic("PDF0002", "Message", (PdfDiagnosticSeverity)99));
+        }
+
+        [Test]
+        public void PdfExceptions_PreserveTypedContextAndDiagnostics()
+        {
+            var diagnostic = new PdfDiagnostic("PDF0003", "Invalid page box.", PdfDiagnosticSeverity.Error);
+            var validation = new PdfValidationException("Document validation failed.", new[] { diagnostic });
+            var unsupported = new PdfUnsupportedFeatureException("Encryption", "Encrypted documents are not supported.");
+            var limit = new PdfLimitExceededException("MaxPages", 100, "Page limit exceeded.");
+
+            Assert.That(validation.Diagnostics.Count, Is.EqualTo(1));
+            Assert.That(validation.Diagnostics[0], Is.SameAs(diagnostic));
+            Assert.That(unsupported.FeatureName, Is.EqualTo("Encryption"));
+            Assert.That(limit.LimitName, Is.EqualTo("MaxPages"));
+            Assert.That(limit.LimitValue, Is.EqualTo(100));
+        }
+
+        [Test]
         public void RemovePage_RejectsNull()
         {
             using (var document = new PdfDocument())
