@@ -53,5 +53,6 @@ The owner approved this architecture before M02 implementation. The project and 
 - `DEPENDENCY_AND_TRACEABILITY.md`
 - `ARCHITECTURE_DECISIONS_AND_RISKS.md`
 - `IMPLEMENTATION_GUIDE.md`
-- `M01-ARCHITECTURE-REVIEW.md`\n- `M02-IMPLEMENTATION-REVIEW.md`
+- `M01-ARCHITECTURE-REVIEW.md`
+- `M02-IMPLEMENTATION-REVIEW.md`
 - `Milestones/M00...M12.md`
