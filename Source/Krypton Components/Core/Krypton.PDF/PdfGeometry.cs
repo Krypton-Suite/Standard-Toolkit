@@ -99,8 +99,6 @@ namespace Krypton.PDF
 
         private static bool IsFinite(double value) => !double.IsNaN(value) && !double.IsInfinity(value);
 
-        private static bool IsFinitePositive(double value) => IsFinite(value) && value > 0d;
-
         private static void ValidateCoordinate(double value, string parameterName)
         {
             if (!IsFinite(value))
@@ -194,6 +192,10 @@ namespace Krypton.PDF
 
         /// <summary>Determines whether two rectangles are different.</summary>
         public static bool operator !=(PdfRectangle left, PdfRectangle right) => !left.Equals(right);
+
+        private static bool IsFinite(double value) => !double.IsNaN(value) && !double.IsInfinity(value);
+
+        private static bool IsFinitePositive(double value) => IsFinite(value) && value > 0d;
 
         private static void ValidateCoordinate(double value, string parameterName)
         {
