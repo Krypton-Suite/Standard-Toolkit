@@ -164,6 +164,20 @@ namespace Krypton.PDF.Tests
         }
 
         [Test]
+        public void AddAndInsert_RejectDefaultInvalidPageSize()
+        {
+            using (var document = new PdfDocument())
+            {
+                var addException = Assert.Throws<ArgumentException>(() => document.AddPage(default(PdfSize)));
+                Assert.That(addException.ParamName, Is.EqualTo("size"));
+
+                var insertException = Assert.Throws<ArgumentException>(() => document.InsertPage(0, default(PdfSize)));
+                Assert.That(insertException.ParamName, Is.EqualTo("size"));
+                Assert.That(document.Pages, Is.Empty);
+            }
+        }
+
+        [Test]
         public void InsertAndMove_RejectInvalidIndices()
         {
             using (var document = new PdfDocument())
