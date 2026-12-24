@@ -1,4 +1,4 @@
-﻿<Solution>
+<Solution>
   <Configurations>
     <BuildType Name="Canary" />
     <BuildType Name="Debug" />
@@ -124,9 +124,6 @@
     </Project>
   </Folder>
   <Folder Name="/Source/Core/">
-    <Project Path="Core/Krypton.PDF/Krypton.PDF.csproj">
-      <BuildType Solution="ReleaseCandidate|*" Project="RC" />
-    </Project>
     <Project Path="Core/Krypton.Docking/Krypton.Docking 2022.csproj">
       <BuildType Solution="ReleaseCandidate|*" Project="RC" />
     </Project>
@@ -226,6 +223,9 @@
       <BuildType Solution="Canary|*" Project="Release" />
       <BuildType Solution="Installer|*" Project="Debug" />
       <BuildType Solution="Nightly|*" Project="Release" />
+      <BuildType Solution="ReleaseCandidate|*" Project="Release" />
+    </Project>
+    <Project Path="Utilities/Krypton.PDF/Krypton.PDF.csproj">
       <BuildType Solution="ReleaseCandidate|*" Project="Release" />
     </Project>
     <Project Path="Utilities/Krypton.Toolkit.JumpList/Krypton.Toolkit.JumpList.csproj">

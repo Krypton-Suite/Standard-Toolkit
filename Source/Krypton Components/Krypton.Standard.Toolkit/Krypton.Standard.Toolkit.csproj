@@ -117,7 +117,6 @@
 		<ProjectReference Include="..\Utilities\Krypton.Navigator.Utilities\Krypton.Navigator.Utilities.csproj" />
 		<ProjectReference Include="..\Core\Krypton.Ribbon\Krypton.Ribbon 2022.csproj" />
 		<ProjectReference Include="..\Core\Krypton.Toolkit\Krypton.Toolkit 2022.csproj" />
-		<ProjectReference Include="..\Core\Krypton.PDF\Krypton.PDF.csproj" />
 		<ProjectReference Include="..\Shared\Krypton.Themes\Krypton.Themes.csproj" />
 		<ProjectReference Include="..\Utilities\Krypton.Toolkit.Utilities\Krypton.Toolkit.Utilities.csproj">
 			<PrivateAssets>All</PrivateAssets>
@@ -125,7 +124,8 @@
 		<ProjectReference Include="..\Utilities\Krypton.Charting\Krypton.Charting.csproj" />
 		<ProjectReference Include="..\Utilities\Krypton.Graphs\Krypton.Graphs.csproj" />
 		<ProjectReference Include="..\Utilities\Krypton.Gauges\Krypton.Gauges.csproj" />
-		<ProjectReference Include="..\Utilities\Krypton.Drawing\Krypton.Drawing.csproj">
+		<ProjectReference Include="..\Utilities\Krypton.Drawing\Krypton.Drawing.csproj" />
+		<ProjectReference Include="..\Utilities\Krypton.PDF\Krypton.PDF.csproj">
 			<PrivateAssets>All</PrivateAssets>
 		</ProjectReference>
 		<ProjectReference Include="..\Utilities\Krypton.Dialogs\Krypton.Dialogs.csproj">

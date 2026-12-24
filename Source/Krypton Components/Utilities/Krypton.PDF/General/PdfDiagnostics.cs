@@ -9,17 +9,6 @@
 
 namespace Krypton.PDF;
 
-/// <summary>Indicates the severity of a PDF diagnostic.</summary>
-public enum PdfDiagnosticSeverity
-{
-    /// <summary>Informational diagnostic.</summary>
-    Information,
-    /// <summary>Non-fatal issue or unsupported content.</summary>
-    Warning,
-    /// <summary>Operation or document error.</summary>
-    Error
-}
-
 /// <summary>Describes a stable, machine-readable PDF diagnostic.</summary>
 public sealed class PdfDiagnostic
 {

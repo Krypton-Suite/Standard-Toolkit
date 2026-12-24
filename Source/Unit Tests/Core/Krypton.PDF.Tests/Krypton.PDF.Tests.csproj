@@ -9,7 +9,8 @@
     <ImplicitUsings>disable</ImplicitUsings>
     <IsPackable>false</IsPackable>
   </PropertyGroup>
-  <ItemGroup>
-    <ProjectReference Include="..\..\..\Krypton Components\Core\Krypton.PDF\Krypton.PDF.csproj" />
-  </ItemGroup>
+
+	<ItemGroup>
+        <ProjectReference Include="..\..\..\Krypton Components\Utilities\Krypton.PDF\Krypton.PDF.csproj" />
+	</ItemGroup>
 </Project>
