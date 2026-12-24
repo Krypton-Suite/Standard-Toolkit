@@ -124,7 +124,9 @@
     </Project>
   </Folder>
   <Folder Name="/Source/Core/">
-    <Project Path="Core/Krypton.PDF/Krypton.PDF.csproj" />
+    <Project Path="Core/Krypton.PDF/Krypton.PDF.csproj">
+      <BuildType Solution="ReleaseCandidate|*" Project="RC" />
+    </Project>
     <Project Path="Core/Krypton.Docking/Krypton.Docking 2022.csproj">
       <BuildType Solution="ReleaseCandidate|*" Project="RC" />
     </Project>
@@ -301,7 +303,12 @@
   </Folder>
   <Folder Name="/Unit Tests/" />
   <Folder Name="/Unit Tests/Core/">
-    <Project Path="../Unit Tests/Core/Krypton.PDF.Tests/Krypton.PDF.Tests.csproj" />
+    <Project Path="../Unit Tests/Core/Krypton.PDF.Tests/Krypton.PDF.Tests.csproj">
+      <BuildType Solution="Canary|*" Project="Release" />
+      <BuildType Solution="Installer|*" Project="Debug" />
+      <BuildType Solution="Nightly|*" Project="Release" />
+      <BuildType Solution="ReleaseCandidate|*" Project="Release" />
+    </Project>
     <Project Path="../Unit Tests/Core/Krypton.Docking.Tests/Krypton.Docking.Tests.csproj">
       <BuildType Solution="Canary|*" Project="Release" />
       <BuildType Solution="Installer|*" Project="Debug" />
