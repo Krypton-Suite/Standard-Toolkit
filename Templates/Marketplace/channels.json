@@ -1,5 +1,4 @@
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
   "schemaVersion": 1,
   "description": "Authoritative configuration for the two concurrently supported Krypton Standard Toolkit LTS Marketplace listings.",
   "maximumActiveListings": 2,
