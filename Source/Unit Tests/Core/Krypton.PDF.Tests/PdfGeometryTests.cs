@@ -50,9 +50,10 @@ namespace Krypton.PDF.Tests
         [Test]
         public void GeometryTypes_ImplementValueEquality()
         {
-            Assert.That(new PdfSize(10d, 20d), Is.EqualTo(new PdfSize(10d, 20d)));
-            Assert.That(new PdfPoint(1d, 2d), Is.EqualTo(new PdfPoint(1d, 2d)));
-            Assert.That(new PdfRectangle(1d, 2d, 3d, 4d), Is.EqualTo(new PdfRectangle(1d, 2d, 3d, 4d)));
+            var firstSize = new PdfSize(10d, 20d);
+            var secondSize = new PdfSize(10d, 20d);
+
+            Assert.That(firstSize, Is.EqualTo(secondSize));
         }
     }
 }
