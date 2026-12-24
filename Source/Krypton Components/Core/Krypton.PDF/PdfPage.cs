@@ -44,6 +44,11 @@ namespace Krypton.PDF
             get => _mediaBox;
             set
             {
+                if (!value.IsValid)
+                {
+                    throw new ArgumentException("The media box must be a valid finite rectangle with positive dimensions.", nameof(value));
+                }
+
                 if (!value.Contains(_cropBox))
                 {
                     throw new ArgumentException("The media box must contain the crop box.", nameof(value));
@@ -61,6 +66,11 @@ namespace Krypton.PDF
             get => _cropBox;
             set
             {
+                if (!value.IsValid)
+                {
+                    throw new ArgumentException("The crop box must be a valid finite rectangle with positive dimensions.", nameof(value));
+                }
+
                 if (!_mediaBox.Contains(value))
                 {
                     throw new ArgumentException("The crop box must be fully contained by the media box.", nameof(value));
