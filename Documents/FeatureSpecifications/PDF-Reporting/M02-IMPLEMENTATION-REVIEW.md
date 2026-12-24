@@ -60,7 +60,17 @@ Created `Source/Krypton Components/Core/Krypton.PDF/Krypton.PDF.csproj`:
 
 The package entries use `$(KryptonBuildOutputRoot)$(Configuration)\netstandard2.0\` because the core has one TFM while the aggregate package has several consumer TFMs. The produced nupkg must still be inspected after a real pack; project wiring is not proof of package contents.
 
-## 3. NUnit coverage added
+## 3. Static API review follow-up
+
+A source-level review of the committed model identified one boundary-validation improvement:
+
+- `PdfDocument.AddPage(PdfSize)` and `InsertPage(int, PdfSize)` now explicitly reject invalid value-type instances such as `default(PdfSize)` with `ArgumentException` and parameter name `size`.
+- Added NUnit coverage confirming both operations reject the invalid value and leave the document page collection unchanged.
+- This is a defensive API-boundary check; it does not change the accepted geometry model or introduce parser/writer/rendering contracts.
+
+The source-level review did not identify a reason to pull M03–M05 operation options, stream ownership, or resource abstractions into M02. **Owner review of the public API and all local validation gates remain outstanding.**
+
+## 4. NUnit coverage added
 
 - Geometry constructor validation, standard sizes, containment and value equality.
 - Default invalid rectangle handling.
@@ -73,7 +83,7 @@ The package entries use `$(KryptonBuildOutputRoot)$(Configuration)\netstandard2.
 
 Tests have been authored but **not executed** in this environment.
 
-## 4. Deliberate deferrals
+## 5. Deliberate deferrals
 
 The following are not implemented because their contracts must be shaped alongside the operations that consume them:
 
@@ -87,7 +97,7 @@ The following are not implemented because their contracts must be shaped alongsi
 
 This is an intentional avoidance of speculative public API, not a claim that these requirements are unnecessary.
 
-## 5. Validation status and limitations
+## 6. Validation status and limitations
 
 **Not validated yet.** This work was committed through GitHub repository operations. No local checkout or shell/MSBuild/Visual Studio session was available to this implementation pass. Therefore:
 
@@ -104,6 +114,6 @@ This is an intentional avoidance of speculative public API, not a claim that the
 
 Before M02 can be marked complete, run the test and full-solution builds from a local checkout following root `AGENTS.md` and `Source/Unit Tests/README.md`, resolve any failures/warnings, inspect the produced package, and capture the required local build evidence.
 
-## 6. Next gates
+## 7. Next gates
 
 M03 may begin only after M02 validation is reviewed. M03 must define and implement the parser feature matrix, safe input/resource limits, malformed-input handling, encryption policy, diagnostics and cancellation. M04 and M05 own writer and renderer operation-specific options/contracts. No viewer/editor or reporting work is started by this handover.
