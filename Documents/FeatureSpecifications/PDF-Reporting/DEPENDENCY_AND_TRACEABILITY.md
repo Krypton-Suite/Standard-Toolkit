@@ -29,13 +29,33 @@ flowchart TD
 
 M09–M11 are later scope and do not block the original PDF controls.
 
+## M01 project contract
+
+```mermaid
+flowchart TD
+ PDF["Krypton.PDF\nnetstandard2.0 / BCL only"]
+ UTIL["Krypton.Toolkit.Utilities\nWinForms"]
+ DIALOGS["Krypton.Dialogs\nWinForms"]
+ AGG["Krypton.Standard.Toolkit\naggregate package"]
+ TESTS["Krypton.PDF.Tests\nNUnit / net472"]
+ UTIL --> PDF
+ DIALOGS --> PDF
+ TESTS --> PDF
+ AGG --> PDF
+ DIALOGS --> UTIL
+```
+
+The core must have no project references and must not reference WinForms, WindowsDesktop, GDI+, System.Drawing, Toolkit, Shared, Utilities, Dialogs, Themes, Drawing or Design assemblies. See [M01 Architecture Review](M01-ARCHITECTURE-REVIEW.md) for the verified repository facts, TFM decision, package contract, override requirements and validation gates.
+
 ## Traceability
 
 | Requirement | Milestones | Verification |
 |---|---|---|
 | Repository/Krypton conventions | M00/M01 | Project graph, baseline, ADR review |
-| Independent PDF core | M01/M02 | Architecture tests for WinForms/System.Drawing references |
+| Independent PDF core | M01/M02 | Architecture tests for forbidden assembly/type references |
+| netstandard2.0/net472 compatibility | M01/M02 | Evaluated MSBuild properties and an actual net472 consumer build spike |
 | Clean-room/no forbidden engine | M01–M05/M12 | Dependency and licence audit |
+| Aggregate package includes core | M01/M02/M12 | Inspect produced nupkg DLL/XML/PDB paths and dependency groups |
 | Document/page/object/resource model | M02 | NUnit model/lifecycle tests |
 | Safe PDF parsing | M03/M12 | Malformed corpus, limits, cancellation |
 | PDF creation/serialization | M04 | Load-save-load and independent-viewer interoperability |
