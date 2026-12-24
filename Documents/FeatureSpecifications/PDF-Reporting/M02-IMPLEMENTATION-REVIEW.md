@@ -23,7 +23,7 @@ Created `Source/Krypton Components/Core/Krypton.PDF/Krypton.PDF.csproj`:
 
 | Type | Responsibility |
 |---|---|
-| `PdfDocument` | In-memory document identity, page collection, metadata, add/insert/remove/move, deep clone, disposal |
+| `PdfDocument` | In-memory document identity, page collection, metadata, add/insert/remove/move/duplicate, deep clone, disposal |
 | `PdfPage` | Stable page identity, media box, crop box, clockwise quarter-turn rotation |
 | `PdfDocumentMetadata` | Title, author, subject, keywords, creator, producer, creation/modification timestamps |
 | `PdfSize` | Positive finite page dimensions in points; Letter and A4 presets |
