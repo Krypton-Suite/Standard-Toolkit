@@ -34,10 +34,10 @@ namespace Krypton.PDF
         public string Producer { get => _producer; set => _producer = value ?? string.Empty; }
 
         /// <summary>Gets or sets the optional creation timestamp.</summary>
-        public DateTime? CreationDate { get; set; }
+        public DateTimeOffset? CreationDate { get; set; }
 
         /// <summary>Gets or sets the optional last-modified timestamp.</summary>
-        public DateTime? ModificationDate { get; set; }
+        public DateTimeOffset? ModificationDate { get; set; }
 
         internal PdfDocumentMetadata Clone()
         {
