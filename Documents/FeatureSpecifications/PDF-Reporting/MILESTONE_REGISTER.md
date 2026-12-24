@@ -1,12 +1,12 @@
-# Milestone Register
+﻿# Milestone Register
 
 Statuses: Not started · Prompt drafted · Prompt reviewed · Approved · In progress · Blocked · Implemented · Validation passed · Complete.
 
 | ID | Status | Branch | Implementation evidence | Validation evidence | Handover |
 |---|---|---|---|---|---|
 | M00 | Prompt drafted | `4751-feature-request-kryptonpdfeditor-control-test` | Initial inventory and instructions recorded; local working-tree/build baseline not verified | GitHub branch contents reviewed; no local build/test evidence | Local checkout/status baseline still required before source edits |
-| M01 | In progress — architecture review documented; owner approval and build spike pending | `4751-feature-request-kryptonpdfeditor-control-test` | [M01 Architecture Review](M01-ARCHITECTURE-REVIEW.md); ADR-001–004 and ADR-007 recommendations resolved; ADR-005/006 explicitly gated | Branch files inspected; no local build/test or IDE validation run; net472 compatibility is documented but not yet build-proven | Owner reviews architecture; M02 proves net472 reference and evaluated project properties before public API work |
-| M02 | Prompt drafted | `4751-feature-request-kryptonpdfeditor-control-test` | Pending | Pending | Core model/API; must prove net472 consumer path |
+| M01 | Approved — architecture baseline accepted by owner | `4751-feature-request-kryptonpdfeditor-control-test` | [M01 Architecture Review](M01-ARCHITECTURE-REVIEW.md); ADR-001–004 and ADR-007 accepted; ADR-005/006 explicitly gated | GitHub source review only; no local build/IDE evidence | M02 creates the project and test reference; build verification remains outstanding |
+| M02 | Implemented — validation pending | `4751-feature-request-kryptonpdfeditor-control-test` | [M02 Implementation Review](M02-IMPLEMENTATION-REVIEW.md); core project/model/diagnostics, NUnit tests, solution registration and aggregate package wiring committed | No restore/build/test, evaluated-property dump, assembly inspection, package inspection or full IDE build run | Run documented NUnit and full Visual Studio suite builds locally; verify net472 reference and aggregate nupkg before approval of M03 |
 | M03 | Prompt drafted | `4751-feature-request-kryptonpdfeditor-control-test` | Pending | Pending | Parser feature matrix and safety limits |
 | M04 | Prompt drafted | `4751-feature-request-kryptonpdfeditor-control-test` | Pending | Pending | Writer feature matrix and update semantics |
 | M05 | Prompt drafted | `4751-feature-request-kryptonpdfeditor-control-test` | Pending | Pending | Rendering contracts |
