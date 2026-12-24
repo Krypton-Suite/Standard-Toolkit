@@ -1,4 +1,4 @@
-# Krypton PDF and Reporting — Repository Milestone Pack
+﻿# Krypton PDF and Reporting — Repository Milestone Pack
 
 **Repository:** Krypton-Suite/Standard-Toolkit  
 **Issue:** #4751 — KryptonPDFEditor Control  
@@ -8,7 +8,7 @@
 
 Read root `AGENTS.md` before every implementation milestone. Preserve branch history and unrelated work. Re-check HEAD and working tree before edits. Do not force-push or open a PR without explicit user approval.
 
-The current repository-specific facts and M01 architecture decisions are documented in [M01 Architecture Review](M01-ARCHITECTURE-REVIEW.md). The review inspected the branch through GitHub; it did not verify a local working tree or run local builds/tests.
+The repository-specific facts and accepted M01 architecture are documented in [M01 Architecture Review](M01-ARCHITECTURE-REVIEW.md). The M02 implementation and outstanding validation are recorded in [M02 Implementation Review](M02-IMPLEMENTATION-REVIEW.md). Changes were committed through GitHub; no local working tree or build/test environment was verified.
 
 Key verified constraints:
 - `Krypton.Toolkit.Utilities` and `Krypton.Dialogs` are WinForms-enabled projects; Dialogs references Utilities.
@@ -23,7 +23,7 @@ Key verified constraints:
 
 This pack converts the master specification into repository-specific, independently actionable milestones. The immediate #4751 delivery is a native PDF foundation, `KryptonPDFEditor` in Utilities and a read-only `KryptonPDFViewer` in Dialogs. Database reporting is explicitly staged as a later extension and must not delay the PDF controls.
 
-## M01 architecture recommendation
+## M01 architecture decision
 
 M01's recommended contract is now recorded in [M01 Architecture Review](M01-ARCHITECTURE-REVIEW.md):
 
@@ -35,7 +35,7 @@ M01's recommended contract is now recorded in [M01 Architecture Review](M01-ARCH
 - M02 must prove the net472 consumer path and evaluated MSBuild properties. The TFM decision is not yet build-verified.
 - Parser feature support and writer update semantics remain explicit M03/M04 gates.
 
-These are recommendations awaiting owner review, not permission to skip later milestone gates.
+The owner approved this architecture before M02 implementation. The project and model now exist, but the net472 build, full IDE build and aggregate package contents still require local verification.
 
 ## Execution protocol
 
@@ -53,5 +53,5 @@ These are recommendations awaiting owner review, not permission to skip later mi
 - `DEPENDENCY_AND_TRACEABILITY.md`
 - `ARCHITECTURE_DECISIONS_AND_RISKS.md`
 - `IMPLEMENTATION_GUIDE.md`
-- `M01-ARCHITECTURE-REVIEW.md`
+- `M01-ARCHITECTURE-REVIEW.md`\n- `M02-IMPLEMENTATION-REVIEW.md`
 - `Milestones/M00...M12.md`
