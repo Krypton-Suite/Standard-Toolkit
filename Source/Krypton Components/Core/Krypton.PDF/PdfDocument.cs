@@ -19,7 +19,6 @@ namespace Krypton.PDF
         public PdfDocument()
         {
             Id = Guid.NewGuid();
-            Metadata = new PdfDocumentMetadata();
             _pages = new List<PdfPage>();
             _readOnlyPages = _pages.AsReadOnly();
         }
