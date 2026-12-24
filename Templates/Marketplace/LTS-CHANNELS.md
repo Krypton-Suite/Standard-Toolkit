@@ -29,7 +29,7 @@ Both entries are deliberately disabled until the corresponding source branch exi
 ## Activating an LTS listing
 
 1. Create the Visual Studio Marketplace listing for the exact `marketplaceInternalName` and publisher `KryptonSuite`. Use the matching `displayName`.
-2. Confirm that the source branch exists and contains the six template definitions and VSIX project. The shared build action and Marketplace publishing script are checked out from `master`, so they do not need to be backported to each LTS branch.
+2. Confirm that the source branch exists and contains the six template definitions and VSIX project. The shared build action, NuGet template-reference helper and Marketplace publishing script are checked out from `master`, so they do not need to be backported to each LTS branch.
 3. Edit the corresponding slot in `channels.json` on `master`:
    - Set `status` to `supported`.
    - Set `enabled` to `true`.
