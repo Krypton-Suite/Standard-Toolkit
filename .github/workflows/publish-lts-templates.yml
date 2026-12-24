@@ -89,9 +89,16 @@ jobs:
           ref: ${{ needs.resolve-lts.outputs.source_branch }}
           fetch-depth: 0
 
+      - name: Checkout shared publishing infrastructure
+        uses: actions/checkout@v7
+        with:
+          ref: master
+          path: release-support
+          fetch-depth: 1
+
       - name: Publish LTS Visual Studio templates release and artifact
         id: publish_templates
-        uses: ./.github/actions/publish-templates
+        uses: ./release-support/.github/actions/publish-templates
         with:
           channel: lts
           lts-version: ${{ needs.resolve-lts.outputs.toolkit_version }}
@@ -115,6 +122,13 @@ jobs:
           ref: ${{ needs.resolve-lts.outputs.source_branch }}
           fetch-depth: 1
 
+      - name: Checkout shared Marketplace publishing infrastructure
+        uses: actions/checkout@v7
+        with:
+          ref: master
+          path: release-support
+          fetch-depth: 1
+
       - name: Download LTS templates VSIX
         uses: actions/download-artifact@v8
         with:
@@ -132,8 +146,8 @@ jobs:
             Sort-Object LastWriteTime -Descending |
             Select-Object -First 1
           if (-not $vsix) { throw 'LTS templates artifact did not contain a VSIX.' }
-          & "$env:GITHUB_WORKSPACE/Scripts/CI/Publish-TemplatesMarketplace.ps1" `
+          & "$env:GITHUB_WORKSPACE/release-support/Scripts/CI/Publish-TemplatesMarketplace.ps1" `
             -VsixPath $vsix.FullName `
-            -RepoRoot $env:GITHUB_WORKSPACE `
+            -RepoRoot "$env:GITHUB_WORKSPACE/release-support" `
             -Channel 'lts' `
             -LtsVersion $env:LTS_TOOLKIT_VERSION
