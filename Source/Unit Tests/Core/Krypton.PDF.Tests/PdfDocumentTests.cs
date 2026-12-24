@@ -126,7 +126,7 @@ namespace Krypton.PDF.Tests
             Assert.That(document.IsDisposed, Is.True);
             Assert.Throws<ObjectDisposedException>(() => document.AddPage());
             Assert.Throws<ObjectDisposedException>(() => document.Pages.ToArray());
-            Assert.Throws<ObjectDisposedException>(() => document.Metadata);
+            Assert.Throws<ObjectDisposedException>(() => { var ignored = document.Metadata; });
         }
 
         [Test]
