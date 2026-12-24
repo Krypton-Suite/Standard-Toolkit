@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "description": "Authoritative configuration for the two concurrently supported Krypton Standard Toolkit LTS Marketplace listings.",
+  "maximumActiveListings": 2,
+  "slots": [
+    {
+      "slot": 1,
+      "status": "planned",
+      "enabled": false,
+      "toolkitVersion": "125",
+      "sourceBranch": "V125",
+      "marketplaceInternalName": "Krypton.Suite.StandardToolkit.Templates.LTS.V125",
+      "displayName": "Krypton Templates - LTS V125"
+    },
+    {
+      "slot": 2,
+      "status": "planned",
+      "enabled": false,
+      "toolkitVersion": "145",
+      "sourceBranch": "V145",
+      "marketplaceInternalName": "Krypton.Suite.StandardToolkit.Templates.LTS.V145",
+      "displayName": "Krypton Templates - LTS V145"
+    }
+  ]
+}

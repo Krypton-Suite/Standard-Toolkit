@@ -34,6 +34,9 @@ jobs:
   release-master:
     runs-on: windows-2025-vs2026
     environment: production  # Requires approval before publishing
+    permissions:
+      contents: write
+      id-token: write
     if: github.ref == 'refs/heads/master' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     outputs:
       templates_tag: ${{ steps.publish_templates.outputs.tag }}
@@ -550,4 +553,5 @@ jobs:
           if (-not $vsix) { throw "Stable templates artifact did not contain a VSIX." }
           & "$env:GITHUB_WORKSPACE/Scripts/CI/Publish-TemplatesMarketplace.ps1" `
             -VsixPath $vsix.FullName `
-            -RepoRoot $env:GITHUB_WORKSPACE
+            -RepoRoot $env:GITHUB_WORKSPACE `
+            -Channel 'stable'
