@@ -10,6 +10,7 @@ namespace Krypton.PDF.Tests
         [Test]
         public void PdfSize_RejectsNonPositiveAndNonFiniteDimensions()
         {
+            Assert.That(default(PdfSize).IsValid, Is.False);
             Assert.Throws<ArgumentOutOfRangeException>(() => new PdfSize(0d, 10d));
             Assert.Throws<ArgumentOutOfRangeException>(() => new PdfSize(10d, -1d));
             Assert.Throws<ArgumentOutOfRangeException>(() => new PdfSize(double.NaN, 10d));
