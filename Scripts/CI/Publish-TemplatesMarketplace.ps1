@@ -1,4 +1,4 @@
-# Submits the stable Krypton templates VSIX to the Visual Studio Marketplace.
+# Submits a channel-specific Krypton templates VSIX to the Visual Studio Marketplace.
 # Authentication uses Visual Studio Marketplace Trusted Publishing (GitHub Actions OIDC).
 # The publishing job must have id-token: write and be authorized by the publisher's
 # Trusted Publishing policy for this repository, workflow, and GitHub environment.
@@ -66,7 +66,9 @@ $manifestObject.private = ($env:VSMARKETPLACE_PRIVATE -ne 'false')
 
 # Keep the channel-specific manifest beside overview.md so relative asset paths resolve.
 $channelManifestPath = Join-Path (Split-Path -Parent $manifestPath) "publishManifest.$Channel.json"
-$manifestObject | ConvertTo-Json -Depth 20 | Set-Content -LiteralPath $channelManifestPath -Encoding utf8
+$manifestJson = $manifestObject | ConvertTo-Json -Depth 20
+$utf8NoBom = New-Object System.Text.UTF8Encoding $false
+[System.IO.File]::WriteAllText($channelManifestPath, $manifestJson, $utf8NoBom)
 
 $publisherScript = Join-Path $RepoRoot 'Scripts\CI\Get-VsixPublisher.ps1'
 if (-not (Test-Path -LiteralPath $publisherScript -PathType Leaf)) {
