@@ -77,8 +77,8 @@ runs:
           }
           default { throw "Unknown templates channel '$channel'. Expected stable, canary, alpha, rc, current, or lts." }
         }
-        # Same layout as LibraryVersion in Source/Krypton Components/Directory.Build.targets:
-        # 110.{yy}.{month}.{dayOfYear}. Local time matches MSBuild DateTime.Now.
+        # Same four-part date layout as LibraryVersion in Directory.Build.targets.
+        # Standard channels use major 110; LTS uses its configured toolkit major version.
         # The channel stays in the tag so this release does not collide with the
         # NuGet tag v110.yy.M.day. A second publish on the same day updates this
         # release. A fixed tag such as templates-stable piled every build onto one
