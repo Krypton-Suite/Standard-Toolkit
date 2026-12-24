@@ -1,0 +1,440 @@
+# New BSD 3-Clause License (https://github.com/Krypton-Suite/Standard-Toolkit/blob/master/LICENSE)
+# SignPath test-certificate validation for issue #4953.
+#
+# This workflow is deliberately isolated from all release and publishing workflows.
+# It signs one representative first-party Krypton.Toolkit assembly with test-signing.
+
+name: SignPath Test Signing
+
+on:
+  push:
+    branches:
+      - 4953-feature-request-use-signed-certificates-for-nuget-packages
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: signpath-test-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  test-signing:
+    name: Build and sign Krypton.Toolkit (test certificate)
+    if: github.ref == 'refs/heads/4953-feature-request-use-signed-certificates-for-nuget-packages'
+    runs-on: windows-2025-vs2026
+    timeout-minutes: 90
+
+    env:
+      SIGNPATH_ORGANIZATION_ID: '6898f978-e923-405c-85ab-49816c639403'
+      SIGNPATH_PROJECT_SLUG: 'Standard-Toolkit'
+      SIGNPATH_POLICY_SLUG: 'test-signing'
+      SIGNPATH_ARTIFACT_CONFIGURATION_SLUG: 'initial'
+      SIGNPATH_NUGET_ARTIFACT_CONFIGURATION_SLUG: 'nuget-package'
+      EXPECTED_TEST_CERTIFICATE_THUMBPRINT: '3875D866AD7C14B551EDCD4C54E7871E093E623A'
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup .NET SDKs
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: |
+            10.0.x
+            11.0.x
+
+      - name: Setup MSBuild
+        uses: microsoft/setup-msbuild@v3
+        with:
+          msbuild-architecture: x64
+
+      - name: Setup NuGet
+        uses: NuGet/setup-nuget@v4
+
+      - name: Resolve Krypton source paths
+        id: source_paths
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $componentsRoot = 'Source/Krypton Components'
+          $solution = Join-Path $componentsRoot 'Krypton Toolkit Suite 2022 - VS2022.slnx'
+          if (-not (Test-Path -LiteralPath $solution)) {
+            throw "Krypton Components solution not found: $solution"
+          }
+          "components_root=$componentsRoot" >> $env:GITHUB_OUTPUT
+          "solution=$solution" >> $env:GITHUB_OUTPUT
+
+      - name: Restore
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          dotnet restore "${{ steps.source_paths.outputs.solution }}" -p:Configuration=Release -p:TFMs=all -p:UseArtifactsOutput=true
+          if ($LASTEXITCODE -ne 0) { throw "dotnet restore failed with exit code $LASTEXITCODE" }
+
+      - name: Build Krypton Toolkit suite
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          msbuild /m "Scripts/Build/nightly.proj" /t:Rebuild /restore /p:Configuration=Release /p:Platform="Any CPU" /p:UseArtifactsOutput=true
+          if ($LASTEXITCODE -ne 0) { throw "Krypton build failed with exit code $LASTEXITCODE" }
+
+      - name: Select representative first-party assembly
+        id: assembly
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $candidates = @(
+            Get-ChildItem -Path 'artifacts/bin', 'Bin' -Filter 'Krypton.Toolkit.dll' -File -Recurse -ErrorAction SilentlyContinue |
+              Where-Object { $_.FullName -match '[\\/]net10\.0-windows[\\/]' } |
+              Sort-Object FullName
+          )
+          if ($candidates.Count -eq 0) {
+            $all = @(Get-ChildItem -Path 'artifacts/bin', 'Bin' -Filter 'Krypton.Toolkit.dll' -File -Recurse -ErrorAction SilentlyContinue)
+            $all | ForEach-Object { Write-Host "Found candidate: $($_.FullName)" }
+            throw 'No net10.0-windows Krypton.Toolkit.dll was found. Review the build output and target frameworks.'
+          }
+
+          $source = $candidates[0]
+          $unsignedDir = Join-Path $env:RUNNER_TEMP 'signpath-unsigned'
+          $signedDir = Join-Path $env:RUNNER_TEMP 'signpath-signed'
+          New-Item -ItemType Directory -Force -Path $unsignedDir, $signedDir | Out-Null
+          $unsigned = Join-Path $unsignedDir 'Krypton.Toolkit.dll'
+          $signed = Join-Path $signedDir 'Krypton.Toolkit.dll'
+          Copy-Item -LiteralPath $source.FullName -Destination $unsigned
+
+          "source_path=$($source.FullName)" >> $env:GITHUB_OUTPUT
+          "unsigned_path=$unsigned" >> $env:GITHUB_OUTPUT
+          "signed_path=$signed" >> $env:GITHUB_OUTPUT
+          Write-Host "Selected: $($source.FullName)"
+          Get-FileHash -LiteralPath $unsigned -Algorithm SHA256 | Format-List
+
+      - name: Check SignPath API secret
+        shell: pwsh
+        env:
+          SIGNPATH_API_TOKEN: ${{ secrets.SIGNPATH_API_TOKEN }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ([string]::IsNullOrWhiteSpace($env:SIGNPATH_API_TOKEN)) {
+            throw 'Repository Actions secret SIGNPATH_API_TOKEN is not configured. Add the CI builds API token as a repository secret; do not put it in workflow YAML.'
+          }
+
+      - name: Install SignPath PowerShell module
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Install-Module -Name SignPath -RequiredVersion 4.4.6 -Scope CurrentUser -Repository PSGallery -Force -AllowClobber
+          Import-Module SignPath -RequiredVersion 4.4.6 -Force
+          Get-Command Submit-SigningRequest -ErrorAction Stop | Format-List Name, Source, Version
+
+      - name: Submit to SignPath test-signing
+        shell: pwsh
+        env:
+          SIGNPATH_API_TOKEN: ${{ secrets.SIGNPATH_API_TOKEN }}
+          SIGNPATH_INPUT: ${{ steps.assembly.outputs.unsigned_path }}
+          SIGNPATH_OUTPUT: ${{ steps.assembly.outputs.signed_path }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Import-Module SignPath -RequiredVersion 4.4.6 -Force
+          Submit-SigningRequest `
+            -InputArtifactPath $env:SIGNPATH_INPUT `
+            -OutputArtifactPath $env:SIGNPATH_OUTPUT `
+            -ApiToken $env:SIGNPATH_API_TOKEN `
+            -OrganizationId $env:SIGNPATH_ORGANIZATION_ID `
+            -ProjectSlug $env:SIGNPATH_PROJECT_SLUG `
+            -SigningPolicySlug $env:SIGNPATH_POLICY_SLUG `
+            -ArtifactConfigurationSlug $env:SIGNPATH_ARTIFACT_CONFIGURATION_SLUG `
+            -Description "Standard-Toolkit issue #4953 GitHub Actions test signing ($env:GITHUB_SHA)" `
+            -WaitForCompletion
+          if (-not (Test-Path -LiteralPath $env:SIGNPATH_OUTPUT)) {
+            throw 'SignPath completed without producing the expected signed output file.'
+          }
+
+      - name: Verify signer identity and timestamp
+        id: verification
+        shell: pwsh
+        env:
+          SIGNPATH_SIGNED: ${{ steps.assembly.outputs.signed_path }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $signature = Get-AuthenticodeSignature -LiteralPath $env:SIGNPATH_SIGNED
+          if (-not $signature.SignerCertificate) {
+            throw 'The signed assembly does not expose an Authenticode signer certificate.'
+          }
+
+          $thumbprint = $signature.SignerCertificate.Thumbprint.Replace(' ', '').ToUpperInvariant()
+          if ($thumbprint -ne $env:EXPECTED_TEST_CERTIFICATE_THUMBPRINT) {
+            throw "Unexpected signing certificate thumbprint: $thumbprint"
+          }
+          if (-not $signature.TimeStamperCertificate) {
+            throw 'The signed assembly has no timestamp certificate.'
+          }
+
+          $report = [ordered]@{
+            File = [IO.Path]::GetFileName($env:SIGNPATH_SIGNED)
+            SHA256 = (Get-FileHash -LiteralPath $env:SIGNPATH_SIGNED -Algorithm SHA256).Hash
+            SignerSubject = $signature.SignerCertificate.Subject
+            SignerThumbprint = $thumbprint
+            TimestampSubject = $signature.TimeStamperCertificate.Subject
+            TimestampThumbprint = $signature.TimeStamperCertificate.Thumbprint
+            WindowsTrustStatus = [string]$signature.Status
+            WindowsTrustMessage = $signature.StatusMessage
+            Note = 'The test certificate is self-signed; Windows may report an untrusted root. Signer identity and timestamp are checked independently.'
+          }
+          $report | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath (Join-Path $env:RUNNER_TEMP 'signpath-test-report.json') -Encoding utf8
+          $report | Format-List
+
+      - name: Verify with SignTool (record test-certificate trust result)
+        shell: pwsh
+        env:
+          SIGNPATH_SIGNED: ${{ steps.assembly.outputs.signed_path }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $sdkRoots = @(
+            (Join-Path ${env:ProgramFiles(x86)} 'Windows Kits/10/bin'),
+            (Join-Path $env:ProgramFiles 'Windows Kits/10/bin')
+          ) | Where-Object { Test-Path -LiteralPath $_ }
+
+          $signTool = $null
+          foreach ($root in $sdkRoots) {
+            $signTool = Get-ChildItem -Path $root -Filter signtool.exe -File -Recurse -ErrorAction SilentlyContinue |
+              Where-Object { $_.FullName -match '[\\/]x64[\\/]signtool\.exe$' } |
+              Sort-Object FullName -Descending |
+              Select-Object -First 1
+            if ($signTool) { break }
+          }
+          if (-not $signTool) {
+            Write-Warning 'SignTool was not found on this runner; certificate identity and timestamp checks have still completed.'
+            exit 0
+          }
+
+          # The test certificate is intentionally self-signed and is not trusted by Windows.
+          # Capture SignTool's diagnostic without treating its expected non-zero exit as a
+          # successful trust verification. The signer thumbprint and timestamp presence
+          # were checked independently in the preceding step.
+          $output = & $signTool.FullName verify /pa /all /v $env:SIGNPATH_SIGNED 2>&1
+          $signToolExitCode = $LASTEXITCODE
+          $output | ForEach-Object { Write-Host $_ }
+          $diagnostic = $output | Out-String
+
+          if ($signToolExitCode -ne 0) {
+            if ($diagnostic -match 'root\s+certificate which is not trusted' -and
+                $diagnostic -match 'The signature is timestamped:' -and
+                $diagnostic -match 'Timestamp Verified by:') {
+              Write-Warning 'SignTool could not establish trust for the intentionally self-signed test certificate. It did report a timestamp and its timestamp chain. This is recorded as an expected test-certificate trust limitation, not as a successful Authenticode trust verification.'
+            }
+            else {
+              throw "SignTool reported an unexpected verification failure (exit code $signToolExitCode)."
+            }
+          }
+          else {
+            Write-Host 'SignTool verification passed under the configured Windows trust policy.'
+          }
+
+          # Do not let the expected SignTool non-zero native exit code become the
+          # PowerShell step's process exit code.
+          $global:LASTEXITCODE = 0
+          exit 0
+
+      - name: Test-sign all first-party Krypton binaries
+        shell: pwsh
+        env:
+          SIGNPATH_API_TOKEN: ${{ secrets.SIGNPATH_API_TOKEN }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Import-Module SignPath -RequiredVersion 4.4.6 -Force
+          $roots = @('artifacts/bin', 'Bin') | Where-Object { Test-Path -LiteralPath $_ }
+          $files = @(
+            foreach ($root in $roots) {
+              Get-ChildItem -LiteralPath $root -File -Recurse -ErrorAction SilentlyContinue |
+                Where-Object { $_.Name -match '^Krypton\..+\.(dll|exe)$' -and $_.FullName -notmatch '[\\/](ref|refint|obj)[\\/]' }
+            }
+          ) | Sort-Object FullName -Unique
+          if ($files.Count -eq 0) { throw 'No first-party Krypton.* DLL or EXE outputs were found.' }
+          $rootOut = Join-Path $env:RUNNER_TEMP 'signpath-all-binaries'
+          $unsignedDir = Join-Path $rootOut 'unsigned'
+          $signedDir = Join-Path $rootOut 'signed'
+          New-Item -ItemType Directory -Force -Path $unsignedDir, $signedDir | Out-Null
+          $reports = [System.Collections.Generic.List[object]]::new()
+          $index = 0
+          foreach ($file in $files) {
+            $index++
+            $name = '{0:D4}_{1}' -f $index, $file.Name
+            $unsigned = Join-Path $unsignedDir $name
+            $signed = Join-Path $signedDir $name
+            Copy-Item -LiteralPath $file.FullName -Destination $unsigned
+            Submit-SigningRequest `
+              -InputArtifactPath $unsigned `
+              -OutputArtifactPath $signed `
+              -ApiToken $env:SIGNPATH_API_TOKEN `
+              -OrganizationId $env:SIGNPATH_ORGANIZATION_ID `
+              -ProjectSlug $env:SIGNPATH_PROJECT_SLUG `
+              -SigningPolicySlug $env:SIGNPATH_POLICY_SLUG `
+              -ArtifactConfigurationSlug $env:SIGNPATH_ARTIFACT_CONFIGURATION_SLUG `
+              -Description "Standard-Toolkit #4953 all-binary test signing: $name ($env:GITHUB_SHA)" `
+              -WaitForCompletion
+            if (-not (Test-Path -LiteralPath $signed)) { throw "SignPath did not produce $name." }
+            $sig = Get-AuthenticodeSignature -LiteralPath $signed
+            if (-not $sig.SignerCertificate) { throw "No signer certificate found for $name." }
+            $thumb = $sig.SignerCertificate.Thumbprint.Replace(' ', '').ToUpperInvariant()
+            if ($thumb -ne $env:EXPECTED_TEST_CERTIFICATE_THUMBPRINT) { throw "Unexpected signer thumbprint for ${name}: $thumb" }
+            if (-not $sig.TimeStamperCertificate) { throw "No timestamp certificate found for $name." }
+            $reports.Add([ordered]@{ File=$name; Source=$file.FullName; SHA256=(Get-FileHash -LiteralPath $signed -Algorithm SHA256).Hash; SignerThumbprint=$thumb; TimestampSubject=$sig.TimeStamperCertificate.Subject; WindowsTrustStatus=[string]$sig.Status })
+          }
+          $reports | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath (Join-Path $rootOut 'report.json') -Encoding utf8
+          "First-party Krypton binaries signed: $($reports.Count)" | Add-Content -LiteralPath $env:GITHUB_STEP_SUMMARY
+          $reports | Format-Table File, SignerThumbprint, WindowsTrustStatus -AutoSize
+      - name: Pack Krypton.Toolkit NuGet package for signing validation
+        id: nuget_package
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $project = 'Source/Krypton Components/Krypton.Toolkit/Krypton.Toolkit 2022.csproj'
+          if (-not (Test-Path -LiteralPath $project)) { throw "Project not found: $project" }
+
+          $unsignedDir = Join-Path $env:RUNNER_TEMP 'signpath-nuget-unsigned'
+          $signedDir = Join-Path $env:RUNNER_TEMP 'signpath-nuget-signed'
+          New-Item -ItemType Directory -Force -Path $unsignedDir, $signedDir | Out-Null
+          $version = "0.0.0-signpath-test.$env:GITHUB_RUN_NUMBER"
+          dotnet pack $project --configuration Release "-p:TargetFramework=net10.0-windows" "-p:PackageVersion=$version" "-p:UseArtifactsOutput=true" --output $unsignedDir
+          if ($LASTEXITCODE -ne 0) { throw "dotnet pack failed with exit code $LASTEXITCODE" }
+          $packages = @(Get-ChildItem -LiteralPath $unsignedDir -Filter 'Krypton.Toolkit.*.nupkg' -File)
+          if ($packages.Count -ne 1) { throw "Expected exactly one Krypton.Toolkit test package; found $($packages.Count)." }
+          $unsigned = $packages[0].FullName
+          $signed = Join-Path $signedDir $packages[0].Name
+          "unsigned_nupkg_path=$unsigned" >> $env:GITHUB_OUTPUT
+          "signed_nupkg_path=$signed" >> $env:GITHUB_OUTPUT
+          Write-Host "Package: $($packages[0].Name)"
+          Get-FileHash -LiteralPath $unsigned -Algorithm SHA256 | Format-List
+
+      - name: Submit NuGet package to SignPath test-signing
+        shell: pwsh
+        env:
+          SIGNPATH_API_TOKEN: ${{ secrets.SIGNPATH_API_TOKEN }}
+          SIGNPATH_NUGET_INPUT: ${{ steps.nuget_package.outputs.unsigned_nupkg_path }}
+          SIGNPATH_NUGET_OUTPUT: ${{ steps.nuget_package.outputs.signed_nupkg_path }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Import-Module SignPath -RequiredVersion 4.4.6 -Force
+          Submit-SigningRequest `
+            -InputArtifactPath $env:SIGNPATH_NUGET_INPUT `
+            -OutputArtifactPath $env:SIGNPATH_NUGET_OUTPUT `
+            -ApiToken $env:SIGNPATH_API_TOKEN `
+            -OrganizationId $env:SIGNPATH_ORGANIZATION_ID `
+            -ProjectSlug $env:SIGNPATH_PROJECT_SLUG `
+            -SigningPolicySlug $env:SIGNPATH_POLICY_SLUG `
+            -ArtifactConfigurationSlug $env:SIGNPATH_NUGET_ARTIFACT_CONFIGURATION_SLUG `
+            -Description "Standard-Toolkit issue #4953 NuGet package test signing ($env:GITHUB_SHA)" `
+            -WaitForCompletion
+          if (-not (Test-Path -LiteralPath $env:SIGNPATH_NUGET_OUTPUT)) {
+            throw 'SignPath completed without producing the signed NuGet package.'
+          }
+
+      - name: Verify NuGet package signature and signer identity
+        shell: pwsh
+        env:
+          SIGNED_NUPKG: ${{ steps.nuget_package.outputs.signed_nupkg_path }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Add-Type -AssemblyName System.IO.Compression
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          Add-Type -AssemblyName System.Security.Cryptography.Pkcs
+          $archive = [System.IO.Compression.ZipFile]::OpenRead($env:SIGNED_NUPKG)
+          try {
+            $entry = $archive.GetEntry('.signature.p7s')
+            if (-not $entry) { throw 'Signed .nupkg is missing .signature.p7s.' }
+            $stream = $entry.Open()
+            try {
+              $memory = [System.IO.MemoryStream]::new()
+              try {
+                $stream.CopyTo($memory)
+                $cms = [System.Security.Cryptography.Pkcs.SignedCms]::new()
+                $cms.Decode($memory.ToArray())
+                $cms.CheckSignature($true)
+                if ($cms.SignerInfos.Count -lt 1) { throw 'NuGet signature has no signer.' }
+                $certificate = $cms.SignerInfos[0].Certificate
+                if (-not $certificate) { throw 'NuGet signature does not embed its signer certificate.' }
+                $thumbprint = $certificate.Thumbprint.Replace(' ', '').ToUpperInvariant()
+                if ($thumbprint -ne $env:EXPECTED_TEST_CERTIFICATE_THUMBPRINT) { throw "Unexpected NuGet signer thumbprint: $thumbprint" }
+                [ordered]@{
+                  Package = [IO.Path]::GetFileName($env:SIGNED_NUPKG)
+                  PackageSHA256 = (Get-FileHash -LiteralPath $env:SIGNED_NUPKG -Algorithm SHA256).Hash
+                  SignatureEntry = '.signature.p7s'
+                  CryptographicSignatureValid = $true
+                  SignerSubject = $certificate.Subject
+                  SignerThumbprint = $thumbprint
+                  Note = 'CMS signature integrity and signer identity checked; certificate-chain trust is reported separately.'
+                } | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath (Join-Path $env:RUNNER_TEMP 'signpath-nuget-test-report.json') -Encoding utf8
+              } finally { $memory.Dispose() }
+            } finally { $stream.Dispose() }
+          } finally { $archive.Dispose() }
+          Get-Content -LiteralPath (Join-Path $env:RUNNER_TEMP 'signpath-nuget-test-report.json') -Raw
+
+      - name: Verify NuGet package with NuGet client
+        shell: pwsh
+        env:
+          SIGNED_NUPKG: ${{ steps.nuget_package.outputs.signed_nupkg_path }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $output = & dotnet nuget verify $env:SIGNED_NUPKG --all --verbosity detailed 2>&1
+          $verifyExitCode = $LASTEXITCODE
+          $output | ForEach-Object { Write-Host $_ }
+          $diagnostic = $output | Out-String
+          if ($verifyExitCode -ne 0) {
+            if ($diagnostic -match 'NU3018|not trusted|untrusted root|certificate chain') {
+              Write-Warning 'NuGet client reported the expected trust limitation for the self-signed test certificate. The preceding CMS integrity and signer checks passed.'
+            } else {
+              throw "NuGet verification failed unexpectedly (exit code $verifyExitCode)."
+            }
+          } else { Write-Host 'NuGet client verification passed.' }
+          $global:LASTEXITCODE = 0
+          exit 0
+      - name: Stage validation artifacts
+        shell: pwsh
+        env:
+          UNSIGNED_PATH: ${{ steps.assembly.outputs.unsigned_path }}
+          SIGNED_PATH: ${{ steps.assembly.outputs.signed_path }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $output = Join-Path $env:GITHUB_WORKSPACE 'signpath-validation'
+          New-Item -ItemType Directory -Force -Path $output | Out-Null
+          $allBinaryOutput = Join-Path $env:RUNNER_TEMP 'signpath-all-binaries'
+          if (Test-Path -LiteralPath $allBinaryOutput) { Copy-Item -LiteralPath $allBinaryOutput -Destination (Join-Path $output 'all-binaries') -Recurse }
+          Copy-Item -LiteralPath $env:UNSIGNED_PATH -Destination (Join-Path $output 'Krypton.Toolkit-unsigned.dll')
+          Copy-Item -LiteralPath $env:SIGNED_PATH -Destination (Join-Path $output 'Krypton.Toolkit-signed.dll')
+          Copy-Item -LiteralPath '${{ steps.nuget_package.outputs.unsigned_nupkg_path }}' -Destination $output
+          Copy-Item -LiteralPath '${{ steps.nuget_package.outputs.signed_nupkg_path }}' -Destination $output
+          Copy-Item -LiteralPath (Join-Path $env:RUNNER_TEMP 'signpath-test-report.json') -Destination $output
+          Copy-Item -LiteralPath (Join-Path $env:RUNNER_TEMP 'signpath-nuget-test-report.json') -Destination $output
+          # Capture the files before creating sha256.csv, so the hash operation
+          # never tries to read the CSV while Export-Csv has it open.
+          $filesToHash = @(Get-ChildItem -LiteralPath $output -File | Where-Object { $_.Name -ne 'sha256.csv' })
+          $hashes = @($filesToHash | Get-FileHash -Algorithm SHA256)
+          $hashes |
+            Select-Object Path, Algorithm, Hash |
+            Export-Csv -NoTypeInformation -Path (Join-Path $output 'sha256.csv')
+
+      - name: Upload signed and unsigned validation artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: signpath-test-signing-${{ github.run_number }}-${{ github.run_attempt }}
+          path: signpath-validation/
+          if-no-files-found: error
+          retention-days: 14
+      - name: Notify Discord
+        if: always()
+        shell: pwsh
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_SIGNING_WEBHOOK_URL }}
+          JOB_STATUS: ${{ job.status }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          COMMIT_SHA: ${{ github.sha }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ([string]::IsNullOrWhiteSpace($env:DISCORD_WEBHOOK_URL)) { Write-Warning 'DISCORD_SIGNING_WEBHOOK_URL is not configured; skipping Discord notification.'; exit 0 }
+          $colour = if ($env:JOB_STATUS -eq 'success') { 3066993 } else { 15158332 }
+          $payload = @{ username='Krypton Suite CI'; embeds=@(@{ title="SignPath test-signing: $($env:JOB_STATUS)"; description='Isolated Standard-Toolkit signing validation completed.'; color=$colour; fields=@(@{name='Commit';value=$env:COMMIT_SHA.Substring(0,12);inline=$true},@{name='Workflow run';value=$env:RUN_URL;inline=$false}); timestamp=[DateTime]::UtcNow.ToString('o') }) } | ConvertTo-Json -Depth 8
+          Invoke-RestMethod -Uri $env:DISCORD_WEBHOOK_URL -Method Post -ContentType 'application/json' -Body $payload | Out-Null
+

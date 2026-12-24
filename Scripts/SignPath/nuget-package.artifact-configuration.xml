@@ -1,0 +1,5 @@
+<artifact-configuration xmlns="http://signpath.io/artifact-configuration/v1">
+  <nupkg-file>
+    <nuget-sign />
+  </nupkg-file>
+</artifact-configuration>
