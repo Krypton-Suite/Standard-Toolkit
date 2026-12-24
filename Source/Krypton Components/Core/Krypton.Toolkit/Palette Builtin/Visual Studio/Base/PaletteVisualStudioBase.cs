@@ -4098,6 +4098,11 @@ public abstract class PaletteVisualStudioBase : PaletteBase
             return SharedStaticVariables.EMPTY_COLOR;
         }
 
+        if (TryGetTransferGraphPaletteColor(element, 1, state, out Color transferGraphColor))
+        {
+            return transferGraphColor;
+        }
+
         switch (element)
         {
             case PaletteElement.TrackBarTick:
@@ -4114,6 +4119,10 @@ public abstract class PaletteVisualStudioBase : PaletteBase
                 return GetTransferSpeedGraphElementColor(1, state);
             case PaletteElement.TransferProgressGraph:
                 return GetTransferProgressGraphElementColor(1, state);
+            case PaletteElement.TransferSpeedGraphCrest:
+                return GetTransferSpeedGraphCrestElementColor(state);
+            case PaletteElement.TransferProgressGraphCrest:
+                return GetTransferProgressGraphCrestElementColor(state);
             default:
                 // Should never happen!
                 Debug.Assert(false);
@@ -4137,6 +4146,11 @@ public abstract class PaletteVisualStudioBase : PaletteBase
             return SharedStaticVariables.EMPTY_COLOR;
         }
 
+        if (TryGetTransferGraphPaletteColor(element, 2, state, out Color transferGraphColor))
+        {
+            return transferGraphColor;
+        }
+
         switch (element)
         {
             case PaletteElement.TrackBarTick:
@@ -4156,6 +4170,10 @@ public abstract class PaletteVisualStudioBase : PaletteBase
                 return GetTransferSpeedGraphElementColor(2, state);
             case PaletteElement.TransferProgressGraph:
                 return GetTransferProgressGraphElementColor(2, state);
+            case PaletteElement.TransferSpeedGraphCrest:
+                return GetTransferSpeedGraphCrestElementColor(state);
+            case PaletteElement.TransferProgressGraphCrest:
+                return GetTransferProgressGraphCrestElementColor(state);
             default:
                 // Should never happen!
                 Debug.Assert(false);
@@ -4177,6 +4195,11 @@ public abstract class PaletteVisualStudioBase : PaletteBase
         if (CommonHelper.IsOverrideState(state))
         {
             return SharedStaticVariables.EMPTY_COLOR;
+        }
+
+        if (TryGetTransferGraphPaletteColor(element, 3, state, out Color transferGraphColor))
+        {
+            return transferGraphColor;
         }
 
         switch (element)
@@ -4201,6 +4224,10 @@ public abstract class PaletteVisualStudioBase : PaletteBase
                 return GetTransferSpeedGraphElementColor(3, state);
             case PaletteElement.TransferProgressGraph:
                 return GetTransferProgressGraphElementColor(3, state);
+            case PaletteElement.TransferSpeedGraphCrest:
+                return GetTransferSpeedGraphCrestElementColor(state);
+            case PaletteElement.TransferProgressGraphCrest:
+                return GetTransferProgressGraphCrestElementColor(state);
             default:
                 // Should never happen!
                 Debug.Assert(false);
@@ -4219,6 +4246,11 @@ public abstract class PaletteVisualStudioBase : PaletteBase
     /// <returns>Color value.</returns>
     public override Color GetElementColor4(PaletteElement element, PaletteState state)
     {
+        if (TryGetTransferGraphPaletteColor(element, 4, state, out Color transferGraphColor))
+        {
+            return transferGraphColor;
+        }
+
         switch (element)
         {
             case PaletteElement.TrackBarTick:
@@ -4253,6 +4285,10 @@ public abstract class PaletteVisualStudioBase : PaletteBase
                 return GetTransferSpeedGraphElementColor(4, state);
             case PaletteElement.TransferProgressGraph:
                 return GetTransferProgressGraphElementColor(4, state);
+            case PaletteElement.TransferSpeedGraphCrest:
+                return GetTransferSpeedGraphCrestElementColor(state);
+            case PaletteElement.TransferProgressGraphCrest:
+                return GetTransferProgressGraphCrestElementColor(state);
             default:
                 // Should never happen!
                 Debug.Assert(false);
@@ -4271,6 +4307,11 @@ public abstract class PaletteVisualStudioBase : PaletteBase
     /// <returns>Color value.</returns>
     public override Color GetElementColor5(PaletteElement element, PaletteState state)
     {
+        if (TryGetTransferGraphPaletteColor(element, 5, state, out Color transferGraphColor))
+        {
+            return transferGraphColor;
+        }
+
         switch (element)
         {
             case PaletteElement.TrackBarTick:
@@ -4305,6 +4346,10 @@ public abstract class PaletteVisualStudioBase : PaletteBase
                 return GetTransferSpeedGraphElementColor(5, state);
             case PaletteElement.TransferProgressGraph:
                 return GetTransferProgressGraphElementColor(5, state);
+            case PaletteElement.TransferSpeedGraphCrest:
+                return GetTransferSpeedGraphCrestElementColor(state);
+            case PaletteElement.TransferProgressGraphCrest:
+                return GetTransferProgressGraphCrestElementColor(state);
             default:
                 // Should never happen!
                 Debug.Assert(false);

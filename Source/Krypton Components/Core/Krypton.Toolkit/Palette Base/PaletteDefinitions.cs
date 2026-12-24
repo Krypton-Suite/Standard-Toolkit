@@ -4442,7 +4442,91 @@ public enum PaletteElement
     /// Specifies colours for the transfer-progress graph.
     /// Color1 = plot background, Color2 = series fill, Color3 = grid, Color4 = frame border, Color5 = progress label.
     /// </summary>
-    TransferProgressGraph
+    TransferProgressGraph,
+
+    /// <summary>
+    /// Specifies the transfer-speed graph series crest stroke.
+    /// Color1 is the crest colour. An empty value lets the graph derive a crest from the series fill.
+    /// </summary>
+    TransferSpeedGraphCrest,
+
+    /// <summary>
+    /// Specifies the transfer-progress graph series crest stroke.
+    /// Color1 is the crest colour. An empty value lets the graph derive a crest from the series fill.
+    /// </summary>
+    TransferProgressGraphCrest,
+
+    /// <summary>
+    /// Specifies colours for the paused transfer-speed graph.
+    /// Color1 = plot background, Color2 = series fill, Color3 = grid, Color4 = frame border, Color5 = speed label.
+    /// </summary>
+    TransferSpeedGraphPaused,
+
+    /// <summary>
+    /// Specifies the paused transfer-speed graph series crest stroke.
+    /// Color1 is the crest colour. An empty value falls back to the normal crest.
+    /// </summary>
+    TransferSpeedGraphPausedCrest,
+
+    /// <summary>
+    /// Specifies colours for the cancelled transfer-speed graph.
+    /// Color1 = plot background, Color2 = series fill, Color3 = grid, Color4 = frame border, Color5 = speed label.
+    /// </summary>
+    TransferSpeedGraphCancelled,
+
+    /// <summary>
+    /// Specifies the cancelled transfer-speed graph series crest stroke.
+    /// Color1 is the crest colour. An empty value falls back to the normal crest.
+    /// </summary>
+    TransferSpeedGraphCancelledCrest,
+
+    /// <summary>
+    /// Specifies colours for the error transfer-speed graph.
+    /// Color1 = plot background, Color2 = series fill, Color3 = grid, Color4 = frame border, Color5 = speed label.
+    /// </summary>
+    TransferSpeedGraphError,
+
+    /// <summary>
+    /// Specifies the error transfer-speed graph series crest stroke.
+    /// Color1 is the crest colour. An empty value falls back to the normal crest.
+    /// </summary>
+    TransferSpeedGraphErrorCrest,
+
+    /// <summary>
+    /// Specifies colours for the paused transfer-progress graph.
+    /// Color1 = plot background, Color2 = series fill, Color3 = grid, Color4 = frame border, Color5 = progress label.
+    /// </summary>
+    TransferProgressGraphPaused,
+
+    /// <summary>
+    /// Specifies the paused transfer-progress graph series crest stroke.
+    /// Color1 is the crest colour. An empty value falls back to the normal crest.
+    /// </summary>
+    TransferProgressGraphPausedCrest,
+
+    /// <summary>
+    /// Specifies colours for the cancelled transfer-progress graph.
+    /// Color1 = plot background, Color2 = series fill, Color3 = grid, Color4 = frame border, Color5 = progress label.
+    /// </summary>
+    TransferProgressGraphCancelled,
+
+    /// <summary>
+    /// Specifies the cancelled transfer-progress graph series crest stroke.
+    /// Color1 is the crest colour. An empty value falls back to the normal crest.
+    /// </summary>
+    TransferProgressGraphCancelledCrest,
+
+    /// <summary>
+    /// Specifies colours for the error transfer-progress graph.
+    /// Color1 = plot background, Color2 = series fill, Color3 = grid, Color4 = frame border, Color5 = progress label.
+    /// </summary>
+    TransferProgressGraphError,
+
+    /// <summary>
+    /// Specifies the error transfer-progress graph series crest stroke.
+    /// Color1 is the crest colour. An empty value falls back to the normal crest.
+    /// </summary>
+    TransferProgressGraphErrorCrest
 }
 #endregion
 

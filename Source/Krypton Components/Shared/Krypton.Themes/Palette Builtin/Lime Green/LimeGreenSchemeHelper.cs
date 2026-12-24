@@ -258,11 +258,14 @@ public static class LimeGreenSchemeHelper
         scheme.TransferSpeedGraphGrid = buttonBorder;
         scheme.TransferSpeedGraphBorder = buttonBorder;
         scheme.TransferSpeedGraphLabel = Color.Black;
+        scheme.TransferSpeedGraphCrest = Color.FromArgb(0x8F, 0xB3, 0x2A);
         scheme.TransferProgressGraphPlot = scheme.TransferSpeedGraphPlot;
         scheme.TransferProgressGraphSeries = Color.FromArgb(76, 175, 80);
         scheme.TransferProgressGraphGrid = scheme.TransferSpeedGraphGrid;
         scheme.TransferProgressGraphBorder = scheme.TransferSpeedGraphBorder;
         scheme.TransferProgressGraphLabel = scheme.TransferSpeedGraphLabel;
+        scheme.TransferProgressGraphCrest = scheme.TransferSpeedGraphCrest;
+        scheme.ApplyTransferGraphStateDefaults();
     }
 
     /// <summary>
@@ -592,10 +595,13 @@ public static class LimeGreenSchemeHelper
         scheme.TransferSpeedGraphGrid = borderMuted;
         scheme.TransferSpeedGraphBorder = borderMuted;
         scheme.TransferSpeedGraphLabel = lightText;
+        scheme.TransferSpeedGraphCrest = panelAccent;
         scheme.TransferProgressGraphPlot = scheme.TransferSpeedGraphPlot;
         scheme.TransferProgressGraphSeries = Color.FromArgb(76, 175, 80);
         scheme.TransferProgressGraphGrid = scheme.TransferSpeedGraphGrid;
         scheme.TransferProgressGraphBorder = scheme.TransferSpeedGraphBorder;
         scheme.TransferProgressGraphLabel = scheme.TransferSpeedGraphLabel;
+        scheme.TransferProgressGraphCrest = scheme.TransferSpeedGraphCrest;
+        scheme.ApplyTransferGraphStateDefaults();
     }
 }

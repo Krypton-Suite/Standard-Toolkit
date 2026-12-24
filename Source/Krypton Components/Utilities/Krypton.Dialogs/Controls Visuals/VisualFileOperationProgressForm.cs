@@ -144,6 +144,7 @@ internal sealed partial class VisualFileOperationProgressForm : KryptonForm
         {
             _lblError.Text = message;
             _lblError.Visible = true;
+            _speedGraph.SetError();
             handler(safePath, hresult, message);
         });
     }
@@ -165,6 +166,7 @@ internal sealed partial class VisualFileOperationProgressForm : KryptonForm
         {
             e.Cancel = true;
             _state.Status = (int)PDOPSTATUS.CANCELLED;
+            _speedGraph.Cancel();
             return;
         }
 
@@ -280,6 +282,7 @@ internal sealed partial class VisualFileOperationProgressForm : KryptonForm
     private void OnCancel(object? sender, EventArgs e)
     {
         _state.Status = (int)PDOPSTATUS.CANCELLED;
+        _speedGraph.Cancel();
     }
 
     private static string Describe(int hresult)
