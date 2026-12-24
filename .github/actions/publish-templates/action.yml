@@ -204,14 +204,16 @@ runs:
           'alpha'  { 'Krypton.Suite.StandardToolkit.Templates.Alpha' }
           'canary' { 'Krypton.Suite.StandardToolkit.Templates.Canary' }
           'rc'     { 'Krypton.Suite.StandardToolkit.Templates.RC' }
-          'stable' { 'Krypton.Suite.StandardToolkit.Templates' }
+          'stable'  { 'Krypton.Suite.StandardToolkit.Templates' }
+          'current' { 'Krypton.Suite.StandardToolkit.Templates.Current' }
           default  { throw "Marketplace VSIX identity is not configured for channel '$channel'." }
         }
         $displayName = switch ($channel) {
           'alpha'  { 'Krypton Templates - Nightly' }
           'canary' { 'Krypton Templates - Canary' }
           'rc'     { 'Krypton Templates - RC' }
-          'stable' { 'Krypton Templates' }
+          'stable'  { 'Krypton Templates' }
+          'current' { 'Krypton Templates - Current' }
         }
 
         $manifest = Get-Content -Path $manifestPath -Raw -Encoding utf8
