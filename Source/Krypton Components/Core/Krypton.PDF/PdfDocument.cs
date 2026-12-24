@@ -58,6 +58,8 @@ namespace Krypton.PDF
         public PdfPage AddPage(PdfSize size)
         {
             ThrowIfDisposed();
+
+            ValidatePageSize(size);
             var page = new PdfPage(size);
             _pages.Add(page);
             return page;
@@ -67,6 +69,8 @@ namespace Krypton.PDF
         public PdfPage InsertPage(int index, PdfSize size)
         {
             ThrowIfDisposed();
+
+            ValidatePageSize(size);
 
             if (index < 0 || index > _pages.Count)
             {
@@ -167,6 +171,14 @@ namespace Krypton.PDF
 
             _pages.Clear();
             _disposed = true;
+        }
+
+        private static void ValidatePageSize(PdfSize size)
+        {
+            if (!size.IsValid)
+            {
+                throw new ArgumentException("The page size must contain finite positive dimensions.", nameof(size));
+            }
         }
 
         private void ThrowIfDisposed()
