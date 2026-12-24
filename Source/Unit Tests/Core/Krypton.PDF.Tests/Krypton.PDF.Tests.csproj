@@ -2,6 +2,8 @@
   <PropertyGroup>
     <TargetFramework>net472</TargetFramework>
     <UseWindowsForms>false</UseWindowsForms>
+    <!-- The shared test targets normally inject WinForms global usings; this project must remain platform-neutral. -->
+    <KryptonPlatformNeutralTestProject>true</KryptonPlatformNeutralTestProject>
     <LangVersion>latest</LangVersion>
     <Nullable>disable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>
