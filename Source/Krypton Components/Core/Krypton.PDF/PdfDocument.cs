@@ -92,6 +92,27 @@ namespace Krypton.PDF
             return _pages.Remove(page);
         }
 
+        /// <summary>Creates a copy of a page and inserts it immediately after the source page.</summary>
+        public PdfPage DuplicatePage(PdfPage page)
+        {
+            ThrowIfDisposed();
+
+            if (page == null)
+            {
+                throw new ArgumentNullException(nameof(page));
+            }
+
+            var index = _pages.IndexOf(page);
+            if (index < 0)
+            {
+                throw new ArgumentException("The page does not belong to this document.", nameof(page));
+            }
+
+            var duplicate = page.Clone();
+            _pages.Insert(index + 1, duplicate);
+            return duplicate;
+        }
+
         /// <summary>Moves a page from one zero-based position to another.</summary>
         public void MovePage(int oldIndex, int newIndex)
         {
