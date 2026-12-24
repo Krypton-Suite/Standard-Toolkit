@@ -358,7 +358,11 @@ jobs:
           Copy-Item -LiteralPath '${{ steps.nuget_package.outputs.signed_nupkg_path }}' -Destination $output
           Copy-Item -LiteralPath (Join-Path $env:RUNNER_TEMP 'signpath-test-report.json') -Destination $output
           Copy-Item -LiteralPath (Join-Path $env:RUNNER_TEMP 'signpath-nuget-test-report.json') -Destination $output
-          Get-ChildItem -LiteralPath $output -File | Get-FileHash -Algorithm SHA256 |
+          # Capture the files before creating sha256.csv, so the hash operation
+          # never tries to read the CSV while Export-Csv has it open.
+          $filesToHash = @(Get-ChildItem -LiteralPath $output -File | Where-Object { $_.Name -ne 'sha256.csv' })
+          $hashes = @($filesToHash | Get-FileHash -Algorithm SHA256)
+          $hashes |
             Select-Object Path, Algorithm, Hash |
             Export-Csv -NoTypeInformation -Path (Join-Path $output 'sha256.csv')
 
