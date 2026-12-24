@@ -248,6 +248,10 @@
 			<TfmSpecificPackageFile Include="..\Core\Krypton.Themes\bin\$(Configuration)\$(TargetFramework)\Krypton.Themes.dll" Condition="!Exists('$(_KryptonPackLibDir)Krypton.Themes.dll') And Exists('..\Core\Krypton.Themes\bin\$(Configuration)\$(TargetFramework)\Krypton.Themes.dll')">
 				<PackagePath>lib\$(_LibFolderName)\</PackagePath>
 			</TfmSpecificPackageFile>
+			<!-- Krypton.PDF targets netstandard2.0 and is copied into each aggregate TFM folder. -->
+			<TfmSpecificPackageFile Include="$(KryptonBuildOutputRoot)$(Configuration)\\netstandard2.0\\Krypton.PDF.dll" Condition="Exists('$(KryptonBuildOutputRoot)$(Configuration)\\netstandard2.0\\Krypton.PDF.dll')">
+				<PackagePath>lib\\$(_LibFolderName)\\</PackagePath>
+			</TfmSpecificPackageFile>
 			<TfmSpecificPackageFile Include="$(_KryptonPackLibDir)Krypton.Toolkit.dll" Condition="Exists('$(_KryptonPackLibDir)Krypton.Toolkit.dll')">
 				<PackagePath>lib\$(_LibFolderName)\</PackagePath>
 			</TfmSpecificPackageFile>
@@ -382,6 +386,9 @@
 			<TfmSpecificPackageFile Include="..\Core\Krypton.Themes\bin\$(Configuration)\$(TargetFramework)\Krypton.Themes.xml" Condition="!Exists('$(_KryptonPackLibDir)Krypton.Themes.xml') And Exists('..\Core\Krypton.Themes\bin\$(Configuration)\$(TargetFramework)\Krypton.Themes.xml')">
 				<PackagePath>lib\$(_LibFolderName)\</PackagePath>
 			</TfmSpecificPackageFile>
+			<TfmSpecificPackageFile Include="$(KryptonBuildOutputRoot)$(Configuration)\\netstandard2.0\\Krypton.PDF.xml" Condition="Exists('$(KryptonBuildOutputRoot)$(Configuration)\\netstandard2.0\\Krypton.PDF.xml')">
+				<PackagePath>lib\\$(_LibFolderName)\\</PackagePath>
+			</TfmSpecificPackageFile>
 			<TfmSpecificPackageFile Include="$(_KryptonPackLibDir)Krypton.Toolkit.xml" Condition="Exists('$(_KryptonPackLibDir)Krypton.Toolkit.xml')">
 				<PackagePath>lib\$(_LibFolderName)\</PackagePath>
 			</TfmSpecificPackageFile>
@@ -473,6 +480,9 @@
 			</TfmSpecificPackageFile>
 			<TfmSpecificPackageFile Include="..\Core\Krypton.Themes\bin\$(Configuration)\$(TargetFramework)\Krypton.Themes.pdb" Condition="'$(IncludeSymbols)' == 'true' And !Exists('$(_KryptonPackLibDir)Krypton.Themes.pdb') And Exists('..\Core\Krypton.Themes\bin\$(Configuration)\$(TargetFramework)\Krypton.Themes.pdb')">
 				<PackagePath>lib\$(_LibFolderName)\</PackagePath>
+			</TfmSpecificPackageFile>
+			<TfmSpecificPackageFile Include="$(KryptonBuildOutputRoot)$(Configuration)\\netstandard2.0\\Krypton.PDF.pdb" Condition="'$(IncludeSymbols)' == 'true' And Exists('$(KryptonBuildOutputRoot)$(Configuration)\\netstandard2.0\\Krypton.PDF.pdb')">
+				<PackagePath>lib\\$(_LibFolderName)\\</PackagePath>
 			</TfmSpecificPackageFile>
 			<TfmSpecificPackageFile Include="$(_KryptonPackLibDir)Krypton.Toolkit.pdb" Condition="'$(IncludeSymbols)' == 'true' And Exists('$(_KryptonPackLibDir)Krypton.Toolkit.pdb')">
 				<PackagePath>lib\$(_LibFolderName)\</PackagePath>
