@@ -1,6 +1,6 @@
-# Architecture Decisions and Risk Register
+﻿# Architecture Decisions and Risk Register
 
-The detailed M01 review, repository evidence, dependency graph, target-framework contract and implementation gates are recorded in [M01 Architecture Review](M01-ARCHITECTURE-REVIEW.md).
+The detailed M01 review and M02 implementation/validation status are recorded in [M01 Architecture Review](M01-ARCHITECTURE-REVIEW.md) and [M02 Implementation Review](M02-IMPLEMENTATION-REVIEW.md).
 
 ## ADR-001 — Dedicated PDF core
 
@@ -8,7 +8,7 @@ The detailed M01 review, repository evidence, dependency graph, target-framework
 
 ## ADR-002 — Core target frameworks
 
-**Resolved as the M01 recommendation.** Target `netstandard2.0` only. Explicitly clear inherited `TargetFrameworks`, set `TargetFramework=netstandard2.0`, set `UseWindowsForms=false`, and avoid WindowsDesktop references. Preserve shared version/output conventions. M02 must verify evaluated MSBuild properties and prove a net472 consumer reference; this decision is not yet build-verified.
+**Resolved as the M01 recommendation.** Target `netstandard2.0` only. Explicitly clear inherited `TargetFrameworks`, set `TargetFramework=netstandard2.0`, set `UseWindowsForms=false`, and avoid WindowsDesktop references. Preserve shared version/output conventions. M02 now explicitly sets the TFM and adds a net472 NUnit project reference. Evaluated MSBuild properties and an actual net472 consumer build remain unverified; this decision is not yet build-verified.
 
 ## ADR-003 — Language version
 
@@ -16,7 +16,7 @@ The detailed M01 review, repository evidence, dependency graph, target-framework
 
 ## ADR-004 — Rendering abstraction
 
-**Resolved at the architectural boundary.** Use library-owned geometry/value types and a platform-neutral render-target or display-command contract. No `System.Drawing`, GDI+, WinForms, `Graphics`, `Bitmap`, `Image`, `Control`, or printer API may appear in the core public API. Exact method/type design belongs to M02.
+**Resolved at the architectural boundary.** Use library-owned geometry/value types and a platform-neutral render-target or display-command contract. No `System.Drawing`, GDI+, WinForms, `Graphics`, `Bitmap`, `Image`, `Control`, or printer API may appear in the core public API. M02 establishes the platform-neutral geometry/value types. Render-target/display-command types and adapters remain M05 scope.
 
 ## ADR-005 — Initial PDF feature subset
 
@@ -28,7 +28,7 @@ The detailed M01 review, repository evidence, dependency graph, target-framework
 
 ## ADR-007 — UI integration and packaging
 
-**Resolved as an integration contract.** Utilities and Dialogs reference the core; the core references neither. The aggregate package includes the PDF assembly and matching XML documentation/symbols according to package policy. Design-time assemblies remain separate and runtime projects never reference Design projects or the Designer SDK. Exact project/solution/package edits are made with project creation, not in this documentation-only M01 review.
+**Resolved as an integration contract.** Utilities and Dialogs reference the core; the core references neither. The aggregate package includes the PDF assembly and matching XML documentation/symbols according to package policy. Design-time assemblies remain separate and runtime projects never reference Design projects or the Designer SDK. M02 adds the project and test solution entries plus explicit aggregate package DLL/XML/PDB inclusion. Actual package contents still require a local pack and inspection.
 
 ## ADR-008/009 — Report schema and providers
 
@@ -59,3 +59,5 @@ Deferred to M09. Decide JSON/XML, versioning, unknown-node preservation, ADO.NET
 | R15 | CLI-only validation | Full IDE build and local build-log evidence per AGENTS.md |
 | R16 | Aggregate package omits new core DLL | Explicit aggregate inclusion and nupkg-content verification |
 | R17 | GitHub-only review misses local user changes | Verify local branch/status before any local edits or commits |
+| R18 | Project/solution/package wiring may fail MSBuild evaluation | Run full IDE build, net472 NUnit suite and aggregate pack; inspect evaluated properties and nupkg contents |
+| R19 | Public model contracts may need revision after parser/writer design | Keep IO/render options and resource ownership deferred to M03–M05; review public API before parser implementation |
