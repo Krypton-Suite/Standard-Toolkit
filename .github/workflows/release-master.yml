@@ -34,6 +34,9 @@ jobs:
   release-master:
     runs-on: windows-2025-vs2026
     environment: production  # Requires approval before publishing
+    permissions:
+      contents: write
+      id-token: write
     if: github.ref == 'refs/heads/master' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     outputs:
       templates_tag: ${{ steps.publish_templates.outputs.tag }}
