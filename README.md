@@ -7,6 +7,7 @@
 * [Workflow Status](#workflow-status)
 * [Documentation](#documentation)
   * [Contributing to the Standard Toolkit](#contributing-to-the-standard-toolkit)
+* [Code Signing Policy](#code-signing-policy)
 * [Package Support Information](#package-support-information)
   * [Release Cadence](#release-cadence)
   * [Package Descriptions](#package-descriptions)
@@ -351,6 +352,10 @@ Ahmed-Abdelhameed have been fixing and adding more capabilities to this toolkit.
 ## Contributing to this project
 
 If you want to contribute to this project, please follow [these](https://krypton-suite.github.io/Standard-Toolkit-Online-Help/Source/Help/Output/articles/Contributing.html) guidelines. All contributions are welcome!
+
+## Code Signing Policy
+
+The Standard Toolkit project documents its code-signing scope, certificate use, verification requirements, and release safeguards in the [Code Signing Policy](CODE_SIGNING_POLICY.md). When SignPath Foundation signing is used, the project will provide the programme-required attribution.
 
 ## Individual Components
 
