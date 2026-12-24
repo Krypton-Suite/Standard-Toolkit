@@ -15,7 +15,6 @@ name: Visual Studio Templates Release
 on:
   push:
     branches:
-      - master
       - alpha
       - canary
       - gold
@@ -33,6 +32,8 @@ permissions:
 jobs:
   publish-templates:
     runs-on: windows-2025-vs2026
+    outputs:
+      tag: ${{ steps.publish_templates.outputs.tag }}
     environment: production
 
     steps:
@@ -80,9 +81,44 @@ jobs:
           echo "channel=$channel" >> $env:GITHUB_OUTPUT
 
       - name: Publish Visual Studio templates
+        id: publish_templates
         if: steps.templates_release_kill_switch.outputs.enabled == 'true'
         uses: ./.github/actions/publish-templates
         with:
           channel: ${{ steps.channel.outputs.channel }}
           source-branch: ${{ steps.channel.outputs.branch }}
           release-disabled: ${{ vars.TEMPLATES_RELEASE_DISABLED }}
+
+  # Stable template-only manual dispatches also publish to the Marketplace.
+  # Automatic master pushes are handled by release-master.yml to avoid duplicate submissions.
+  publish-templates-marketplace:
+    needs: publish-templates
+    if: github.event_name == 'workflow_dispatch' && github.ref_name == 'master' && needs.publish-templates.outputs.tag != ''
+    runs-on: windows-2025-vs2026
+    environment: production
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Download stable templates VSIX
+        uses: actions/download-artifact@v8
+        with:
+          name: templates-stable
+          path: artifacts/templates
+
+      - name: Publish VSIX to the Visual Studio Marketplace
+        shell: pwsh
+        env:
+          VSMARKETPLACE_PRIVATE: ${{ vars.VSMARKETPLACE_PRIVATE }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $vsix = Get-ChildItem -Path "artifacts\\templates" -Filter *.vsix -Recurse -File |
+            Sort-Object LastWriteTime -Descending |
+            Select-Object -First 1
+          if (-not $vsix) { throw "Stable templates artifact did not contain a VSIX." }
+          & "$env:GITHUB_WORKSPACE/Scripts/CI/Publish-TemplatesMarketplace.ps1" `
+            -VsixPath $vsix.FullName `
+            -RepoRoot $env:GITHUB_WORKSPACE
