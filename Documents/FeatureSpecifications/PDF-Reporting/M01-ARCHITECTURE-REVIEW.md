@@ -1,4 +1,4 @@
-# M01 — Architecture Review and Project Contracts
+﻿# M01 — Architecture Review and Project Contracts
 
 **Repository:** `Krypton-Suite/Standard-Toolkit`  
 **Issue:** #4751 — KryptonPDFEditor Control  
@@ -170,4 +170,4 @@ M03 must approve the parser feature matrix, malformed-input/resource limits and 
 
 **Architecture recommendation documented; user review required.** No production project, source code, solution entry, test project, package file or CI workflow has been changed in this milestone. No build or test has been run. The local working tree and Visual Studio availability remain unverified.
 
-The recommendations above are suitable as the implementation baseline, subject to the repository owner's approval. Do not begin M02 automatically.
+The repository owner approved this architecture on 2026-12-24. M02 implementation proceeded only after that explicit approval. The M02 project/model implementation and its outstanding validation are recorded separately in [M02 Implementation Review](M02-IMPLEMENTATION-REVIEW.md).
