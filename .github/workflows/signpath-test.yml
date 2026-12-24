@@ -279,7 +279,7 @@ jobs:
             $sig = Get-AuthenticodeSignature -LiteralPath $signed
             if (-not $sig.SignerCertificate) { throw "No signer certificate found for $name." }
             $thumb = $sig.SignerCertificate.Thumbprint.Replace(' ', '').ToUpperInvariant()
-            if ($thumb -ne $env:EXPECTED_TEST_CERTIFICATE_THUMBPRINT) { throw "Unexpected signer thumbprint for $name: $thumb" }
+            if ($thumb -ne $env:EXPECTED_TEST_CERTIFICATE_THUMBPRINT) { throw "Unexpected signer thumbprint for ${name}: $thumb" }
             if (-not $sig.TimeStamperCertificate) { throw "No timestamp certificate found for $name." }
             $reports.Add([ordered]@{ File=$name; Source=$file.FullName; SHA256=(Get-FileHash -LiteralPath $signed -Algorithm SHA256).Hash; SignerThumbprint=$thumb; TimestampSubject=$sig.TimeStamperCertificate.Subject; WindowsTrustStatus=[string]$sig.Status })
           }
