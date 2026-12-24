@@ -96,6 +96,14 @@ jobs:
           path: release-support
           fetch-depth: 1
 
+      - name: Stage shared NuGet template-reference helper
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $target = Join-Path $env:GITHUB_WORKSPACE 'Scripts/CI'
+          New-Item -ItemType Directory -Path $target -Force | Out-Null
+          Copy-Item -LiteralPath "$env:GITHUB_WORKSPACE/release-support/Scripts/CI/Apply-TemplatesNuGetPackage.ps1" -Destination (Join-Path $target 'Apply-TemplatesNuGetPackage.ps1') -Force
+
       - name: Publish LTS Visual Studio templates release and artifact
         id: publish_templates
         uses: ./release-support/.github/actions/publish-templates
