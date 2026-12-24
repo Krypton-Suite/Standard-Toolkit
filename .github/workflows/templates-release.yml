@@ -121,4 +121,5 @@ jobs:
           if (-not $vsix) { throw "Stable templates artifact did not contain a VSIX." }
           & "$env:GITHUB_WORKSPACE/Scripts/CI/Publish-TemplatesMarketplace.ps1" `
             -VsixPath $vsix.FullName `
-            -RepoRoot $env:GITHUB_WORKSPACE
+            -RepoRoot $env:GITHUB_WORKSPACE `
+            -Channel 'stable'
