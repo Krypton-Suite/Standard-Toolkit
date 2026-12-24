@@ -5,9 +5,10 @@
 ## Current capabilities
 
 - Create an empty in-memory document.
-- Add, insert, remove, move, and clone pages.
+- Add, insert, remove, move, duplicate, and clone pages.
 - Set page media/crop boxes and quarter-turn rotation.
 - Store common document information metadata.
+- Report stable diagnostics and typed validation, unsupported-feature and limit exceptions.
 - Use platform-neutral geometry types measured in PDF points.
 - Dispose document instances deterministically.
 
