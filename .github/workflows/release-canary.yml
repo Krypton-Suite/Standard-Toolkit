@@ -486,7 +486,7 @@ jobs:
 
       - name: Publish Visual Studio templates
         id: publish_templates
-        if: steps.canary_release_kill_switch.outputs.enabled == 'true' && steps.push_nuget.outputs.packages_published == 'True'
+        if: steps.canary_release_kill_switch.outputs.enabled == 'true'
         uses: ./.github/actions/publish-templates
         with:
           channel: canary
