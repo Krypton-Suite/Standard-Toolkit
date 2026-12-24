@@ -40,6 +40,8 @@ namespace Krypton.PDF.Tests
 
             Assert.That(outer.Contains(inner), Is.True);
             Assert.That(inner.Contains(outer), Is.False);
+            Assert.That(default(PdfRectangle).IsValid, Is.False);
+            Assert.That(outer.Contains(default(PdfRectangle)), Is.False);
             Assert.Throws<ArgumentOutOfRangeException>(() => new PdfRectangle(0d, 0d, 0d, 10d));
             Assert.Throws<ArgumentOutOfRangeException>(() => new PdfRectangle(0d, 0d, 10d, double.NaN));
         }
