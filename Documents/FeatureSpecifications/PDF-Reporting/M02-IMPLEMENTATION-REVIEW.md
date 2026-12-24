@@ -25,7 +25,7 @@ Created `Source/Krypton Components/Core/Krypton.PDF/Krypton.PDF.csproj`:
 |---|---|
 | `PdfDocument` | In-memory document identity, page collection, metadata, add/insert/remove/move/duplicate, deep clone, disposal |
 | `PdfPage` | Stable page identity, media box, crop box, clockwise quarter-turn rotation |
-| `PdfDocumentMetadata` | Title, author, subject, keywords, creator, producer, creation/modification timestamps |
+| `PdfDocumentMetadata` | Title, author, subject, keywords, creator, producer, creation/modification timestamps with UTC offsets |
 | `PdfSize` | Positive finite page dimensions in points; Letter and A4 presets |
 | `PdfPoint` | Finite point in PDF user space |
 | `PdfRectangle` | Positive finite rectangle, edges, containment, validity and value equality |
@@ -47,7 +47,7 @@ Created `Source/Krypton Components/Core/Krypton.PDF/Krypton.PDF.csproj`:
 - Cloning copies metadata and page geometry but creates new document and page identities.
 - Document disposal is idempotent, clears its page collection and prevents subsequent document operations.
 - Documents are not thread-safe; callers must externally synchronize concurrent access.
-- No parser, writer, renderer, print service, file access, fonts, images, or native handles are implemented.
+- No parser, writer, renderer, print service, file access, fonts, images, or native handles are implemented. Creation and modification timestamps use DateTimeOffset to preserve supplied offsets.
 
 ## 2. Solution, test and package integration
 
