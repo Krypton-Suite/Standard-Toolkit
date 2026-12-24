@@ -97,7 +97,18 @@ The following are not implemented because their contracts must be shaped alongsi
 
 This is an intentional avoidance of speculative public API, not a claim that these requirements are unnecessary.
 
-## 6. Validation status and limitations
+## 6. Build feedback and correction
+
+The first Visual Studio Debug solution build exposed a test-project configuration defect:
+
+- `Source/Unit Tests/Directory.Build.targets` injects `System.Drawing` and `System.Windows.Forms` global usings into every test project.
+- The PDF test project correctly disables WinForms, so the generated `Krypton.PDF.Tests.GlobalUsings.g.cs` failed with CS0234 because `System.Windows.Forms` was unavailable.
+- The shared test target now conditions those two platform-specific global usings on `KryptonPlatformNeutralTestProject != true`.
+- `Krypton.PDF.Tests.csproj` sets `KryptonPlatformNeutralTestProject=true`, preserving NUnit's shared global using while keeping the PDF test assembly platform-neutral.
+
+This is a targeted build fix; it does not add a WinForms reference or weaken the core/test architecture boundary. The solution build must be rerun to confirm it resolves the reported error.
+
+## 7. Validation status and limitations
 
 **Not validated yet.** This work was committed through GitHub repository operations. No local checkout or shell/MSBuild/Visual Studio session was available to this implementation pass. Therefore:
 
@@ -114,6 +125,6 @@ This is an intentional avoidance of speculative public API, not a claim that the
 
 Before M02 can be marked complete, run the test and full-solution builds from a local checkout following root `AGENTS.md` and `Source/Unit Tests/README.md`, resolve any failures/warnings, inspect the produced package, and capture the required local build evidence.
 
-## 7. Next gates
+## 8. Next gates
 
 M03 may begin only after M02 validation is reviewed. M03 must define and implement the parser feature matrix, safe input/resource limits, malformed-input handling, encryption policy, diagnostics and cancellation. M04 and M05 own writer and renderer operation-specific options/contracts. No viewer/editor or reporting work is started by this handover.
