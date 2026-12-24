@@ -238,6 +238,54 @@ jobs:
           $global:LASTEXITCODE = 0
           exit 0
 
+      - name: Test-sign all first-party Krypton binaries
+        shell: pwsh
+        env:
+          SIGNPATH_API_TOKEN: ${{ secrets.SIGNPATH_API_TOKEN }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Import-Module SignPath -RequiredVersion 4.4.6 -Force
+          $roots = @('artifacts/bin', 'Bin') | Where-Object { Test-Path -LiteralPath $_ }
+          $files = @(
+            foreach ($root in $roots) {
+              Get-ChildItem -LiteralPath $root -File -Recurse -ErrorAction SilentlyContinue |
+                Where-Object { $_.Name -match '^Krypton\..+\.(dll|exe)$' -and $_.FullName -notmatch '[\\/](ref|refint|obj)[\\/]' }
+            }
+          ) | Sort-Object FullName -Unique
+          if ($files.Count -eq 0) { throw 'No first-party Krypton.* DLL or EXE outputs were found.' }
+          $rootOut = Join-Path $env:RUNNER_TEMP 'signpath-all-binaries'
+          $unsignedDir = Join-Path $rootOut 'unsigned'
+          $signedDir = Join-Path $rootOut 'signed'
+          New-Item -ItemType Directory -Force -Path $unsignedDir, $signedDir | Out-Null
+          $reports = [System.Collections.Generic.List[object]]::new()
+          $index = 0
+          foreach ($file in $files) {
+            $index++
+            $name = '{0:D4}_{1}' -f $index, $file.Name
+            $unsigned = Join-Path $unsignedDir $name
+            $signed = Join-Path $signedDir $name
+            Copy-Item -LiteralPath $file.FullName -Destination $unsigned
+            Submit-SigningRequest `
+              -InputArtifactPath $unsigned `
+              -OutputArtifactPath $signed `
+              -ApiToken $env:SIGNPATH_API_TOKEN `
+              -OrganizationId $env:SIGNPATH_ORGANIZATION_ID `
+              -ProjectSlug $env:SIGNPATH_PROJECT_SLUG `
+              -SigningPolicySlug $env:SIGNPATH_POLICY_SLUG `
+              -ArtifactConfigurationSlug $env:SIGNPATH_ARTIFACT_CONFIGURATION_SLUG `
+              -Description "Standard-Toolkit #4953 all-binary test signing: $name ($env:GITHUB_SHA)" `
+              -WaitForCompletion
+            if (-not (Test-Path -LiteralPath $signed)) { throw "SignPath did not produce $name." }
+            $sig = Get-AuthenticodeSignature -LiteralPath $signed
+            if (-not $sig.SignerCertificate) { throw "No signer certificate found for $name." }
+            $thumb = $sig.SignerCertificate.Thumbprint.Replace(' ', '').ToUpperInvariant()
+            if ($thumb -ne $env:EXPECTED_TEST_CERTIFICATE_THUMBPRINT) { throw "Unexpected signer thumbprint for $name: $thumb" }
+            if (-not $sig.TimeStamperCertificate) { throw "No timestamp certificate found for $name." }
+            $reports.Add([ordered]@{ File=$name; Source=$file.FullName; SHA256=(Get-FileHash -LiteralPath $signed -Algorithm SHA256).Hash; SignerThumbprint=$thumb; TimestampSubject=$sig.TimeStamperCertificate.Subject; WindowsTrustStatus=[string]$sig.Status })
+          }
+          $reports | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath (Join-Path $rootOut 'report.json') -Encoding utf8
+          "First-party Krypton binaries signed: $($reports.Count)" | Add-Content -LiteralPath $env:GITHUB_STEP_SUMMARY
+          $reports | Format-Table File, SignerThumbprint, WindowsTrustStatus -AutoSize
       - name: Pack Krypton.Toolkit NuGet package for signing validation
         id: nuget_package
         shell: pwsh
@@ -352,6 +400,8 @@ jobs:
           $ErrorActionPreference = 'Stop'
           $output = Join-Path $env:GITHUB_WORKSPACE 'signpath-validation'
           New-Item -ItemType Directory -Force -Path $output | Out-Null
+          $allBinaryOutput = Join-Path $env:RUNNER_TEMP 'signpath-all-binaries'
+          if (Test-Path -LiteralPath $allBinaryOutput) { Copy-Item -LiteralPath $allBinaryOutput -Destination (Join-Path $output 'all-binaries') -Recurse }
           Copy-Item -LiteralPath $env:UNSIGNED_PATH -Destination (Join-Path $output 'Krypton.Toolkit-unsigned.dll')
           Copy-Item -LiteralPath $env:SIGNED_PATH -Destination (Join-Path $output 'Krypton.Toolkit-signed.dll')
           Copy-Item -LiteralPath '${{ steps.nuget_package.outputs.unsigned_nupkg_path }}' -Destination $output
@@ -373,3 +423,18 @@ jobs:
           path: signpath-validation/
           if-no-files-found: error
           retention-days: 14
+      - name: Notify Discord
+        if: always()
+        shell: pwsh
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_SIGNING_WEBHOOK_URL }}
+          JOB_STATUS: ${{ job.status }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          COMMIT_SHA: ${{ github.sha }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ([string]::IsNullOrWhiteSpace($env:DISCORD_WEBHOOK_URL)) { Write-Warning 'DISCORD_SIGNING_WEBHOOK_URL is not configured; skipping Discord notification.'; exit 0 }
+          $colour = if ($env:JOB_STATUS -eq 'success') { 3066993 } else { 15158332 }
+          $payload = @{ username='Krypton Suite CI'; embeds=@(@{ title="SignPath test-signing: $($env:JOB_STATUS)"; description='Isolated Standard-Toolkit signing validation completed.'; color=$colour; fields=@(@{name='Commit';value=$env:COMMIT_SHA.Substring(0,12);inline=$true},@{name='Workflow run';value=$env:RUN_URL;inline=$false}); timestamp=[DateTime]::UtcNow.ToString('o') }) } | ConvertTo-Json -Depth 8
+          Invoke-RestMethod -Uri $env:DISCORD_WEBHOOK_URL -Method Post -ContentType 'application/json' -Body $payload | Out-Null
+
