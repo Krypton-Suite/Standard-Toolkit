@@ -199,9 +199,30 @@ runs:
         if (-not (Test-Path $manifestPath)) { throw "Missing VSIX manifest: $manifestPath" }
 
         $vsixVersion = '${{ steps.channel.outputs.vsix_version }}'
+        $channel = '${{ steps.channel.outputs.channel }}'
+        $identityId = switch ($channel) {
+          'alpha'  { 'Krypton.Suite.StandardToolkit.Templates.Alpha' }
+          'canary' { 'Krypton.Suite.StandardToolkit.Templates.Canary' }
+          'rc'     { 'Krypton.Suite.StandardToolkit.Templates.RC' }
+          'stable' { 'Krypton.Suite.StandardToolkit.Templates' }
+          default  { throw "Marketplace VSIX identity is not configured for channel '$channel'." }
+        }
+        $displayName = switch ($channel) {
+          'alpha'  { 'Krypton Templates - Nightly' }
+          'canary' { 'Krypton Templates - Canary' }
+          'rc'     { 'Krypton Templates - RC' }
+          'stable' { 'Krypton Templates' }
+        }
+
         $manifest = Get-Content -Path $manifestPath -Raw -Encoding utf8
         $manifest = $manifest.TrimStart([char]0xFEFF)
-        $manifest = $manifest -replace '(<Identity Id="Krypton\.Suite\.StandardToolkit\.Templates" Version=")[^"]*"', "`${1}$vsixVersion`""
+        $manifest = [regex]::Replace($manifest, '<Identity Id="[^"]+" Version="[^"]+"', ('<Identity Id="' + $identityId + '" Version="' + $vsixVersion + '"'))
+        $manifest = [regex]::Replace($manifest, '<DisplayName>[^<]*</DisplayName>', ('<DisplayName>' + $displayName + '</DisplayName>'))
+        $manifest = [regex]::Replace($manifest, '\s*<Preview>true</Preview>', '')
+        if ($channel -in @('alpha', 'canary', 'rc')) {
+          $manifest = $manifest -replace '(<DisplayName>[^<]*</DisplayName>)', "`$1`n    <Preview>true</Preview>"
+        }
+
         $utf8NoBom = New-Object System.Text.UTF8Encoding $false
         [System.IO.File]::WriteAllText($manifestPath, $manifest, $utf8NoBom)
 
