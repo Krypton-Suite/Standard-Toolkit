@@ -43,6 +43,38 @@ namespace Krypton.PDF.Tests
         }
 
         [Test]
+        public void DuplicatePage_InsertsIndependentCopyAfterSource()
+        {
+            using (var document = new PdfDocument())
+            {
+                var first = document.AddPage(new PdfSize(400d, 600d));
+                first.Rotation = PdfPageRotation.Rotate90;
+
+                var duplicate = document.DuplicatePage(first);
+
+                Assert.That(document.Pages.Count, Is.EqualTo(2));
+                Assert.That(document.Pages[0], Is.SameAs(first));
+                Assert.That(document.Pages[1], Is.SameAs(duplicate));
+                Assert.That(duplicate.Id, Is.Not.EqualTo(first.Id));
+                Assert.That(duplicate.Rotation, Is.EqualTo(first.Rotation));
+
+                duplicate.Rotation = PdfPageRotation.Rotate180;
+                Assert.That(first.Rotation, Is.EqualTo(PdfPageRotation.Rotate90));
+            }
+        }
+
+        [Test]
+        public void DuplicatePage_RejectsPageFromAnotherDocument()
+        {
+            using (var first = new PdfDocument())
+            using (var second = new PdfDocument())
+            {
+                var page = first.AddPage();
+                Assert.Throws<ArgumentException>(() => second.DuplicatePage(page));
+            }
+        }
+
+        [Test]
         public void PageCollection_IsReadOnly()
         {
             using (var document = new PdfDocument())
