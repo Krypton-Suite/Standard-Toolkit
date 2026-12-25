@@ -37,5 +37,7 @@
 		<Description>
 			Platform-independent native PDF document model and foundational contracts for the Krypton Suite.
 		</Description>
+
+		<UseCommonOutputDirectory>true</UseCommonOutputDirectory>
 	</PropertyGroup>
 </Project>

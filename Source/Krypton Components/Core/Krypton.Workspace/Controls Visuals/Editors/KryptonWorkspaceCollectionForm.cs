@@ -10,13 +10,11 @@
  */
 #endregion
 
-using System.Linq;
-
 namespace Krypton.Workspace;
 
 internal partial class KryptonWorkspaceCollectionForm : VisualDesignerCollectionForm
 {
-        #region Types
+    #region Types
         /// <summary>
         /// Simple class to reduce the length of declaractions!
         /// </summary>
@@ -829,7 +827,7 @@ internal partial class KryptonWorkspaceCollectionForm : VisualDesignerCollection
     }
     #endregion
 
-        #region Protected Overrides
+    #region Protected Overrides
         /// <summary>
         /// Provides an opportunity to perform processing when a collection value has changed.
         /// </summary>
@@ -1765,4 +1763,4 @@ internal partial class KryptonWorkspaceCollectionForm : VisualDesignerCollection
             }
         }
         #endregion
-    }
+}

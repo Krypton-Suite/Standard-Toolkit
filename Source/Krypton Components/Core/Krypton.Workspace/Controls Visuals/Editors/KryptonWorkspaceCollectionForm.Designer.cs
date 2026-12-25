@@ -63,7 +63,7 @@ internal partial class KryptonWorkspaceCollectionForm
         // 
         // buttonMoveUp
         // 
-        ConfigureToolbarButton(_buttonMoveUp, GeneralImageResources.arrow_up_blue, "Move Up", buttonMoveUp_Click);
+        ConfigureToolbarButton(_buttonMoveUp, Krypton.Workspace.Properties.Resources.arrow_up_blue, "Move Up", buttonMoveUp_Click);
         _buttonMoveUp.Anchor = AnchorStyles.Top | AnchorStyles.Right;
         _buttonMoveUp.Location = new Point(272, 32);
         _buttonMoveUp.Name = "_buttonMoveUp";
@@ -72,7 +72,7 @@ internal partial class KryptonWorkspaceCollectionForm
         // 
         // buttonMoveDown
         // 
-        ConfigureToolbarButton(_buttonMoveDown, GeneralImageResources.arrow_down_blue, "Move Down", buttonMoveDown_Click);
+        ConfigureToolbarButton(_buttonMoveDown, Krypton.Workspace.Properties.Resources.arrow_down_blue, "Move Down", buttonMoveDown_Click);
         _buttonMoveDown.Anchor = AnchorStyles.Top | AnchorStyles.Right;
         _buttonMoveDown.Location = new Point(272, 66);
         _buttonMoveDown.Name = "_buttonMoveDown";
@@ -81,7 +81,7 @@ internal partial class KryptonWorkspaceCollectionForm
         // 
         // buttonDelete
         // 
-        ConfigureToolbarButton(_buttonDelete, GeneralImageResources.Delete, "Delete Item", buttonDelete_Click);
+        ConfigureToolbarButton(_buttonDelete, Krypton.Workspace.Properties.Resources.Delete, "Delete Item", buttonDelete_Click);
         _buttonDelete.Anchor = AnchorStyles.Top | AnchorStyles.Right;
         _buttonDelete.Location = new Point(272, 234);
         _buttonDelete.Name = "_buttonDelete";
@@ -120,7 +120,7 @@ internal partial class KryptonWorkspaceCollectionForm
         // 
         // buttonAddPage
         // 
-        ConfigureToolbarButton(_buttonAddPage, GeneralImageResources.add, "Page", buttonAddPage_Click);
+        ConfigureToolbarButton(_buttonAddPage, Krypton.Workspace.Properties.Resources.add, "Page", buttonAddPage_Click);
         _buttonAddPage.Anchor = AnchorStyles.Top | AnchorStyles.Right;
         _buttonAddPage.Location = new Point(272, 114);
         _buttonAddPage.Name = "_buttonAddPage";
@@ -129,7 +129,7 @@ internal partial class KryptonWorkspaceCollectionForm
         // 
         // buttonAddCell
         // 
-        ConfigureToolbarButton(_buttonAddCell, GeneralImageResources.add, "Cell", buttonAddCell_Click);
+        ConfigureToolbarButton(_buttonAddCell, Krypton.Workspace.Properties.Resources.add, "Cell", buttonAddCell_Click);
         _buttonAddCell.Anchor = AnchorStyles.Top | AnchorStyles.Right;
         _buttonAddCell.Location = new Point(272, 148);
         _buttonAddCell.Name = "_buttonAddCell";
@@ -138,7 +138,7 @@ internal partial class KryptonWorkspaceCollectionForm
         // 
         // buttonAddSequence
         // 
-        ConfigureToolbarButton(_buttonAddSequence, GeneralImageResources.add, "Sequence", buttonAddSequence_Click);
+        ConfigureToolbarButton(_buttonAddSequence, Krypton.Workspace.Properties.Resources.add, "Sequence", buttonAddSequence_Click);
         _buttonAddSequence.Anchor = AnchorStyles.Top | AnchorStyles.Right;
         _buttonAddSequence.Location = new Point(272, 182);
         _buttonAddSequence.Name = "_buttonAddSequence";

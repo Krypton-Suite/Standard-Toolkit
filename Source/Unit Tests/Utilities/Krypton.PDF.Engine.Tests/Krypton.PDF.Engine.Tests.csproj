@@ -1,16 +1,16 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>net472</TargetFramework>
-    <UseWindowsForms>false</UseWindowsForms>
-    <!-- The shared test targets normally inject WinForms global usings; this project must remain platform-neutral. -->
-    <KryptonPlatformNeutralTestProject>true</KryptonPlatformNeutralTestProject>
-    <LangVersion>latest</LangVersion>
-    <Nullable>disable</Nullable>
-    <ImplicitUsings>disable</ImplicitUsings>
-    <IsPackable>false</IsPackable>
+	<TargetFramework>net472</TargetFramework>
+	<UseWindowsForms>false</UseWindowsForms>
+	<!-- The shared test targets normally inject WinForms global usings; this project must remain platform-neutral. -->
+	<KryptonPlatformNeutralTestProject>true</KryptonPlatformNeutralTestProject>
+	<LangVersion>latest</LangVersion>
+	<Nullable>disable</Nullable>
+	<ImplicitUsings>disable</ImplicitUsings>
+	<IsPackable>false</IsPackable>
   </PropertyGroup>
 
 	<ItemGroup>
-        <ProjectReference Include="..\..\..\Krypton Components\Utilities\Krypton.PDF.Engine\Krypton.PDF.Engine.csproj" />
+		<ProjectReference Include="..\..\..\Krypton Components\Utilities\Krypton.PDF.Engine\Krypton.PDF.Engine.csproj" GlobalPropertiesToRemove="OutDir" />
 	</ItemGroup>
 </Project>
