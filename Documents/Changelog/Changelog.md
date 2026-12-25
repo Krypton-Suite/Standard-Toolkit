@@ -49,7 +49,7 @@
 ## 2027-11-xx - Build 2711 (V120 Nightly) - November 2027
 
 - Implemented [#4751](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4751), `KryptonPDFEditor` Control
-  - To use, you will need to download the [Krypton.Standard.Toolkit](https://www.nuget.org/packages/Krypton.Standard.Toolkit) NuGet package, as this control is part of the `Krypton.PDF` assembly.
+  - To use, you will need to download the [Krypton.Standard.Toolkit](https://www.nuget.org/packages/Krypton.Standard.Toolkit) NuGet package, as this control is part of the `Krypton.PDF.Engine` assembly.
 - Implemented [#4985](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4985), The time series graph colours need work
   - Transfer graphs now expose crest theme slots and contrast-safe builtin graph colours.
   - Palettes can set `TransferSpeedGraphCrest` and `TransferProgressGraphCrest`. Speed, progress, and dual graphs paint `StateCommon.Crest` / `ProgressCrest`, and derive a crest only when the slot is empty.

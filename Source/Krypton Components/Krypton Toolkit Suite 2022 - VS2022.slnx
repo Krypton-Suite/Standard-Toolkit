@@ -225,7 +225,7 @@
       <BuildType Solution="Nightly|*" Project="Release" />
       <BuildType Solution="ReleaseCandidate|*" Project="Release" />
     </Project>
-    <Project Path="Utilities/Krypton.PDF/Krypton.PDF.csproj">
+    <Project Path="Utilities/Krypton.PDF.Engine/Krypton.PDF.Engine.csproj">
       <BuildType Solution="ReleaseCandidate|*" Project="Release" />
     </Project>
     <Project Path="Utilities/Krypton.Toolkit.JumpList/Krypton.Toolkit.JumpList.csproj">
@@ -303,12 +303,6 @@
   </Folder>
   <Folder Name="/Unit Tests/" />
   <Folder Name="/Unit Tests/Core/">
-    <Project Path="../Unit Tests/Core/Krypton.PDF.Tests/Krypton.PDF.Tests.csproj">
-      <BuildType Solution="Canary|*" Project="Release" />
-      <BuildType Solution="Installer|*" Project="Debug" />
-      <BuildType Solution="Nightly|*" Project="Release" />
-      <BuildType Solution="ReleaseCandidate|*" Project="Release" />
-    </Project>
     <Project Path="../Unit Tests/Core/Krypton.Docking.Tests/Krypton.Docking.Tests.csproj">
       <BuildType Solution="Canary|*" Project="Release" />
       <BuildType Solution="Installer|*" Project="Debug" />
@@ -372,6 +366,12 @@
       <BuildType Solution="ReleaseCandidate|*" Project="Release" />
     </Project>
     <Project Path="../Unit Tests/Utilities/Krypton.Navigator.Utilities.Tests/Krypton.Navigator.Utilities.Tests.csproj" Id="a114bbf5-4655-4576-b8a3-8e5aa906ed0a">
+      <BuildType Solution="Canary|*" Project="Release" />
+      <BuildType Solution="Installer|*" Project="Debug" />
+      <BuildType Solution="Nightly|*" Project="Release" />
+      <BuildType Solution="ReleaseCandidate|*" Project="Release" />
+    </Project>
+    <Project Path="../Unit Tests/Utilities/Krypton.PDF.Engine.Tests/Krypton.PDF.Engine.Tests.csproj">
       <BuildType Solution="Canary|*" Project="Release" />
       <BuildType Solution="Installer|*" Project="Debug" />
       <BuildType Solution="Nightly|*" Project="Release" />

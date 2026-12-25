@@ -1,0 +1,2753 @@
+
+//  Microsoft (R) .NET Framework IL Disassembler.  Version 4.8.3928.0
+//  Copyright (c) Microsoft Corporation.  All rights reserved.
+
+
+
+// Metadata version: v4.0.30319
+.assembly extern netstandard
+{
+  .publickeytoken = (CC 7B 13 FF CD 2D DD 51 )                         // .{...-.Q
+  .ver 2:0:0:0
+}
+.assembly Krypton.PDF.Engine
+{
+  .custom instance void [netstandard]System.Runtime.CompilerServices.CompilationRelaxationsAttribute::.ctor(int32) = ( 01 00 08 00 00 00 00 00 ) 
+  .custom instance void [netstandard]System.Runtime.CompilerServices.RuntimeCompatibilityAttribute::.ctor() = ( 01 00 01 00 54 02 16 57 72 61 70 4E 6F 6E 45 78   // ....T..WrapNonEx
+                                                                                                                63 65 70 74 69 6F 6E 54 68 72 6F 77 73 01 )       // ceptionThrows.
+
+  // --- The following custom attribute is added automatically, do not uncomment -------
+  //  .custom instance void [netstandard]System.Diagnostics.DebuggableAttribute::.ctor(valuetype [netstandard]System.Diagnostics.DebuggableAttribute/DebuggingModes) = ( 01 00 07 01 00 00 00 00 ) 
+
+  .custom instance void [netstandard]System.Runtime.Versioning.TargetFrameworkAttribute::.ctor(string) = ( 01 00 19 2E 4E 45 54 53 74 61 6E 64 61 72 64 2C   // ....NETStandard,
+                                                                                                           56 65 72 73 69 6F 6E 3D 76 32 2E 30 01 00 54 0E   // Version=v2.0..T.
+                                                                                                           14 46 72 61 6D 65 77 6F 72 6B 44 69 73 70 6C 61   // .FrameworkDispla
+                                                                                                           79 4E 61 6D 65 11 2E 4E 45 54 20 53 74 61 6E 64   // yName..NET Stand
+                                                                                                           61 72 64 20 32 2E 30 )                            // ard 2.0
+  .custom instance void [netstandard]System.Reflection.AssemblyCompanyAttribute::.ctor(string) = ( 01 00 66 50 65 74 65 72 20 57 69 6C 6C 69 61 6D   // ..fPeter William
+                                                                                                   20 57 61 67 6E 65 72 20 26 20 53 69 6D 6F 6E 20   //  Wagner & Simon 
+                                                                                                   43 6F 67 68 6C 61 6E 20 26 20 47 69 64 75 61 63   // Coghlan & Giduac
+                                                                                                   20 26 20 41 68 6D 65 64 20 41 62 64 65 6C 68 61   //  & Ahmed Abdelha
+                                                                                                   6D 65 65 64 20 26 20 4C 65 73 61 6E 64 72 6F 20   // meed & Lesandro 
+                                                                                                   26 20 74 6F 62 69 74 65 67 65 20 26 20 54 68 6F   // & tobitege & Tho
+                                                                                                   6D 61 73 20 42 6F 6C 6F 6E 00 00 )                // mas Bolon..
+  .custom instance void [netstandard]System.Reflection.AssemblyConfigurationAttribute::.ctor(string) = ( 01 00 05 44 65 62 75 67 00 00 )                   // ...Debug..
+  .custom instance void [netstandard]System.Reflection.AssemblyCopyrightAttribute::.ctor(string) = ( 01 00 80 D5 C2 A9 20 4B 72 79 70 74 6F 6E 20 53   // ...... Krypton S
+                                                                                                     75 69 74 65 20 28 50 65 74 65 72 20 57 61 67 6E   // uite (Peter Wagn
+                                                                                                     65 72 20 28 61 6B 61 20 57 61 67 6E 65 72 70 29   // er (aka Wagnerp)
+                                                                                                     2C 20 53 69 6D 6F 6E 20 43 6F 67 68 6C 61 6E 20   // , Simon Coghlan 
+                                                                                                     28 61 6B 61 20 53 6D 75 72 66 2D 49 56 29 2C 20   // (aka Smurf-IV), 
+                                                                                                     47 69 64 75 61 63 2C 20 41 68 6D 65 64 20 41 62   // Giduac, Ahmed Ab
+                                                                                                     64 65 6C 68 61 6D 65 65 64 2C 20 4C 65 73 61 6E   // delhameed, Lesan
+                                                                                                     64 72 6F 20 61 6E 64 20 74 6F 62 69 74 65 67 65   // dro and tobitege
+                                                                                                     29 20 32 30 31 37 20 2D 20 32 30 32 37 2E 20 43   // ) 2017 - 2027. C
+                                                                                                     6F 6D 70 6F 6E 65 6E 74 20 46 61 63 74 6F 72 79   // omponent Factory
+                                                                                                     20 50 74 79 20 4C 74 64 20 28 50 68 69 6C 20 57   //  Pty Ltd (Phil W
+                                                                                                     72 69 67 68 74 29 2C 20 32 30 30 36 20 2D 20 32   // right), 2006 - 2
+                                                                                                     30 31 36 2E 20 41 6C 6C 20 72 69 67 68 74 73 20   // 016. All rights 
+                                                                                                     72 65 73 65 72 76 65 64 2E 00 00 )                // reserved...
+  .custom instance void [netstandard]System.Reflection.AssemblyDescriptionAttribute::.ctor(string) = ( 01 00 82 91 41 6E 20 75 70 64 61 74 65 20 74 6F   // ....An update to
+                                                                                                       20 43 6F 6D 70 6F 6E 65 6E 74 20 66 61 63 74 6F   //  Component facto
+                                                                                                       72 79 27 73 20 6B 72 79 70 74 6F 6E 20 74 6F 6F   // ry's krypton too
+                                                                                                       6C 6B 69 74 20 74 6F 20 73 75 70 70 6F 72 74 20   // lkit to support 
+                                                                                                       2E 4E 45 54 20 46 72 61 6D 65 77 6F 72 6B 20 34   // .NET Framework 4
+                                                                                                       2E 37 2E 32 20 2D 20 34 2E 38 2E 31 20 61 6E 64   // .7.2 - 4.8.1 and
+                                                                                                       20 2E 4E 45 54 20 31 30 20 2D 20 31 32 2E 20 0D   //  .NET 10 - 12. .
+                                                                                                       0A 09 09 09 50 6C 61 74 66 6F 72 6D 2D 69 6E 64   // ....Platform-ind
+                                                                                                       65 70 65 6E 64 65 6E 74 20 6E 61 74 69 76 65 20   // ependent native 
+                                                                                                       50 44 46 20 64 6F 63 75 6D 65 6E 74 20 6D 6F 64   // PDF document mod
+                                                                                                       65 6C 20 61 6E 64 20 66 6F 75 6E 64 61 74 69 6F   // el and foundatio
+                                                                                                       6E 61 6C 20 63 6F 6E 74 72 61 63 74 73 20 66 6F   // nal contracts fo
+                                                                                                       72 20 74 68 65 20 4B 72 79 70 74 6F 6E 20 53 75   // r the Krypton Su
+                                                                                                       69 74 65 2E 0D 0A 09 09 20 54 68 69 73 20 70 61   // ite..... This pa
+                                                                                                       63 6B 61 67 65 20 73 75 70 70 6F 72 74 73 20 61   // ckage supports a
+                                                                                                       6C 6C 20 2E 4E 45 54 20 46 72 61 6D 65 77 6F 72   // ll .NET Framewor
+                                                                                                       6B 20 76 65 72 73 69 6F 6E 73 20 73 74 61 72 74   // k versions start
+                                                                                                       69 6E 67 20 2E 4E 45 54 20 46 72 61 6D 65 77 6F   // ing .NET Framewo
+                                                                                                       72 6B 20 34 2E 36 2E 32 20 2D 20 34 2E 38 2E 31   // rk 4.6.2 - 4.8.1
+                                                                                                       20 61 6E 64 20 2E 4E 45 54 20 31 30 20 2D 20 31   //  and .NET 10 - 1
+                                                                                                       32 2E 20 41 6C 73 6F 2C 20 61 6C 6C 20 6C 69 62   // 2. Also, all lib
+                                                                                                       72 61 72 69 65 73 20 61 72 65 20 69 6E 63 6C 75   // raries are inclu
+                                                                                                       64 65 64 20 74 61 72 67 65 74 69 6E 67 20 65 61   // ded targeting ea
+                                                                                                       63 68 20 73 70 65 63 69 66 69 63 20 66 72 61 6D   // ch specific fram
+                                                                                                       65 77 6F 72 6B 20 76 65 72 73 69 6F 6E 20 66 6F   // ework version fo
+                                                                                                       72 20 70 65 72 66 6F 72 6D 61 6E 63 65 20 70 75   // r performance pu
+                                                                                                       72 70 6F 73 65 73 2E 20 54 6F 20 76 69 65 77 20   // rposes. To view 
+                                                                                                       61 6C 6C 20 6F 66 20 74 68 65 20 73 74 61 6E 64   // all of the stand
+                                                                                                       61 72 64 20 74 6F 6F 6C 6B 69 74 20 70 61 63 6B   // ard toolkit pack
+                                                                                                       61 67 65 20 6C 61 74 65 73 74 20 76 65 72 73 69   // age latest versi
+                                                                                                       6F 6E 20 69 6E 66 6F 72 6D 61 74 69 6F 6E 2C 20   // on information, 
+                                                                                                       70 6C 65 61 73 65 20 76 69 73 69 74 3A 20 68 74   // please visit: ht
+                                                                                                       74 70 73 3A 2F 2F 67 69 74 68 75 62 2E 63 6F 6D   // tps://github.com
+                                                                                                       2F 4B 72 79 70 74 6F 6E 2D 53 75 69 74 65 2F 4B   // /Krypton-Suite/K
+                                                                                                       72 79 70 74 6F 6E 2D 54 6F 6F 6C 6B 69 74 2D 53   // rypton-Toolkit-S
+                                                                                                       75 69 74 65 2D 56 65 72 73 69 6F 6E 2D 44 61 73   // uite-Version-Das
+                                                                                                       68 62 6F 61 72 64 2F 62 6C 6F 62 2F 6D 61 69 6E   // hboard/blob/main
+                                                                                                       2F 44 6F 63 75 6D 65 6E 74 73 2F 4D 6F 64 75 6C   // /Documents/Modul
+                                                                                                       65 73 2F 53 74 61 6E 64 61 72 64 2F 4B 72 79 70   // es/Standard/Kryp
+                                                                                                       74 6F 6E 2D 54 6F 6F 6C 6B 69 74 2D 53 75 69 74   // ton-Toolkit-Suit
+                                                                                                       65 2D 53 74 61 6E 64 61 72 64 2D 4D 6F 64 75 6C   // e-Standard-Modul
+                                                                                                       65 73 2E 6D 64 00 00 )                            // es.md..
+  .custom instance void [netstandard]System.Reflection.AssemblyFileVersionAttribute::.ctor(string) = ( 01 00 0D 31 32 30 2E 32 36 2E 31 32 2E 33 35 39   // ...120.26.12.359
+                                                                                                       00 00 ) 
+  .custom instance void [netstandard]System.Reflection.AssemblyInformationalVersionAttribute::.ctor(string) = ( 01 00 36 31 32 30 2E 32 36 2E 31 32 2E 33 35 39   // ..6120.26.12.359
+                                                                                                                2B 37 31 38 36 37 64 39 38 33 33 36 66 32 35 39   // +71867d98336f259
+                                                                                                                61 33 62 33 66 35 39 30 37 37 35 65 62 63 39 30   // a3b3f590775ebc90
+                                                                                                                61 30 35 38 63 38 64 61 30 00 00 )                // a058c8da0..
+  .custom instance void [netstandard]System.Reflection.AssemblyProductAttribute::.ctor(string) = ( 01 00 12 4B 72 79 70 74 6F 6E 2E 50 44 46 2E 45   // ...Krypton.PDF.E
+                                                                                                   6E 67 69 6E 65 00 00 )                            // ngine..
+  .custom instance void [netstandard]System.Reflection.AssemblyTitleAttribute::.ctor(string) = ( 01 00 12 4B 72 79 70 74 6F 6E 2E 50 44 46 2E 45   // ...Krypton.PDF.E
+                                                                                                 6E 67 69 6E 65 00 00 )                            // ngine..
+  .custom instance void [netstandard]System.Reflection.AssemblyMetadataAttribute::.ctor(string,
+                                                                                        string) = ( 01 00 0D 52 65 70 6F 73 69 74 6F 72 79 55 72 6C   // ...RepositoryUrl
+                                                                                                    31 68 74 74 70 73 3A 2F 2F 67 69 74 68 75 62 2E   // 1https://github.
+                                                                                                    63 6F 6D 2F 4B 72 79 70 74 6F 6E 2D 53 75 69 74   // com/Krypton-Suit
+                                                                                                    65 2F 53 74 61 6E 64 61 72 64 2D 54 6F 6F 6C 6B   // e/Standard-Toolk
+                                                                                                    69 74 00 00 )                                     // it..
+  .custom instance void [netstandard]System.Resources.NeutralResourcesLanguageAttribute::.ctor(string) = ( 01 00 02 65 6E 00 00 )                            // ...en..
+  .publickey = (00 24 00 00 04 80 00 00 94 00 00 00 06 02 00 00   // .$..............
+                00 24 00 00 52 53 41 31 00 04 00 00 01 00 01 00   // .$..RSA1........
+                1F 20 8B 68 87 F7 B4 F8 FA D6 C3 0B 9E CA 98 49   // . .h...........I
+                F0 9C BF BD 37 90 1E 22 2F 8E 88 83 31 62 2C 90   // ....7.."/...1b,.
+                7D FA 68 6C 56 38 9C 95 96 6B 86 B3 3F 0D D0 AB   // }.hlV8...k..?...
+                4C CA 46 B1 F1 ED 92 EF D7 D5 DD EE 2E 22 74 F4   // L.F.........."t.
+                85 86 72 02 C5 81 F6 8C 32 BD 32 78 AB 11 88 E9   // ..r.....2.2x....
+                78 A5 3E A6 85 1B E2 C1 4D 87 EF E9 ED 78 C7 1D   // x.>.....M....x..
+                F9 5E 1A 7F 7D 69 23 B6 70 3C 00 DC 56 B7 6F D5   // .^..}i#.p<..V.o.
+                82 F9 45 CD 0C 19 51 84 4E BE 47 8A 91 1F CA B4 ) // ..E...Q.N.G.....
+  .hash algorithm 0x00008004
+  .ver 120:26:12:359
+}
+.module Krypton.PDF.Engine.dll
+// MVID: {548882CC-949E-441B-ACA1-25A23FA80D29}
+.imagebase 0x10000000
+.file alignment 0x00000200
+.stackreserve 0x00100000
+.subsystem 0x0003       // WINDOWS_CUI
+.corflags 0x00000009    //  ILONLY
+// Image base: 0x0000025D97810000
+
+
+// =============== CLASS MEMBERS DECLARATION ===================
+
+.class public auto ansi sealed Krypton.PDF.Engine.PdfDiagnosticSeverity
+       extends [netstandard]System.Enum
+{
+  .field public specialname rtspecialname int32 value__
+  .field public static literal valuetype Krypton.PDF.Engine.PdfDiagnosticSeverity Information = int32(0x00000000)
+  .field public static literal valuetype Krypton.PDF.Engine.PdfDiagnosticSeverity Warning = int32(0x00000001)
+  .field public static literal valuetype Krypton.PDF.Engine.PdfDiagnosticSeverity Error = int32(0x00000002)
+} // end of class Krypton.PDF.Engine.PdfDiagnosticSeverity
+
+.class public auto ansi sealed Krypton.PDF.Engine.PdfPageRotation
+       extends [netstandard]System.Enum
+{
+  .field public specialname rtspecialname int32 value__
+  .field public static literal valuetype Krypton.PDF.Engine.PdfPageRotation Rotate0 = int32(0x00000000)
+  .field public static literal valuetype Krypton.PDF.Engine.PdfPageRotation Rotate90 = int32(0x0000005A)
+  .field public static literal valuetype Krypton.PDF.Engine.PdfPageRotation Rotate180 = int32(0x000000B4)
+  .field public static literal valuetype Krypton.PDF.Engine.PdfPageRotation Rotate270 = int32(0x0000010E)
+} // end of class Krypton.PDF.Engine.PdfPageRotation
+
+.class public auto ansi sealed beforefieldinit Krypton.PDF.Engine.PdfDiagnostic
+       extends [netstandard]System.Object
+{
+  .field private initonly string '<Code>k__BackingField'
+  .custom instance void [netstandard]System.Runtime.CompilerServices.CompilerGeneratedAttribute::.ctor() = ( 01 00 00 00 ) 
+  .custom instance void [netstandard]System.Diagnostics.DebuggerBrowsableAttribute::.ctor(valuetype [netstandard]System.Diagnostics.DebuggerBrowsableState) = ( 01 00 00 00 00 00 00 00 ) 
+  .field private initonly string '<Message>k__BackingField'
+  .custom instance void [netstandard]System.Runtime.CompilerServices.CompilerGeneratedAttribute::.ctor() = ( 01 00 00 00 ) 
+  .custom instance void [netstandard]System.Diagnostics.DebuggerBrowsableAttribute::.ctor(valuetype [netstandard]System.Diagnostics.DebuggerBrowsableState) = ( 01 00 00 00 00 00 00 00 ) 
+  .field private initonly valuetype Krypton.PDF.Engine.PdfDiagnosticSeverity '<Severity>k__BackingField'
+  .custom instance void [netstandard]System.Runtime.CompilerServices.CompilerGeneratedAttribute::.ctor() = ( 01 00 00 00 ) 
+  .custom instance void [netstandard]System.Diagnostics.DebuggerBrowsableAttribute::.ctor(valuetype [netstandard]System.Diagnostics.DebuggerBrowsableState) = ( 01 00 00 00 00 00 00 00 ) 
+  .method public hidebysig specialname rtspecialname 
+          instance void  .ctor(string code,
+                               string message,
+                               valuetype Krypton.PDF.Engine.PdfDiagnosticSeverity severity) cil managed
+  {
+    // Code size       124 (0x7c)
+    .maxstack  2
+    .locals init (bool V_0,
+             bool V_1,
+             bool V_2)
+    IL_0000:  ldarg.0
+    IL_0001:  call       instance void [netstandard]System.Object::.ctor()
+    IL_0006:  nop
+    IL_0007:  nop
+    IL_0008:  ldarg.1
+    IL_0009:  call       bool [netstandard]System.String::IsNullOrWhiteSpace(string)
+    IL_000e:  stloc.0
+    IL_000f:  ldloc.0
+    IL_0010:  brfalse.s  IL_0023
+
+    IL_0012:  nop
+    IL_0013:  ldstr      "A diagnostic code is required."
+    IL_0018:  ldstr      "code"
+    IL_001d:  newobj     instance void [netstandard]System.ArgumentException::.ctor(string,
+                                                                                    string)
+    IL_0022:  throw
+
+    IL_0023:  ldarg.2
+    IL_0024:  call       bool [netstandard]System.String::IsNullOrWhiteSpace(string)
+    IL_0029:  stloc.1
+    IL_002a:  ldloc.1
+    IL_002b:  brfalse.s  IL_003e
+
+    IL_002d:  nop
+    IL_002e:  ldstr      "A diagnostic message is required."
+    IL_0033:  ldstr      "message"
+    IL_0038:  newobj     instance void [netstandard]System.ArgumentException::.ctor(string,
+                                                                                    string)
+    IL_003d:  throw
+
+    IL_003e:  ldtoken    Krypton.PDF.Engine.PdfDiagnosticSeverity
+    IL_0043:  call       class [netstandard]System.Type [netstandard]System.Type::GetTypeFromHandle(valuetype [netstandard]System.RuntimeTypeHandle)
+    IL_0048:  ldarg.3
+    IL_0049:  box        Krypton.PDF.Engine.PdfDiagnosticSeverity
+    IL_004e:  call       bool [netstandard]System.Enum::IsDefined(class [netstandard]System.Type,
+                                                                  object)
+    IL_0053:  ldc.i4.0
+    IL_0054:  ceq
+    IL_0056:  stloc.2
+    IL_0057:  ldloc.2
+    IL_0058:  brfalse.s  IL_0066
+
+    IL_005a:  nop
+    IL_005b:  ldstr      "severity"
+    IL_0060:  newobj     instance void [netstandard]System.ArgumentOutOfRangeException::.ctor(string)
+    IL_0065:  throw
+
+    IL_0066:  ldarg.0
+    IL_0067:  ldarg.1
+    IL_0068:  stfld      string Krypton.PDF.Engine.PdfDiagnostic::'<Code>k__BackingField'
+    IL_006d:  ldarg.0
+    IL_006e:  ldarg.2
+    IL_006f:  stfld      string Krypton.PDF.Engine.PdfDiagnostic::'<Message>k__BackingField'
+    IL_0074:  ldarg.0
+    IL_0075:  ldarg.3
+    IL_0076:  stfld      valuetype Krypton.PDF.Engine.PdfDiagnosticSeverity Krypton.PDF.Engine.PdfDiagnostic::'<Severity>k__BackingField'
+    IL_007b:  ret
+  } // end of method PdfDiagnostic::.ctor
+
+  .method public hidebysig specialname instance string 
+          get_Code() cil managed
+  {
+    .custom instance void [netstandard]System.Runtime.CompilerServices.CompilerGeneratedAttribute::.ctor() = ( 01 00 00 00 ) 
+    // Code size       7 (0x7)
+    .maxstack  8
+    IL_0000:  ldarg.0
+    IL_0001:  ldfld      string Krypton.PDF.Engine.PdfDiagnostic::'<Code>k__BackingField'
+    IL_0006:  ret
+  } // end of method PdfDiagnostic::get_Code
+
+  .method public hidebysig specialname instance string 
+          get_Message() cil managed
+  {
+    .custom instance void [netstandard]System.Runtime.CompilerServices.CompilerGeneratedAttribute::.ctor() = ( 01 00 00 00 ) 
+    // Code size       7 (0x7)
+    .maxstack  8
+    IL_0000:  ldarg.0
+    IL_0001:  ldfld      string Krypton.PDF.Engine.PdfDiagnostic::'<Message>k__BackingField'
+    IL_0006:  ret
+  } // end of method PdfDiagnostic::get_Message
+
+  .method public hidebysig specialname instance valuetype Krypton.PDF.Engine.PdfDiagnosticSeverity 
+          get_Severity() cil managed
+  {
+    .custom instance void [netstandard]System.Runtime.CompilerServices.CompilerGeneratedAttribute::.ctor() = ( 01 00 00 00 ) 
+    // Code size       7 (0x7)
+    .maxstack  8
+    IL_0000:  ldarg.0
+    IL_0001:  ldfld      valuetype Krypton.PDF.Engine.PdfDiagnosticSeverity Krypton.PDF.Engine.PdfDiagnostic::'<Severity>k__BackingField'
+    IL_0006:  ret
+  } // end of method PdfDiagnostic::get_Severity
+
+  .property instance string Code()
+  {
+    .get instance string Krypton.PDF.Engine.PdfDiagnostic::get_Code()
+  } // end of property PdfDiagnostic::Code
+  .property instance string Message()
+  {
+    .get instance string Krypton.PDF.Engine.PdfDiagnostic::get_Message()
+  } // end of property PdfDiagnostic::Message
+  .property instance valuetype Krypton.PDF.Engine.PdfDiagnosticSeverity
+          Severity()
+  {
+    .get instance valuetype Krypton.PDF.Engine.PdfDiagnosticSeverity Krypton.PDF.Engine.PdfDiagnostic::get_Severity()
+  } // end of property PdfDiagnostic::Severity
+} // end of class Krypton.PDF.Engine.PdfDiagnostic
+
+.class public abstract auto ansi beforefieldinit Krypton.PDF.Engine.PdfException
+       extends [netstandard]System.Exception
+{
+  .field private initonly class [netstandard]System.Collections.ObjectModel.ReadOnlyCollection`1<class Krypton.PDF.Engine.PdfDiagnostic> '<Diagnostics>k__BackingField'
+  .custom instance void [netstandard]System.Runtime.CompilerServices.CompilerGeneratedAttribute::.ctor() = ( 01 00 00 00 ) 
+  .custom instance void [netstandard]System.Diagnostics.DebuggerBrowsableAttribute::.ctor(valuetype [netstandard]System.Diagnostics.DebuggerBrowsableState) = ( 01 00 00 00 00 00 00 00 ) 
+  .method family hidebysig specialname rtspecialname 
+          instance void  .ctor(string message) cil managed
+  {
+    // Code size       26 (0x1a)
+    .maxstack  8
+    IL_0000:  ldarg.0
+    IL_0001:  ldarg.1
+    IL_0002:  call       instance void [netstandard]System.Exception::.ctor(string)
+    IL_0007:  nop
+    IL_0008:  nop
+    IL_0009:  ldarg.0
+    IL_000a:  newobj     instance void class [netstandard]System.Collections.Generic.List`1<class Krypton.PDF.Engine.PdfDiagnostic>::.ctor()
+    IL_000f:  newobj     instance void class [netstandard]System.Collections.ObjectModel.ReadOnlyCollection`1<class Krypton.PDF.Engine.PdfDiagnostic>::.ctor(class [netstandard]System.Collections.Generic.IList`1<!0>)
+    IL_0014:  stfld      class [netstandard]System.Collections.ObjectModel.ReadOnlyCollection`1<class Krypton.PDF.Engine.PdfDiagnostic> Krypton.PDF.Engine.PdfException::'<Diagnostics>k__BackingField'
+    IL_0019:  ret
+  } // end of method PdfException::.ctor
+
+  .method family hidebysig specialname rtspecialname 
+          instance void  .ctor(string message,
+                               class [netstandard]System.Collections.Generic.IEnumerable`1<class Krypton.PDF.Engine.PdfDiagnostic> diagnostics,
+                               [opt] class [netstandard]System.Exception innerException) cil managed
+  {
+    .param [3] = nullref
+    // Code size       68 (0x44)
+    .maxstack  3
+    .locals init (class [netstandard]System.Collections.Generic.List`1<class Krypton.PDF.Engine.PdfDiagnostic> V_0,
+             bool V_1)
+    IL_0000:  ldarg.0
+    IL_0001:  ldarg.1
+    IL_0002:  ldarg.3
+    IL_0003:  call       instance void [netstandard]System.Exception::.ctor(string,
+                                                                            class [netstandard]System.Exception)
+    IL_0008:  nop
+    IL_0009:  nop
+    IL_000a:  ldarg.2
+    IL_000b:  brfalse.s  IL_0015
+
+    IL_000d:  ldarg.2
+    IL_000e:  newobj     instance void class [netstandard]System.Collections.Generic.List`1<class Krypton.PDF.Engine.PdfDiagnostic>::.ctor(class [netstandard]System.Collections.Generic.IEnumerable`1<!0>)
+    IL_0013:  br.s       IL_001a
+
+    IL_0015:  newobj     instance void class [netstandard]System.Collections.Generic.List`1<class Krypton.PDF.Engine.PdfDiagnostic>::.ctor()
+    IL_001a:  stloc.0
+    IL_001b:  ldloc.0
+    IL_001c:  ldnull
+    IL_001d:  callvirt   instance bool class [netstandard]System.Collections.Generic.List`1<class Krypton.PDF.Engine.PdfDiagnostic>::Contains(!0)
+    IL_0022:  stloc.1
+    IL_0023:  ldloc.1
+    IL_0024:  brfalse.s  IL_0037
+
+    IL_0026:  nop
+    IL_0027:  ldstr      "Diagnostics cannot contain null entries."
+    IL_002c:  ldstr      "diagnostics"
+    IL_0031:  newobj     instance void [netstandard]System.ArgumentException::.ctor(string,
+                                                                                    string)
+    IL_0036:  throw
+
+    IL_0037:  ldarg.0
+    IL_0038:  ldloc.0
+    IL_0039:  newobj     instance void class [netstandard]System.Collections.ObjectModel.ReadOnlyCollection`1<class Krypton.PDF.Engine.PdfDiagnostic>::.ctor(class [netstandard]System.Collections.Generic.IList`1<!0>)
+    IL_003e:  stfld      class [netstandard]System.Collections.ObjectModel.ReadOnlyCollection`1<class Krypton.PDF.Engine.PdfDiagnostic> Krypton.PDF.Engine.PdfException::'<Diagnostics>k__BackingField'
+    IL_0043:  ret
+  } // end of method PdfException::.ctor
+
+  .method public hidebysig specialname instance class [netstandard]System.Collections.ObjectModel.ReadOnlyCollection`1<class Krypton.PDF.Engine.PdfDiagnostic> 
+          get_Diagnostics() cil managed
+  {
+    .custom instance void [netstandard]System.Runtime.CompilerServices.CompilerGeneratedAttribute::.ctor() = ( 01 00 00 00 ) 
+    // Code size       7 (0x7)
+    .maxstack  8
+    IL_0000:  ldarg.0
+    IL_0001:  ldfld      class [netstandard]System.Collections.ObjectModel.ReadOnlyCollection`1<class Krypton.PDF.Engine.PdfDiagnostic> Krypton.PDF.Engine.PdfException::'<Diagnostics>k__BackingField'
+    IL_0006:  ret
+  } // end of method PdfException::get_Diagnostics
+
+  .property instance class [netstandard]System.Collections.ObjectModel.ReadOnlyCollection`1<class Krypton.PDF.Engine.PdfDiagnostic>
+          Diagnostics()
+  {
+    .get instance class [netstandard]System.Collections.ObjectModel.ReadOnlyCollection`1<class Krypton.PDF.Engine.PdfDiagnostic> Krypton.PDF.Engine.PdfException::get_Diagnostics()
+  } // end of property PdfException::Diagnostics
+} // end of class Krypton.PDF.Engine.PdfException
+
+.class public auto ansi sealed beforefieldinit Krypton.PDF.Engine.PdfValidationException
+       extends Krypton.PDF.Engine.PdfException
+{
+  .method public hidebysig specialname rtspecialname 
+          instance void  .ctor(string message) cil managed
+  {
+    // Code size       10 (0xa)
+    .maxstack  8
+    IL_0000:  ldarg.0
+    IL_0001:  ldarg.1
+    IL_0002:  call       instance void Krypton.PDF.Engine.PdfException::.ctor(string)
+    IL_0007:  nop
+    IL_0008:  nop
+    IL_0009:  ret
+  } // end of method PdfValidationException::.ctor
+
+  .method public hidebysig specialname rtspecialname 
+          instance void  .ctor(string message,
+                               class [netstandard]System.Collections.Generic.IEnumerable`1<class Krypton.PDF.Engine.PdfDiagnostic> diagnostics) cil managed
+  {
+    // Code size       12 (0xc)
+    .maxstack  8
+    IL_0000:  ldarg.0
+    IL_0001:  ldarg.1
+    IL_0002:  ldarg.2
+    IL_0003:  ldnull
+    IL_0004:  call       instance void Krypton.PDF.Engine.PdfException::.ctor(string,
+                                                                              class [netstandard]System.Collections.Generic.IEnumerable`1<class Krypton.PDF.Engine.PdfDiagnostic>,
+                                                                              class [netstandard]System.Exception)
+    IL_0009:  nop
+    IL_000a:  nop
+    IL_000b:  ret
+  } // end of method PdfValidationException::.ctor
+
+} // end of class Krypton.PDF.Engine.PdfValidationException
+
+.class public auto ansi sealed beforefieldinit Krypton.PDF.Engine.PdfUnsupportedFeatureException
+       extends Krypton.PDF.Engine.PdfException
+{
+  .field private initonly string '<FeatureName>k__BackingField'
+  .custom instance void [netstandard]System.Runtime.CompilerServices.CompilerGeneratedAttribute::.ctor() = ( 01 00 00 00 ) 
+  .custom instance void [netstandard]System.Diagnostics.DebuggerBrowsableAttribute::.ctor(valuetype [netstandard]System.Diagnostics.DebuggerBrowsableState) = ( 01 00 00 00 00 00 00 00 ) 
+  .method public hidebysig specialname rtspecialname 
+          instance void  .ctor(string featureName,
+                               string message) cil managed
+  {
+    // Code size       44 (0x2c)
+    .maxstack  2
+    .locals init (bool V_0)
+    IL_0000:  ldarg.0
+    IL_0001:  ldarg.2
+    IL_0002:  call       instance void Krypton.PDF.Engine.PdfException::.ctor(string)
+    IL_0007:  nop
+    IL_0008:  nop
+    IL_0009:  ldarg.1
+    IL_000a:  call       bool [netstandard]System.String::IsNullOrWhiteSpace(string)
+    IL_000f:  stloc.0
+    IL_0010:  ldloc.0
+    IL_0011:  brfalse.s  IL_0024
+
+    IL_0013:  nop
+    IL_0014:  ldstr      "A feature name is required."
+    IL_0019:  ldstr      "featureName"
+    IL_001e:  newobj     instance void [netstandard]System.ArgumentException::.ctor(string,
+                                                                                    string)
+    IL_0023:  throw
+
+    IL_0024:  ldarg.0
+    IL_0025:  ldarg.1
+    IL_0026:  stfld      string Krypton.PDF.Engine.PdfUnsupportedFeatureException::'<FeatureName>k__BackingField'
+    IL_002b:  ret
+  } // end of method PdfUnsupportedFeatureException::.ctor
+
+  .method public hidebysig specialname instance string 
+          get_FeatureName() cil managed
+  {
+    .custom instance void [netstandard]System.Runtime.CompilerServices.CompilerGeneratedAttribute::.ctor() = ( 01 00 00 00 ) 
+    // Code size       7 (0x7)
+    .maxstack  8
+    IL_0000:  ldarg.0
+    IL_0001:  ldfld      string Krypton.PDF.Engine.PdfUnsupportedFeatureException::'<FeatureName>k__BackingField'
+    IL_0006:  ret
+  } // end of method PdfUnsupportedFeatureException::get_FeatureName
+
+  .property instance string FeatureName()
+  {
+    .get instance string Krypton.PDF.Engine.PdfUnsupportedFeatureException::get_FeatureName()
+  } // end of property PdfUnsupportedFeatureException::FeatureName
+} // end of class Krypton.PDF.Engine.PdfUnsupportedFeatureException
+
+.class public auto ansi sealed beforefieldinit Krypton.PDF.Engine.PdfLimitExceededException
+       extends Krypton.PDF.Engine.PdfException
+{
+  .field private initonly string '<LimitName>k__BackingField'
+  .custom instance void [netstandard]System.Runtime.CompilerServices.CompilerGeneratedAttribute::.ctor() = ( 01 00 00 00 ) 
+  .custom instance void [netstandard]System.Diagnostics.DebuggerBrowsableAttribute::.ctor(valuetype [netstandard]System.Diagnostics.DebuggerBrowsableState) = ( 01 00 00 00 00 00 00 00 ) 
+  .field private initonly int64 '<LimitValue>k__BackingField'
+  .custom instance void [netstandard]System.Runtime.CompilerServices.CompilerGeneratedAttribute::.ctor() = ( 01 00 00 00 ) 
+  .custom instance void [netstandard]System.Diagnostics.DebuggerBrowsableAttribute::.ctor(valuetype [netstandard]System.Diagnostics.DebuggerBrowsableState) = ( 01 00 00 00 00 00 00 00 ) 
+  .method public hidebysig specialname rtspecialname 
+          instance void  .ctor(string limitName,
+                               int64 limitValue,
+                               string message) cil managed
+  {
+    // Code size       72 (0x48)
+    .maxstack  2
+    .locals init (bool V_0,
+             bool V_1)
+    IL_0000:  ldarg.0
+    IL_0001:  ldarg.3
+    IL_0002:  call       instance void Krypton.PDF.Engine.PdfException::.ctor(string)
+    IL_0007:  nop
+    IL_0008:  nop
+    IL_0009:  ldarg.1
+    IL_000a:  call       bool [netstandard]System.String::IsNullOrWhiteSpace(string)
+    IL_000f:  stloc.0
+    IL_0010:  ldloc.0
+    IL_0011:  brfalse.s  IL_0024
+
+    IL_0013:  nop
+    IL_0014:  ldstr      "A limit name is required."
+    IL_0019:  ldstr      "limitName"
+    IL_001e:  newobj     instance void [netstandard]System.ArgumentException::.ctor(string,
+                                                                                    string)
+    IL_0023:  throw
+
+    IL_0024:  ldarg.2
+    IL_0025:  ldc.i4.0
+    IL_0026:  conv.i8
+    IL_0027:  clt
+    IL_0029:  stloc.1
+    IL_002a:  ldloc.1
+    IL_002b:  brfalse.s  IL_0039
+
+    IL_002d:  nop
+    IL_002e:  ldstr      "limitValue"
+    IL_0033:  newobj     instance void [netstandard]System.ArgumentOutOfRangeException::.ctor(string)
+    IL_0038:  throw
+
+    IL_0039:  ldarg.0
+    IL_003a:  ldarg.1
+    IL_003b:  stfld      string Krypton.PDF.Engine.PdfLimitExceededException::'<LimitName>k__BackingField'
+    IL_0040:  ldarg.0
+    IL_0041:  ldarg.2
+    IL_0042:  stfld      int64 Krypton.PDF.Engine.PdfLimitExceededException::'<LimitValue>k__BackingField'
+    IL_0047:  ret
+  } // end of method PdfLimitExceededException::.ctor
+
+  .method public hidebysig specialname instance string 
+          get_LimitName() cil managed
+  {
+    .custom instance void [netstandard]System.Runtime.CompilerServices.CompilerGeneratedAttribute::.ctor() = ( 01 00 00 00 ) 
+    // Code size       7 (0x7)
+    .maxstack  8
+    IL_0000:  ldarg.0
+    IL_0001:  ldfld      string Krypton.PDF.Engine.PdfLimitExceededException::'<LimitName>k__BackingField'
+    IL_0006:  ret
+  } // end of method PdfLimitExceededException::get_LimitName
+
+  .method public hidebysig specialname instance int64 
+          get_LimitValue() cil managed
+  {
+    .custom instance void [netstandard]System.Runtime.CompilerServices.CompilerGeneratedAttribute::.ctor() = ( 01 00 00 00 ) 
+    // Code size       7 (0x7)
+    .maxstack  8
+    IL_0000:  ldarg.0
+    IL_0001:  ldfld      int64 Krypton.PDF.Engine.PdfLimitExceededException::'<LimitValue>k__BackingField'
+    IL_0006:  ret
+  } // end of method PdfLimitExceededException::get_LimitValue
+
+  .property instance string LimitName()
+  {
+    .get instance string Krypton.PDF.Engine.PdfLimitExceededException::get_LimitName()
+  } // end of property PdfLimitExceededException::LimitName
+  .property instance int64 LimitValue()
+  {
+    .get instance int64 Krypton.PDF.Engine.PdfLimitExceededException::get_LimitValue()
+  } // end of property PdfLimitExceededException::LimitValue
+} // end of class Krypton.PDF.Engine.PdfLimitExceededException
+
+.class public auto ansi sealed beforefieldinit Krypton.PDF.Engine.PdfDocument
+       extends [netstandard]System.Object
+       implements [netstandard]System.IDisposable
+{
+  .field private initonly class [netstandard]System.Collections.Generic.List`1<class Krypton.PDF.Engine.PdfPage> _pages
+  .field private initonly class [netstandard]System.Collections.ObjectModel.ReadOnlyCollection`1<class Krypton.PDF.Engine.PdfPage> _readOnlyPages
+  .field private bool _disposed
+  .field private initonly valuetype [netstandard]System.Guid '<Id>k__BackingField'
+  .custom instance void [netstandard]System.Runtime.CompilerServices.CompilerGeneratedAttribute::.ctor() = ( 01 00 00 00 ) 
+  .custom instance void [netstandard]System.Diagnostics.DebuggerBrowsableAttribute::.ctor(valuetype [netstandard]System.Diagnostics.DebuggerBrowsableState) = ( 01 00 00 00 00 00 00 00 ) 
+  .field private initonly class Krypton.PDF.Engine.PdfDocumentMetadata _metadata
+  .method public hidebysig specialname rtspecialname 
+          instance void  .ctor() cil managed
+  {
+    // Code size       59 (0x3b)
+    .maxstack  8
+    IL_0000:  ldarg.0
+    IL_0001:  newobj     instance void Krypton.PDF.Engine.PdfDocumentMetadata::.ctor()
+    IL_0006:  stfld      class Krypton.PDF.Engine.PdfDocumentMetadata Krypton.PDF.Engine.PdfDocument::_metadata
+    IL_000b:  ldarg.0
+    IL_000c:  call       instance void [netstandard]System.Object::.ctor()
+    IL_0011:  nop
+    IL_0012:  nop
+    IL_0013:  ldarg.0
+    IL_0014:  call       valuetype [netstandard]System.Guid [netstandard]System.Guid::NewGuid()
+    IL_0019:  stfld      valuetype [netstandard]System.Guid Krypton.PDF.Engine.PdfDocument::'<Id>k__BackingField'
+    IL_001e:  ldarg.0
+    IL_001f:  newobj     instance void class [netstandard]System.Collections.Generic.List`1<class Krypton.PDF.Engine.PdfPage>::.ctor()
+    IL_0024:  stfld      class [netstandard]System.Collections.Generic.List`1<class Krypton.PDF.Engine.PdfPage> Krypton.PDF.Engine.PdfDocument::_pages
+    IL_0029:  ldarg.0
+    IL_002a:  ldarg.0
+    IL_002b:  ldfld      class [netstandard]System.Collections.Generic.List`1<class Krypton.PDF.Engine.PdfPage> Krypton.PDF.Engine.PdfDocument::_pages
+    IL_0030:  callvirt   instance class [netstandard]System.Collections.ObjectModel.ReadOnlyCollection`1<!0> class [netstandard]System.Collections.Generic.List`1<class Krypton.PDF.Engine.PdfPage>::AsReadOnly()
+    IL_0035:  stfld      class [netstandard]System.Collections.ObjectModel.ReadOnlyCollection`1<class Krypton.PDF.Engine.PdfPage> Krypton.PDF.Engine.PdfDocument::_readOnlyPages
+    IL_003a:  ret
+  } // end of method PdfDocument::.ctor
+
+  .method public hidebysig specialname instance valuetype [netstandard]System.Guid 
+          get_Id() cil managed
+  {
+    .custom instance void [netstandard]System.Runtime.CompilerServices.CompilerGeneratedAttribute::.ctor() = ( 01 00 00 00 ) 
+    // Code size       7 (0x7)
+    .maxstack  8
+    IL_0000:  ldarg.0
+    IL_0001:  ldfld      valuetype [netstandard]System.Guid Krypton.PDF.Engine.PdfDocument::'<Id>k__BackingField'
+    IL_0006:  ret
+  } // end of method PdfDocument::get_Id
+
+  .method public hidebysig specialname instance class Krypton.PDF.Engine.PdfDocumentMetadata 
+          get_Metadata() cil managed
+  {
+    // Code size       19 (0x13)
+    .maxstack  1
+    .locals init (class Krypton.PDF.Engine.PdfDocumentMetadata V_0)
+    IL_0000:  nop
+    IL_0001:  ldarg.0
+    IL_0002:  call       instance void Krypton.PDF.Engine.PdfDocument::ThrowIfDisposed()
+    IL_0007:  nop
+    IL_0008:  ldarg.0
+    IL_0009:  ldfld      class Krypton.PDF.Engine.PdfDocumentMetadata Krypton.PDF.Engine.PdfDocument::_metadata
+    IL_000e:  stloc.0
+    IL_000f:  br.s       IL_0011
+
+    IL_0011:  ldloc.0
+    IL_0012:  ret
+  } // end of method PdfDocument::get_Metadata
+
+  .method public hidebysig specialname instance class [netstandard]System.Collections.ObjectModel.ReadOnlyCollection`1<class Krypton.PDF.Engine.PdfPage> 
+          get_Pages() cil managed
+  {
+    // Code size       19 (0x13)
+    .maxstack  1
+    .locals init (class [netstandard]System.Collections.ObjectModel.ReadOnlyCollection`1<class Krypton.PDF.Engine.PdfPage> V_0)
+    IL_0000:  nop
+    IL_0001:  ldarg.0
+    IL_0002:  call       instance void Krypton.PDF.Engine.PdfDocument::ThrowIfDisposed()
+    IL_0007:  nop
+    IL_0008:  ldarg.0
+    IL_0009:  ldfld      class [netstandard]System.Collections.ObjectModel.ReadOnlyCollection`1<class Krypton.PDF.Engine.PdfPage> Krypton.PDF.Engine.PdfDocument::_readOnlyPages
+    IL_000e:  stloc.0
+    IL_000f:  br.s       IL_0011
+
+    IL_0011:  ldloc.0
+    IL_0012:  ret
+  } // end of method PdfDocument::get_Pages
+
+  .method public hidebysig specialname instance bool 
+          get_IsDisposed() cil managed
+  {
+    // Code size       7 (0x7)
+    .maxstack  8
+    IL_0000:  ldarg.0
+    IL_0001:  ldfld      bool Krypton.PDF.Engine.PdfDocument::_disposed
+    IL_0006:  ret
+  } // end of method PdfDocument::get_IsDisposed
+
+  .method public hidebysig instance class Krypton.PDF.Engine.PdfPage 
+          AddPage() cil managed
+  {
+    // Code size       12 (0xc)
+    .maxstack  8
+    IL_0000:  ldarg.0
+    IL_0001:  call       valuetype Krypton.PDF.Engine.PdfSize Krypton.PDF.Engine.PdfSize::get_Letter()
+    IL_0006:  call       instance class Krypton.PDF.Engine.PdfPage Krypton.PDF.Engine.PdfDocument::AddPage(valuetype Krypton.PDF.Engine.PdfSize)
+    IL_000b:  ret
+  } // end of method PdfDocument::AddPage
+
+  .method public hidebysig instance class Krypton.PDF.Engine.PdfPage 
+          AddPage(valuetype Krypton.PDF.Engine.PdfSize size) cil managed
+  {
+    // Code size       41 (0x29)
+    .maxstack  2
+    .locals init (class Krypton.PDF.Engine.PdfPage V_0,
+             class Krypton.PDF.Engine.PdfPage V_1)
+    IL_0000:  nop
+    IL_0001:  ldarg.0
+    IL_0002:  call       instance void Krypton.PDF.Engine.PdfDocument::ThrowIfDisposed()
+    IL_0007:  nop
+    IL_0008:  ldarg.1
+    IL_0009:  call       void Krypton.PDF.Engine.PdfDocument::ValidatePageSize(valuetype Krypton.PDF.Engine.PdfSize)
+    IL_000e:  nop
+    IL_000f:  ldarg.1
+    IL_0010:  newobj     instance void Krypton.PDF.Engine.PdfPage::.ctor(valuetype Krypton.PDF.Engine.PdfSize)
+    IL_0015:  stloc.0
+    IL_0016:  ldarg.0
+    IL_0017:  ldfld      class [netstandard]System.Collections.Generic.List`1<class Krypton.PDF.Engine.PdfPage> Krypton.PDF.Engine.PdfDocument::_pages
+    IL_001c:  ldloc.0
+    IL_001d:  callvirt   instance void class [netstandard]System.Collections.Generic.List`1<class Krypton.PDF.Engine.PdfPage>::Add(!0)
+    IL_0022:  nop
+    IL_0023:  ldloc.0
+    IL_0024:  stloc.1
+    IL_0025:  br.s       IL_0027
+
+    IL_0027:  ldloc.1
+    IL_0028:  ret
+  } // end of method PdfDocument::AddPage
+
+  .method public hidebysig instance class Krypton.PDF.Engine.PdfPage 
+          InsertPage(int32 index,
+                     valuetype Krypton.PDF.Engine.PdfSize size) cil managed
+  {
+    // Code size       79 (0x4f)
+    .maxstack  3
+    .locals init (class Krypton.PDF.Engine.PdfPage V_0,
+             bool V_1,
+             class Krypton.PDF.Engine.PdfPage V_2)
+    IL_0000:  nop
+    IL_0001:  ldarg.0
+    IL_0002:  call       instance void Krypton.PDF.Engine.PdfDocument::ThrowIfDisposed()
+    IL_0007:  nop
+    IL_0008:  ldarg.2
+    IL_0009:  call       void Krypton.PDF.Engine.PdfDocument::ValidatePageSize(valuetype Krypton.PDF.Engine.PdfSize)
+    IL_000e:  nop
+    IL_000f:  ldarg.1
+    IL_0010:  ldc.i4.0
+    IL_0011:  blt.s      IL_0023
+
+    IL_0013:  ldarg.1
+    IL_0014:  ldarg.0
+    IL_0015:  ldfld      class [netstandard]System.Collections.Generic.List`1<class Krypton.PDF.Engine.PdfPage> Krypton.PDF.Engine.PdfDocument::_pages
+    IL_001a:  callvirt   instance int32 class [netstandard]System.Collections.Generic.List`1<class Krypton.PDF.Engine.PdfPage>::get_Count()
+    IL_001f:  cgt
+    IL_0021:  br.s       IL_0024
+
+    IL_0023:  ldc.i4.1
+    IL_0024:  stloc.1
+    IL_0025:  ldloc.1
+    IL_0026:  brfalse.s  IL_0034
+
+    IL_0028:  nop
+    IL_0029:  ldstr      "index"
+    IL_002e:  newobj     instance void [netstandard]System.ArgumentOutOfRangeException::.ctor(string)
+    IL_0033:  throw
+
+    IL_0034:  ldarg.2
+    IL_0035:  newobj     instance void Krypton.PDF.Engine.PdfPage::.ctor(valuetype Krypton.PDF.Engine.PdfSize)
+    IL_003a:  stloc.0
+    IL_003b:  ldarg.0
+    IL_003c:  ldfld      class [netstandard]System.Collections.Generic.List`1<class Krypton.PDF.Engine.PdfPage> Krypton.PDF.Engine.PdfDocument::_pages
+    IL_0041:  ldarg.1
+    IL_0042:  ldloc.0
+    IL_0043:  callvirt   instance void class [netstandard]System.Collections.Generic.List`1<class Krypton.PDF.Engine.PdfPage>::Insert(int32,
+                                                                                                                                      !0)
+    IL_0048:  nop
+    IL_0049:  ldloc.0
+    IL_004a:  stloc.2
+    IL_004b:  br.s       IL_004d
+
+    IL_004d:  ldloc.2
+    IL_004e:  ret
+  } // end of method PdfDocument::InsertPage
+
+  .method public hidebysig instance bool 
+          RemovePage(class Krypton.PDF.Engine.PdfPage page) cil managed
+  {
+    // Code size       45 (0x2d)
+    .maxstack  2
+    .locals init (bool V_0,
+             bool V_1)
+    IL_0000:  nop
+    IL_0001:  ldarg.0
+    IL_0002:  call       instance void Krypton.PDF.Engine.PdfDocument::ThrowIfDisposed()
+    IL_0007:  nop
+    IL_0008:  ldarg.1
+    IL_0009:  ldnull
+    IL_000a:  ceq
+    IL_000c:  stloc.0
+    IL_000d:  ldloc.0
+    IL_000e:  brfalse.s  IL_001c
+
+    IL_0010:  nop
+    IL_0011:  ldstr      "page"
+    IL_0016:  newobj     instance void [netstandard]System.ArgumentNullException::.ctor(string)
+    IL_001b:  throw
+
+    IL_001c:  ldarg.0
+    IL_001d:  ldfld      class [netstandard]System.Collections.Generic.List`1<class Krypton.PDF.Engine.PdfPage> Krypton.PDF.Engine.PdfDocument::_pages
+    IL_0022:  ldarg.1
+    IL_0023:  callvirt   instance bool class [netstandard]System.Collections.Generic.List`1<class Krypton.PDF.Engine.PdfPage>::Remove(!0)
+    IL_0028:  stloc.1
+    IL_0029:  br.s       IL_002b
+
+    IL_002b:  ldloc.1
+    IL_002c:  ret
+  } // end of method PdfDocument::RemovePage
+
+  .method public hidebysig instance class Krypton.PDF.Engine.PdfPage 
+          DuplicatePage(class Krypton.PDF.Engine.PdfPage page) cil managed
+  {
+    // Code size       97 (0x61)
+    .maxstack  3
+    .locals init (int32 V_0,
+             class Krypton.PDF.Engine.PdfPage V_1,
+             bool V_2,
+             bool V_3,
+             class Krypton.PDF.Engine.PdfPage V_4)
+    IL_0000:  nop
+    IL_0001:  ldarg.0
+    IL_0002:  call       instance void Krypton.PDF.Engine.PdfDocument::ThrowIfDisposed()
+    IL_0007:  nop
+    IL_0008:  ldarg.1
+    IL_0009:  ldnull
+    IL_000a:  ceq
+    IL_000c:  stloc.2
+    IL_000d:  ldloc.2
+    IL_000e:  brfalse.s  IL_001c
+
+    IL_0010:  nop
+    IL_0011:  ldstr      "page"
+    IL_0016:  newobj     instance void [netstandard]System.ArgumentNullException::.ctor(string)
+    IL_001b:  throw
+
+    IL_001c:  ldarg.0
+    IL_001d:  ldfld      class [netstandard]System.Collections.Generic.List`1<class Krypton.PDF.Engine.PdfPage> Krypton.PDF.Engine.PdfDocument::_pages
+    IL_0022:  ldarg.1
+    IL_0023:  callvirt   instance int32 class [netstandard]System.Collections.Generic.List`1<class Krypton.PDF.Engine.PdfPage>::IndexOf(!0)
+    IL_0028:  stloc.0
+    IL_0029:  ldloc.0
+    IL_002a:  ldc.i4.0
+    IL_002b:  clt
+    IL_002d:  stloc.3
+    IL_002e:  ldloc.3
+    IL_002f:  brfalse.s  IL_0042
+
+    IL_0031:  nop
+    IL_0032:  ldstr      "The page does not belong to this document."
+    IL_0037:  ldstr      "page"
+    IL_003c:  newobj     instance void [netstandard]System.ArgumentException::.ctor(string,
+                                                                                    string)
+    IL_0041:  throw
+
+    IL_0042:  ldarg.1
+    IL_0043:  callvirt   instance class Krypton.PDF.Engine.PdfPage Krypton.PDF.Engine.PdfPage::Clone()
+    IL_0048:  stloc.1
+    IL_0049:  ldarg.0
+    IL_004a:  ldfld      class [netstandard]System.Collections.Generic.List`1<class Krypton.PDF.Engine.PdfPage> Krypton.PDF.Engine.PdfDocument::_pages
+    IL_004f:  ldloc.0
+    IL_0050:  ldc.i4.1
+    IL_0051:  add
+    IL_0052:  ldloc.1
+    IL_0053:  callvirt   instance void class [netstandard]System.Collections.Generic.List`1<class Krypton.PDF.Engine.PdfPage>::Insert(int32,
+                                                                                                                                      !0)
+    IL_0058:  nop
+    IL_0059:  ldloc.1
+    IL_005a:  stloc.s    V_4
+    IL_005c:  br.s       IL_005e
+
+    IL_005e:  ldloc.s    V_4
+    IL_0060:  ret
+  } // end of method PdfDocument::DuplicatePage
+
+  .method public hidebysig instance void 
+          MovePage(int32 oldIndex,
+                   int32 newIndex) cil managed
+  {
+    // Code size       140 (0x8c)
+    .maxstack  3
+    .locals init (class Krypton.PDF.Engine.PdfPage V_0,
+             bool V_1,
+             bool V_2,
+             bool V_3)
+    IL_0000:  nop
+    IL_0001:  ldarg.0
+    IL_0002:  call       instance void Krypton.PDF.Engine.PdfDocument::ThrowIfDisposed()
+    IL_0007:  nop
+    IL_0008:  ldarg.1
+    IL_0009:  ldc.i4.0
+    IL_000a:  blt.s      IL_001f
+
+    IL_000c:  ldarg.1
+    IL_000d:  ldarg.0
+    IL_000e:  ldfld      class [netstandard]System.Collections.Generic.List`1<class Krypton.PDF.Engine.PdfPage> Krypton.PDF.Engine.PdfDocument::_pages
+    IL_0013:  callvirt   instance int32 class [netstandard]System.Collections.Generic.List`1<class Krypton.PDF.Engine.PdfPage>::get_Count()
+    IL_0018:  clt
+    IL_001a:  ldc.i4.0
+    IL_001b:  ceq
+    IL_001d:  br.s       IL_0020
+
+    IL_001f:  ldc.i4.1
+    IL_0020:  stloc.1
+    IL_0021:  ldloc.1
+    IL_0022:  brfalse.s  IL_0030
+
+    IL_0024:  nop
+    IL_0025:  ldstr      "oldIndex"
+    IL_002a:  newobj     instance void [netstandard]System.ArgumentOutOfRangeException::.ctor(string)
+    IL_002f:  throw
+
+    IL_0030:  ldarg.2
+    IL_0031:  ldc.i4.0
+    IL_0032:  blt.s      IL_0047
+
+    IL_0034:  ldarg.2
+    IL_0035:  ldarg.0
+    IL_0036:  ldfld      class [netstandard]System.Collections.Generic.List`1<class Krypton.PDF.Engine.PdfPage> Krypton.PDF.Engine.PdfDocument::_pages
+    IL_003b:  callvirt   instance int32 class [netstandard]System.Collections.Generic.List`1<class Krypton.PDF.Engine.PdfPage>::get_Count()
+    IL_0040:  clt
+    IL_0042:  ldc.i4.0
+    IL_0043:  ceq
+    IL_0045:  br.s       IL_0048
+
+    IL_0047:  ldc.i4.1
+    IL_0048:  stloc.2
+    IL_0049:  ldloc.2
+    IL_004a:  brfalse.s  IL_0058
+
+    IL_004c:  nop
+    IL_004d:  ldstr      "newIndex"
+    IL_0052:  newobj     instance void [netstandard]System.ArgumentOutOfRangeException::.ctor(string)
+    IL_0057:  throw
+
+    IL_0058:  ldarg.1
+    IL_0059:  ldarg.2
+    IL_005a:  ceq
+    IL_005c:  stloc.3
+    IL_005d:  ldloc.3
+    IL_005e:  brfalse.s  IL_0063
+
+    IL_0060:  nop
+    IL_0061:  br.s       IL_008b
+
+    IL_0063:  ldarg.0
+    IL_0064:  ldfld      class [netstandard]System.Collections.Generic.List`1<class Krypton.PDF.Engine.PdfPage> Krypton.PDF.Engine.PdfDocument::_pages
+    IL_0069:  ldarg.1
+    IL_006a:  callvirt   instance !0 class [netstandard]System.Collections.Generic.List`1<class Krypton.PDF.Engine.PdfPage>::get_Item(int32)
+    IL_006f:  stloc.0
+    IL_0070:  ldarg.0
+    IL_0071:  ldfld      class [netstandard]System.Collections.Generic.List`1<class Krypton.PDF.Engine.PdfPage> Krypton.PDF.Engine.PdfDocument::_pages
+    IL_0076:  ldarg.1
+    IL_0077:  callvirt   instance void class [netstandard]System.Collections.Generic.List`1<class Krypton.PDF.Engine.PdfPage>::RemoveAt(int32)
+    IL_007c:  nop
+    IL_007d:  ldarg.0
+    IL_007e:  ldfld      class [netstandard]System.Collections.Generic.List`1<class Krypton.PDF.Engine.PdfPage> Krypton.PDF.Engine.PdfDocument::_pages
+    IL_0083:  ldarg.2
+    IL_0084:  ldloc.0
+    IL_0085:  callvirt   instance void class [netstandard]System.Collections.Generic.List`1<class Krypton.PDF.Engine.PdfPage>::Insert(int32,
+                                                                                                                                      !0)
+    IL_008a:  nop
+    IL_008b:  ret
+  } // end of method PdfDocument::MovePage
+
+  .method public hidebysig instance class Krypton.PDF.Engine.PdfDocument 
+          Clone() cil managed
+  {
+    // Code size       107 (0x6b)
+    .maxstack  2
+    .locals init (class Krypton.PDF.Engine.PdfDocument V_0,
+             valuetype [netstandard]System.Collections.Generic.List`1/Enumerator<class Krypton.PDF.Engine.PdfPage> V_1,
+             class Krypton.PDF.Engine.PdfPage V_2,
+             class Krypton.PDF.Engine.PdfDocument V_3)
+    IL_0000:  nop
+    IL_0001:  ldarg.0
+    IL_0002:  call       instance void Krypton.PDF.Engine.PdfDocument::ThrowIfDisposed()
+    IL_0007:  nop
+    IL_0008:  newobj     instance void Krypton.PDF.Engine.PdfDocument::.ctor()
+    IL_000d:  stloc.0
+    IL_000e:  ldarg.0
+    IL_000f:  call       instance class Krypton.PDF.Engine.PdfDocumentMetadata Krypton.PDF.Engine.PdfDocument::get_Metadata()
+    IL_0014:  ldloc.0
+    IL_0015:  callvirt   instance class Krypton.PDF.Engine.PdfDocumentMetadata Krypton.PDF.Engine.PdfDocument::get_Metadata()
+    IL_001a:  call       void Krypton.PDF.Engine.PdfDocument::CopyMetadata(class Krypton.PDF.Engine.PdfDocumentMetadata,
+                                                                           class Krypton.PDF.Engine.PdfDocumentMetadata)
+    IL_001f:  nop
+    IL_0020:  nop
+    IL_0021:  ldarg.0
+    IL_0022:  ldfld      class [netstandard]System.Collections.Generic.List`1<class Krypton.PDF.Engine.PdfPage> Krypton.PDF.Engine.PdfDocument::_pages
+    IL_0027:  callvirt   instance valuetype [netstandard]System.Collections.Generic.List`1/Enumerator<!0> class [netstandard]System.Collections.Generic.List`1<class Krypton.PDF.Engine.PdfPage>::GetEnumerator()
+    IL_002c:  stloc.1
+    .try
+    {
+      IL_002d:  br.s       IL_004b
+
+      IL_002f:  ldloca.s   V_1
+      IL_0031:  call       instance !0 valuetype [netstandard]System.Collections.Generic.List`1/Enumerator<class Krypton.PDF.Engine.PdfPage>::get_Current()
+      IL_0036:  stloc.2
+      IL_0037:  nop
+      IL_0038:  ldloc.0
+      IL_0039:  ldfld      class [netstandard]System.Collections.Generic.List`1<class Krypton.PDF.Engine.PdfPage> Krypton.PDF.Engine.PdfDocument::_pages
+      IL_003e:  ldloc.2
+      IL_003f:  callvirt   instance class Krypton.PDF.Engine.PdfPage Krypton.PDF.Engine.PdfPage::Clone()
+      IL_0044:  callvirt   instance void class [netstandard]System.Collections.Generic.List`1<class Krypton.PDF.Engine.PdfPage>::Add(!0)
+      IL_0049:  nop
+      IL_004a:  nop
+      IL_004b:  ldloca.s   V_1
+      IL_004d:  call       instance bool valuetype [netstandard]System.Collections.Generic.List`1/Enumerator<class Krypton.PDF.Engine.PdfPage>::MoveNext()
+      IL_0052:  brtrue.s   IL_002f
+
+      IL_0054:  leave.s    IL_0065
+
+    }  // end .try
+    finally
+    {
+      IL_0056:  ldloca.s   V_1
+      IL_0058:  constrained. valuetype [netstandard]System.Collections.Generic.List`1/Enumerator<class Krypton.PDF.Engine.PdfPage>
+      IL_005e:  callvirt   instance void [netstandard]System.IDisposable::Dispose()
+      IL_0063:  nop
+      IL_0064:  endfinally
+    }  // end handler
+    IL_0065:  ldloc.0
+    IL_0066:  stloc.3
+    IL_0067:  br.s       IL_0069
+
+    IL_0069:  ldloc.3
+    IL_006a:  ret
+  } // end of method PdfDocument::Clone
+
+  .method public hidebysig newslot virtual final 
+          instance void  Dispose() cil managed
+  {
+    // Code size       34 (0x22)
+    .maxstack  2
+    .locals init (bool V_0)
+    IL_0000:  nop
+    IL_0001:  ldarg.0
+    IL_0002:  ldfld      bool Krypton.PDF.Engine.PdfDocument::_disposed
+    IL_0007:  stloc.0
+    IL_0008:  ldloc.0
+    IL_0009:  brfalse.s  IL_000e
+
+    IL_000b:  nop
+    IL_000c:  br.s       IL_0021
+
+    IL_000e:  ldarg.0
+    IL_000f:  ldfld      class [netstandard]System.Collections.Generic.List`1<class Krypton.PDF.Engine.PdfPage> Krypton.PDF.Engine.PdfDocument::_pages
+    IL_0014:  callvirt   instance void class [netstandard]System.Collections.Generic.List`1<class Krypton.PDF.Engine.PdfPage>::Clear()
+    IL_0019:  nop
+    IL_001a:  ldarg.0
+    IL_001b:  ldc.i4.1
+    IL_001c:  stfld      bool Krypton.PDF.Engine.PdfDocument::_disposed
+    IL_0021:  ret
+  } // end of method PdfDocument::Dispose
+
+  .method private hidebysig static void  ValidatePageSize(valuetype Krypton.PDF.Engine.PdfSize size) cil managed
+  {
+    // Code size       33 (0x21)
+    .maxstack  2
+    .locals init (bool V_0)
+    IL_0000:  nop
+    IL_0001:  ldarga.s   size
+    IL_0003:  call       instance bool Krypton.PDF.Engine.PdfSize::get_IsValid()
+    IL_0008:  ldc.i4.0
+    IL_0009:  ceq
+    IL_000b:  stloc.0
+    IL_000c:  ldloc.0
+    IL_000d:  brfalse.s  IL_0020
+
+    IL_000f:  nop
+    IL_0010:  ldstr      "The page size must contain finite positive dimensi"
+    + "ons."
+    IL_0015:  ldstr      "size"
+    IL_001a:  newobj     instance void [netstandard]System.ArgumentException::.ctor(string,
+                                                                                    string)
+    IL_001f:  throw
+
+    IL_0020:  ret
+  } // end of method PdfDocument::ValidatePageSize
+
+  .method private hidebysig instance void 
+          ThrowIfDisposed() cil managed
+  {
+    // Code size       24 (0x18)
+    .maxstack  1
+    .locals init (bool V_0)
+    IL_0000:  nop
+    IL_0001:  ldarg.0
+    IL_0002:  ldfld      bool Krypton.PDF.Engine.PdfDocument::_disposed
+    IL_0007:  stloc.0
+    IL_0008:  ldloc.0
+    IL_0009:  brfalse.s  IL_0017
+
+    IL_000b:  nop
+    IL_000c:  ldstr      "PdfDocument"
+    IL_0011:  newobj     instance void [netstandard]System.ObjectDisposedException::.ctor(string)
+    IL_0016:  throw
+
+    IL_0017:  ret
+  } // end of method PdfDocument::ThrowIfDisposed
+
+  .method private hidebysig static void  CopyMetadata(class Krypton.PDF.Engine.PdfDocumentMetadata source,
+                                                      class Krypton.PDF.Engine.PdfDocumentMetadata destination) cil managed
+  {
+    // Code size       106 (0x6a)
+    .maxstack  2
+    IL_0000:  nop
+    IL_0001:  ldarg.1
+    IL_0002:  ldarg.0
+    IL_0003:  callvirt   instance string Krypton.PDF.Engine.PdfDocumentMetadata::get_Title()
+    IL_0008:  callvirt   instance void Krypton.PDF.Engine.PdfDocumentMetadata::set_Title(string)
+    IL_000d:  nop
+    IL_000e:  ldarg.1
+    IL_000f:  ldarg.0
+    IL_0010:  callvirt   instance string Krypton.PDF.Engine.PdfDocumentMetadata::get_Author()
+    IL_0015:  callvirt   instance void Krypton.PDF.Engine.PdfDocumentMetadata::set_Author(string)
+    IL_001a:  nop
+    IL_001b:  ldarg.1
+    IL_001c:  ldarg.0
+    IL_001d:  callvirt   instance string Krypton.PDF.Engine.PdfDocumentMetadata::get_Subject()
+    IL_0022:  callvirt   instance void Krypton.PDF.Engine.PdfDocumentMetadata::set_Subject(string)
+    IL_0027:  nop
+    IL_0028:  ldarg.1
+    IL_0029:  ldarg.0
+    IL_002a:  callvirt   instance string Krypton.PDF.Engine.PdfDocumentMetadata::get_Keywords()
+    IL_002f:  callvirt   instance void Krypton.PDF.Engine.PdfDocumentMetadata::set_Keywords(string)
+    IL_0034:  nop
+    IL_0035:  ldarg.1
+    IL_0036:  ldarg.0
+    IL_0037:  callvirt   instance string Krypton.PDF.Engine.PdfDocumentMetadata::get_Creator()
+    IL_003c:  callvirt   instance void Krypton.PDF.Engine.PdfDocumentMetadata::set_Creator(string)
+    IL_0041:  nop
+    IL_0042:  ldarg.1
+    IL_0043:  ldarg.0
+    IL_0044:  callvirt   instance string Krypton.PDF.Engine.PdfDocumentMetadata::get_Producer()
+    IL_0049:  callvirt   instance void Krypton.PDF.Engine.PdfDocumentMetadata::set_Producer(string)
+    IL_004e:  nop
+    IL_004f:  ldarg.1
+    IL_0050:  ldarg.0
+    IL_0051:  callvirt   instance valuetype [netstandard]System.Nullable`1<valuetype [netstandard]System.DateTimeOffset> Krypton.PDF.Engine.PdfDocumentMetadata::get_CreationDate()
+    IL_0056:  callvirt   instance void Krypton.PDF.Engine.PdfDocumentMetadata::set_CreationDate(valuetype [netstandard]System.Nullable`1<valuetype [netstandard]System.DateTimeOffset>)
+    IL_005b:  nop
+    IL_005c:  ldarg.1
+    IL_005d:  ldarg.0
+    IL_005e:  callvirt   instance valuetype [netstandard]System.Nullable`1<valuetype [netstandard]System.DateTimeOffset> Krypton.PDF.Engine.PdfDocumentMetadata::get_ModificationDate()
+    IL_0063:  callvirt   instance void Krypton.PDF.Engine.PdfDocumentMetadata::set_ModificationDate(valuetype [netstandard]System.Nullable`1<valuetype [netstandard]System.DateTimeOffset>)
+    IL_0068:  nop
+    IL_0069:  ret
+  } // end of method PdfDocument::CopyMetadata
+
+  .property instance valuetype [netstandard]System.Guid
+          Id()
+  {
+    .get instance valuetype [netstandard]System.Guid Krypton.PDF.Engine.PdfDocument::get_Id()
+  } // end of property PdfDocument::Id
+  .property instance class Krypton.PDF.Engine.PdfDocumentMetadata
+          Metadata()
+  {
+    .get instance class Krypton.PDF.Engine.PdfDocumentMetadata Krypton.PDF.Engine.PdfDocument::get_Metadata()
+  } // end of property PdfDocument::Metadata
+  .property instance class [netstandard]System.Collections.ObjectModel.ReadOnlyCollection`1<class Krypton.PDF.Engine.PdfPage>
+          Pages()
+  {
+    .get instance class [netstandard]System.Collections.ObjectModel.ReadOnlyCollection`1<class Krypton.PDF.Engine.PdfPage> Krypton.PDF.Engine.PdfDocument::get_Pages()
+  } // end of property PdfDocument::Pages
+  .property instance bool IsDisposed()
+  {
+    .get instance bool Krypton.PDF.Engine.PdfDocument::get_IsDisposed()
+  } // end of property PdfDocument::IsDisposed
+} // end of class Krypton.PDF.Engine.PdfDocument
+
+.class public auto ansi sealed beforefieldinit Krypton.PDF.Engine.PdfDocumentMetadata
+       extends [netstandard]System.Object
+{
+  .field private string _title
+  .field private string _author
+  .field private string _subject
+  .field private string _keywords
+  .field private string _creator
+  .field private string _producer
+  .field private valuetype [netstandard]System.Nullable`1<valuetype [netstandard]System.DateTimeOffset> '<CreationDate>k__BackingField'
+  .custom instance void [netstandard]System.Runtime.CompilerServices.CompilerGeneratedAttribute::.ctor() = ( 01 00 00 00 ) 
+  .custom instance void [netstandard]System.Diagnostics.DebuggerBrowsableAttribute::.ctor(valuetype [netstandard]System.Diagnostics.DebuggerBrowsableState) = ( 01 00 00 00 00 00 00 00 ) 
+  .field private valuetype [netstandard]System.Nullable`1<valuetype [netstandard]System.DateTimeOffset> '<ModificationDate>k__BackingField'
+  .custom instance void [netstandard]System.Runtime.CompilerServices.CompilerGeneratedAttribute::.ctor() = ( 01 00 00 00 ) 
+  .custom instance void [netstandard]System.Diagnostics.DebuggerBrowsableAttribute::.ctor(valuetype [netstandard]System.Diagnostics.DebuggerBrowsableState) = ( 01 00 00 00 00 00 00 00 ) 
+  .method public hidebysig specialname instance string 
+          get_Title() cil managed
+  {
+    // Code size       7 (0x7)
+    .maxstack  8
+    IL_0000:  ldarg.0
+    IL_0001:  ldfld      string Krypton.PDF.Engine.PdfDocumentMetadata::_title
+    IL_0006:  ret
+  } // end of method PdfDocumentMetadata::get_Title
+
+  .method public hidebysig specialname instance void 
+          set_Title(string 'value') cil managed
+  {
+    // Code size       17 (0x11)
+    .maxstack  8
+    IL_0000:  ldarg.0
+    IL_0001:  ldarg.1
+    IL_0002:  dup
+    IL_0003:  brtrue.s   IL_000b
+
+    IL_0005:  pop
+    IL_0006:  ldsfld     string [netstandard]System.String::Empty
+    IL_000b:  stfld      string Krypton.PDF.Engine.PdfDocumentMetadata::_title
+    IL_0010:  ret
+  } // end of method PdfDocumentMetadata::set_Title
+
+  .method public hidebysig specialname instance string 
+          get_Author() cil managed
+  {
+    // Code size       7 (0x7)
+    .maxstack  8
+    IL_0000:  ldarg.0
+    IL_0001:  ldfld      string Krypton.PDF.Engine.PdfDocumentMetadata::_author
+    IL_0006:  ret
+  } // end of method PdfDocumentMetadata::get_Author
+
+  .method public hidebysig specialname instance void 
+          set_Author(string 'value') cil managed
+  {
+    // Code size       17 (0x11)
+    .maxstack  8
+    IL_0000:  ldarg.0
+    IL_0001:  ldarg.1
+    IL_0002:  dup
+    IL_0003:  brtrue.s   IL_000b
+
+    IL_0005:  pop
+    IL_0006:  ldsfld     string [netstandard]System.String::Empty
+    IL_000b:  stfld      string Krypton.PDF.Engine.PdfDocumentMetadata::_author
+    IL_0010:  ret
+  } // end of method PdfDocumentMetadata::set_Author
+
+  .method public hidebysig specialname instance string 
+          get_Subject() cil managed
+  {
+    // Code size       7 (0x7)
+    .maxstack  8
+    IL_0000:  ldarg.0
+    IL_0001:  ldfld      string Krypton.PDF.Engine.PdfDocumentMetadata::_subject
+    IL_0006:  ret
+  } // end of method PdfDocumentMetadata::get_Subject
+
+  .method public hidebysig specialname instance void 
+          set_Subject(string 'value') cil managed
+  {
+    // Code size       17 (0x11)
+    .maxstack  8
+    IL_0000:  ldarg.0
+    IL_0001:  ldarg.1
+    IL_0002:  dup
+    IL_0003:  brtrue.s   IL_000b
+
+    IL_0005:  pop
+    IL_0006:  ldsfld     string [netstandard]System.String::Empty
+    IL_000b:  stfld      string Krypton.PDF.Engine.PdfDocumentMetadata::_subject
+    IL_0010:  ret
+  } // end of method PdfDocumentMetadata::set_Subject
+
+  .method public hidebysig specialname instance string 
+          get_Keywords() cil managed
+  {
+    // Code size       7 (0x7)
+    .maxstack  8
+    IL_0000:  ldarg.0
+    IL_0001:  ldfld      string Krypton.PDF.Engine.PdfDocumentMetadata::_keywords
+    IL_0006:  ret
+  } // end of method PdfDocumentMetadata::get_Keywords
+
+  .method public hidebysig specialname instance void 
+          set_Keywords(string 'value') cil managed
+  {
+    // Code size       17 (0x11)
+    .maxstack  8
+    IL_0000:  ldarg.0
+    IL_0001:  ldarg.1
+    IL_0002:  dup
+    IL_0003:  brtrue.s   IL_000b
+
+    IL_0005:  pop
+    IL_0006:  ldsfld     string [netstandard]System.String::Empty
+    IL_000b:  stfld      string Krypton.PDF.Engine.PdfDocumentMetadata::_keywords
+    IL_0010:  ret
+  } // end of method PdfDocumentMetadata::set_Keywords
+
+  .method public hidebysig specialname instance string 
+          get_Creator() cil managed
+  {
+    // Code size       7 (0x7)
+    .maxstack  8
+    IL_0000:  ldarg.0
+    IL_0001:  ldfld      string Krypton.PDF.Engine.PdfDocumentMetadata::_creator
+    IL_0006:  ret
+  } // end of method PdfDocumentMetadata::get_Creator
+
+  .method public hidebysig specialname instance void 
+          set_Creator(string 'value') cil managed
+  {
+    // Code size       17 (0x11)
+    .maxstack  8
+    IL_0000:  ldarg.0
+    IL_0001:  ldarg.1
+    IL_0002:  dup
+    IL_0003:  brtrue.s   IL_000b
+
+    IL_0005:  pop
+    IL_0006:  ldsfld     string [netstandard]System.String::Empty
+    IL_000b:  stfld      string Krypton.PDF.Engine.PdfDocumentMetadata::_creator
+    IL_0010:  ret
+  } // end of method PdfDocumentMetadata::set_Creator
+
+  .method public hidebysig specialname instance string 
+          get_Producer() cil managed
+  {
+    // Code size       7 (0x7)
+    .maxstack  8
+    IL_0000:  ldarg.0
+    IL_0001:  ldfld      string Krypton.PDF.Engine.PdfDocumentMetadata::_producer
+    IL_0006:  ret
+  } // end of method PdfDocumentMetadata::get_Producer
+
+  .method public hidebysig specialname instance void 
+          set_Producer(string 'value') cil managed
+  {
+    // Code size       17 (0x11)
+    .maxstack  8
+    IL_0000:  ldarg.0
+    IL_0001:  ldarg.1
+    IL_0002:  dup
+    IL_0003:  brtrue.s   IL_000b
+
+    IL_0005:  pop
+    IL_0006:  ldsfld     string [netstandard]System.String::Empty
+    IL_000b:  stfld      string Krypton.PDF.Engine.PdfDocumentMetadata::_producer
+    IL_0010:  ret
+  } // end of method PdfDocumentMetadata::set_Producer
+
+  .method public hidebysig specialname instance valuetype [netstandard]System.Nullable`1<valuetype [netstandard]System.DateTimeOffset> 
+          get_CreationDate() cil managed
+  {
+    .custom instance void [netstandard]System.Runtime.CompilerServices.CompilerGeneratedAttribute::.ctor() = ( 01 00 00 00 ) 
+    // Code size       7 (0x7)
+    .maxstack  8
+    IL_0000:  ldarg.0
+    IL_0001:  ldfld      valuetype [netstandard]System.Nullable`1<valuetype [netstandard]System.DateTimeOffset> Krypton.PDF.Engine.PdfDocumentMetadata::'<CreationDate>k__BackingField'
+    IL_0006:  ret
+  } // end of method PdfDocumentMetadata::get_CreationDate
+
+  .method public hidebysig specialname instance void 
+          set_CreationDate(valuetype [netstandard]System.Nullable`1<valuetype [netstandard]System.DateTimeOffset> 'value') cil managed
+  {
+    .custom instance void [netstandard]System.Runtime.CompilerServices.CompilerGeneratedAttribute::.ctor() = ( 01 00 00 00 ) 
+    // Code size       8 (0x8)
+    .maxstack  8
+    IL_0000:  ldarg.0
+    IL_0001:  ldarg.1
+    IL_0002:  stfld      valuetype [netstandard]System.Nullable`1<valuetype [netstandard]System.DateTimeOffset> Krypton.PDF.Engine.PdfDocumentMetadata::'<CreationDate>k__BackingField'
+    IL_0007:  ret
+  } // end of method PdfDocumentMetadata::set_CreationDate
+
+  .method public hidebysig specialname instance valuetype [netstandard]System.Nullable`1<valuetype [netstandard]System.DateTimeOffset> 
+          get_ModificationDate() cil managed
+  {
+    .custom instance void [netstandard]System.Runtime.CompilerServices.CompilerGeneratedAttribute::.ctor() = ( 01 00 00 00 ) 
+    // Code size       7 (0x7)
+    .maxstack  8
+    IL_0000:  ldarg.0
+    IL_0001:  ldfld      valuetype [netstandard]System.Nullable`1<valuetype [netstandard]System.DateTimeOffset> Krypton.PDF.Engine.PdfDocumentMetadata::'<ModificationDate>k__BackingField'
+    IL_0006:  ret
+  } // end of method PdfDocumentMetadata::get_ModificationDate
+
+  .method public hidebysig specialname instance void 
+          set_ModificationDate(valuetype [netstandard]System.Nullable`1<valuetype [netstandard]System.DateTimeOffset> 'value') cil managed
+  {
+    .custom instance void [netstandard]System.Runtime.CompilerServices.CompilerGeneratedAttribute::.ctor() = ( 01 00 00 00 ) 
+    // Code size       8 (0x8)
+    .maxstack  8
+    IL_0000:  ldarg.0
+    IL_0001:  ldarg.1
+    IL_0002:  stfld      valuetype [netstandard]System.Nullable`1<valuetype [netstandard]System.DateTimeOffset> Krypton.PDF.Engine.PdfDocumentMetadata::'<ModificationDate>k__BackingField'
+    IL_0007:  ret
+  } // end of method PdfDocumentMetadata::set_ModificationDate
+
+  .method assembly hidebysig instance class Krypton.PDF.Engine.PdfDocumentMetadata 
+          Clone() cil managed
+  {
+    // Code size       115 (0x73)
+    .maxstack  3
+    .locals init (class Krypton.PDF.Engine.PdfDocumentMetadata V_0)
+    IL_0000:  nop
+    IL_0001:  newobj     instance void Krypton.PDF.Engine.PdfDocumentMetadata::.ctor()
+    IL_0006:  dup
+    IL_0007:  ldarg.0
+    IL_0008:  call       instance string Krypton.PDF.Engine.PdfDocumentMetadata::get_Title()
+    IL_000d:  callvirt   instance void Krypton.PDF.Engine.PdfDocumentMetadata::set_Title(string)
+    IL_0012:  nop
+    IL_0013:  dup
+    IL_0014:  ldarg.0
+    IL_0015:  call       instance string Krypton.PDF.Engine.PdfDocumentMetadata::get_Author()
+    IL_001a:  callvirt   instance void Krypton.PDF.Engine.PdfDocumentMetadata::set_Author(string)
+    IL_001f:  nop
+    IL_0020:  dup
+    IL_0021:  ldarg.0
+    IL_0022:  call       instance string Krypton.PDF.Engine.PdfDocumentMetadata::get_Subject()
+    IL_0027:  callvirt   instance void Krypton.PDF.Engine.PdfDocumentMetadata::set_Subject(string)
+    IL_002c:  nop
+    IL_002d:  dup
+    IL_002e:  ldarg.0
+    IL_002f:  call       instance string Krypton.PDF.Engine.PdfDocumentMetadata::get_Keywords()
+    IL_0034:  callvirt   instance void Krypton.PDF.Engine.PdfDocumentMetadata::set_Keywords(string)
+    IL_0039:  nop
+    IL_003a:  dup
+    IL_003b:  ldarg.0
+    IL_003c:  call       instance string Krypton.PDF.Engine.PdfDocumentMetadata::get_Creator()
+    IL_0041:  callvirt   instance void Krypton.PDF.Engine.PdfDocumentMetadata::set_Creator(string)
+    IL_0046:  nop
+    IL_0047:  dup
+    IL_0048:  ldarg.0
+    IL_0049:  call       instance string Krypton.PDF.Engine.PdfDocumentMetadata::get_Producer()
+    IL_004e:  callvirt   instance void Krypton.PDF.Engine.PdfDocumentMetadata::set_Producer(string)
+    IL_0053:  nop
+    IL_0054:  dup
+    IL_0055:  ldarg.0
+    IL_0056:  call       instance valuetype [netstandard]System.Nullable`1<valuetype [netstandard]System.DateTimeOffset> Krypton.PDF.Engine.PdfDocumentMetadata::get_CreationDate()
+    IL_005b:  callvirt   instance void Krypton.PDF.Engine.PdfDocumentMetadata::set_CreationDate(valuetype [netstandard]System.Nullable`1<valuetype [netstandard]System.DateTimeOffset>)
+    IL_0060:  nop
+    IL_0061:  dup
+    IL_0062:  ldarg.0
+    IL_0063:  call       instance valuetype [netstandard]System.Nullable`1<valuetype [netstandard]System.DateTimeOffset> Krypton.PDF.Engine.PdfDocumentMetadata::get_ModificationDate()
+    IL_0068:  callvirt   instance void Krypton.PDF.Engine.PdfDocumentMetadata::set_ModificationDate(valuetype [netstandard]System.Nullable`1<valuetype [netstandard]System.DateTimeOffset>)
+    IL_006d:  nop
+    IL_006e:  stloc.0
+    IL_006f:  br.s       IL_0071
+
+    IL_0071:  ldloc.0
+    IL_0072:  ret
+  } // end of method PdfDocumentMetadata::Clone
+
+  .method public hidebysig specialname rtspecialname 
+          instance void  .ctor() cil managed
+  {
+    // Code size       74 (0x4a)
+    .maxstack  2
+    IL_0000:  ldarg.0
+    IL_0001:  ldsfld     string [netstandard]System.String::Empty
+    IL_0006:  stfld      string Krypton.PDF.Engine.PdfDocumentMetadata::_title
+    IL_000b:  ldarg.0
+    IL_000c:  ldsfld     string [netstandard]System.String::Empty
+    IL_0011:  stfld      string Krypton.PDF.Engine.PdfDocumentMetadata::_author
+    IL_0016:  ldarg.0
+    IL_0017:  ldsfld     string [netstandard]System.String::Empty
+    IL_001c:  stfld      string Krypton.PDF.Engine.PdfDocumentMetadata::_subject
+    IL_0021:  ldarg.0
+    IL_0022:  ldsfld     string [netstandard]System.String::Empty
+    IL_0027:  stfld      string Krypton.PDF.Engine.PdfDocumentMetadata::_keywords
+    IL_002c:  ldarg.0
+    IL_002d:  ldsfld     string [netstandard]System.String::Empty
+    IL_0032:  stfld      string Krypton.PDF.Engine.PdfDocumentMetadata::_creator
+    IL_0037:  ldarg.0
+    IL_0038:  ldsfld     string [netstandard]System.String::Empty
+    IL_003d:  stfld      string Krypton.PDF.Engine.PdfDocumentMetadata::_producer
+    IL_0042:  ldarg.0
+    IL_0043:  call       instance void [netstandard]System.Object::.ctor()
+    IL_0048:  nop
+    IL_0049:  ret
+  } // end of method PdfDocumentMetadata::.ctor
+
+  .property instance string Title()
+  {
+    .get instance string Krypton.PDF.Engine.PdfDocumentMetadata::get_Title()
+    .set instance void Krypton.PDF.Engine.PdfDocumentMetadata::set_Title(string)
+  } // end of property PdfDocumentMetadata::Title
+  .property instance string Author()
+  {
+    .get instance string Krypton.PDF.Engine.PdfDocumentMetadata::get_Author()
+    .set instance void Krypton.PDF.Engine.PdfDocumentMetadata::set_Author(string)
+  } // end of property PdfDocumentMetadata::Author
+  .property instance string Subject()
+  {
+    .get instance string Krypton.PDF.Engine.PdfDocumentMetadata::get_Subject()
+    .set instance void Krypton.PDF.Engine.PdfDocumentMetadata::set_Subject(string)
+  } // end of property PdfDocumentMetadata::Subject
+  .property instance string Keywords()
+  {
+    .get instance string Krypton.PDF.Engine.PdfDocumentMetadata::get_Keywords()
+    .set instance void Krypton.PDF.Engine.PdfDocumentMetadata::set_Keywords(string)
+  } // end of property PdfDocumentMetadata::Keywords
+  .property instance string Creator()
+  {
+    .get instance string Krypton.PDF.Engine.PdfDocumentMetadata::get_Creator()
+    .set instance void Krypton.PDF.Engine.PdfDocumentMetadata::set_Creator(string)
+  } // end of property PdfDocumentMetadata::Creator
+  .property instance string Producer()
+  {
+    .get instance string Krypton.PDF.Engine.PdfDocumentMetadata::get_Producer()
+    .set instance void Krypton.PDF.Engine.PdfDocumentMetadata::set_Producer(string)
+  } // end of property PdfDocumentMetadata::Producer
+  .property instance valuetype [netstandard]System.Nullable`1<valuetype [netstandard]System.DateTimeOffset>
+          CreationDate()
+  {
+    .get instance valuetype [netstandard]System.Nullable`1<valuetype [netstandard]System.DateTimeOffset> Krypton.PDF.Engine.PdfDocumentMetadata::get_CreationDate()
+    .set instance void Krypton.PDF.Engine.PdfDocumentMetadata::set_CreationDate(valuetype [netstandard]System.Nullable`1<valuetype [netstandard]System.DateTimeOffset>)
+  } // end of property PdfDocumentMetadata::CreationDate
+  .property instance valuetype [netstandard]System.Nullable`1<valuetype [netstandard]System.DateTimeOffset>
+          ModificationDate()
+  {
+    .get instance valuetype [netstandard]System.Nullable`1<valuetype [netstandard]System.DateTimeOffset> Krypton.PDF.Engine.PdfDocumentMetadata::get_ModificationDate()
+    .set instance void Krypton.PDF.Engine.PdfDocumentMetadata::set_ModificationDate(valuetype [netstandard]System.Nullable`1<valuetype [netstandard]System.DateTimeOffset>)
+  } // end of property PdfDocumentMetadata::ModificationDate
+} // end of class Krypton.PDF.Engine.PdfDocumentMetadata
+
+.class public sequential ansi sealed beforefieldinit Krypton.PDF.Engine.PdfSize
+       extends [netstandard]System.ValueType
+       implements class [netstandard]System.IEquatable`1<valuetype Krypton.PDF.Engine.PdfSize>
+{
+  .field private initonly float64 '<Width>k__BackingField'
+  .custom instance void [netstandard]System.Runtime.CompilerServices.CompilerGeneratedAttribute::.ctor() = ( 01 00 00 00 ) 
+  .custom instance void [netstandard]System.Diagnostics.DebuggerBrowsableAttribute::.ctor(valuetype [netstandard]System.Diagnostics.DebuggerBrowsableState) = ( 01 00 00 00 00 00 00 00 ) 
+  .field private initonly float64 '<Height>k__BackingField'
+  .custom instance void [netstandard]System.Runtime.CompilerServices.CompilerGeneratedAttribute::.ctor() = ( 01 00 00 00 ) 
+  .custom instance void [netstandard]System.Diagnostics.DebuggerBrowsableAttribute::.ctor(valuetype [netstandard]System.Diagnostics.DebuggerBrowsableState) = ( 01 00 00 00 00 00 00 00 ) 
+  .method public hidebysig specialname rtspecialname 
+          instance void  .ctor(float64 width,
+                               float64 height) cil managed
+  {
+    // Code size       40 (0x28)
+    .maxstack  8
+    IL_0000:  nop
+    IL_0001:  ldarg.1
+    IL_0002:  ldstr      "width"
+    IL_0007:  call       void Krypton.PDF.Engine.PdfSize::ValidateDimension(float64,
+                                                                            string)
+    IL_000c:  nop
+    IL_000d:  ldarg.2
+    IL_000e:  ldstr      "height"
+    IL_0013:  call       void Krypton.PDF.Engine.PdfSize::ValidateDimension(float64,
+                                                                            string)
+    IL_0018:  nop
+    IL_0019:  ldarg.0
+    IL_001a:  ldarg.1
+    IL_001b:  stfld      float64 Krypton.PDF.Engine.PdfSize::'<Width>k__BackingField'
+    IL_0020:  ldarg.0
+    IL_0021:  ldarg.2
+    IL_0022:  stfld      float64 Krypton.PDF.Engine.PdfSize::'<Height>k__BackingField'
+    IL_0027:  ret
+  } // end of method PdfSize::.ctor
+
+  .method public hidebysig specialname instance float64 
+          get_Width() cil managed
+  {
+    .custom instance void [netstandard]System.Runtime.CompilerServices.CompilerGeneratedAttribute::.ctor() = ( 01 00 00 00 ) 
+    // Code size       7 (0x7)
+    .maxstack  8
+    IL_0000:  ldarg.0
+    IL_0001:  ldfld      float64 Krypton.PDF.Engine.PdfSize::'<Width>k__BackingField'
+    IL_0006:  ret
+  } // end of method PdfSize::get_Width
+
+  .method public hidebysig specialname instance bool 
+          get_IsValid() cil managed
+  {
+    // Code size       28 (0x1c)
+    .maxstack  8
+    IL_0000:  ldarg.0
+    IL_0001:  call       instance float64 Krypton.PDF.Engine.PdfSize::get_Width()
+    IL_0006:  call       bool Krypton.PDF.Engine.PdfSize::IsFinitePositive(float64)
+    IL_000b:  brfalse.s  IL_001a
+
+    IL_000d:  ldarg.0
+    IL_000e:  call       instance float64 Krypton.PDF.Engine.PdfSize::get_Height()
+    IL_0013:  call       bool Krypton.PDF.Engine.PdfSize::IsFinitePositive(float64)
+    IL_0018:  br.s       IL_001b
+
+    IL_001a:  ldc.i4.0
+    IL_001b:  ret
+  } // end of method PdfSize::get_IsValid
+
+  .method public hidebysig specialname instance float64 
+          get_Height() cil managed
+  {
+    .custom instance void [netstandard]System.Runtime.CompilerServices.CompilerGeneratedAttribute::.ctor() = ( 01 00 00 00 ) 
+    // Code size       7 (0x7)
+    .maxstack  8
+    IL_0000:  ldarg.0
+    IL_0001:  ldfld      float64 Krypton.PDF.Engine.PdfSize::'<Height>k__BackingField'
+    IL_0006:  ret
+  } // end of method PdfSize::get_Height
+
+  .method public hidebysig specialname static 
+          valuetype Krypton.PDF.Engine.PdfSize 
+          get_Letter() cil managed
+  {
+    // Code size       24 (0x18)
+    .maxstack  8
+    IL_0000:  ldc.r8     612.
+    IL_0009:  ldc.r8     792.
+    IL_0012:  newobj     instance void Krypton.PDF.Engine.PdfSize::.ctor(float64,
+                                                                         float64)
+    IL_0017:  ret
+  } // end of method PdfSize::get_Letter
+
+  .method public hidebysig specialname static 
+          valuetype Krypton.PDF.Engine.PdfSize 
+          get_A4() cil managed
+  {
+    // Code size       24 (0x18)
+    .maxstack  8
+    IL_0000:  ldc.r8     595.27559055100005
+    IL_0009:  ldc.r8     841.88976377999995
+    IL_0012:  newobj     instance void Krypton.PDF.Engine.PdfSize::.ctor(float64,
+                                                                         float64)
+    IL_0017:  ret
+  } // end of method PdfSize::get_A4
+
+  .method public hidebysig newslot virtual final 
+          instance bool  Equals(valuetype Krypton.PDF.Engine.PdfSize other) cil managed
+  {
+    // Code size       48 (0x30)
+    .maxstack  2
+    .locals init (float64 V_0)
+    IL_0000:  ldarg.0
+    IL_0001:  call       instance float64 Krypton.PDF.Engine.PdfSize::get_Width()
+    IL_0006:  stloc.0
+    IL_0007:  ldloca.s   V_0
+    IL_0009:  ldarga.s   other
+    IL_000b:  call       instance float64 Krypton.PDF.Engine.PdfSize::get_Width()
+    IL_0010:  call       instance bool [netstandard]System.Double::Equals(float64)
+    IL_0015:  brfalse.s  IL_002e
+
+    IL_0017:  ldarg.0
+    IL_0018:  call       instance float64 Krypton.PDF.Engine.PdfSize::get_Height()
+    IL_001d:  stloc.0
+    IL_001e:  ldloca.s   V_0
+    IL_0020:  ldarga.s   other
+    IL_0022:  call       instance float64 Krypton.PDF.Engine.PdfSize::get_Height()
+    IL_0027:  call       instance bool [netstandard]System.Double::Equals(float64)
+    IL_002c:  br.s       IL_002f
+
+    IL_002e:  ldc.i4.0
+    IL_002f:  ret
+  } // end of method PdfSize::Equals
+
+  .method public hidebysig virtual instance bool 
+          Equals(object obj) cil managed
+  {
+    // Code size       24 (0x18)
+    .maxstack  8
+    IL_0000:  ldarg.1
+    IL_0001:  isinst     Krypton.PDF.Engine.PdfSize
+    IL_0006:  brfalse.s  IL_0016
+
+    IL_0008:  ldarg.0
+    IL_0009:  ldarg.1
+    IL_000a:  unbox.any  Krypton.PDF.Engine.PdfSize
+    IL_000f:  call       instance bool Krypton.PDF.Engine.PdfSize::Equals(valuetype Krypton.PDF.Engine.PdfSize)
+    IL_0014:  br.s       IL_0017
+
+    IL_0016:  ldc.i4.0
+    IL_0017:  ret
+  } // end of method PdfSize::Equals
+
+  .method public hidebysig virtual instance int32 
+          GetHashCode() cil managed
+  {
+    // Code size       36 (0x24)
+    .maxstack  2
+    .locals init (float64 V_0)
+    IL_0000:  ldarg.0
+    IL_0001:  call       instance float64 Krypton.PDF.Engine.PdfSize::get_Width()
+    IL_0006:  stloc.0
+    IL_0007:  ldloca.s   V_0
+    IL_0009:  call       instance int32 [netstandard]System.Double::GetHashCode()
+    IL_000e:  ldc.i4     0x18d
+    IL_0013:  mul
+    IL_0014:  ldarg.0
+    IL_0015:  call       instance float64 Krypton.PDF.Engine.PdfSize::get_Height()
+    IL_001a:  stloc.0
+    IL_001b:  ldloca.s   V_0
+    IL_001d:  call       instance int32 [netstandard]System.Double::GetHashCode()
+    IL_0022:  xor
+    IL_0023:  ret
+  } // end of method PdfSize::GetHashCode
+
+  .method public hidebysig specialname static 
+          bool  op_Equality(valuetype Krypton.PDF.Engine.PdfSize left,
+                            valuetype Krypton.PDF.Engine.PdfSize right) cil managed
+  {
+    // Code size       9 (0x9)
+    .maxstack  8
+    IL_0000:  ldarga.s   left
+    IL_0002:  ldarg.1
+    IL_0003:  call       instance bool Krypton.PDF.Engine.PdfSize::Equals(valuetype Krypton.PDF.Engine.PdfSize)
+    IL_0008:  ret
+  } // end of method PdfSize::op_Equality
+
+  .method public hidebysig specialname static 
+          bool  op_Inequality(valuetype Krypton.PDF.Engine.PdfSize left,
+                              valuetype Krypton.PDF.Engine.PdfSize right) cil managed
+  {
+    // Code size       12 (0xc)
+    .maxstack  8
+    IL_0000:  ldarga.s   left
+    IL_0002:  ldarg.1
+    IL_0003:  call       instance bool Krypton.PDF.Engine.PdfSize::Equals(valuetype Krypton.PDF.Engine.PdfSize)
+    IL_0008:  ldc.i4.0
+    IL_0009:  ceq
+    IL_000b:  ret
+  } // end of method PdfSize::op_Inequality
+
+  .method private hidebysig static bool  IsFinitePositive(float64 'value') cil managed
+  {
+    // Code size       32 (0x20)
+    .maxstack  8
+    IL_0000:  ldarg.0
+    IL_0001:  call       bool [netstandard]System.Double::IsNaN(float64)
+    IL_0006:  brtrue.s   IL_001e
+
+    IL_0008:  ldarg.0
+    IL_0009:  call       bool [netstandard]System.Double::IsInfinity(float64)
+    IL_000e:  brtrue.s   IL_001e
+
+    IL_0010:  ldarg.0
+    IL_0011:  ldc.r8     0.0
+    IL_001a:  cgt
+    IL_001c:  br.s       IL_001f
+
+    IL_001e:  ldc.i4.0
+    IL_001f:  ret
+  } // end of method PdfSize::IsFinitePositive
+
+  .method private hidebysig static void  ValidateDimension(float64 'value',
+                                                           string parameterName) cil managed
+  {
+    // Code size       34 (0x22)
+    .maxstack  3
+    .locals init (bool V_0)
+    IL_0000:  nop
+    IL_0001:  ldarg.0
+    IL_0002:  call       bool Krypton.PDF.Engine.PdfSize::IsFinitePositive(float64)
+    IL_0007:  ldc.i4.0
+    IL_0008:  ceq
+    IL_000a:  stloc.0
+    IL_000b:  ldloc.0
+    IL_000c:  brfalse.s  IL_0021
+
+    IL_000e:  nop
+    IL_000f:  ldarg.1
+    IL_0010:  ldarg.0
+    IL_0011:  box        [netstandard]System.Double
+    IL_0016:  ldstr      "A PDF page dimension must be finite and greater th"
+    + "an zero."
+    IL_001b:  newobj     instance void [netstandard]System.ArgumentOutOfRangeException::.ctor(string,
+                                                                                              object,
+                                                                                              string)
+    IL_0020:  throw
+
+    IL_0021:  ret
+  } // end of method PdfSize::ValidateDimension
+
+  .property instance float64 Width()
+  {
+    .get instance float64 Krypton.PDF.Engine.PdfSize::get_Width()
+  } // end of property PdfSize::Width
+  .property instance bool IsValid()
+  {
+    .get instance bool Krypton.PDF.Engine.PdfSize::get_IsValid()
+  } // end of property PdfSize::IsValid
+  .property instance float64 Height()
+  {
+    .get instance float64 Krypton.PDF.Engine.PdfSize::get_Height()
+  } // end of property PdfSize::Height
+  .property valuetype Krypton.PDF.Engine.PdfSize
+          Letter()
+  {
+    .get valuetype Krypton.PDF.Engine.PdfSize Krypton.PDF.Engine.PdfSize::get_Letter()
+  } // end of property PdfSize::Letter
+  .property valuetype Krypton.PDF.Engine.PdfSize
+          A4()
+  {
+    .get valuetype Krypton.PDF.Engine.PdfSize Krypton.PDF.Engine.PdfSize::get_A4()
+  } // end of property PdfSize::A4
+} // end of class Krypton.PDF.Engine.PdfSize
+
+.class public sequential ansi sealed beforefieldinit Krypton.PDF.Engine.PdfPoint
+       extends [netstandard]System.ValueType
+       implements class [netstandard]System.IEquatable`1<valuetype Krypton.PDF.Engine.PdfPoint>
+{
+  .field private initonly float64 '<X>k__BackingField'
+  .custom instance void [netstandard]System.Runtime.CompilerServices.CompilerGeneratedAttribute::.ctor() = ( 01 00 00 00 ) 
+  .custom instance void [netstandard]System.Diagnostics.DebuggerBrowsableAttribute::.ctor(valuetype [netstandard]System.Diagnostics.DebuggerBrowsableState) = ( 01 00 00 00 00 00 00 00 ) 
+  .field private initonly float64 '<Y>k__BackingField'
+  .custom instance void [netstandard]System.Runtime.CompilerServices.CompilerGeneratedAttribute::.ctor() = ( 01 00 00 00 ) 
+  .custom instance void [netstandard]System.Diagnostics.DebuggerBrowsableAttribute::.ctor(valuetype [netstandard]System.Diagnostics.DebuggerBrowsableState) = ( 01 00 00 00 00 00 00 00 ) 
+  .method public hidebysig specialname rtspecialname 
+          instance void  .ctor(float64 x,
+                               float64 y) cil managed
+  {
+    // Code size       40 (0x28)
+    .maxstack  8
+    IL_0000:  nop
+    IL_0001:  ldarg.1
+    IL_0002:  ldstr      "x"
+    IL_0007:  call       void Krypton.PDF.Engine.PdfPoint::ValidateCoordinate(float64,
+                                                                              string)
+    IL_000c:  nop
+    IL_000d:  ldarg.2
+    IL_000e:  ldstr      "y"
+    IL_0013:  call       void Krypton.PDF.Engine.PdfPoint::ValidateCoordinate(float64,
+                                                                              string)
+    IL_0018:  nop
+    IL_0019:  ldarg.0
+    IL_001a:  ldarg.1
+    IL_001b:  stfld      float64 Krypton.PDF.Engine.PdfPoint::'<X>k__BackingField'
+    IL_0020:  ldarg.0
+    IL_0021:  ldarg.2
+    IL_0022:  stfld      float64 Krypton.PDF.Engine.PdfPoint::'<Y>k__BackingField'
+    IL_0027:  ret
+  } // end of method PdfPoint::.ctor
+
+  .method public hidebysig specialname instance float64 
+          get_X() cil managed
+  {
+    .custom instance void [netstandard]System.Runtime.CompilerServices.CompilerGeneratedAttribute::.ctor() = ( 01 00 00 00 ) 
+    // Code size       7 (0x7)
+    .maxstack  8
+    IL_0000:  ldarg.0
+    IL_0001:  ldfld      float64 Krypton.PDF.Engine.PdfPoint::'<X>k__BackingField'
+    IL_0006:  ret
+  } // end of method PdfPoint::get_X
+
+  .method public hidebysig specialname instance float64 
+          get_Y() cil managed
+  {
+    .custom instance void [netstandard]System.Runtime.CompilerServices.CompilerGeneratedAttribute::.ctor() = ( 01 00 00 00 ) 
+    // Code size       7 (0x7)
+    .maxstack  8
+    IL_0000:  ldarg.0
+    IL_0001:  ldfld      float64 Krypton.PDF.Engine.PdfPoint::'<Y>k__BackingField'
+    IL_0006:  ret
+  } // end of method PdfPoint::get_Y
+
+  .method public hidebysig newslot virtual final 
+          instance bool  Equals(valuetype Krypton.PDF.Engine.PdfPoint other) cil managed
+  {
+    // Code size       48 (0x30)
+    .maxstack  2
+    .locals init (float64 V_0)
+    IL_0000:  ldarg.0
+    IL_0001:  call       instance float64 Krypton.PDF.Engine.PdfPoint::get_X()
+    IL_0006:  stloc.0
+    IL_0007:  ldloca.s   V_0
+    IL_0009:  ldarga.s   other
+    IL_000b:  call       instance float64 Krypton.PDF.Engine.PdfPoint::get_X()
+    IL_0010:  call       instance bool [netstandard]System.Double::Equals(float64)
+    IL_0015:  brfalse.s  IL_002e
+
+    IL_0017:  ldarg.0
+    IL_0018:  call       instance float64 Krypton.PDF.Engine.PdfPoint::get_Y()
+    IL_001d:  stloc.0
+    IL_001e:  ldloca.s   V_0
+    IL_0020:  ldarga.s   other
+    IL_0022:  call       instance float64 Krypton.PDF.Engine.PdfPoint::get_Y()
+    IL_0027:  call       instance bool [netstandard]System.Double::Equals(float64)
+    IL_002c:  br.s       IL_002f
+
+    IL_002e:  ldc.i4.0
+    IL_002f:  ret
+  } // end of method PdfPoint::Equals
+
+  .method public hidebysig virtual instance bool 
+          Equals(object obj) cil managed
+  {
+    // Code size       24 (0x18)
+    .maxstack  8
+    IL_0000:  ldarg.1
+    IL_0001:  isinst     Krypton.PDF.Engine.PdfPoint
+    IL_0006:  brfalse.s  IL_0016
+
+    IL_0008:  ldarg.0
+    IL_0009:  ldarg.1
+    IL_000a:  unbox.any  Krypton.PDF.Engine.PdfPoint
+    IL_000f:  call       instance bool Krypton.PDF.Engine.PdfPoint::Equals(valuetype Krypton.PDF.Engine.PdfPoint)
+    IL_0014:  br.s       IL_0017
+
+    IL_0016:  ldc.i4.0
+    IL_0017:  ret
+  } // end of method PdfPoint::Equals
+
+  .method public hidebysig virtual instance int32 
+          GetHashCode() cil managed
+  {
+    // Code size       36 (0x24)
+    .maxstack  2
+    .locals init (float64 V_0)
+    IL_0000:  ldarg.0
+    IL_0001:  call       instance float64 Krypton.PDF.Engine.PdfPoint::get_X()
+    IL_0006:  stloc.0
+    IL_0007:  ldloca.s   V_0
+    IL_0009:  call       instance int32 [netstandard]System.Double::GetHashCode()
+    IL_000e:  ldc.i4     0x18d
+    IL_0013:  mul
+    IL_0014:  ldarg.0
+    IL_0015:  call       instance float64 Krypton.PDF.Engine.PdfPoint::get_Y()
+    IL_001a:  stloc.0
+    IL_001b:  ldloca.s   V_0
+    IL_001d:  call       instance int32 [netstandard]System.Double::GetHashCode()
+    IL_0022:  xor
+    IL_0023:  ret
+  } // end of method PdfPoint::GetHashCode
+
+  .method public hidebysig specialname static 
+          bool  op_Equality(valuetype Krypton.PDF.Engine.PdfPoint left,
+                            valuetype Krypton.PDF.Engine.PdfPoint right) cil managed
+  {
+    // Code size       9 (0x9)
+    .maxstack  8
+    IL_0000:  ldarga.s   left
+    IL_0002:  ldarg.1
+    IL_0003:  call       instance bool Krypton.PDF.Engine.PdfPoint::Equals(valuetype Krypton.PDF.Engine.PdfPoint)
+    IL_0008:  ret
+  } // end of method PdfPoint::op_Equality
+
+  .method public hidebysig specialname static 
+          bool  op_Inequality(valuetype Krypton.PDF.Engine.PdfPoint left,
+                              valuetype Krypton.PDF.Engine.PdfPoint right) cil managed
+  {
+    // Code size       12 (0xc)
+    .maxstack  8
+    IL_0000:  ldarga.s   left
+    IL_0002:  ldarg.1
+    IL_0003:  call       instance bool Krypton.PDF.Engine.PdfPoint::Equals(valuetype Krypton.PDF.Engine.PdfPoint)
+    IL_0008:  ldc.i4.0
+    IL_0009:  ceq
+    IL_000b:  ret
+  } // end of method PdfPoint::op_Inequality
+
+  .method private hidebysig static bool  IsFinite(float64 'value') cil managed
+  {
+    // Code size       21 (0x15)
+    .maxstack  8
+    IL_0000:  ldarg.0
+    IL_0001:  call       bool [netstandard]System.Double::IsNaN(float64)
+    IL_0006:  brtrue.s   IL_0013
+
+    IL_0008:  ldarg.0
+    IL_0009:  call       bool [netstandard]System.Double::IsInfinity(float64)
+    IL_000e:  ldc.i4.0
+    IL_000f:  ceq
+    IL_0011:  br.s       IL_0014
+
+    IL_0013:  ldc.i4.0
+    IL_0014:  ret
+  } // end of method PdfPoint::IsFinite
+
+  .method private hidebysig static void  ValidateCoordinate(float64 'value',
+                                                            string parameterName) cil managed
+  {
+    // Code size       34 (0x22)
+    .maxstack  3
+    .locals init (bool V_0)
+    IL_0000:  nop
+    IL_0001:  ldarg.0
+    IL_0002:  call       bool Krypton.PDF.Engine.PdfPoint::IsFinite(float64)
+    IL_0007:  ldc.i4.0
+    IL_0008:  ceq
+    IL_000a:  stloc.0
+    IL_000b:  ldloc.0
+    IL_000c:  brfalse.s  IL_0021
+
+    IL_000e:  nop
+    IL_000f:  ldarg.1
+    IL_0010:  ldarg.0
+    IL_0011:  box        [netstandard]System.Double
+    IL_0016:  ldstr      "A PDF coordinate must be finite."
+    IL_001b:  newobj     instance void [netstandard]System.ArgumentOutOfRangeException::.ctor(string,
+                                                                                              object,
+                                                                                              string)
+    IL_0020:  throw
+
+    IL_0021:  ret
+  } // end of method PdfPoint::ValidateCoordinate
+
+  .property instance float64 X()
+  {
+    .get instance float64 Krypton.PDF.Engine.PdfPoint::get_X()
+  } // end of property PdfPoint::X
+  .property instance float64 Y()
+  {
+    .get instance float64 Krypton.PDF.Engine.PdfPoint::get_Y()
+  } // end of property PdfPoint::Y
+} // end of class Krypton.PDF.Engine.PdfPoint
+
+.class public sequential ansi sealed beforefieldinit Krypton.PDF.Engine.PdfRectangle
+       extends [netstandard]System.ValueType
+       implements class [netstandard]System.IEquatable`1<valuetype Krypton.PDF.Engine.PdfRectangle>
+{
+  .field private initonly float64 '<X>k__BackingField'
+  .custom instance void [netstandard]System.Runtime.CompilerServices.CompilerGeneratedAttribute::.ctor() = ( 01 00 00 00 ) 
+  .custom instance void [netstandard]System.Diagnostics.DebuggerBrowsableAttribute::.ctor(valuetype [netstandard]System.Diagnostics.DebuggerBrowsableState) = ( 01 00 00 00 00 00 00 00 ) 
+  .field private initonly float64 '<Y>k__BackingField'
+  .custom instance void [netstandard]System.Runtime.CompilerServices.CompilerGeneratedAttribute::.ctor() = ( 01 00 00 00 ) 
+  .custom instance void [netstandard]System.Diagnostics.DebuggerBrowsableAttribute::.ctor(valuetype [netstandard]System.Diagnostics.DebuggerBrowsableState) = ( 01 00 00 00 00 00 00 00 ) 
+  .field private initonly float64 '<Width>k__BackingField'
+  .custom instance void [netstandard]System.Runtime.CompilerServices.CompilerGeneratedAttribute::.ctor() = ( 01 00 00 00 ) 
+  .custom instance void [netstandard]System.Diagnostics.DebuggerBrowsableAttribute::.ctor(valuetype [netstandard]System.Diagnostics.DebuggerBrowsableState) = ( 01 00 00 00 00 00 00 00 ) 
+  .field private initonly float64 '<Height>k__BackingField'
+  .custom instance void [netstandard]System.Runtime.CompilerServices.CompilerGeneratedAttribute::.ctor() = ( 01 00 00 00 ) 
+  .custom instance void [netstandard]System.Diagnostics.DebuggerBrowsableAttribute::.ctor(valuetype [netstandard]System.Diagnostics.DebuggerBrowsableState) = ( 01 00 00 00 00 00 00 00 ) 
+  .method public hidebysig specialname rtspecialname 
+          instance void  .ctor(float64 x,
+                               float64 y,
+                               float64 width,
+                               float64 height) cil managed
+  {
+    // Code size       123 (0x7b)
+    .maxstack  2
+    .locals init (bool V_0)
+    IL_0000:  nop
+    IL_0001:  ldarg.1
+    IL_0002:  ldstr      "x"
+    IL_0007:  call       void Krypton.PDF.Engine.PdfRectangle::ValidateCoordinate(float64,
+                                                                                  string)
+    IL_000c:  nop
+    IL_000d:  ldarg.2
+    IL_000e:  ldstr      "y"
+    IL_0013:  call       void Krypton.PDF.Engine.PdfRectangle::ValidateCoordinate(float64,
+                                                                                  string)
+    IL_0018:  nop
+    IL_0019:  ldarg.3
+    IL_001a:  ldstr      "width"
+    IL_001f:  call       void Krypton.PDF.Engine.PdfRectangle::ValidateDimension(float64,
+                                                                                 string)
+    IL_0024:  nop
+    IL_0025:  ldarg.s    height
+    IL_0027:  ldstr      "height"
+    IL_002c:  call       void Krypton.PDF.Engine.PdfRectangle::ValidateDimension(float64,
+                                                                                 string)
+    IL_0031:  nop
+    IL_0032:  ldarg.1
+    IL_0033:  ldarg.3
+    IL_0034:  add
+    IL_0035:  call       bool [netstandard]System.Double::IsInfinity(float64)
+    IL_003a:  brtrue.s   IL_0047
+
+    IL_003c:  ldarg.2
+    IL_003d:  ldarg.s    height
+    IL_003f:  add
+    IL_0040:  call       bool [netstandard]System.Double::IsInfinity(float64)
+    IL_0045:  br.s       IL_0048
+
+    IL_0047:  ldc.i4.1
+    IL_0048:  stloc.0
+    IL_0049:  ldloc.0
+    IL_004a:  brfalse.s  IL_005d
+
+    IL_004c:  nop
+    IL_004d:  ldstr      "width"
+    IL_0052:  ldstr      "The rectangle edges must be finite."
+    IL_0057:  newobj     instance void [netstandard]System.ArgumentOutOfRangeException::.ctor(string,
+                                                                                              string)
+    IL_005c:  throw
+
+    IL_005d:  ldarg.0
+    IL_005e:  ldarg.1
+    IL_005f:  stfld      float64 Krypton.PDF.Engine.PdfRectangle::'<X>k__BackingField'
+    IL_0064:  ldarg.0
+    IL_0065:  ldarg.2
+    IL_0066:  stfld      float64 Krypton.PDF.Engine.PdfRectangle::'<Y>k__BackingField'
+    IL_006b:  ldarg.0
+    IL_006c:  ldarg.3
+    IL_006d:  stfld      float64 Krypton.PDF.Engine.PdfRectangle::'<Width>k__BackingField'
+    IL_0072:  ldarg.0
+    IL_0073:  ldarg.s    height
+    IL_0075:  stfld      float64 Krypton.PDF.Engine.PdfRectangle::'<Height>k__BackingField'
+    IL_007a:  ret
+  } // end of method PdfRectangle::.ctor
+
+  .method public hidebysig specialname instance float64 
+          get_X() cil managed
+  {
+    .custom instance void [netstandard]System.Runtime.CompilerServices.CompilerGeneratedAttribute::.ctor() = ( 01 00 00 00 ) 
+    // Code size       7 (0x7)
+    .maxstack  8
+    IL_0000:  ldarg.0
+    IL_0001:  ldfld      float64 Krypton.PDF.Engine.PdfRectangle::'<X>k__BackingField'
+    IL_0006:  ret
+  } // end of method PdfRectangle::get_X
+
+  .method public hidebysig specialname instance float64 
+          get_Y() cil managed
+  {
+    .custom instance void [netstandard]System.Runtime.CompilerServices.CompilerGeneratedAttribute::.ctor() = ( 01 00 00 00 ) 
+    // Code size       7 (0x7)
+    .maxstack  8
+    IL_0000:  ldarg.0
+    IL_0001:  ldfld      float64 Krypton.PDF.Engine.PdfRectangle::'<Y>k__BackingField'
+    IL_0006:  ret
+  } // end of method PdfRectangle::get_Y
+
+  .method public hidebysig specialname instance float64 
+          get_Width() cil managed
+  {
+    .custom instance void [netstandard]System.Runtime.CompilerServices.CompilerGeneratedAttribute::.ctor() = ( 01 00 00 00 ) 
+    // Code size       7 (0x7)
+    .maxstack  8
+    IL_0000:  ldarg.0
+    IL_0001:  ldfld      float64 Krypton.PDF.Engine.PdfRectangle::'<Width>k__BackingField'
+    IL_0006:  ret
+  } // end of method PdfRectangle::get_Width
+
+  .method public hidebysig specialname instance float64 
+          get_Height() cil managed
+  {
+    .custom instance void [netstandard]System.Runtime.CompilerServices.CompilerGeneratedAttribute::.ctor() = ( 01 00 00 00 ) 
+    // Code size       7 (0x7)
+    .maxstack  8
+    IL_0000:  ldarg.0
+    IL_0001:  ldfld      float64 Krypton.PDF.Engine.PdfRectangle::'<Height>k__BackingField'
+    IL_0006:  ret
+  } // end of method PdfRectangle::get_Height
+
+  .method public hidebysig specialname instance float64 
+          get_Right() cil managed
+  {
+    // Code size       14 (0xe)
+    .maxstack  8
+    IL_0000:  ldarg.0
+    IL_0001:  call       instance float64 Krypton.PDF.Engine.PdfRectangle::get_X()
+    IL_0006:  ldarg.0
+    IL_0007:  call       instance float64 Krypton.PDF.Engine.PdfRectangle::get_Width()
+    IL_000c:  add
+    IL_000d:  ret
+  } // end of method PdfRectangle::get_Right
+
+  .method public hidebysig specialname instance float64 
+          get_Top() cil managed
+  {
+    // Code size       14 (0xe)
+    .maxstack  8
+    IL_0000:  ldarg.0
+    IL_0001:  call       instance float64 Krypton.PDF.Engine.PdfRectangle::get_Y()
+    IL_0006:  ldarg.0
+    IL_0007:  call       instance float64 Krypton.PDF.Engine.PdfRectangle::get_Height()
+    IL_000c:  add
+    IL_000d:  ret
+  } // end of method PdfRectangle::get_Top
+
+  .method public hidebysig specialname instance bool 
+          get_IsValid() cil managed
+  {
+    // Code size       80 (0x50)
+    .maxstack  1
+    IL_0000:  ldarg.0
+    IL_0001:  call       instance float64 Krypton.PDF.Engine.PdfRectangle::get_X()
+    IL_0006:  call       bool Krypton.PDF.Engine.PdfRectangle::IsFinite(float64)
+    IL_000b:  brfalse.s  IL_004e
+
+    IL_000d:  ldarg.0
+    IL_000e:  call       instance float64 Krypton.PDF.Engine.PdfRectangle::get_Y()
+    IL_0013:  call       bool Krypton.PDF.Engine.PdfRectangle::IsFinite(float64)
+    IL_0018:  brfalse.s  IL_004e
+
+    IL_001a:  ldarg.0
+    IL_001b:  call       instance float64 Krypton.PDF.Engine.PdfRectangle::get_Width()
+    IL_0020:  call       bool Krypton.PDF.Engine.PdfRectangle::IsFinitePositive(float64)
+    IL_0025:  brfalse.s  IL_004e
+
+    IL_0027:  ldarg.0
+    IL_0028:  call       instance float64 Krypton.PDF.Engine.PdfRectangle::get_Height()
+    IL_002d:  call       bool Krypton.PDF.Engine.PdfRectangle::IsFinitePositive(float64)
+    IL_0032:  brfalse.s  IL_004e
+
+    IL_0034:  ldarg.0
+    IL_0035:  call       instance float64 Krypton.PDF.Engine.PdfRectangle::get_Right()
+    IL_003a:  call       bool Krypton.PDF.Engine.PdfRectangle::IsFinite(float64)
+    IL_003f:  brfalse.s  IL_004e
+
+    IL_0041:  ldarg.0
+    IL_0042:  call       instance float64 Krypton.PDF.Engine.PdfRectangle::get_Top()
+    IL_0047:  call       bool Krypton.PDF.Engine.PdfRectangle::IsFinite(float64)
+    IL_004c:  br.s       IL_004f
+
+    IL_004e:  ldc.i4.0
+    IL_004f:  ret
+  } // end of method PdfRectangle::get_IsValid
+
+  .method public hidebysig instance bool 
+          Contains(valuetype Krypton.PDF.Engine.PdfRectangle rectangle) cil managed
+  {
+    // Code size       84 (0x54)
+    .maxstack  2
+    IL_0000:  ldarg.0
+    IL_0001:  call       instance bool Krypton.PDF.Engine.PdfRectangle::get_IsValid()
+    IL_0006:  brfalse.s  IL_0052
+
+    IL_0008:  ldarga.s   rectangle
+    IL_000a:  call       instance bool Krypton.PDF.Engine.PdfRectangle::get_IsValid()
+    IL_000f:  brfalse.s  IL_0052
+
+    IL_0011:  ldarga.s   rectangle
+    IL_0013:  call       instance float64 Krypton.PDF.Engine.PdfRectangle::get_X()
+    IL_0018:  ldarg.0
+    IL_0019:  call       instance float64 Krypton.PDF.Engine.PdfRectangle::get_X()
+    IL_001e:  blt.un.s   IL_0052
+
+    IL_0020:  ldarga.s   rectangle
+    IL_0022:  call       instance float64 Krypton.PDF.Engine.PdfRectangle::get_Y()
+    IL_0027:  ldarg.0
+    IL_0028:  call       instance float64 Krypton.PDF.Engine.PdfRectangle::get_Y()
+    IL_002d:  blt.un.s   IL_0052
+
+    IL_002f:  ldarga.s   rectangle
+    IL_0031:  call       instance float64 Krypton.PDF.Engine.PdfRectangle::get_Right()
+    IL_0036:  ldarg.0
+    IL_0037:  call       instance float64 Krypton.PDF.Engine.PdfRectangle::get_Right()
+    IL_003c:  bgt.un.s   IL_0052
+
+    IL_003e:  ldarga.s   rectangle
+    IL_0040:  call       instance float64 Krypton.PDF.Engine.PdfRectangle::get_Top()
+    IL_0045:  ldarg.0
+    IL_0046:  call       instance float64 Krypton.PDF.Engine.PdfRectangle::get_Top()
+    IL_004b:  cgt.un
+    IL_004d:  ldc.i4.0
+    IL_004e:  ceq
+    IL_0050:  br.s       IL_0053
+
+    IL_0052:  ldc.i4.0
+    IL_0053:  ret
+  } // end of method PdfRectangle::Contains
+
+  .method public hidebysig newslot virtual final 
+          instance bool  Equals(valuetype Krypton.PDF.Engine.PdfRectangle other) cil managed
+  {
+    // Code size       94 (0x5e)
+    .maxstack  2
+    .locals init (float64 V_0)
+    IL_0000:  ldarg.0
+    IL_0001:  call       instance float64 Krypton.PDF.Engine.PdfRectangle::get_X()
+    IL_0006:  stloc.0
+    IL_0007:  ldloca.s   V_0
+    IL_0009:  ldarga.s   other
+    IL_000b:  call       instance float64 Krypton.PDF.Engine.PdfRectangle::get_X()
+    IL_0010:  call       instance bool [netstandard]System.Double::Equals(float64)
+    IL_0015:  brfalse.s  IL_005c
+
+    IL_0017:  ldarg.0
+    IL_0018:  call       instance float64 Krypton.PDF.Engine.PdfRectangle::get_Y()
+    IL_001d:  stloc.0
+    IL_001e:  ldloca.s   V_0
+    IL_0020:  ldarga.s   other
+    IL_0022:  call       instance float64 Krypton.PDF.Engine.PdfRectangle::get_Y()
+    IL_0027:  call       instance bool [netstandard]System.Double::Equals(float64)
+    IL_002c:  brfalse.s  IL_005c
+
+    IL_002e:  ldarg.0
+    IL_002f:  call       instance float64 Krypton.PDF.Engine.PdfRectangle::get_Width()
+    IL_0034:  stloc.0
+    IL_0035:  ldloca.s   V_0
+    IL_0037:  ldarga.s   other
+    IL_0039:  call       instance float64 Krypton.PDF.Engine.PdfRectangle::get_Width()
+    IL_003e:  call       instance bool [netstandard]System.Double::Equals(float64)
+    IL_0043:  brfalse.s  IL_005c
+
+    IL_0045:  ldarg.0
+    IL_0046:  call       instance float64 Krypton.PDF.Engine.PdfRectangle::get_Height()
+    IL_004b:  stloc.0
+    IL_004c:  ldloca.s   V_0
+    IL_004e:  ldarga.s   other
+    IL_0050:  call       instance float64 Krypton.PDF.Engine.PdfRectangle::get_Height()
+    IL_0055:  call       instance bool [netstandard]System.Double::Equals(float64)
+    IL_005a:  br.s       IL_005d
+
+    IL_005c:  ldc.i4.0
+    IL_005d:  ret
+  } // end of method PdfRectangle::Equals
+
+  .method public hidebysig virtual instance bool 
+          Equals(object obj) cil managed
+  {
+    // Code size       24 (0x18)
+    .maxstack  8
+    IL_0000:  ldarg.1
+    IL_0001:  isinst     Krypton.PDF.Engine.PdfRectangle
+    IL_0006:  brfalse.s  IL_0016
+
+    IL_0008:  ldarg.0
+    IL_0009:  ldarg.1
+    IL_000a:  unbox.any  Krypton.PDF.Engine.PdfRectangle
+    IL_000f:  call       instance bool Krypton.PDF.Engine.PdfRectangle::Equals(valuetype Krypton.PDF.Engine.PdfRectangle)
+    IL_0014:  br.s       IL_0017
+
+    IL_0016:  ldc.i4.0
+    IL_0017:  ret
+  } // end of method PdfRectangle::Equals
+
+  .method public hidebysig virtual instance int32 
+          GetHashCode() cil managed
+  {
+    // Code size       90 (0x5a)
+    .maxstack  2
+    .locals init (int32 V_0,
+             float64 V_1,
+             int32 V_2)
+    IL_0000:  nop
+    IL_0001:  nop
+    IL_0002:  ldarg.0
+    IL_0003:  call       instance float64 Krypton.PDF.Engine.PdfRectangle::get_X()
+    IL_0008:  stloc.1
+    IL_0009:  ldloca.s   V_1
+    IL_000b:  call       instance int32 [netstandard]System.Double::GetHashCode()
+    IL_0010:  stloc.0
+    IL_0011:  ldloc.0
+    IL_0012:  ldc.i4     0x18d
+    IL_0017:  mul
+    IL_0018:  ldarg.0
+    IL_0019:  call       instance float64 Krypton.PDF.Engine.PdfRectangle::get_Y()
+    IL_001e:  stloc.1
+    IL_001f:  ldloca.s   V_1
+    IL_0021:  call       instance int32 [netstandard]System.Double::GetHashCode()
+    IL_0026:  xor
+    IL_0027:  stloc.0
+    IL_0028:  ldloc.0
+    IL_0029:  ldc.i4     0x18d
+    IL_002e:  mul
+    IL_002f:  ldarg.0
+    IL_0030:  call       instance float64 Krypton.PDF.Engine.PdfRectangle::get_Width()
+    IL_0035:  stloc.1
+    IL_0036:  ldloca.s   V_1
+    IL_0038:  call       instance int32 [netstandard]System.Double::GetHashCode()
+    IL_003d:  xor
+    IL_003e:  stloc.0
+    IL_003f:  ldloc.0
+    IL_0040:  ldc.i4     0x18d
+    IL_0045:  mul
+    IL_0046:  ldarg.0
+    IL_0047:  call       instance float64 Krypton.PDF.Engine.PdfRectangle::get_Height()
+    IL_004c:  stloc.1
+    IL_004d:  ldloca.s   V_1
+    IL_004f:  call       instance int32 [netstandard]System.Double::GetHashCode()
+    IL_0054:  xor
+    IL_0055:  stloc.2
+    IL_0056:  br.s       IL_0058
+
+    IL_0058:  ldloc.2
+    IL_0059:  ret
+  } // end of method PdfRectangle::GetHashCode
+
+  .method public hidebysig specialname static 
+          bool  op_Equality(valuetype Krypton.PDF.Engine.PdfRectangle left,
+                            valuetype Krypton.PDF.Engine.PdfRectangle right) cil managed
+  {
+    // Code size       9 (0x9)
+    .maxstack  8
+    IL_0000:  ldarga.s   left
+    IL_0002:  ldarg.1
+    IL_0003:  call       instance bool Krypton.PDF.Engine.PdfRectangle::Equals(valuetype Krypton.PDF.Engine.PdfRectangle)
+    IL_0008:  ret
+  } // end of method PdfRectangle::op_Equality
+
+  .method public hidebysig specialname static 
+          bool  op_Inequality(valuetype Krypton.PDF.Engine.PdfRectangle left,
+                              valuetype Krypton.PDF.Engine.PdfRectangle right) cil managed
+  {
+    // Code size       12 (0xc)
+    .maxstack  8
+    IL_0000:  ldarga.s   left
+    IL_0002:  ldarg.1
+    IL_0003:  call       instance bool Krypton.PDF.Engine.PdfRectangle::Equals(valuetype Krypton.PDF.Engine.PdfRectangle)
+    IL_0008:  ldc.i4.0
+    IL_0009:  ceq
+    IL_000b:  ret
+  } // end of method PdfRectangle::op_Inequality
+
+  .method private hidebysig static bool  IsFinite(float64 'value') cil managed
+  {
+    // Code size       21 (0x15)
+    .maxstack  8
+    IL_0000:  ldarg.0
+    IL_0001:  call       bool [netstandard]System.Double::IsNaN(float64)
+    IL_0006:  brtrue.s   IL_0013
+
+    IL_0008:  ldarg.0
+    IL_0009:  call       bool [netstandard]System.Double::IsInfinity(float64)
+    IL_000e:  ldc.i4.0
+    IL_000f:  ceq
+    IL_0011:  br.s       IL_0014
+
+    IL_0013:  ldc.i4.0
+    IL_0014:  ret
+  } // end of method PdfRectangle::IsFinite
+
+  .method private hidebysig static bool  IsFinitePositive(float64 'value') cil managed
+  {
+    // Code size       24 (0x18)
+    .maxstack  8
+    IL_0000:  ldarg.0
+    IL_0001:  call       bool Krypton.PDF.Engine.PdfRectangle::IsFinite(float64)
+    IL_0006:  brfalse.s  IL_0016
+
+    IL_0008:  ldarg.0
+    IL_0009:  ldc.r8     0.0
+    IL_0012:  cgt
+    IL_0014:  br.s       IL_0017
+
+    IL_0016:  ldc.i4.0
+    IL_0017:  ret
+  } // end of method PdfRectangle::IsFinitePositive
+
+  .method private hidebysig static void  ValidateCoordinate(float64 'value',
+                                                            string parameterName) cil managed
+  {
+    // Code size       42 (0x2a)
+    .maxstack  3
+    .locals init (bool V_0)
+    IL_0000:  nop
+    IL_0001:  ldarg.0
+    IL_0002:  call       bool [netstandard]System.Double::IsNaN(float64)
+    IL_0007:  brtrue.s   IL_0011
+
+    IL_0009:  ldarg.0
+    IL_000a:  call       bool [netstandard]System.Double::IsInfinity(float64)
+    IL_000f:  br.s       IL_0012
+
+    IL_0011:  ldc.i4.1
+    IL_0012:  stloc.0
+    IL_0013:  ldloc.0
+    IL_0014:  brfalse.s  IL_0029
+
+    IL_0016:  nop
+    IL_0017:  ldarg.1
+    IL_0018:  ldarg.0
+    IL_0019:  box        [netstandard]System.Double
+    IL_001e:  ldstr      "A PDF coordinate must be finite."
+    IL_0023:  newobj     instance void [netstandard]System.ArgumentOutOfRangeException::.ctor(string,
+                                                                                              object,
+                                                                                              string)
+    IL_0028:  throw
+
+    IL_0029:  ret
+  } // end of method PdfRectangle::ValidateCoordinate
+
+  .method private hidebysig static void  ValidateDimension(float64 'value',
+                                                           string parameterName) cil managed
+  {
+    // Code size       34 (0x22)
+    .maxstack  3
+    .locals init (bool V_0)
+    IL_0000:  nop
+    IL_0001:  ldarg.0
+    IL_0002:  call       bool Krypton.PDF.Engine.PdfRectangle::IsFinitePositive(float64)
+    IL_0007:  ldc.i4.0
+    IL_0008:  ceq
+    IL_000a:  stloc.0
+    IL_000b:  ldloc.0
+    IL_000c:  brfalse.s  IL_0021
+
+    IL_000e:  nop
+    IL_000f:  ldarg.1
+    IL_0010:  ldarg.0
+    IL_0011:  box        [netstandard]System.Double
+    IL_0016:  ldstr      "A rectangle dimension must be finite and greater t"
+    + "han zero."
+    IL_001b:  newobj     instance void [netstandard]System.ArgumentOutOfRangeException::.ctor(string,
+                                                                                              object,
+                                                                                              string)
+    IL_0020:  throw
+
+    IL_0021:  ret
+  } // end of method PdfRectangle::ValidateDimension
+
+  .property instance float64 X()
+  {
+    .get instance float64 Krypton.PDF.Engine.PdfRectangle::get_X()
+  } // end of property PdfRectangle::X
+  .property instance float64 Y()
+  {
+    .get instance float64 Krypton.PDF.Engine.PdfRectangle::get_Y()
+  } // end of property PdfRectangle::Y
+  .property instance float64 Width()
+  {
+    .get instance float64 Krypton.PDF.Engine.PdfRectangle::get_Width()
+  } // end of property PdfRectangle::Width
+  .property instance float64 Height()
+  {
+    .get instance float64 Krypton.PDF.Engine.PdfRectangle::get_Height()
+  } // end of property PdfRectangle::Height
+  .property instance float64 Right()
+  {
+    .get instance float64 Krypton.PDF.Engine.PdfRectangle::get_Right()
+  } // end of property PdfRectangle::Right
+  .property instance float64 Top()
+  {
+    .get instance float64 Krypton.PDF.Engine.PdfRectangle::get_Top()
+  } // end of property PdfRectangle::Top
+  .property instance bool IsValid()
+  {
+    .get instance bool Krypton.PDF.Engine.PdfRectangle::get_IsValid()
+  } // end of property PdfRectangle::IsValid
+} // end of class Krypton.PDF.Engine.PdfRectangle
+
+.class public auto ansi sealed beforefieldinit Krypton.PDF.Engine.PdfPage
+       extends [netstandard]System.Object
+{
+  .field private valuetype Krypton.PDF.Engine.PdfRectangle _mediaBox
+  .field private valuetype Krypton.PDF.Engine.PdfRectangle _cropBox
+  .field private valuetype Krypton.PDF.Engine.PdfPageRotation _rotation
+  .field private initonly valuetype [netstandard]System.Guid '<Id>k__BackingField'
+  .custom instance void [netstandard]System.Runtime.CompilerServices.CompilerGeneratedAttribute::.ctor() = ( 01 00 00 00 ) 
+  .custom instance void [netstandard]System.Diagnostics.DebuggerBrowsableAttribute::.ctor(valuetype [netstandard]System.Diagnostics.DebuggerBrowsableState) = ( 01 00 00 00 00 00 00 00 ) 
+  .method assembly hidebysig specialname rtspecialname 
+          instance void  .ctor(valuetype Krypton.PDF.Engine.PdfSize size) cil managed
+  {
+    // Code size       82 (0x52)
+    .maxstack  5
+    IL_0000:  ldarg.0
+    IL_0001:  call       instance void [netstandard]System.Object::.ctor()
+    IL_0006:  nop
+    IL_0007:  nop
+    IL_0008:  ldarg.0
+    IL_0009:  call       valuetype [netstandard]System.Guid [netstandard]System.Guid::NewGuid()
+    IL_000e:  stfld      valuetype [netstandard]System.Guid Krypton.PDF.Engine.PdfPage::'<Id>k__BackingField'
+    IL_0013:  ldarg.0
+    IL_0014:  ldc.r8     0.0
+    IL_001d:  ldc.r8     0.0
+    IL_0026:  ldarga.s   size
+    IL_0028:  call       instance float64 Krypton.PDF.Engine.PdfSize::get_Width()
+    IL_002d:  ldarga.s   size
+    IL_002f:  call       instance float64 Krypton.PDF.Engine.PdfSize::get_Height()
+    IL_0034:  newobj     instance void Krypton.PDF.Engine.PdfRectangle::.ctor(float64,
+                                                                              float64,
+                                                                              float64,
+                                                                              float64)
+    IL_0039:  stfld      valuetype Krypton.PDF.Engine.PdfRectangle Krypton.PDF.Engine.PdfPage::_mediaBox
+    IL_003e:  ldarg.0
+    IL_003f:  ldarg.0
+    IL_0040:  ldfld      valuetype Krypton.PDF.Engine.PdfRectangle Krypton.PDF.Engine.PdfPage::_mediaBox
+    IL_0045:  stfld      valuetype Krypton.PDF.Engine.PdfRectangle Krypton.PDF.Engine.PdfPage::_cropBox
+    IL_004a:  ldarg.0
+    IL_004b:  ldc.i4.0
+    IL_004c:  stfld      valuetype Krypton.PDF.Engine.PdfPageRotation Krypton.PDF.Engine.PdfPage::_rotation
+    IL_0051:  ret
+  } // end of method PdfPage::.ctor
+
+  .method public hidebysig specialname instance valuetype [netstandard]System.Guid 
+          get_Id() cil managed
+  {
+    .custom instance void [netstandard]System.Runtime.CompilerServices.CompilerGeneratedAttribute::.ctor() = ( 01 00 00 00 ) 
+    // Code size       7 (0x7)
+    .maxstack  8
+    IL_0000:  ldarg.0
+    IL_0001:  ldfld      valuetype [netstandard]System.Guid Krypton.PDF.Engine.PdfPage::'<Id>k__BackingField'
+    IL_0006:  ret
+  } // end of method PdfPage::get_Id
+
+  .method public hidebysig specialname instance valuetype Krypton.PDF.Engine.PdfRectangle 
+          get_MediaBox() cil managed
+  {
+    // Code size       7 (0x7)
+    .maxstack  8
+    IL_0000:  ldarg.0
+    IL_0001:  ldfld      valuetype Krypton.PDF.Engine.PdfRectangle Krypton.PDF.Engine.PdfPage::_mediaBox
+    IL_0006:  ret
+  } // end of method PdfPage::get_MediaBox
+
+  .method public hidebysig specialname instance void 
+          set_MediaBox(valuetype Krypton.PDF.Engine.PdfRectangle 'value') cil managed
+  {
+    // Code size       77 (0x4d)
+    .maxstack  2
+    .locals init (bool V_0,
+             bool V_1)
+    IL_0000:  nop
+    IL_0001:  ldarga.s   'value'
+    IL_0003:  call       instance bool Krypton.PDF.Engine.PdfRectangle::get_IsValid()
+    IL_0008:  ldc.i4.0
+    IL_0009:  ceq
+    IL_000b:  stloc.0
+    IL_000c:  ldloc.0
+    IL_000d:  brfalse.s  IL_0020
+
+    IL_000f:  nop
+    IL_0010:  ldstr      "The media box must be a valid finite rectangle wit"
+    + "h positive dimensions."
+    IL_0015:  ldstr      "value"
+    IL_001a:  newobj     instance void [netstandard]System.ArgumentException::.ctor(string,
+                                                                                    string)
+    IL_001f:  throw
+
+    IL_0020:  ldarga.s   'value'
+    IL_0022:  ldarg.0
+    IL_0023:  ldfld      valuetype Krypton.PDF.Engine.PdfRectangle Krypton.PDF.Engine.PdfPage::_cropBox
+    IL_0028:  call       instance bool Krypton.PDF.Engine.PdfRectangle::Contains(valuetype Krypton.PDF.Engine.PdfRectangle)
+    IL_002d:  ldc.i4.0
+    IL_002e:  ceq
+    IL_0030:  stloc.1
+    IL_0031:  ldloc.1
+    IL_0032:  brfalse.s  IL_0045
+
+    IL_0034:  nop
+    IL_0035:  ldstr      "The media box must contain the crop box."
+    IL_003a:  ldstr      "value"
+    IL_003f:  newobj     instance void [netstandard]System.ArgumentException::.ctor(string,
+                                                                                    string)
+    IL_0044:  throw
+
+    IL_0045:  ldarg.0
+    IL_0046:  ldarg.1
+    IL_0047:  stfld      valuetype Krypton.PDF.Engine.PdfRectangle Krypton.PDF.Engine.PdfPage::_mediaBox
+    IL_004c:  ret
+  } // end of method PdfPage::set_MediaBox
+
+  .method public hidebysig specialname instance valuetype Krypton.PDF.Engine.PdfRectangle 
+          get_CropBox() cil managed
+  {
+    // Code size       7 (0x7)
+    .maxstack  8
+    IL_0000:  ldarg.0
+    IL_0001:  ldfld      valuetype Krypton.PDF.Engine.PdfRectangle Krypton.PDF.Engine.PdfPage::_cropBox
+    IL_0006:  ret
+  } // end of method PdfPage::get_CropBox
+
+  .method public hidebysig specialname instance void 
+          set_CropBox(valuetype Krypton.PDF.Engine.PdfRectangle 'value') cil managed
+  {
+    // Code size       76 (0x4c)
+    .maxstack  2
+    .locals init (bool V_0,
+             bool V_1)
+    IL_0000:  nop
+    IL_0001:  ldarga.s   'value'
+    IL_0003:  call       instance bool Krypton.PDF.Engine.PdfRectangle::get_IsValid()
+    IL_0008:  ldc.i4.0
+    IL_0009:  ceq
+    IL_000b:  stloc.0
+    IL_000c:  ldloc.0
+    IL_000d:  brfalse.s  IL_0020
+
+    IL_000f:  nop
+    IL_0010:  ldstr      "The crop box must be a valid finite rectangle with"
+    + " positive dimensions."
+    IL_0015:  ldstr      "value"
+    IL_001a:  newobj     instance void [netstandard]System.ArgumentException::.ctor(string,
+                                                                                    string)
+    IL_001f:  throw
+
+    IL_0020:  ldarg.0
+    IL_0021:  ldflda     valuetype Krypton.PDF.Engine.PdfRectangle Krypton.PDF.Engine.PdfPage::_mediaBox
+    IL_0026:  ldarg.1
+    IL_0027:  call       instance bool Krypton.PDF.Engine.PdfRectangle::Contains(valuetype Krypton.PDF.Engine.PdfRectangle)
+    IL_002c:  ldc.i4.0
+    IL_002d:  ceq
+    IL_002f:  stloc.1
+    IL_0030:  ldloc.1
+    IL_0031:  brfalse.s  IL_0044
+
+    IL_0033:  nop
+    IL_0034:  ldstr      "The crop box must be fully contained by the media "
+    + "box."
+    IL_0039:  ldstr      "value"
+    IL_003e:  newobj     instance void [netstandard]System.ArgumentException::.ctor(string,
+                                                                                    string)
+    IL_0043:  throw
+
+    IL_0044:  ldarg.0
+    IL_0045:  ldarg.1
+    IL_0046:  stfld      valuetype Krypton.PDF.Engine.PdfRectangle Krypton.PDF.Engine.PdfPage::_cropBox
+    IL_004b:  ret
+  } // end of method PdfPage::set_CropBox
+
+  .method public hidebysig specialname instance valuetype Krypton.PDF.Engine.PdfPageRotation 
+          get_Rotation() cil managed
+  {
+    // Code size       7 (0x7)
+    .maxstack  8
+    IL_0000:  ldarg.0
+    IL_0001:  ldfld      valuetype Krypton.PDF.Engine.PdfPageRotation Krypton.PDF.Engine.PdfPage::_rotation
+    IL_0006:  ret
+  } // end of method PdfPage::get_Rotation
+
+  .method public hidebysig specialname instance void 
+          set_Rotation(valuetype Krypton.PDF.Engine.PdfPageRotation 'value') cil managed
+  {
+    // Code size       60 (0x3c)
+    .maxstack  3
+    .locals init (bool V_0)
+    IL_0000:  nop
+    IL_0001:  ldtoken    Krypton.PDF.Engine.PdfPageRotation
+    IL_0006:  call       class [netstandard]System.Type [netstandard]System.Type::GetTypeFromHandle(valuetype [netstandard]System.RuntimeTypeHandle)
+    IL_000b:  ldarg.1
+    IL_000c:  box        Krypton.PDF.Engine.PdfPageRotation
+    IL_0011:  call       bool [netstandard]System.Enum::IsDefined(class [netstandard]System.Type,
+                                                                  object)
+    IL_0016:  ldc.i4.0
+    IL_0017:  ceq
+    IL_0019:  stloc.0
+    IL_001a:  ldloc.0
+    IL_001b:  brfalse.s  IL_0034
+
+    IL_001d:  nop
+    IL_001e:  ldstr      "value"
+    IL_0023:  ldarg.1
+    IL_0024:  box        Krypton.PDF.Engine.PdfPageRotation
+    IL_0029:  ldstr      "The page rotation must be 0, 90, 180, or 270 degre"
+    + "es."
+    IL_002e:  newobj     instance void [netstandard]System.ArgumentOutOfRangeException::.ctor(string,
+                                                                                              object,
+                                                                                              string)
+    IL_0033:  throw
+
+    IL_0034:  ldarg.0
+    IL_0035:  ldarg.1
+    IL_0036:  stfld      valuetype Krypton.PDF.Engine.PdfPageRotation Krypton.PDF.Engine.PdfPage::_rotation
+    IL_003b:  ret
+  } // end of method PdfPage::set_Rotation
+
+  .method assembly hidebysig instance class Krypton.PDF.Engine.PdfPage 
+          Clone() cil managed
+  {
+    // Code size       76 (0x4c)
+    .maxstack  3
+    .locals init (class Krypton.PDF.Engine.PdfPage V_0,
+             class Krypton.PDF.Engine.PdfPage V_1)
+    IL_0000:  nop
+    IL_0001:  ldarg.0
+    IL_0002:  ldflda     valuetype Krypton.PDF.Engine.PdfRectangle Krypton.PDF.Engine.PdfPage::_mediaBox
+    IL_0007:  call       instance float64 Krypton.PDF.Engine.PdfRectangle::get_Width()
+    IL_000c:  ldarg.0
+    IL_000d:  ldflda     valuetype Krypton.PDF.Engine.PdfRectangle Krypton.PDF.Engine.PdfPage::_mediaBox
+    IL_0012:  call       instance float64 Krypton.PDF.Engine.PdfRectangle::get_Height()
+    IL_0017:  newobj     instance void Krypton.PDF.Engine.PdfSize::.ctor(float64,
+                                                                         float64)
+    IL_001c:  newobj     instance void Krypton.PDF.Engine.PdfPage::.ctor(valuetype Krypton.PDF.Engine.PdfSize)
+    IL_0021:  dup
+    IL_0022:  ldarg.0
+    IL_0023:  ldfld      valuetype Krypton.PDF.Engine.PdfRectangle Krypton.PDF.Engine.PdfPage::_mediaBox
+    IL_0028:  stfld      valuetype Krypton.PDF.Engine.PdfRectangle Krypton.PDF.Engine.PdfPage::_mediaBox
+    IL_002d:  dup
+    IL_002e:  ldarg.0
+    IL_002f:  ldfld      valuetype Krypton.PDF.Engine.PdfRectangle Krypton.PDF.Engine.PdfPage::_cropBox
+    IL_0034:  stfld      valuetype Krypton.PDF.Engine.PdfRectangle Krypton.PDF.Engine.PdfPage::_cropBox
+    IL_0039:  dup
+    IL_003a:  ldarg.0
+    IL_003b:  ldfld      valuetype Krypton.PDF.Engine.PdfPageRotation Krypton.PDF.Engine.PdfPage::_rotation
+    IL_0040:  stfld      valuetype Krypton.PDF.Engine.PdfPageRotation Krypton.PDF.Engine.PdfPage::_rotation
+    IL_0045:  stloc.0
+    IL_0046:  ldloc.0
+    IL_0047:  stloc.1
+    IL_0048:  br.s       IL_004a
+
+    IL_004a:  ldloc.1
+    IL_004b:  ret
+  } // end of method PdfPage::Clone
+
+  .property instance valuetype [netstandard]System.Guid
+          Id()
+  {
+    .get instance valuetype [netstandard]System.Guid Krypton.PDF.Engine.PdfPage::get_Id()
+  } // end of property PdfPage::Id
+  .property instance valuetype Krypton.PDF.Engine.PdfRectangle
+          MediaBox()
+  {
+    .get instance valuetype Krypton.PDF.Engine.PdfRectangle Krypton.PDF.Engine.PdfPage::get_MediaBox()
+    .set instance void Krypton.PDF.Engine.PdfPage::set_MediaBox(valuetype Krypton.PDF.Engine.PdfRectangle)
+  } // end of property PdfPage::MediaBox
+  .property instance valuetype Krypton.PDF.Engine.PdfRectangle
+          CropBox()
+  {
+    .get instance valuetype Krypton.PDF.Engine.PdfRectangle Krypton.PDF.Engine.PdfPage::get_CropBox()
+    .set instance void Krypton.PDF.Engine.PdfPage::set_CropBox(valuetype Krypton.PDF.Engine.PdfRectangle)
+  } // end of property PdfPage::CropBox
+  .property instance valuetype Krypton.PDF.Engine.PdfPageRotation
+          Rotation()
+  {
+    .get instance valuetype Krypton.PDF.Engine.PdfPageRotation Krypton.PDF.Engine.PdfPage::get_Rotation()
+    .set instance void Krypton.PDF.Engine.PdfPage::set_Rotation(valuetype Krypton.PDF.Engine.PdfPageRotation)
+  } // end of property PdfPage::Rotation
+} // end of class Krypton.PDF.Engine.PdfPage
+
+
+// =============================================================
+
+// *********** DISASSEMBLY COMPLETE ***********************
+// WARNING: Created Win32 resource file .\pdf-engine-assembly.res

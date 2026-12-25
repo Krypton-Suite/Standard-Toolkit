@@ -1,6 +1,6 @@
-﻿# Krypton.PDF
+﻿# Krypton.PDF.Engine
 
-`Krypton.PDF` is the platform-independent PDF foundation for the Krypton Suite. The M02 implementation provides an in-memory document/page model and geometry/metadata contracts only.
+`Krypton.PDF.Engine` is the platform-independent PDF foundation for the Krypton Suite. The M02 implementation provides an in-memory document/page model and geometry/metadata contracts only.
 
 ## Current capabilities
 

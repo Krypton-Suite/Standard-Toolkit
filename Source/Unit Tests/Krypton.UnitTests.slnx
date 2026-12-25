@@ -8,7 +8,7 @@
     <Project Path="Shared/Krypton.Test.WinForms/Krypton.Test.WinForms.csproj" />
   </Folder>
   <Folder Name="/Core/">
-    <Project Path="Core/Krypton.PDF.Tests/Krypton.PDF.Tests.csproj" />
+    <Project Path="Core/Krypton.PDF.Engine.Tests/Krypton.PDF.Engine.Tests.csproj" />
     <Project Path="Core/Krypton.Toolkit.Tests/Krypton.Toolkit.Tests.csproj" />
     <Project Path="Core/Krypton.Docking.Tests/Krypton.Docking.Tests.csproj" />
     <Project Path="Core/Krypton.Navigator.Tests/Krypton.Navigator.Tests.csproj" />

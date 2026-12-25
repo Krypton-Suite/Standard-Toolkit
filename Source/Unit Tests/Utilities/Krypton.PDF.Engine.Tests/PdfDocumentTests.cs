@@ -2,11 +2,11 @@
 using System.Collections.Generic;
 using System.Linq;
 
-using Krypton.PDF;
+using Krypton.PDF.Engine;
 
 using NUnit.Framework;
 
-namespace Krypton.PDF.Tests
+namespace Krypton.PDF.Engine.Tests
 {
     [TestFixture]
     public class PdfDocumentTests

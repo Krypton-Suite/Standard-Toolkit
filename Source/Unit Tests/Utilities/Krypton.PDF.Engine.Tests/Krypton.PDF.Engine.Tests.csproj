@@ -11,6 +11,6 @@
   </PropertyGroup>
 
 	<ItemGroup>
-        <ProjectReference Include="..\..\..\Krypton Components\Utilities\Krypton.PDF\Krypton.PDF.csproj" />
+        <ProjectReference Include="..\..\..\Krypton Components\Utilities\Krypton.PDF.Engine\Krypton.PDF.Engine.Engine.csproj" />
 	</ItemGroup>
 </Project>

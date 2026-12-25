@@ -30,17 +30,17 @@ This review used the GitHub branch contents and tree. It did not inspect a local
 Create the dedicated PDF engine in a later implementation milestone at:
 
 ```text
-Source/Krypton Components/Core/Krypton.PDF/
-    Krypton.PDF.csproj
+Source/Krypton Components/Core/Krypton.PDF.Engine/
+    Krypton.PDF.Engine.csproj
     ...
 ```
 
 | Contract | Recommendation |
 |---|---|
-| Project | `Krypton.PDF` |
-| Assembly | `Krypton.PDF.dll` |
-| Root namespace | `Krypton.PDF` |
-| Public namespaces | `Krypton.PDF` and focused child namespaces such as `Krypton.PDF.Model`, `Krypton.PDF.IO`, `Krypton.PDF.Rendering`, `Krypton.PDF.Diagnostics` |
+| Project | `Krypton.PDF.Engine` |
+| Assembly | `Krypton.PDF.Engine.dll` |
+| Root namespace | `Krypton.PDF.Engine` |
+| Public namespaces | `Krypton.PDF.Engine` and focused child namespaces such as `Krypton.PDF.Engine.Model`, `Krypton.PDF.Engine.IO`, `Krypton.PDF.Engine.Rendering`, `Krypton.PDF.Engine.Diagnostics` |
 | Strong naming | Sign with the existing `Common/StrongKrypton.snk` via `$(KryptonStrongNameKeyFile)`, matching the runtime libraries |
 | Packaging | Initially `IsPackable=false`; include the runtime assembly in the existing `Krypton.Standard.Toolkit` aggregate package. Do not create a separate NuGet ID in this milestone |
 | External dependencies | None for the PDF core; use the BCL only |
@@ -77,11 +77,11 @@ The repository's `Directory.Build.props` sets common version/output roots; the C
 
 ```mermaid
 flowchart TD
-    PDF["Krypton.PDF\nnetstandard2.0\nBCL only"]
+    PDF["Krypton.PDF.Engine\nnetstandard2.0\nBCL only"]
     UTIL["Krypton.Toolkit.Utilities\nWinForms"]
     DIALOGS["Krypton.Dialogs\nWinForms"]
     AGG["Krypton.Standard.Toolkit\naggregate NuGet"]
-    TESTS["Krypton.PDF.Tests\nNUnit / net472"]
+    TESTS["Krypton.PDF.Engine.Tests\nNUnit / net472"]
     UTIL --> PDF
     DIALOGS --> PDF
     TESTS --> PDF
@@ -91,12 +91,12 @@ flowchart TD
 
 Rules:
 
-- `Krypton.PDF` has **zero project references**. In particular, it must not reference Toolkit, Shared, Utilities, Dialogs, Themes, Drawing, or any Design assembly.
+- `Krypton.PDF.Engine` has **zero project references**. In particular, it must not reference Toolkit, Shared, Utilities, Dialogs, Themes, Drawing, or any Design assembly.
 - Utilities and Dialogs may each reference the core. Dialogs' existing reference to Utilities is not reversed or removed by this work.
 - The PDF core does not depend on reporting. A future reporting engine may depend on PDF abstractions in the documented direction; PDF must never depend on reporting.
 - The viewer and editor use the same PDF document model, parser, writer and renderer. No UI-specific parser or separate report PDF writer is permitted.
-- The aggregate package must include `Krypton.PDF.dll` (and XML docs/PDB where package policy calls for them) under the matching `lib/{tfm}/` folder for every supported aggregate package TFM. Package validation must inspect the produced nupkg; project references alone do not prove package inclusion.
-- Do not add a separate `Krypton.PDF` package until the repository owner explicitly chooses to support independent distribution and its versioning/signing/compatibility policy.
+- The aggregate package must include `Krypton.PDF.Engine.dll` (and XML docs/PDB where package policy calls for them) under the matching `lib/{tfm}/` folder for every supported aggregate package TFM. Package validation must inspect the produced nupkg; project references alone do not prove package inclusion.
+- Do not add a separate `Krypton.PDF.Engine` package until the repository owner explicitly chooses to support independent distribution and its versioning/signing/compatibility policy.
 
 ## 5. API and platform boundaries
 
@@ -131,7 +131,7 @@ The exact initial PDF version/features, supported cross-reference variants, filt
 
 ## 7. Tests, solution and CI integration contract
 
-- Add `Source/Unit Tests/Core/Krypton.PDF.Tests/Krypton.PDF.Tests.csproj` in the PDF foundation implementation, targeting `net472` and using the existing NUnit test infrastructure.
+- Add `Source/Unit Tests/Core/Krypton.PDF.Engine.Tests/Krypton.PDF.Engine.Tests.csproj` in the PDF foundation implementation, targeting `net472` and using the existing NUnit test infrastructure.
 - Add the test project to `Source/Unit Tests/Krypton.UnitTests.slnx`; add the runtime project and appropriate test project visibility/build configuration to the full suite solution where repository conventions require it.
 - Core tests must run headlessly and must not create WinForms controls or require an STA/message loop.
 - Add architecture tests that inspect assembly references and project/package metadata to reject WinForms, WindowsDesktop, GDI+/System.Drawing and forbidden third-party PDF dependencies; reject reverse references from core to UI assemblies.
@@ -144,7 +144,7 @@ The exact initial PDF version/features, supported cross-reference variants, filt
 
 | ADR | Disposition in M01 | Decision |
 |---|---|---|
-| ADR-001 — Dedicated PDF core | Resolved (recommended contract) | `Core/Krypton.PDF`, assembly/root namespace `Krypton.PDF`, signed, no project references, initially non-packable and bundled by aggregate package |
+| ADR-001 — Dedicated PDF core | Resolved (recommended contract) | `Core/Krypton.PDF.Engine`, assembly/root namespace `Krypton.PDF.Engine`, signed, no project references, initially non-packable and bundled by aggregate package |
 | ADR-002 — Core TFMs | Resolved (recommended contract) | `netstandard2.0` only; explicitly neutralise inherited Windows Forms/multi-target defaults; prove net472 reference in M02 |
 | ADR-003 — Language version | Resolved | C# 7.3 for shared production source |
 | ADR-004 — Rendering abstraction | Resolved at boundary level | Library-owned geometry and platform-neutral render target/display commands; no System.Drawing in core API |

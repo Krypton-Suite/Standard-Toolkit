@@ -27,7 +27,7 @@ This pack converts the master specification into repository-specific, independen
 
 M01's recommended contract is now recorded in [M01 Architecture Review](M01-ARCHITECTURE-REVIEW.md):
 
-- Dedicated `Krypton.PDF` assembly under `Source/Krypton Components/Core/Krypton.PDF`.
+- Dedicated `Krypton.PDF.Engine` assembly under `Source/Krypton Components/Core/Krypton.PDF.Engine`.
 - `netstandard2.0` target, explicitly overriding inherited WinForms/multi-target defaults; C# 7.3.
 - BCL-only, platform-independent core with no project references and no System.Drawing/WinForms types in its public API.
 - Utilities and Dialogs reference the core; the core references neither.

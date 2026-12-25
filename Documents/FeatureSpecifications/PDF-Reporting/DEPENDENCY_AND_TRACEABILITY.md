@@ -33,11 +33,11 @@ M09–M11 are later scope and do not block the original PDF controls.
 
 ```mermaid
 flowchart TD
- PDF["Krypton.PDF\nnetstandard2.0 / BCL only"]
+ PDF["Krypton.PDF.Engine\nnetstandard2.0 / BCL only"]
  UTIL["Krypton.Toolkit.Utilities\nWinForms"]
  DIALOGS["Krypton.Dialogs\nWinForms"]
  AGG["Krypton.Standard.Toolkit\naggregate package"]
- TESTS["Krypton.PDF.Tests\nNUnit / net472"]
+ TESTS["Krypton.PDF.Engine.Tests\nNUnit / net472"]
  UTIL --> PDF
  DIALOGS --> PDF
  TESTS --> PDF

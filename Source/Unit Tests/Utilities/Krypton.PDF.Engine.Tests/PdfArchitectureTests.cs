@@ -1,10 +1,10 @@
 ﻿using System;
 using System.Linq;
 using System.Reflection;
-using Krypton.PDF;
+using Krypton.PDF.Engine;
 using NUnit.Framework;
 
-namespace Krypton.PDF.Tests
+namespace Krypton.PDF.Engine.Tests
 {
     [TestFixture]
     public class PdfArchitectureTests

@@ -61,13 +61,7 @@ namespace Krypton.Toolkit.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to &lt;?xml version=&quot;1.0&quot;?&gt;
-        ///&lt;xsl:stylesheet xmlns:xsl=&quot;http://www.w3.org/1999/XSL/Transform&quot; version=&quot;1.0&quot;&gt;
-        ///  &lt;xsl:template match=&quot;KryptonPalette&quot;&gt;
-        ///    &lt;xsl:comment&gt;Created by exporting the settings of a KryptonCustomPaletteBase instance.&lt;/xsl:comment&gt;
-        ///    &lt;xsl:comment&gt;For more information about Krypton visit https://github.com/Krypton-Suite/Standard-Toolkit&lt;/xsl:comment&gt;
-        ///    &lt;xsl:comment&gt;New BSD 3-Clause License (https://github.com/Krypton-Suite/Standard-Toolkit/blob/master/LICENSE)&lt;/xsl:comment&gt;
-        ///    &lt;xsl: [rest of string was truncated]&quot;;.
+        ///   Looks up a localized string similar to &lt;?xml version=&quot;1.0&quot;?&gt; &lt;xsl:stylesheet xmlns:xsl=&quot;http://www.w3.org/1999/XSL/Transform&quot; version=&quot;1.0&quot;&gt;   &lt;xsl:template match=&quot;KryptonPalette&quot;&gt;     &lt;xsl:comment&gt;Created by exporting the settings of a KryptonCustomPaletteBase instance.&lt;/xsl:comment&gt;     &lt;xsl:comment&gt;For more information about Krypton visit https://github.com/Krypton-Suite/Standard-Toolkit&lt;/xsl:comment&gt;     &lt;xsl:comment&gt;New BSD 3-Clause License (https://github.com/Krypton-Suite/Standard-Toolkit/blob/master/LICENSE)&lt;/xsl:comment&gt;     &lt;xsl:commen [rest of string was truncated].
         /// </summary>
         internal static string v19to20 {
             get {
@@ -76,14 +70,7 @@ namespace Krypton.Toolkit.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to &lt;?xml version=&quot;1.0&quot;?&gt;
-        ///&lt;xsl:stylesheet xmlns:xsl=&quot;http://www.w3.org/1999/XSL/Transform&quot; version=&quot;1.0&quot;&gt;
-        ///  &lt;xsl:template match=&quot;KryptonPalette&quot;&gt;
-        ///    &lt;xsl:comment&gt;Created by exporting the settings of a KryptonPalette instance.&lt;/xsl:comment&gt;
-        ///    &lt;xsl:comment&gt;For more information about Krypton visit https://github.com/Krypton-Suite/Standard-Toolkit&lt;/xsl:comment&gt;
-        ///    &lt;xsl:comment&gt;WARNING: Modifying this file may render it invalid for importing.&lt;/xsl:comment&gt;
-        ///    &lt;KryptonPalette Version=&quot;19&quot;&gt;
-        ///      &lt;xsl:attr [rest of string was truncated]&quot;;.
+        ///   Looks up a localized string similar to &lt;?xml version=&quot;1.0&quot;?&gt; &lt;xsl:stylesheet xmlns:xsl=&quot;http://www.w3.org/1999/XSL/Transform&quot; version=&quot;1.0&quot;&gt;   &lt;xsl:template match=&quot;KryptonPalette&quot;&gt;     &lt;xsl:comment&gt;Created by exporting the settings of a KryptonPalette instance.&lt;/xsl:comment&gt;     &lt;xsl:comment&gt;For more information about Krypton visit https://github.com/Krypton-Suite/Standard-Toolkit&lt;/xsl:comment&gt;     &lt;xsl:comment&gt;WARNING: Modifying this file may render it invalid for importing.&lt;/xsl:comment&gt;     &lt;KryptonPalette Version=&quot;19&quot;&gt;       &lt;xsl:attribute n [rest of string was truncated].
         /// </summary>
         internal static string v6to19 {
             get {
