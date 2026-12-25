@@ -40,4 +40,13 @@
 
 		<UseCommonOutputDirectory>true</UseCommonOutputDirectory>
 	</PropertyGroup>
+
+	<Target Name="SetKryptonPdfEngineTargetPath" BeforeTargets="GetTargetPath">
+
+		<PropertyGroup>
+			<TargetDir>$(OutputPath)</TargetDir>
+			<TargetPath>$(OutputPath)$(TargetFileName)</TargetPath>
+		</PropertyGroup>
+
+	</Target>
 </Project>
