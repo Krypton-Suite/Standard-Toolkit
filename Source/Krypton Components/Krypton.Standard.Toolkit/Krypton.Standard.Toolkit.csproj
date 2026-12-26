@@ -124,9 +124,12 @@
 		<ProjectReference Include="..\Utilities\Krypton.Charting\Krypton.Charting.csproj" />
 		<ProjectReference Include="..\Utilities\Krypton.Graphs\Krypton.Graphs.csproj" />
 		<ProjectReference Include="..\Utilities\Krypton.Gauges\Krypton.Gauges.csproj" />
-		<ProjectReference Include="..\Utilities\Krypton.Drawing\Krypton.Drawing.csproj" />
+		<ProjectReference Include="..\Utilities\Krypton.Drawing\Krypton.Drawing.csproj">
+			<PrivateAssets>All</PrivateAssets>
+		</ProjectReference>
 		<ProjectReference Include="..\Utilities\Krypton.PDF.Engine\Krypton.PDF.Engine.csproj">
 			<PrivateAssets>All</PrivateAssets>
+			<GlobalPropertiesToRemove>TargetFramework</GlobalPropertiesToRemove>
 		</ProjectReference>
 		<ProjectReference Include="..\Utilities\Krypton.Dialogs\Krypton.Dialogs.csproj">
 			<PrivateAssets>All</PrivateAssets>
