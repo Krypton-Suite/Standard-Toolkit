@@ -9,7 +9,8 @@
 		<PackageReference Include="NUnit3TestAdapter" Version="5.0.0" />
 	</ItemGroup>
 
-	<ItemGroup>
+	<!-- Platform-neutral test projects opt out of the shared WinForms global usings. -->
+	<ItemGroup Condition="'$(KryptonPlatformNeutralTestProject)' != 'true'">
 		<Using Include="System.Drawing" />
 		<Using Include="System.Windows.Forms" />
 	</ItemGroup>

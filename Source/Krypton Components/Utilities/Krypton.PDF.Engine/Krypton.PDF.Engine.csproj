@@ -1,0 +1,53 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<LangVersion>7.3</LangVersion>
+
+		<OutputType>Library</OutputType>
+		<RootNamespace>Krypton.PDF.Engine</RootNamespace>
+		<AssemblyName>Krypton.PDF.Engine</AssemblyName>
+
+		<!-- Language and compiler configuration -->
+		<ImplicitUsings>disable</ImplicitUsings>
+		<DisableImplicitNamespaceImports>true</DisableImplicitNamespaceImports>
+
+		<!-- Explicitly exclude Windows UI frameworks -->
+		<UseWindowsForms>false</UseWindowsForms>
+		<UseWPF>false</UseWPF>
+
+		<!-- Exclude shared Toolkit-specific resource-generation dependencies -->
+		<KryptonPlatformNeutralProject>true</KryptonPlatformNeutralProject>
+		<GenerateResourceUsePreserializedResources>false</GenerateResourceUsePreserializedResources>
+
+		<!-- Assembly identity and signing -->
+		<SignAssembly>true</SignAssembly>
+		<AssemblyOriginatorKeyFile>$(KryptonStrongNameKeyFile)</AssemblyOriginatorKeyFile>
+		<DelaySign>false</DelaySign>
+		<PlatformTarget>AnyCPU</PlatformTarget>
+
+		<!-- Documentation and analysis -->
+		<GenerateDocumentationFile>true</GenerateDocumentationFile>
+		<EnableNETAnalyzers>true</EnableNETAnalyzers>
+
+		<!-- Packaging -->
+		<IsPackable>false</IsPackable>
+
+		<CheckEolTargetFramework>false</CheckEolTargetFramework>
+
+		<Configurations>Debug;Release;Installer;Nightly;Canary;RC;LTS</Configurations>
+
+		<Description>
+Platform-independent native PDF document model and foundational contracts for the Krypton Suite.
+</Description>
+
+		<UseCommonOutputDirectory>true</UseCommonOutputDirectory>
+	</PropertyGroup>
+
+	<Target Name="SetKryptonPdfEngineTargetPath" BeforeTargets="GetTargetPath">
+
+		<PropertyGroup>
+			<TargetDir>$(OutputPath)</TargetDir>
+			<TargetPath>$(OutputPath)$(TargetFileName)</TargetPath>
+		</PropertyGroup>
+
+	</Target>
+</Project>

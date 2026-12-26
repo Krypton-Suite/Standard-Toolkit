@@ -1,8 +1,4 @@
-﻿<Solution>
-  <Configurations>
-    <BuildType Name="Debug" />
-    <BuildType Name="Release" />
-  </Configurations>
+<Solution>
   <Folder Name="/Shared/">
     <Project Path="Shared/Krypton.Test.Common/Krypton.Test.Common.csproj" />
     <Project Path="Shared/Krypton.Test.WinForms/Krypton.Test.WinForms.csproj" />
@@ -21,6 +17,7 @@
     <Project Path="Utilities/Krypton.Gauges.Tests/Krypton.Gauges.Tests.csproj" />
     <Project Path="Utilities/Krypton.Graphs.Tests/Krypton.Graphs.Tests.csproj" />
     <Project Path="Utilities/Krypton.Navigator.Utilities.Tests/Krypton.Navigator.Utilities.Tests.csproj" />
+    <Project Path="Utilities/Krypton.PDF.Engine.Tests/Krypton.PDF.Engine.Tests.csproj" />
     <Project Path="Utilities/Krypton.Toolkit.JumpList.Tests/Krypton.Toolkit.JumpList.Tests.csproj" />
     <Project Path="Utilities/Krypton.Toolkit.Utilities.Tests/Krypton.Toolkit.Utilities.Tests.csproj" />
     <Project Path="Utilities/Krypton.Toolkit.Utilities.UpdateHelper.Tests/Krypton.Toolkit.Utilities.UpdateHelper.Tests.csproj" />

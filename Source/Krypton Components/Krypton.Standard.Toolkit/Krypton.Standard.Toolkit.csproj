@@ -62,7 +62,7 @@
 	<!-- NuGet Package Metadata -->
 	<PropertyGroup>
 		<PackageId>Krypton.Standard.Toolkit</PackageId>
-		<Description>All-in-one Krypton Standard Toolkit package: Krypton.Toolkit, Ribbon, Navigator, Workspace, Docking, Drawing, Themes, Shared, Interop, Toolkit.Utilities, Navigator.Utilities, Charting, Gauges, Graphs, and JumpList binaries (plus XML docs and symbols) for each target framework, including WinForms Design/WinForms designer assemblies where applicable. Krypton.Drawing rasterizes SVG with Direct2D on Windows 10 version 1703 and later. Krypton.Graphs is included only in this package.</Description>
+		<Description>All-in-one Krypton Standard Toolkit package: Krypton.Toolkit, Ribbon, Navigator, Workspace, Docking, Drawing, Themes, Shared, Interop, Toolkit.Utilities, Navigator.Utilities, Charting, Gauges, Graphs, Krypton.PDF.Engine, and JumpList binaries (plus XML docs and symbols) for each target framework, including WinForms Design/WinForms designer assemblies where applicable. Krypton.Drawing rasterizes SVG with Direct2D on Windows 10 version 1703 and later. Krypton.Graphs is included only in this package.</Description>
 		<!-- Additional package metadata (version, authors, license, etc.) is defined in Directory.Build.props and Directory.Build.targets -->
 
 		<!--
@@ -124,7 +124,8 @@
 		<ProjectReference Include="..\Utilities\Krypton.Charting\Krypton.Charting.csproj" />
 		<ProjectReference Include="..\Utilities\Krypton.Graphs\Krypton.Graphs.csproj" />
 		<ProjectReference Include="..\Utilities\Krypton.Gauges\Krypton.Gauges.csproj" />
-		<ProjectReference Include="..\Utilities\Krypton.Drawing\Krypton.Drawing.csproj">
+		<ProjectReference Include="..\Utilities\Krypton.Drawing\Krypton.Drawing.csproj" />
+		<ProjectReference Include="..\Utilities\Krypton.PDF.Engine\Krypton.PDF.Engine.csproj">
 			<PrivateAssets>All</PrivateAssets>
 		</ProjectReference>
 		<ProjectReference Include="..\Utilities\Krypton.Dialogs\Krypton.Dialogs.csproj">
@@ -246,6 +247,10 @@
 				<PackagePath>lib\$(_LibFolderName)\</PackagePath>
 			</TfmSpecificPackageFile>
 			<TfmSpecificPackageFile Include="..\Core\Krypton.Themes\bin\$(Configuration)\$(TargetFramework)\Krypton.Themes.dll" Condition="!Exists('$(_KryptonPackLibDir)Krypton.Themes.dll') And Exists('..\Core\Krypton.Themes\bin\$(Configuration)\$(TargetFramework)\Krypton.Themes.dll')">
+				<PackagePath>lib\$(_LibFolderName)\</PackagePath>
+			</TfmSpecificPackageFile>
+			<!-- Krypton.PDF.Engine targets netstandard2.0 and is copied into each aggregate TFM folder. -->
+			<TfmSpecificPackageFile Include="$(KryptonBuildOutputRoot)$(Configuration)\netstandard2.0\Krypton.PDF.Engine.dll" Condition="Exists('$(KryptonBuildOutputRoot)$(Configuration)\netstandard2.0\Krypton.PDF.Engine.dll')">
 				<PackagePath>lib\$(_LibFolderName)\</PackagePath>
 			</TfmSpecificPackageFile>
 			<TfmSpecificPackageFile Include="$(_KryptonPackLibDir)Krypton.Toolkit.dll" Condition="Exists('$(_KryptonPackLibDir)Krypton.Toolkit.dll')">
@@ -382,6 +387,9 @@
 			<TfmSpecificPackageFile Include="..\Core\Krypton.Themes\bin\$(Configuration)\$(TargetFramework)\Krypton.Themes.xml" Condition="!Exists('$(_KryptonPackLibDir)Krypton.Themes.xml') And Exists('..\Core\Krypton.Themes\bin\$(Configuration)\$(TargetFramework)\Krypton.Themes.xml')">
 				<PackagePath>lib\$(_LibFolderName)\</PackagePath>
 			</TfmSpecificPackageFile>
+			<TfmSpecificPackageFile Include="$(KryptonBuildOutputRoot)$(Configuration)\netstandard2.0\Krypton.PDF.Engine.xml" Condition="Exists('$(KryptonBuildOutputRoot)$(Configuration)\netstandard2.0\Krypton.PDF.Engine.xml')">
+				<PackagePath>lib\$(_LibFolderName)\</PackagePath>
+			</TfmSpecificPackageFile>
 			<TfmSpecificPackageFile Include="$(_KryptonPackLibDir)Krypton.Toolkit.xml" Condition="Exists('$(_KryptonPackLibDir)Krypton.Toolkit.xml')">
 				<PackagePath>lib\$(_LibFolderName)\</PackagePath>
 			</TfmSpecificPackageFile>
@@ -472,6 +480,9 @@
 				<PackagePath>lib\$(_LibFolderName)\</PackagePath>
 			</TfmSpecificPackageFile>
 			<TfmSpecificPackageFile Include="..\Core\Krypton.Themes\bin\$(Configuration)\$(TargetFramework)\Krypton.Themes.pdb" Condition="'$(IncludeSymbols)' == 'true' And !Exists('$(_KryptonPackLibDir)Krypton.Themes.pdb') And Exists('..\Core\Krypton.Themes\bin\$(Configuration)\$(TargetFramework)\Krypton.Themes.pdb')">
+				<PackagePath>lib\$(_LibFolderName)\</PackagePath>
+			</TfmSpecificPackageFile>
+			<TfmSpecificPackageFile Include="$(KryptonBuildOutputRoot)$(Configuration)\netstandard2.0\Krypton.PDF.Engine.pdb" Condition="'$(IncludeSymbols)' == 'true' And Exists('$(KryptonBuildOutputRoot)$(Configuration)\netstandard2.0\Krypton.PDF.Engine.pdb')">
 				<PackagePath>lib\$(_LibFolderName)\</PackagePath>
 			</TfmSpecificPackageFile>
 			<TfmSpecificPackageFile Include="$(_KryptonPackLibDir)Krypton.Toolkit.pdb" Condition="'$(IncludeSymbols)' == 'true' And Exists('$(_KryptonPackLibDir)Krypton.Toolkit.pdb')">
