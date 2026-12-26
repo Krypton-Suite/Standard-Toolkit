@@ -33,8 +33,8 @@
 		<Configurations>Debug;Release;Installer;Nightly;Canary;RC;LTS</Configurations>
 
 		<Description>
-			Platform-independent native PDF document model and foundational contracts for the Krypton Suite.
-		</Description>
+Platform-independent native PDF document model and foundational contracts for the Krypton Suite.
+</Description>
 
 		<UseCommonOutputDirectory>true</UseCommonOutputDirectory>
 	</PropertyGroup>

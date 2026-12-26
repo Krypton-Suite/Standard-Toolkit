@@ -7,35 +7,34 @@
  */
 #endregion
 
-namespace Krypton.PDF.Engine
+namespace Krypton.PDF.Engine;
+
+/// <summary>Indicates the severity of a PDF diagnostic.</summary>
+public enum PdfDiagnosticSeverity
 {
-    /// <summary>Indicates the severity of a PDF diagnostic.</summary>
-    public enum PdfDiagnosticSeverity
-    {
-        /// <summary>Informational diagnostic.</summary>
-        Information,
+    /// <summary>Informational diagnostic.</summary>
+    Information,
 
-        /// <summary>Non-fatal issue or unsupported content.</summary>
-        Warning,
+    /// <summary>Non-fatal issue or unsupported content.</summary>
+    Warning,
 
-        /// <summary>Operation or document error.</summary>
-        Error
-    }
+    /// <summary>Operation or document error.</summary>
+    Error
+}
 
 
-    /// <summary>Specifies a page rotation in clockwise quarter turns.</summary>
-    public enum PdfPageRotation
-    {
-        /// <summary>No rotation.</summary>
-        Rotate0 = 0,
+/// <summary>Specifies a page rotation in clockwise quarter turns.</summary>
+public enum PdfPageRotation
+{
+    /// <summary>No rotation.</summary>
+    Rotate0 = 0,
 
-        /// <summary>Rotate clockwise by 90 degrees.</summary>
-        Rotate90 = 90,
+    /// <summary>Rotate clockwise by 90 degrees.</summary>
+    Rotate90 = 90,
 
-        /// <summary>Rotate clockwise by 180 degrees.</summary>
-        Rotate180 = 180,
+    /// <summary>Rotate clockwise by 180 degrees.</summary>
+    Rotate180 = 180,
 
-        /// <summary>Rotate clockwise by 270 degrees.</summary>
-        Rotate270 = 270
-    }
+    /// <summary>Rotate clockwise by 270 degrees.</summary>
+    Rotate270 = 270
 }
