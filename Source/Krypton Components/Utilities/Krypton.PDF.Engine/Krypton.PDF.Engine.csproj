@@ -13,6 +13,9 @@
 		<!-- Explicitly exclude Windows UI frameworks -->
 		<UseWindowsForms>false</UseWindowsForms>
 		<UseWPF>false</UseWPF>
+
+		<!-- Exclude shared Toolkit-specific resource-generation dependencies -->
+		<KryptonPlatformNeutralProject>true</KryptonPlatformNeutralProject>
 		<GenerateResourceUsePreserializedResources>false</GenerateResourceUsePreserializedResources>
 
 		<!-- Assembly identity and signing -->

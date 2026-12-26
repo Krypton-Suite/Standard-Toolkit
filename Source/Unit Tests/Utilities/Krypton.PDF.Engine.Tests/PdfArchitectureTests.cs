@@ -1,7 +1,10 @@
-﻿using System;
+﻿
+using System;
 using System.Linq;
 using System.Reflection;
+
 using Krypton.PDF.Engine;
+
 using NUnit.Framework;
 
 namespace Krypton.PDF.Engine.Tests
@@ -9,81 +12,209 @@ namespace Krypton.PDF.Engine.Tests
     [TestFixture]
     public class PdfArchitectureTests
     {
+        private static readonly string[] ForbiddenAssemblies =
+        {
+            "System.Windows.Forms",
+            "System.Drawing",
+            "System.Drawing.Common",
+            "WindowsBase",
+            "PresentationCore",
+            "PresentationFramework",
+
+            "Krypton.Toolkit",
+            "Krypton.Toolkit.Utilities",
+            "Krypton.Dialogs",
+
+            "Microsoft.Data.SqlClient",
+            "System.Data.SqlClient",
+            "Npgsql",
+            "MySql.Data",
+            "Oracle.ManagedDataAccess",
+            "Microsoft.EntityFrameworkCore",
+            "EntityFramework"
+        };
+
+        private static readonly string[] ForbiddenNamespaces =
+        {
+            "System.Windows.Forms",
+            "System.Drawing",
+            "Microsoft.Win32",
+
+            "Microsoft.Data.SqlClient",
+            "System.Data.SqlClient",
+            "Npgsql",
+            "MySql.Data",
+            "Oracle.ManagedDataAccess",
+            "Microsoft.EntityFrameworkCore"
+        };
+
         [Test]
         public void CoreAssembly_DoesNotReferencePlatformOrKryptonUiAssemblies()
         {
-            var names = typeof(PdfDocument).Assembly
+            var assembly = typeof(PdfDocument).Assembly;
+
+            var referencedAssemblies = assembly
                 .GetReferencedAssemblies()
                 .Select(reference => reference.Name)
                 .ToArray();
 
-            Assert.That(names, Does.Not.Contain("System.Windows.Forms"));
-            Assert.That(names, Does.Not.Contain("System.Drawing"));
-            Assert.That(names, Does.Not.Contain("System.Drawing.Common"));
-            Assert.That(names, Does.Not.Contain("WindowsBase"));
-            Assert.That(names, Does.Not.Contain("PresentationCore"));
-            Assert.That(names, Does.Not.Contain("PresentationFramework"));
-            Assert.That(names, Does.Not.Contain("Krypton.Toolkit"));
-            Assert.That(names, Does.Not.Contain("Krypton.Toolkit.Utilities"));
-            Assert.That(names, Does.Not.Contain("Krypton.Dialogs"));
+            foreach (var forbiddenAssembly in ForbiddenAssemblies)
+            {
+                Assert.That(
+                    referencedAssemblies,
+                    Does.Not.Contain(forbiddenAssembly),
+                    "The PDF engine must not reference " + forbiddenAssembly);
+            }
         }
 
         [Test]
-        public void PublicApi_DoesNotExposeWinFormsOrDrawingTypes()
+        public void CoreAssembly_DoesNotReferenceKryptonPresentationAssemblies()
         {
-            var forbiddenNamespaces = new[]
-            {
-                "System.Windows.Forms",
-                "System.Drawing",
-                "Microsoft.Win32"
-            };
+            var assembly = typeof(PdfDocument).Assembly;
 
-            var exportedTypes = typeof(PdfDocument).Assembly.GetExportedTypes();
+            var referencedAssemblies = assembly
+                .GetReferencedAssemblies()
+                .Select(reference => reference.Name)
+                .ToArray();
+
+            Assert.That(
+                referencedAssemblies,
+                Does.Not.Contain("Krypton.Toolkit"));
+
+            Assert.That(
+                referencedAssemblies,
+                Does.Not.Contain("Krypton.Toolkit.Utilities"));
+
+            Assert.That(
+                referencedAssemblies,
+                Does.Not.Contain("Krypton.Dialogs"));
+        }
+
+        [Test]
+        public void PublicApi_DoesNotExposePlatformSpecificTypes()
+        {
+            var exportedTypes = typeof(PdfDocument)
+                .Assembly
+                .GetExportedTypes();
 
             foreach (var type in exportedTypes)
             {
-                AssertTypeIsPlatformNeutral(type, forbiddenNamespaces);
+                AssertTypeIsPlatformNeutral(type);
 
-                foreach (var property in type.GetProperties(BindingFlags.Public | BindingFlags.Instance | BindingFlags.Static))
+                if (type.BaseType != null)
                 {
-                    AssertTypeIsPlatformNeutral(property.PropertyType, forbiddenNamespaces);
+                    AssertTypeIsPlatformNeutral(type.BaseType);
                 }
 
-                foreach (var method in type.GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly))
+                foreach (var interfaceType in type.GetInterfaces())
                 {
-                    AssertTypeIsPlatformNeutral(method.ReturnType, forbiddenNamespaces);
+                    AssertTypeIsPlatformNeutral(interfaceType);
+                }
+
+                foreach (var field in type.GetFields(
+                    BindingFlags.Public |
+                    BindingFlags.Instance |
+                    BindingFlags.Static |
+                    BindingFlags.DeclaredOnly))
+                {
+                    AssertTypeIsPlatformNeutral(field.FieldType);
+                }
+
+                foreach (var property in type.GetProperties(
+                    BindingFlags.Public |
+                    BindingFlags.Instance |
+                    BindingFlags.Static |
+                    BindingFlags.DeclaredOnly))
+                {
+                    AssertTypeIsPlatformNeutral(property.PropertyType);
+
+                    foreach (var parameter in property.GetIndexParameters())
+                    {
+                        AssertTypeIsPlatformNeutral(parameter.ParameterType);
+                    }
+                }
+
+                foreach (var eventInfo in type.GetEvents(
+                    BindingFlags.Public |
+                    BindingFlags.Instance |
+                    BindingFlags.Static |
+                    BindingFlags.DeclaredOnly))
+                {
+                    if (eventInfo.EventHandlerType != null)
+                    {
+                        AssertTypeIsPlatformNeutral(eventInfo.EventHandlerType);
+                    }
+                }
+
+                foreach (var constructor in type.GetConstructors(
+                    BindingFlags.Public |
+                    BindingFlags.Instance |
+                    BindingFlags.Static |
+                    BindingFlags.DeclaredOnly))
+                {
+                    foreach (var parameter in constructor.GetParameters())
+                    {
+                        AssertTypeIsPlatformNeutral(parameter.ParameterType);
+                    }
+                }
+
+                foreach (var method in type.GetMethods(
+                    BindingFlags.Public |
+                    BindingFlags.Instance |
+                    BindingFlags.Static |
+                    BindingFlags.DeclaredOnly))
+                {
+                    AssertTypeIsPlatformNeutral(method.ReturnType);
 
                     foreach (var parameter in method.GetParameters())
                     {
-                        AssertTypeIsPlatformNeutral(parameter.ParameterType, forbiddenNamespaces);
+                        AssertTypeIsPlatformNeutral(parameter.ParameterType);
                     }
                 }
             }
         }
 
-        private static void AssertTypeIsPlatformNeutral(Type type, string[] forbiddenNamespaces)
+        private static void AssertTypeIsPlatformNeutral(Type type)
         {
+            if (type == null)
+            {
+                return;
+            }
+
             if (type.IsArray || type.IsByRef || type.IsPointer)
             {
-                type = type.GetElementType();
+                AssertTypeIsPlatformNeutral(type.GetElementType());
+                return;
             }
 
             if (type.IsGenericType)
             {
                 foreach (var argument in type.GetGenericArguments())
                 {
-                    AssertTypeIsPlatformNeutral(argument, forbiddenNamespaces);
+                    AssertTypeIsPlatformNeutral(argument);
                 }
             }
 
-            if (type.Namespace == null)
+            var typeNamespace = type.Namespace;
+
+            if (string.IsNullOrEmpty(typeNamespace))
             {
                 return;
             }
 
-            Assert.That(forbiddenNamespaces, Does.Not.Contain(type.Namespace));
-            Assert.That(type.Namespace.StartsWith("System.Windows.Forms", StringComparison.Ordinal), Is.False);
-            Assert.That(type.Namespace.StartsWith("System.Drawing", StringComparison.Ordinal), Is.False);
+            foreach (var forbiddenNamespace in ForbiddenNamespaces)
+            {
+                Assert.That(
+                    typeNamespace.Equals(
+                        forbiddenNamespace,
+                        StringComparison.Ordinal) ||
+                    typeNamespace.StartsWith(
+                        forbiddenNamespace + ".",
+                        StringComparison.Ordinal),
+                    Is.False,
+                    "Platform-specific type exposed by the PDF engine: " +
+                    type.FullName);
+            }
         }
     }
 }

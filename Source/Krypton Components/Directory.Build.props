@@ -35,7 +35,7 @@
 		<!-- net4x only. Modern TFMs ship this assembly in the shared framework; an explicit
 		     PackageReference there warns NU1510. $(PkgSystem_Resources_Extensions) stays available
 		     for Framework pack and copy targets. -->
-		<PackageReference Include="System.Resources.Extensions" Version="9.0.10" GeneratePathProperty="true" Condition="$(TargetFramework.StartsWith('net4'))" />
+		<PackageReference Include="System.Resources.Extensions" Version="9.0.10" GeneratePathProperty="true" Condition="$(TargetFramework.StartsWith('net4')) And '$(KryptonPlatformNeutralProject)' != 'true'" />
 		<PackageReference Include="Microsoft.Net.Compilers.Toolset" Version="4.14.0" PrivateAssets="all" Condition="'$(ExcludeModernTargetFrameworks)' == 'true'" />
 	</ItemGroup>
 
