@@ -129,7 +129,7 @@
 		</ProjectReference>
 		<ProjectReference Include="..\Utilities\Krypton.PDF.Engine\Krypton.PDF.Engine.csproj">
 			<PrivateAssets>All</PrivateAssets>
-			<GlobalPropertiesToRemove>TargetFramework</GlobalPropertiesToRemove>
+			<SetTargetFramework>TargetFramework=netstandard2.0</SetTargetFramework>
 		</ProjectReference>
 		<ProjectReference Include="..\Utilities\Krypton.Dialogs\Krypton.Dialogs.csproj">
 			<PrivateAssets>All</PrivateAssets>
