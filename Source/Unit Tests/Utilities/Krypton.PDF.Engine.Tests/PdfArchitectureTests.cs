@@ -16,7 +16,6 @@ namespace Krypton.PDF.Engine.Tests
         {
             "System.Windows.Forms",
             "System.Drawing",
-            "System.Drawing.Common",
             "WindowsBase",
             "PresentationCore",
             "PresentationFramework",
@@ -26,10 +25,17 @@ namespace Krypton.PDF.Engine.Tests
             "Krypton.Dialogs",
 
             "Microsoft.Data.SqlClient",
+            "Microsoft.Data.Sqlite",
             "System.Data.SqlClient",
+            "System.Data.SQLite",
+            "System.Data.Odbc",
+            "System.Data.OleDb",
+            "System.Data.Common",
             "Npgsql",
             "MySql.Data",
             "Oracle.ManagedDataAccess",
+            "FirebirdSql.Data.FirebirdClient",
+            "IBM.Data.Db2",
             "Microsoft.EntityFrameworkCore",
             "EntityFramework"
         };
@@ -41,53 +47,35 @@ namespace Krypton.PDF.Engine.Tests
             "Microsoft.Win32",
 
             "Microsoft.Data.SqlClient",
+            "Microsoft.Data.Sqlite",
             "System.Data.SqlClient",
+            "System.Data.SQLite",
+            "System.Data.Odbc",
+            "System.Data.OleDb",
+            "System.Data.Common",
             "Npgsql",
             "MySql.Data",
             "Oracle.ManagedDataAccess",
+            "FirebirdSql.Data.FirebirdClient",
+            "IBM.Data.Db2",
             "Microsoft.EntityFrameworkCore"
         };
 
         [Test]
-        public void CoreAssembly_DoesNotReferencePlatformOrKryptonUiAssemblies()
+        public void CoreAssembly_DoesNotReferenceForbiddenAssemblies()
         {
             var assembly = typeof(PdfDocument).Assembly;
 
-            var referencedAssemblies = assembly
-                .GetReferencedAssemblies()
-                .Select(reference => reference.Name)
-                .ToArray();
-
-            foreach (var forbiddenAssembly in ForbiddenAssemblies)
-            {
-                Assert.That(
-                    referencedAssemblies,
-                    Does.Not.Contain(forbiddenAssembly),
-                    "The PDF engine must not reference " + forbiddenAssembly);
-            }
-        }
-
-        [Test]
-        public void CoreAssembly_DoesNotReferenceKryptonPresentationAssemblies()
-        {
-            var assembly = typeof(PdfDocument).Assembly;
-
-            var referencedAssemblies = assembly
-                .GetReferencedAssemblies()
-                .Select(reference => reference.Name)
+            var violations = assembly.GetReferencedAssemblies()
+                .Where(reference => IsForbiddenAssembly(reference.Name))
+                .Select(reference => reference.FullName)
                 .ToArray();
 
             Assert.That(
-                referencedAssemblies,
-                Does.Not.Contain("Krypton.Toolkit"));
-
-            Assert.That(
-                referencedAssemblies,
-                Does.Not.Contain("Krypton.Toolkit.Utilities"));
-
-            Assert.That(
-                referencedAssemblies,
-                Does.Not.Contain("Krypton.Dialogs"));
+                violations,
+                Is.Empty,
+                "The PDF engine must not reference platform, Krypton UI, " +
+                "or database-provider assemblies.");
         }
 
         [Test]
@@ -99,16 +87,27 @@ namespace Krypton.PDF.Engine.Tests
 
             foreach (var type in exportedTypes)
             {
-                AssertTypeIsPlatformNeutral(type);
+                AssertTypeIsPlatformNeutral(type, type.FullName);
 
                 if (type.BaseType != null)
                 {
-                    AssertTypeIsPlatformNeutral(type.BaseType);
+                    AssertTypeIsPlatformNeutral(
+                        type.BaseType,
+                        type.FullName + " base type");
+                }
+
+                if (type.DeclaringType != null)
+                {
+                    AssertTypeIsPlatformNeutral(
+                        type.DeclaringType,
+                        type.FullName + " declaring type");
                 }
 
                 foreach (var interfaceType in type.GetInterfaces())
                 {
-                    AssertTypeIsPlatformNeutral(interfaceType);
+                    AssertTypeIsPlatformNeutral(
+                        interfaceType,
+                        type.FullName + " interface");
                 }
 
                 foreach (var field in type.GetFields(
@@ -117,7 +116,9 @@ namespace Krypton.PDF.Engine.Tests
                     BindingFlags.Static |
                     BindingFlags.DeclaredOnly))
                 {
-                    AssertTypeIsPlatformNeutral(field.FieldType);
+                    AssertTypeIsPlatformNeutral(
+                        field.FieldType,
+                        type.FullName + "." + field.Name);
                 }
 
                 foreach (var property in type.GetProperties(
@@ -126,11 +127,16 @@ namespace Krypton.PDF.Engine.Tests
                     BindingFlags.Static |
                     BindingFlags.DeclaredOnly))
                 {
-                    AssertTypeIsPlatformNeutral(property.PropertyType);
+                    AssertTypeIsPlatformNeutral(
+                        property.PropertyType,
+                        type.FullName + "." + property.Name);
 
                     foreach (var parameter in property.GetIndexParameters())
                     {
-                        AssertTypeIsPlatformNeutral(parameter.ParameterType);
+                        AssertTypeIsPlatformNeutral(
+                            parameter.ParameterType,
+                            type.FullName + "." + property.Name +
+                            " index parameter");
                     }
                 }
 
@@ -142,7 +148,9 @@ namespace Krypton.PDF.Engine.Tests
                 {
                     if (eventInfo.EventHandlerType != null)
                     {
-                        AssertTypeIsPlatformNeutral(eventInfo.EventHandlerType);
+                        AssertTypeIsPlatformNeutral(
+                            eventInfo.EventHandlerType,
+                            type.FullName + "." + eventInfo.Name);
                     }
                 }
 
@@ -154,7 +162,9 @@ namespace Krypton.PDF.Engine.Tests
                 {
                     foreach (var parameter in constructor.GetParameters())
                     {
-                        AssertTypeIsPlatformNeutral(parameter.ParameterType);
+                        AssertTypeIsPlatformNeutral(
+                            parameter.ParameterType,
+                            constructor.ToString());
                     }
                 }
 
@@ -164,17 +174,69 @@ namespace Krypton.PDF.Engine.Tests
                     BindingFlags.Static |
                     BindingFlags.DeclaredOnly))
                 {
-                    AssertTypeIsPlatformNeutral(method.ReturnType);
+                    AssertTypeIsPlatformNeutral(
+                        method.ReturnType,
+                        method.ToString() + " return type");
 
                     foreach (var parameter in method.GetParameters())
                     {
-                        AssertTypeIsPlatformNeutral(parameter.ParameterType);
+                        AssertTypeIsPlatformNeutral(
+                            parameter.ParameterType,
+                            method.ToString() + " parameter " +
+                            parameter.Name);
                     }
+
+                    AssertGenericParameterConstraints(
+                        method.GetGenericArguments(),
+                        method.ToString());
+                }
+
+                AssertGenericParameterConstraints(
+                    type.GetGenericArguments(),
+                    type.FullName);
+            }
+        }
+
+        private static bool IsForbiddenAssembly(string assemblyName)
+        {
+            if (string.IsNullOrEmpty(assemblyName))
+            {
+                return false;
+            }
+
+            return ForbiddenAssemblies.Any(forbidden =>
+                assemblyName.Equals(
+                    forbidden,
+                    StringComparison.OrdinalIgnoreCase) ||
+                assemblyName.StartsWith(
+                    forbidden + ".",
+                    StringComparison.OrdinalIgnoreCase));
+        }
+
+        private static void AssertGenericParameterConstraints(
+            Type[] genericArguments,
+            string context)
+        {
+            foreach (var argument in genericArguments)
+            {
+                if (!argument.IsGenericParameter)
+                {
+                    AssertTypeIsPlatformNeutral(argument, context);
+                    continue;
+                }
+
+                foreach (var constraint in argument.GetGenericParameterConstraints())
+                {
+                    AssertTypeIsPlatformNeutral(
+                        constraint,
+                        context + " generic constraint");
                 }
             }
         }
 
-        private static void AssertTypeIsPlatformNeutral(Type type)
+        private static void AssertTypeIsPlatformNeutral(
+            Type type,
+            string context)
         {
             if (type == null)
             {
@@ -183,7 +245,22 @@ namespace Krypton.PDF.Engine.Tests
 
             if (type.IsArray || type.IsByRef || type.IsPointer)
             {
-                AssertTypeIsPlatformNeutral(type.GetElementType());
+                AssertTypeIsPlatformNeutral(
+                    type.GetElementType(),
+                    context);
+
+                return;
+            }
+
+            if (type.IsGenericParameter)
+            {
+                foreach (var constraint in type.GetGenericParameterConstraints())
+                {
+                    AssertTypeIsPlatformNeutral(
+                        constraint,
+                        context + " generic constraint");
+                }
+
                 return;
             }
 
@@ -191,7 +268,7 @@ namespace Krypton.PDF.Engine.Tests
             {
                 foreach (var argument in type.GetGenericArguments())
                 {
-                    AssertTypeIsPlatformNeutral(argument);
+                    AssertTypeIsPlatformNeutral(argument, context);
                 }
             }
 
@@ -204,16 +281,19 @@ namespace Krypton.PDF.Engine.Tests
 
             foreach (var forbiddenNamespace in ForbiddenNamespaces)
             {
-                Assert.That(
+                var isForbidden =
                     typeNamespace.Equals(
                         forbiddenNamespace,
-                        StringComparison.Ordinal) ||
+                        StringComparison.OrdinalIgnoreCase) ||
                     typeNamespace.StartsWith(
                         forbiddenNamespace + ".",
-                        StringComparison.Ordinal),
+                        StringComparison.OrdinalIgnoreCase);
+
+                Assert.That(
+                    isForbidden,
                     Is.False,
-                    "Platform-specific type exposed by the PDF engine: " +
-                    type.FullName);
+                    "Platform-specific or database-specific type exposed by " +
+                    context + ": " + type.FullName);
             }
         }
     }
