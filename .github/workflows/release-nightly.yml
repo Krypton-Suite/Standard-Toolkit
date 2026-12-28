@@ -29,8 +29,8 @@ permissions:
 
 on:
   schedule:
-    # Run at 23:42 UTC (~18 min before midnight; off-hour to reduce schedule queue delays)
-    - cron: '42 23 * * *'
+    # Run at 22:00 UTC (~2 hours before midnight to reduce schedule queue delays)
+    - cron: '0 22 * * *'
   workflow_dispatch:  # Allow manual triggering for testing
     inputs:
       skip_change_check:
@@ -63,7 +63,7 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           $startedUtc = [DateTime]::UtcNow
-          $schedule = '42 23 * * *'
+          $schedule = '0 22 * * *'
           $eventName = $env:GITHUB_EVENT_NAME
           $ref = $env:GITHUB_REF
           $runUrl = "$env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY/actions/runs/$env:GITHUB_RUN_ID"
