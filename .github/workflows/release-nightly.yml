@@ -36,7 +36,7 @@ permissions:
 
 on:
   schedule:
-    # Daily at 23:30 UTC. (~30 minutes before midnight; to reduce schedule queue delays)
+    # Daily at 23:30 UTC. (~30 minutes before midnight; has a 1 hour, 30 minute offset to reduce schedule queue delays)
     - cron: '30 23 * * *'
   workflow_dispatch:  # Allow manual triggering for testing
     inputs:
