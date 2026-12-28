@@ -48,6 +48,9 @@
 
 ## 2027-11-xx - Build 2711 (V120 Nightly) - November 2027
 
+- Implemented [#5024](https://github.com/Krypton-Suite/Standard-Toolkit/issues/5024), Implement a public version of `ThrowHelper`
+  - The `KryptonThrowHelper` class is now public, allowing developers to utilise its methods for throwing exceptions in a consistent manner across their applications.
+  - To use, you will need to reference `Krypton.Shared.dll` to access the `KryptonThrowHelper` class.
 - Implemented [#4985](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4985), The time series graph colours need work
   - Transfer graphs now expose crest theme slots and contrast-safe builtin graph colours.
   - Palettes can set `TransferSpeedGraphCrest` and `TransferProgressGraphCrest`. Speed, progress, and dual graphs paint `StateCommon.Crest` / `ProgressCrest`, and derive a crest only when the slot is empty.
