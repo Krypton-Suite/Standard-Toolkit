@@ -533,21 +533,21 @@ jobs:
         if: always()
         shell: pwsh
         env:
-          DISCORD_WEBHOOK_URL: \${{ secrets.DISCORD_SIGNING_WEBHOOK_URL }}
-          JOB_STATUS: \${{ job.status }}
-          RUN_URL: \${{ github.server_url }}/\${{ github.repository }}/actions/runs/\${{ github.run_id }}
-          COMMIT_SHA: \${{ github.sha }}
-          BRANCH_NAME: \${{ github.ref_name }}
-          RUN_NUMBER: \${{ github.run_number }}
-          RUN_ATTEMPT: \${{ github.run_attempt }}
-          EVENT_NAME: \${{ github.event_name }}
-          ACTOR: \${{ github.actor }}
-          BUILD_OUTCOME: \${{ steps.build_suite.outcome }}
-          REPRESENTATIVE_SIGN_OUTCOME: \${{ steps.verification.outcome }}
-          ALL_BINARIES_OUTCOME: \${{ steps.all_binaries.outcome }}
-          NUGET_PACKAGE_SIGN_OUTCOME: \${{ steps.nuget_sign.outcome }}
-          NUGET_VERIFY_OUTCOME: \${{ steps.nuget_verify.outcome }}
-          ARTIFACT_UPLOAD_OUTCOME: \${{ steps.upload_artifacts.outcome }}
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_SIGNING_WEBHOOK_URL }}
+          JOB_STATUS: ${{ job.status }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          COMMIT_SHA: ${{ github.sha }}
+          BRANCH_NAME: ${{ github.ref_name }}
+          RUN_NUMBER: ${{ github.run_number }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
+          EVENT_NAME: ${{ github.event_name }}
+          ACTOR: ${{ github.actor }}
+          BUILD_OUTCOME: ${{ steps.build_suite.outcome }}
+          REPRESENTATIVE_SIGN_OUTCOME: ${{ steps.verification.outcome }}
+          ALL_BINARIES_OUTCOME: ${{ steps.all_binaries.outcome }}
+          NUGET_PACKAGE_SIGN_OUTCOME: ${{ steps.nuget_sign.outcome }}
+          NUGET_VERIFY_OUTCOME: ${{ steps.nuget_verify.outcome }}
+          ARTIFACT_UPLOAD_OUTCOME: ${{ steps.upload_artifacts.outcome }}
         run: |
           $ErrorActionPreference = 'Stop'
           if ([string]::IsNullOrWhiteSpace($env:DISCORD_WEBHOOK_URL)) {
