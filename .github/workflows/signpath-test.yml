@@ -257,6 +257,12 @@ jobs:
           $unsignedDir = Join-Path $rootOut 'unsigned'
           $signedDir = Join-Path $rootOut 'signed'
           New-Item -ItemType Directory -Force -Path $unsignedDir, $signedDir | Out-Null
+          $snTool = @(
+            Get-ChildItem -Path (Join-Path ${env:ProgramFiles(x86)} 'Microsoft SDKs/Windows') -Filter sn.exe -File -Recurse -ErrorAction SilentlyContinue
+            Get-ChildItem -Path (Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio') -Filter sn.exe -File -Recurse -ErrorAction SilentlyContinue
+            Get-ChildItem -Path (Join-Path $env:ProgramFiles 'Microsoft Visual Studio') -Filter sn.exe -File -Recurse -ErrorAction SilentlyContinue
+          ) | Sort-Object FullName -Unique | Select-Object -First 1
+          if (-not $snTool) { throw 'sn.exe not found; strong-name verification cannot be performed.' }
           $reports = [System.Collections.Generic.List[object]]::new()
           $index = 0
           foreach ($file in $files) {
@@ -265,6 +271,17 @@ jobs:
             $unsigned = Join-Path $unsignedDir $name
             $signed = Join-Path $signedDir $name
             Copy-Item -LiteralPath $file.FullName -Destination $unsigned
+            $managed = $true
+            try { $asm = [Reflection.AssemblyName]::GetAssemblyName($unsigned) }
+            catch [BadImageFormatException] { $managed = $false; $asm = $null }
+            $tokenHex = $null
+            if ($managed) {
+              $token = $asm.GetPublicKeyToken()
+              if (-not $token -or $token.Length -eq 0) { throw "Managed Krypton binary is not strong-named: $($file.FullName)" }
+              $tokenHex = [Convert]::ToHexString($token).ToLowerInvariant()
+              & $snTool.FullName -vf $unsigned
+              if ($LASTEXITCODE -ne 0) { throw "Strong-name verification failed: $($file.FullName)" }
+            }
             Submit-SigningRequest `
               -InputArtifactPath $unsigned `
               -OutputArtifactPath $signed `
@@ -281,7 +298,8 @@ jobs:
             $thumb = $sig.SignerCertificate.Thumbprint.Replace(' ', '').ToUpperInvariant()
             if ($thumb -ne $env:EXPECTED_TEST_CERTIFICATE_THUMBPRINT) { throw "Unexpected signer thumbprint for ${name}: $thumb" }
             if (-not $sig.TimeStamperCertificate) { throw "No timestamp certificate found for $name." }
-            $reports.Add([ordered]@{ File=$name; Source=$file.FullName; SHA256=(Get-FileHash -LiteralPath $signed -Algorithm SHA256).Hash; SignerThumbprint=$thumb; TimestampSubject=$sig.TimeStamperCertificate.Subject; WindowsTrustStatus=[string]$sig.Status })
+            if ($managed) { $after = [Reflection.AssemblyName]::GetAssemblyName($signed); if ([Convert]::ToHexString($after.GetPublicKeyToken()).ToLowerInvariant() -ne $tokenHex) { throw "Strong-name identity changed after Authenticode signing: $name" }; & $snTool.FullName -vf $signed; if ($LASTEXITCODE -ne 0) { throw "Strong-name verification failed after Authenticode signing: $name" } }
+            $reports.Add([ordered]@{ File=$name; Source=$file.FullName; SHA256=(Get-FileHash -LiteralPath $signed -Algorithm SHA256).Hash; SignerThumbprint=$thumb; TimestampSubject=$sig.TimeStamperCertificate.Subject; WindowsTrustStatus=[string]$sig.Status; Managed=$managed; StrongNameValid=$(if($managed){$true}else{$null}); PublicKeyToken=$tokenHex })
           }
           $reports | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath (Join-Path $rootOut 'report.json') -Encoding utf8
           "First-party Krypton binaries signed: $($reports.Count)" | Add-Content -LiteralPath $env:GITHUB_STEP_SUMMARY
