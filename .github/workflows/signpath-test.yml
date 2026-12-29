@@ -75,6 +75,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "dotnet restore failed with exit code $LASTEXITCODE" }
 
       - name: Build Krypton Toolkit suite
+        id: build_suite
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
@@ -239,6 +240,7 @@ jobs:
           exit 0
 
       - name: Test-sign all first-party Krypton binaries
+        id: all_binaries
         shell: pwsh
         env:
           SIGNPATH_API_TOKEN: ${{ secrets.SIGNPATH_API_TOKEN }}
@@ -390,6 +392,7 @@ jobs:
           Get-FileHash -LiteralPath $unsigned -Algorithm SHA256 | Format-List
 
       - name: Submit NuGet package to SignPath test-signing
+        id: nuget_sign
         shell: pwsh
         env:
           SIGNPATH_API_TOKEN: ${{ secrets.SIGNPATH_API_TOKEN }}
@@ -473,6 +476,7 @@ jobs:
           Get-Content -LiteralPath (Join-Path $env:RUNNER_TEMP 'signpath-nuget-test-report.json') -Raw
 
       - name: Verify NuGet package with NuGet client
+        id: nuget_verify
         shell: pwsh
         env:
           SIGNED_NUPKG: ${{ steps.nuget_package.outputs.signed_nupkg_path }}
@@ -518,6 +522,7 @@ jobs:
             Export-Csv -NoTypeInformation -Path (Join-Path $output 'sha256.csv')
 
       - name: Upload signed and unsigned validation artifacts
+        id: upload_artifacts
         uses: actions/upload-artifact@v7
         with:
           name: signpath-test-signing-${{ github.run_number }}-${{ github.run_attempt }}
@@ -528,14 +533,81 @@ jobs:
         if: always()
         shell: pwsh
         env:
-          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_SIGNING_WEBHOOK_URL }}
-          JOB_STATUS: ${{ job.status }}
-          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-          COMMIT_SHA: ${{ github.sha }}
+          DISCORD_WEBHOOK_URL: \${{ secrets.DISCORD_SIGNING_WEBHOOK_URL }}
+          JOB_STATUS: \${{ job.status }}
+          RUN_URL: \${{ github.server_url }}/\${{ github.repository }}/actions/runs/\${{ github.run_id }}
+          COMMIT_SHA: \${{ github.sha }}
+          BRANCH_NAME: \${{ github.ref_name }}
+          RUN_NUMBER: \${{ github.run_number }}
+          RUN_ATTEMPT: \${{ github.run_attempt }}
+          EVENT_NAME: \${{ github.event_name }}
+          ACTOR: \${{ github.actor }}
+          BUILD_OUTCOME: \${{ steps.build_suite.outcome }}
+          REPRESENTATIVE_SIGN_OUTCOME: \${{ steps.verification.outcome }}
+          ALL_BINARIES_OUTCOME: \${{ steps.all_binaries.outcome }}
+          NUGET_PACKAGE_SIGN_OUTCOME: \${{ steps.nuget_sign.outcome }}
+          NUGET_VERIFY_OUTCOME: \${{ steps.nuget_verify.outcome }}
+          ARTIFACT_UPLOAD_OUTCOME: \${{ steps.upload_artifacts.outcome }}
         run: |
           $ErrorActionPreference = 'Stop'
-          if ([string]::IsNullOrWhiteSpace($env:DISCORD_WEBHOOK_URL)) { Write-Warning 'DISCORD_SIGNING_WEBHOOK_URL is not configured; skipping Discord notification.'; exit 0 }
+          if ([string]::IsNullOrWhiteSpace($env:DISCORD_WEBHOOK_URL)) {
+            Write-Warning 'DISCORD_SIGNING_WEBHOOK_URL is not configured; skipping Discord notification.'
+            exit 0
+          }
+          function Read-JsonIfPresent([string]$Path) {
+            if (Test-Path -LiteralPath $Path) {
+              try { return Get-Content -LiteralPath $Path -Raw | ConvertFrom-Json }
+              catch { Write-Warning "Could not parse report '$Path': $($_.Exception.Message)" }
+            }
+            return $null
+          }
+          function Show-Outcome([string]$Value) {
+            if ([string]::IsNullOrWhiteSpace($Value)) { return 'not reached' }
+            return $Value
+          }
+          $allReport = Read-JsonIfPresent (Join-Path $env:RUNNER_TEMP 'signpath-all-binaries/report.json')
+          $packageReport = Read-JsonIfPresent (Join-Path $env:RUNNER_TEMP 'signpath-nuget-contained-binaries-report.json')
+          $nugetReport = Read-JsonIfPresent (Join-Path $env:RUNNER_TEMP 'signpath-nuget-test-report.json')
+          $allItems = @($allReport | Where-Object { $null -ne $_ })
+          $managedItems = @($allItems | Where-Object { $_.Managed -eq $true })
+          $nativeItems = @($allItems | Where-Object { $_.Managed -eq $false })
+          $strongNamedItems = @($managedItems | Where-Object { $_.StrongNameValid -eq $true })
+          $packageItems = @($packageReport | Where-Object { $null -ne $_ })
+          $packageName = if ($nugetReport -and $nugetReport.Package) { [string]$nugetReport.Package } else { 'not produced' }
+          $statusText = $env:JOB_STATUS.ToUpperInvariant()
           $colour = if ($env:JOB_STATUS -eq 'success') { 3066993 } else { 15158332 }
-          $payload = @{ username='Krypton Suite CI'; embeds=@(@{ title="SignPath test-signing: $($env:JOB_STATUS)"; description='Isolated Standard-Toolkit signing validation completed.'; color=$colour; fields=@(@{name='Commit';value=$env:COMMIT_SHA.Substring(0,12);inline=$true},@{name='Workflow run';value=$env:RUN_URL;inline=$false}); timestamp=[DateTime]::UtcNow.ToString('o') }) } | ConvertTo-Json -Depth 8
+          $totals = [string]::Join([Environment]::NewLine, @(
+            "Total: $($allItems.Count)"
+            "Managed: $($managedItems.Count)"
+            "Strong-name verified: $($strongNamedItems.Count)"
+            "Native: $($nativeItems.Count)"
+          ))
+          $fields = @(
+            @{ name='Workflow'; value="Run #$($env:RUN_NUMBER) (attempt $($env:RUN_ATTEMPT)) · $($env:EVENT_NAME)"; inline=$true },
+            @{ name='Triggered by'; value=$env:ACTOR; inline=$true },
+            @{ name='Commit'; value=$env:COMMIT_SHA.Substring(0,12); inline=$true },
+            @{ name='Build'; value=(Show-Outcome $env:BUILD_OUTCOME); inline=$true },
+            @{ name='Representative PE signing'; value=(Show-Outcome $env:REPRESENTATIVE_SIGN_OUTCOME); inline=$true },
+            @{ name='All first-party binaries'; value=(Show-Outcome $env:ALL_BINARIES_OUTCOME); inline=$true },
+            @{ name='NuGet package signing'; value=(Show-Outcome $env:NUGET_PACKAGE_SIGN_OUTCOME); inline=$true },
+            @{ name='NuGet verification'; value=(Show-Outcome $env:NUGET_VERIFY_OUTCOME); inline=$true },
+            @{ name='Artifact upload'; value=(Show-Outcome $env:ARTIFACT_UPLOAD_OUTCOME); inline=$true },
+            @{ name='PE signing totals'; value=$totals; inline=$true },
+            @{ name='NuGet-contained binaries'; value="Signed and strong-name verified: $($packageItems.Count)"; inline=$true },
+            @{ name='NuGet package'; value=$packageName; inline=$false },
+            @{ name='Test-certificate trust'; value='The test certificate is self-signed. An untrusted-root warning is expected; signer identity, timestamp presence, CMS integrity and strong-name checks are reported separately.'; inline=$false },
+            @{ name='Run details'; value=$env:RUN_URL; inline=$false }
+          )
+          $payload = @{
+            username = 'Krypton Suite CI'
+            allowed_mentions = @{ parse = @() }
+            embeds = @(@{
+              title = "SignPath validation — $statusText"
+              description = "Standard-Toolkit · branch: $($env:BRANCH_NAME)"
+              color = $colour
+              fields = $fields
+              footer = @{ text = 'Issue #4953 · isolated test-signing workflow · release publishing is not involved' }
+              timestamp = [DateTime]::UtcNow.ToString('o')
+            })
+          } | ConvertTo-Json -Depth 8
           Invoke-RestMethod -Uri $env:DISCORD_WEBHOOK_URL -Method Post -ContentType 'application/json' -Body $payload | Out-Null
-
