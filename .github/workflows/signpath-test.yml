@@ -304,6 +304,66 @@ jobs:
           if ($packages.Count -ne 1) { throw "Expected exactly one Krypton.Toolkit test package; found $($packages.Count)." }
           $unsigned = $packages[0].FullName
           $signed = Join-Path $signedDir $packages[0].Name
+          # Validate and Authenticode-sign every managed Krypton assembly shipped
+          # by this package. The package is rebuilt before its NuGet signature is
+          # applied, so the package signature covers these exact signed binaries.
+          Add-Type -AssemblyName System.IO.Compression
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $packageWork = Join-Path $env:RUNNER_TEMP 'signpath-nuget-expanded'
+          if (Test-Path -LiteralPath $packageWork) { Remove-Item -LiteralPath $packageWork -Recurse -Force }
+          [IO.Compression.ZipFile]::ExtractToDirectory($unsigned, $packageWork)
+          $packageBinaries = @(Get-ChildItem -LiteralPath $packageWork -File -Recurse | Where-Object { $_.Name -match '^Krypton\..+\.dll$' -and $_.FullName -match '[\\/]lib[\\/]' } | Sort-Object FullName)
+          if ($packageBinaries.Count -eq 0) { throw 'No Krypton managed assemblies were found in the NuGet package lib folders.' }
+          $snTool = @(
+            Get-ChildItem -Path (Join-Path ${env:ProgramFiles(x86)} 'Microsoft SDKs/Windows') -Filter sn.exe -File -Recurse -ErrorAction SilentlyContinue
+            Get-ChildItem -Path (Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio') -Filter sn.exe -File -Recurse -ErrorAction SilentlyContinue
+            Get-ChildItem -Path (Join-Path $env:ProgramFiles 'Microsoft Visual Studio') -Filter sn.exe -File -Recurse -ErrorAction SilentlyContinue
+          ) | Sort-Object FullName -Unique | Select-Object -First 1
+          if (-not $snTool) { throw 'sn.exe was not found; cannot perform cryptographic strong-name verification.' }
+          $packageReports = [System.Collections.Generic.List[object]]::new()
+          $i = 0
+          foreach ($binary in $packageBinaries) {
+            $i++
+            $tempIn = Join-Path $env:RUNNER_TEMP ('nupkg-in-{0:D4}.dll' -f $i)
+            $tempOut = Join-Path $env:RUNNER_TEMP ('nupkg-out-{0:D4}.dll' -f $i)
+            Copy-Item -LiteralPath $binary.FullName -Destination $tempIn
+            $assembly = [Reflection.AssemblyName]::GetAssemblyName($tempIn)
+            $token = $assembly.GetPublicKeyToken()
+            if (-not $token -or $token.Length -eq 0) { throw "NuGet package contains an unsigned managed assembly: $($binary.FullName)" }
+            $tokenHex = [Convert]::ToHexString($token).ToLowerInvariant()
+            & $snTool.FullName -vf $tempIn
+            if ($LASTEXITCODE -ne 0) { throw "Strong-name verification failed before Authenticode signing: $($binary.FullName)" }
+            Submit-SigningRequest `
+              -InputArtifactPath $tempIn `
+              -OutputArtifactPath $tempOut `
+              -ApiToken $env:SIGNPATH_API_TOKEN `
+              -OrganizationId $env:SIGNPATH_ORGANIZATION_ID `
+              -ProjectSlug $env:SIGNPATH_PROJECT_SLUG `
+              -SigningPolicySlug $env:SIGNPATH_POLICY_SLUG `
+              -ArtifactConfigurationSlug $env:SIGNPATH_ARTIFACT_CONFIGURATION_SLUG `
+              -Description "Standard-Toolkit #4953 NuGet-contained binary: $($binary.Name) ($env:GITHUB_SHA)" `
+              -WaitForCompletion
+            if (-not (Test-Path -LiteralPath $tempOut)) { throw "SignPath did not produce $($binary.Name)." }
+            $auth = Get-AuthenticodeSignature -LiteralPath $tempOut
+            if (-not $auth.SignerCertificate) { throw "No Authenticode signer for $($binary.Name)." }
+            $thumb = $auth.SignerCertificate.Thumbprint.Replace(' ','').ToUpperInvariant()
+            if ($thumb -ne $env:EXPECTED_TEST_CERTIFICATE_THUMBPRINT) { throw "Unexpected Authenticode signer for $($binary.Name): $thumb" }
+            if (-not $auth.TimeStamperCertificate) { throw "No timestamp certificate for $($binary.Name)." }
+            $signedAssembly = [Reflection.AssemblyName]::GetAssemblyName($tempOut)
+            $signedTokenHex = [Convert]::ToHexString($signedAssembly.GetPublicKeyToken()).ToLowerInvariant()
+            if ($signedTokenHex -ne $tokenHex) { throw "Strong-name public key token changed after Authenticode signing: $($binary.Name)" }
+            & $snTool.FullName -vf $tempOut
+            if ($LASTEXITCODE -ne 0) { throw "Strong-name verification failed after Authenticode signing: $($binary.Name)" }
+            Copy-Item -LiteralPath $tempOut -Destination $binary.FullName -Force
+            $relative = $binary.FullName.Substring($packageWork.Length).TrimStart('\','/').Replace('\','/')
+            $packageReports.Add([ordered]@{ PackageEntry=$relative; SHA256=(Get-FileHash -LiteralPath $tempOut -Algorithm SHA256).Hash; PublicKeyToken=$tokenHex; StrongNameValid=$true; AuthenticodeSignerThumbprint=$thumb; TimestampSubject=$auth.TimeStamperCertificate.Subject })
+          }
+          $packageReports | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath (Join-Path $env:RUNNER_TEMP 'signpath-nuget-contained-binaries-report.json') -Encoding utf8
+          $patchedPackage = Join-Path $env:RUNNER_TEMP 'Krypton.Toolkit-patched.nupkg'
+          if (Test-Path -LiteralPath $patchedPackage) { Remove-Item -LiteralPath $patchedPackage -Force }
+          [IO.Compression.ZipFile]::CreateFromDirectory($packageWork, $patchedPackage, [IO.Compression.CompressionLevel]::Optimal, $false)
+          Copy-Item -LiteralPath $patchedPackage -Destination $unsigned -Force
+          "NuGet-contained managed Krypton binaries signed and strong-name verified: $($packageReports.Count)" | Add-Content -LiteralPath $env:GITHUB_STEP_SUMMARY
           "unsigned_nupkg_path=$unsigned" >> $env:GITHUB_OUTPUT
           "signed_nupkg_path=$signed" >> $env:GITHUB_OUTPUT
           Write-Host "Package: $($packages[0].Name)"
@@ -370,6 +430,26 @@ jobs:
               } finally { $memory.Dispose() }
             } finally { $stream.Dispose() }
           } finally { $archive.Dispose() }
+          # Verify each recorded assembly is present in the final package and that
+          # its bytes match the Authenticode-signed file before package signing.
+          $contained = @(Get-Content -LiteralPath (Join-Path $env:RUNNER_TEMP 'signpath-nuget-contained-binaries-report.json') -Raw | ConvertFrom-Json)
+          $finalArchive = [IO.Compression.ZipFile]::OpenRead($env:SIGNED_NUPKG)
+          try {
+            foreach ($item in $contained) {
+              $entry = $finalArchive.GetEntry([string]$item.PackageEntry)
+              if (-not $entry) { throw "Final NuGet package is missing signed binary: $($item.PackageEntry)" }
+              $stream = $entry.Open()
+              try {
+                $memory = [IO.MemoryStream]::new()
+                try {
+                  $stream.CopyTo($memory)
+                  $actual = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($memory.ToArray()))
+                  if ($actual -ne $item.SHA256) { throw "Signed binary hash mismatch inside final NuGet package: $($item.PackageEntry)" }
+                } finally { $memory.Dispose() }
+              } finally { $stream.Dispose() }
+            }
+          } finally { $finalArchive.Dispose() }
+          "Verified signed assemblies present in final NuGet package: $($contained.Count)" | Add-Content -LiteralPath $env:GITHUB_STEP_SUMMARY
           Get-Content -LiteralPath (Join-Path $env:RUNNER_TEMP 'signpath-nuget-test-report.json') -Raw
 
       - name: Verify NuGet package with NuGet client
@@ -408,6 +488,7 @@ jobs:
           Copy-Item -LiteralPath '${{ steps.nuget_package.outputs.signed_nupkg_path }}' -Destination $output
           Copy-Item -LiteralPath (Join-Path $env:RUNNER_TEMP 'signpath-test-report.json') -Destination $output
           Copy-Item -LiteralPath (Join-Path $env:RUNNER_TEMP 'signpath-nuget-test-report.json') -Destination $output
+          Copy-Item -LiteralPath (Join-Path $env:RUNNER_TEMP 'signpath-nuget-contained-binaries-report.json') -Destination $output
           # Capture the files before creating sha256.csv, so the hash operation
           # never tries to read the CSV while Export-Csv has it open.
           $filesToHash = @(Get-ChildItem -LiteralPath $output -File | Where-Object { $_.Name -ne 'sha256.csv' })
