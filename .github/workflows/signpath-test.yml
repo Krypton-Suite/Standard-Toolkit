@@ -307,6 +307,8 @@ jobs:
       - name: Pack Krypton.Toolkit NuGet package for signing validation
         id: nuget_package
         shell: pwsh
+        env:
+          SIGNPATH_API_TOKEN: ${{ secrets.SIGNPATH_API_TOKEN }}
         run: |
           $ErrorActionPreference = 'Stop'
           $project = 'Source/Krypton Components/Krypton.Toolkit/Krypton.Toolkit 2022.csproj'
