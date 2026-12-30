@@ -48,6 +48,9 @@
 
 ## 2027-11-xx - Build 2711 (V120 Nightly) - November 2027
 
+- Resolved [#5034](https://github.com/Krypton-Suite/Standard-Toolkit/issues/5034), Alpha solution file contains stale and obsolete solution-item references.
+  - Corrected the `.slnx` solution items so the referenced build scripts, shared build configuration files, issue templates, release workflows, and other solution files match the current repository structure.
+
 - Implemented [#4985](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4985), The time series graph colours need work
   - Transfer graphs now expose crest theme slots and contrast-safe builtin graph colours.
   - Palettes can set `TransferSpeedGraphCrest` and `TransferProgressGraphCrest`. Speed, progress, and dual graphs paint `StateCommon.Crest` / `ProgressCrest`, and derive a crest only when the slot is empty.
