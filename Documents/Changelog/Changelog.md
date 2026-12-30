@@ -48,7 +48,7 @@
 
 ## 2027-11-xx - Build 2711 (V120 Nightly) - November 2027
 
-- Resolved [#5034](https://github.com/Krypton-Suite/Standard-Toolkit/issues/5034), Missing `EndProject` in Alpha slnx file.
+- Resolved [#5034](https://github.com/Krypton-Suite/Standard-Toolkit/issues/5034), Missing `EndProject` in Alpha `sln` file.
   - Alpha solution file contains stale and obsolete solution-item references.
   - Corrected the `.slnx` solution items so the referenced build scripts, shared build configuration files, issue templates, release workflows, and other solution files match the current repository structure.
 - Implemented [#4985](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4985), The time series graph colours need work
