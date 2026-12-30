@@ -87,7 +87,9 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Configuration Files", "Conf
 	ProjectSection(SolutionItems) = preProject
 		Directory.Build.props = Directory.Build.props
 		..\..\Directory.Build.props = ..\..\Directory.Build.props
+		..\Unit Tests\Directory.Build.props = ..\Unit Tests\Directory.Build.props
 		Directory.Build.targets = Directory.Build.targets
+		..\Unit Tests\Directory.Build.targets = ..\Unit Tests\Directory.Build.targets
 		NetFramework.SystemResourcesExtensions.BindingRedirects.props = NetFramework.SystemResourcesExtensions.BindingRedirects.props
 		NetFramework.SystemResourcesExtensions.targets = NetFramework.SystemResourcesExtensions.targets
 	EndProjectSection
@@ -185,6 +187,10 @@ EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Utilities", "Utilities", "{7C4E1A20-9B11-4F6A-8D33-4700A7110003}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Unit Tests", "Unit Tests", "{1828BA83-AC32-4720-B6E2-2587AD5B667A}"
+	ProjectSection(SolutionItems) = preProject
+		..\Unit Tests\README.md = ..\Unit Tests\README.md
+		..\Unit Tests\Verification.md = ..\Unit Tests\Verification.md
+	EndProjectSection
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Krypton.Docking.Tests", "..\Unit Tests\Core\Krypton.Docking.Tests\Krypton.Docking.Tests.csproj", "{F344D80C-3250-D27E-CB2E-9D52789FF379}"
 EndProject
