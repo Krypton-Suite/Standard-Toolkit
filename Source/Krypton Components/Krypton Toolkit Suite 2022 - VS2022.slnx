@@ -298,7 +298,10 @@
       <BuildType Solution="ReleaseCandidate|*" Project="Release" />
     </Project>
   </Folder>
-  <Folder Name="/Unit Tests/" />
+  <Folder Name="/Unit Tests/">
+    <File Path="../Unit Tests/README.md" />
+    <File Path="../Unit Tests/Verification.md" />
+  </Folder>
   <Folder Name="/Unit Tests/Core/">
     <Project Path="../Unit Tests/Core/Krypton.Docking.Tests/Krypton.Docking.Tests.csproj">
       <BuildType Solution="Canary|*" Project="Release" />
