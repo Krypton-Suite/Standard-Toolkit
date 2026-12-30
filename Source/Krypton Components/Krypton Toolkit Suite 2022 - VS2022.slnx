@@ -387,6 +387,9 @@
       <BuildType Solution="ReleaseCandidate|*" Project="Release" />
     </Project>
   </Folder>
+  <Folder Name="/Unit Tests/Right to Left/">
+    <File Path="../Unit Tests/RightToLeft/COMPLIANCE.md" />
+  </Folder>
   <Folder Name="/Unit Tests/Shared/">
     <Project Path="../Unit Tests/Shared/Krypton.Test.Common/Krypton.Test.Common.csproj" Id="a1c0b7e2-4f31-4c0a-9b6d-6e5f0a1b2c01">
       <BuildType Solution="Canary|*" Project="Release" />
