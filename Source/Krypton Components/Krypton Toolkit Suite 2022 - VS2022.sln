@@ -60,6 +60,7 @@ EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Krypton.Toolkit.Utilities", "Utilities\Krypton.Toolkit.Utilities\Krypton.Toolkit.Utilities.csproj", "{3417FECF-6475-433C-94CB-CB6482416D3D}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Krypton.Gauges", "Utilities\Krypton.Gauges\Krypton.Gauges.csproj", "{C4A91E27-5B60-4D3A-8E17-6F2B0A9C4D11}"
+EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Krypton.Toolkit.Utilities.UpdateHelper", "Utilities\Krypton.Toolkit.Utilities.UpdateHelper\Krypton.Toolkit.Utilities.UpdateHelper.csproj", "{C4A8E6D2-1F47-4B9E-8D33-4669B7C2A1E5}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "UpdateManifestEditor", "..\TestHarnesses\UpdateManifestEditor\UpdateManifestEditor.csproj", "{E3B7A1C4-5D28-4F96-8A17-4669C2D84E10}"
