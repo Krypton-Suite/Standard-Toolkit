@@ -48,6 +48,8 @@
 
 ## 2027-11-xx - Build 2711 (V120 Nightly) - November 2027
 
+- Resolved [#5033](https://github.com/Krypton-Suite/Standard-Toolkit/issues/5033), Getting and opning Alpha `sln` file results in files not being visible
+  - Fixed the issue where opening the solution `sln` file resulted in files not being visible.
 - Implemented [#4985](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4985), The time series graph colours need work
   - Transfer graphs now expose crest theme slots and contrast-safe builtin graph colours.
   - Palettes can set `TransferSpeedGraphCrest` and `TransferProgressGraphCrest`. Speed, progress, and dual graphs paint `StateCommon.Crest` / `ProgressCrest`, and derive a crest only when the slot is empty.
