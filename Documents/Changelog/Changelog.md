@@ -50,6 +50,9 @@
 
 - Resolved [#5033](https://github.com/Krypton-Suite/Standard-Toolkit/issues/5033), Getting and opening Alpha `sln` file results in files not being visible
   - Fixed the issue where opening the solution `sln` file resulted in files not being visible.
+- Resolved [#5034](https://github.com/Krypton-Suite/Standard-Toolkit/issues/5034), Missing `EndProject` in Alpha `sln` file.
+  - Alpha solution file contains stale and obsolete solution-item references.
+  - Corrected the `.slnx` solution items so the referenced build scripts, shared build configuration files, issue templates, release workflows, and other solution files match the current repository structure.
 - Implemented [#5024](https://github.com/Krypton-Suite/Standard-Toolkit/issues/5024), Implement a public version of `ThrowHelper`
   - The `KryptonThrowHelper` class is now public, allowing developers to utilise its methods for throwing exceptions in a consistent manner across their applications.
   - To use, you will need to reference `Krypton.Shared.dll` to access the `KryptonThrowHelper` class.
