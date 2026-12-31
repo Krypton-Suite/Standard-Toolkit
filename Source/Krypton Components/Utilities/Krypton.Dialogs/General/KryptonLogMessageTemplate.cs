@@ -15,7 +15,7 @@ namespace Krypton.Dialogs;
 internal sealed class KryptonLogMessageTemplate
 {
     private static readonly ConcurrentDictionary<string?, KryptonLogMessageTemplate> Cache = new();
-    private static readonly KryptonLogProperty[] EmptyProperties = Array.Empty<KryptonLogProperty>();
+    private static readonly KryptonLogProperty[] EmptyProperties = [];
 
     private readonly string[] _literals;
     private readonly Hole[] _holes;
