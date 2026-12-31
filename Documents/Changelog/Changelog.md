@@ -48,6 +48,16 @@
 
 ## 2027-11-xx - Build 2711 (V120 Nightly) - November 2027
 
+- Implemented [#4743](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4743), `KryptonSpreadsheet` edits a workbook of values and formulas, with XLSX, CSV, and TSV open and save.
+  - The grid is drawn from the palette. One rectangular selection supports editing, clipboard, formatting, sort, filter, freeze panes, undo, and print preview.
+  - Numbers are stored as double. A formula is text plus a cached value. Charts, macros, and full Excel compatibility are not included.
+  - Refreshed the touchscreen audit baseline after improved control discovery, removing obsolete entries and adding newly discovered controls such as `KryptonSpreadsheet`.
+  - `KryptonSpreadsheet` batches cell edits into one undo step, writes borders and number formats to XLSX, and undoes a row or column resize.
+  - `BeginUpdate` and `EndUpdate` suspend recalculation until the batch ends. Paste and data import use the same batch.
+  - Drag the fill handle to copy a selection. A straight number, date, or numbered text run continues as a series, and formulas are adjusted.
+  - Formulas include everyday functions such as `SUMIF`, `IFS`, and `TEXT`, plus whole-column and whole-row references, union, intersection, and array constants. The formula bar completes function names and outlines referenced cells. Whole-column and whole-row references evaluate over the used range.
+  - A formula can spill a rectangle of results. `#SPILL!` is shown when a neighbour blocks the spill. `LET`, `LAMBDA`, `INDIRECT`, `OFFSET`, worksheet tables, and structured references are included, together with the in-process Excel worksheet function catalogue. Locale-specific function names stay out.
+  - To use, you will need to download the [Krypton.Standard.Toolkit](https://www.nuget.org/packages/Krypton.Standard.Toolkit) NuGet package, as this control is part of the `Krypton.Toolkit.Utilities` assembly.
 - Implemented [#4985](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4985), The time series graph colours need work
   - Transfer graphs now expose crest theme slots and contrast-safe builtin graph colours.
   - Palettes can set `TransferSpeedGraphCrest` and `TransferProgressGraphCrest`. Speed, progress, and dual graphs paint `StateCommon.Crest` / `ProgressCrest`, and derive a crest only when the slot is empty.

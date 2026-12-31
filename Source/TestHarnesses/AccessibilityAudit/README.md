@@ -36,7 +36,7 @@ Source\TestHarnesses\AccessibilityAudit\bin\Debug\net10.0-windows\AccessibilityA
 
 The runner's lack of a digitizer is not a failure. `IsTouchscreenAvailable()` must match `GetSystemMetrics(SM_DIGITIZER)` with the ready bit set, and `GetMaximumTouchContacts()` must not be negative. With automatic detection on, `UseTouchscreenSupport` follows that detection result. Turning detection off must not leave the timer running in a way that throws. Setting `UseTouchscreenSupport` raises `GlobalTouchscreenSupportChanged`. With support on and the scale set to 1.5, `TouchscreenScaleFactor` is 1.5 and `GetCombinedScaleFactorX()` is the DPI factor times 1.5. Turning support off returns the touch factor to 1.
 
-Per control, font scaling is off so preferred-size measurement applies the control scale. `GetPreferredSize(Size.Empty)` is measured with touch off and again with touch on at 1.5. If both sizes are non-empty and the touch size is below 1.2x on either axis, the key is `touch-size-unchanged`. Empty preferred sizes are skipped. Construction throws use `construct-threw`.
+Font scaling is off so preferred-size measurement applies the control scale. Before measurement the audit enables `AutoSize`, measures `GetPreferredSize(Size.Empty)` with touch off and again with touch on at 1.5, and checks each non-fixed dimension independently. A checked dimension below 1.2x is recorded as `touch-size-unchanged`. Forms, fixed dimensions, empty measurements, and controls that cannot be constructed or measured are skipped because they do not provide a meaningful preferred-size comparison.
 
 ```cmd
 Source\TestHarnesses\AccessibilityAudit\bin\Debug\net10.0-windows\AccessibilityAudit.exe --suite touch --baseline Scripts\TouchAudit\baseline.json --report touch-report.md
