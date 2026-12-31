@@ -95,7 +95,7 @@ internal sealed class KryptonDateRangePickerAccessibleObject : Control.ControlAc
     /// <inheritdoc />
     public override void DoDefaultAction()
     {
-        if (_owner.Enabled && !_owner.ReadOnly)
+        if (_owner is { Enabled: true, ReadOnly: false })
         {
             _owner.ShowDropDown();
         }
@@ -150,7 +150,7 @@ internal sealed class KryptonDateRangeDropButtonAccessibleObject : AccessibleObj
     /// <inheritdoc />
     public override void DoDefaultAction()
     {
-        if (_owner.Enabled && !_owner.ReadOnly)
+        if (_owner is { Enabled: true, ReadOnly: false })
         {
             _owner.ShowDropDown();
         }
