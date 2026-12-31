@@ -19,33 +19,33 @@
   </Folder>
   <Folder Name="/Solution Items/Build System/CMD Files/" />
   <Folder Name="/Solution Items/Build System/CMD Files/Build Scripts/">
-    <File Path="../../Scripts/build-canary-2022.cmd" />
-    <File Path="../../Scripts/build-installer-2022.cmd" />
-    <File Path="../../Scripts/build-nightly-2022.cmd" />
-    <File Path="../../Scripts/build-stable-2022.cmd" />
+    <File Path="../../Scripts/VS2022/build-canary.cmd" />
+    <File Path="../../Scripts/VS2022/build-installer.cmd" />
+    <File Path="../../Scripts/VS2022/build-nightly.cmd" />
+    <File Path="../../Scripts/VS2022/build-stable.cmd" />
   </Folder>
   <Folder Name="/Solution Items/Build System/CMD Files/Miscellaneous Scripts/">
-    <File Path="../../debug.cmd" />
-    <File Path="../../publish.cmd" />
-    <File Path="../../purge.cmd" />
+    <File Path="../../Scripts/VS2022/debug.cmd" />
+    <File Path="../../Scripts/VS2022/publish.cmd" />
+    <File Path="../../Scripts/VS2022/purge.cmd" />
     <File Path="../../run.cmd" />
-    <File Path="../../Scripts/update-nuget.cmd" />
+    <File Path="../../Scripts/VS2022/update-nuget.cmd" />
   </Folder>
   <Folder Name="/Solution Items/Build System/Configuration Files/">
     <File Path="../../Directory.Build.props" />
     <File Path="Directory.Build.props" />
     <File Path="Directory.Build.targets" />
-    <File Path="Common/Krypton.Shared/Krypton.Shared.Package.targets" />
-    <File Path="Common/Krypton.Shared/Krypton.SharedCompileItems.props" />
+    <File Path="Common/Krypton.Shared.Package.targets" />
+    <File Path="Common/Krypton.SharedCompileItems.props" />
     <File Path="NetFramework.SystemResourcesExtensions.BindingRedirects.props" />
     <File Path="NetFramework.SystemResourcesExtensions.targets" />
   </Folder>
   <Folder Name="/Solution Items/Build System/PROJ Files/">
-    <File Path="../../Scripts/build.proj" />
-    <File Path="../../Scripts/canary.proj" />
-    <File Path="../../Scripts/debug.proj" />
-    <File Path="../../Scripts/installer.proj" />
-    <File Path="../../Scripts/nightly.proj" />
+    <File Path="../../Scripts/VS2022/build.proj" />
+    <File Path="../../Scripts/VS2022/canary.proj" />
+    <File Path="../../Scripts/VS2022/debug.proj" />
+    <File Path="../../Scripts/VS2022/installer.proj" />
+    <File Path="../../Scripts/VS2022/nightly.proj" />
   </Folder>
   <Folder Name="/Solution Items/Configuration/">
     <File Path="../../.gitattributes" />
@@ -59,7 +59,6 @@
     <File Path="../../dictionary-en-gb/index.dic" />
     <File Path="../../dictionary-en-gb/index.js" />
     <File Path="../../dictionary-en-gb/license.txt" />
-    <File Path="../../dictionary-en-gb/package.json" />
     <File Path="../../dictionary-en-gb/readme.md" />
   </Folder>
   <Folder Name="/Solution Items/Documentation/">
@@ -69,9 +68,6 @@
     <File Path="../../Documents/Changelog/Changelog.md" />
   </Folder>
   <Folder Name="/Solution Items/Documentation/Development/">
-    <File Path="../../Documents/Development/Development-Workflow.md" />
-    <File Path="../../Documents/Development/How to Manage Using Statements.md" />
-    <File Path="../../Documents/Development/How-to-Build.md" />
     <File Path="Themed-System-Menu.md" />
   </Folder>
   <Folder Name="/Solution Items/Documentation/GitHub/">
@@ -79,17 +75,22 @@
     <File Path="../../.github/dependabot.yml" />
   </Folder>
   <Folder Name="/Solution Items/Documentation/GitHub/Issue Templates/">
-    <File Path="../../.github/ISSUE_TEMPLATE/bug_report.md" />
-    <File Path="../../.github/ISSUE_TEMPLATE/feature_request.md" />
-    <File Path="../../.github/ISSUE_TEMPLATE/other-issues.md" />
-    <File Path="../../.github/ISSUE_TEMPLATE/post-a-question.md" />
+    <File Path="../../.github/ISSUE_TEMPLATE/bug_report.yml" />
+    <File Path="../../.github/ISSUE_TEMPLATE/feature_request.yml" />
+    <File Path="../../.github/ISSUE_TEMPLATE/other-issues.yml" />
+    <File Path="../../.github/ISSUE_TEMPLATE/post-a-question.yml" />
   </Folder>
   <Folder Name="/Solution Items/Documentation/GitHub/Workflows/">
     <File Path="../../.github/workflows/build.yml" />
-    <File Path="../../.github/workflows/release.yml" />
+    <File Path="../../.github/workflows/release-master.yml" />
+    <File Path="../../.github/workflows/release-nightly.yml" />
+    <File Path="../../.github/workflows/release-candidate.yml" />
+    <File Path="../../.github/workflows/release-stable.yml" />
+    <File Path="../../.github/workflows/release-canary.yml" />
+    <File Path="../../.github/workflows/canary-lts-release.yml" />
+    <File Path="../../.github/workflows/release-v105-lts.yml" />
   </Folder>
   <Folder Name="/Solution Items/Documentation/Help/">
-    <File Path="../../Documents/Help/Designer-Fix.md" />
   </Folder>
   <Folder Name="/Solution Items/Documentation/Licenses/">
     <File Path="../../Documents/License/License.md" />
