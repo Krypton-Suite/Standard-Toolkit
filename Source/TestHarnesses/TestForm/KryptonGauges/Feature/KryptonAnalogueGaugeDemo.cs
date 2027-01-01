@@ -12,7 +12,7 @@ using Krypton.Gauges;
 namespace TestForm;
 
 /// <summary>
-/// Exercises circular, linear, rectangular, thermometer, and ampere-meter analogue gauges with shared ranges, animation, and interactive input (issue #4656).
+/// Exercises circular, linear, rectangular, thermometer, and ampere-meter analogue gauges with shared ranges, animation, and interactive input (issues #4656 and #4950).
 /// </summary>
 public partial class KryptonAnalogueGaugeDemo : KryptonForm
 {
