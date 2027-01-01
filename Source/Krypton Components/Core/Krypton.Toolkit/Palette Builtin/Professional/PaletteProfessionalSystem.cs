@@ -4379,17 +4379,40 @@ public class PaletteProfessionalSystem : PaletteBase
         _appButtonTrack = [highlight1, highlight2, ColorTable.ButtonSelectedGradientEnd, highlight3, highlight4];
         _appButtonPressed = [highlight1, pressed4, ColorTable.CheckPressedBackground, highlight2, pressed4];
 
-        // Synchronize the strongly-typed color scheme with the generated ribbon colors
+        // Synchronize the strongly-typed color scheme with the generated ribbon colors.
+        // Resize for scheme roles added after the original ribbon array so every
+        // SchemeBaseColors value has a backing slot instead of an out-of-range access.
+        int originalLength = _ribbonColors.Length;
+        int requiredLength = 0;
+        foreach (SchemeBaseColors role in Enum.GetValues(typeof(SchemeBaseColors)))
         {
-            var schemeType = BaseColors.GetType();
-            foreach (SchemeBaseColors role in Enum.GetValues(typeof(SchemeBaseColors)))
+            requiredLength = Math.Max(requiredLength, (int)role + 1);
+        }
+
+        if (_ribbonColors.Length < requiredLength)
+        {
+            Array.Resize(ref _ribbonColors, requiredLength);
+        }
+
+        var schemeType = BaseColors.GetType();
+        foreach (SchemeBaseColors role in Enum.GetValues(typeof(SchemeBaseColors)))
+        {
+            int index = (int)role;
+            var prop = schemeType.GetProperty(role.ToString(),
+                System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance);
+
+            if (prop is null)
             {
-                int index = (int)role;
-                if (index < _ribbonColors.Length)
-                {
-                    var prop = schemeType.GetProperty(role.ToString(), System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance);
-                    prop?.SetValue(BaseColors, _ribbonColors[index]);
-                }
+                continue;
+            }
+
+            if (index < originalLength)
+            {
+                prop.SetValue(BaseColors, _ribbonColors[index]);
+            }
+            else if (prop.GetValue(BaseColors) is Color schemeColor)
+            {
+                _ribbonColors[index] = schemeColor;
             }
         }
     }
