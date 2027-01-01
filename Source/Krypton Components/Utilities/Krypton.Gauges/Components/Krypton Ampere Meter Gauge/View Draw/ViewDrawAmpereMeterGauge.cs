@@ -96,13 +96,14 @@ internal sealed class ViewDrawAmpereMeterGauge : ViewDrawPanel
             // Pivot sits near the bottom center so the short upper arc reads as a panel meter.
             float pivotY = DialBounds.Bottom - (size * 0.18f);
             Pivot = new PointF(DialBounds.X + (size / 2f), pivotY);
-            float radius = size * 0.48f;
+            float radius = size * 0.42f;
 
             DrawRanges(graphics, Pivot, radius - 8f, values);
-            DrawTicks(graphics, Pivot, radius, values, tick);
+            float labelInset = DrawTicks(graphics, Pivot, radius, values, tick);
 
             float angle = GaugeGeometry.ValueToAngle(values.StartAngle, values.SweepAngle, values.Normalize(_owner.DisplayedValue));
-            DrawNeedle(graphics, Pivot, radius - 18f, angle, needle);
+            float needleInset = values.ShowScaleLabels ? labelInset + 8f : 18f;
+            DrawNeedle(graphics, Pivot, Math.Max(0f, radius - needleInset), angle, needle);
 
             float capRadius = Math.Max(5f, size * 0.055f);
             using (var capBrush = new SolidBrush(cap))
@@ -156,7 +157,7 @@ internal sealed class ViewDrawAmpereMeterGauge : ViewDrawPanel
         }
     }
 
-    private void DrawTicks(Graphics graphics, PointF center, float radius, AmpereMeterGaugeValues values, Color tickColor)
+    private float DrawTicks(Graphics graphics, PointF center, float radius, AmpereMeterGaugeValues values, Color tickColor)
     {
         bool bipolar = values.Minimum < 0d;
         double zeroNormalized = bipolar ? values.Normalize(0d) : -1d;
@@ -166,6 +167,9 @@ internal sealed class ViewDrawAmpereMeterGauge : ViewDrawPanel
         using (var minorPen = new Pen(tickColor, 1f))
         {
             EnsureFonts();
+            float labelInset = values.ShowScaleLabels && _labelFont != null
+                ? 12f + (_labelFont.Height / 2f)
+                : 18f;
             int majors = values.MajorTickCount;
             for (int i = 0; i < majors; i++)
             {
@@ -183,7 +187,7 @@ internal sealed class ViewDrawAmpereMeterGauge : ViewDrawPanel
                     double value = values.Minimum + ((values.Maximum - values.Minimum) * n);
                     string label = value.ToString("0.##", CultureInfo.CurrentCulture);
                     Font font = isZero && _zeroFont != null ? _zeroFont : _labelFont;
-                    PointF textPoint = GaugeGeometry.PointOnCircle(center, radius - 24f, angle);
+                    PointF textPoint = GaugeGeometry.PointOnCircle(center, Math.Max(0f, radius - labelInset), angle);
                     SizeF size = graphics.MeasureString(label, font);
                     using (var brush = new SolidBrush(tickColor))
                     {
@@ -203,6 +207,8 @@ internal sealed class ViewDrawAmpereMeterGauge : ViewDrawPanel
                     }
                 }
             }
+
+            return labelInset;
         }
     }
 

@@ -76,6 +76,90 @@ public class GaugeRangeTests
     }
 
     [Test]
+    public void AmpereMeter_ScaleMarksStayInsetWithinFace()
+    {
+        using var gauge = new KryptonAmpereMeterGauge
+        {
+            Size = new Size(400, 300)
+        };
+        gauge.StateCommon.Tick.Color1 = Color.Magenta;
+        gauge.CreateControl();
+
+        using var bitmap = new Bitmap(gauge.Width, gauge.Height);
+        gauge.DrawToBitmap(bitmap, new Rectangle(Point.Empty, gauge.Size));
+
+        int faceSize = Math.Min(gauge.ClientSize.Width, gauge.ClientSize.Height) - 6;
+        int inset = (int)Math.Ceiling(faceSize * 0.08d);
+        var faceInterior = new Rectangle(
+            (gauge.ClientSize.Width - faceSize) / 2 + inset,
+            3 + inset,
+            faceSize - (inset * 2),
+            faceSize - (inset * 2));
+        bool foundScaleMark = false;
+
+        for (int y = 0; y < bitmap.Height; y++)
+        {
+            for (int x = 0; x < bitmap.Width; x++)
+            {
+                if (bitmap.GetPixel(x, y).ToArgb() != Color.Magenta.ToArgb())
+                {
+                    continue;
+                }
+
+                foundScaleMark = true;
+                Assert.That(faceInterior.Contains(x, y), Is.True, $"Scale mark at ({x}, {y}) is outside the face inset.");
+            }
+        }
+
+        Assert.That(foundScaleMark, Is.True, "The rendered scale should include the configured tick colour.");
+    }
+
+    [Test]
+    public void AmpereMeter_NeedleDoesNotCoverScaleLabel()
+    {
+        using var gauge = new KryptonAmpereMeterGauge
+        {
+            Size = new Size(140, 140)
+        };
+        gauge.AmpereMeterValues.Animate = false;
+        gauge.AmpereMeterValues.Value = 5d;
+        gauge.StateCommon.Tick.Color1 = Color.Magenta;
+        gauge.StateCommon.Needle.Color1 = Color.Lime;
+        gauge.CreateControl();
+
+        using var bitmap = new Bitmap(gauge.Width, gauge.Height);
+        using var graphics = Graphics.FromImage(bitmap);
+        using var labelFont = new Font(gauge.Font.FontFamily, Math.Max(6f, gauge.Font.Size * 0.7f), gauge.Font.Style);
+        gauge.DrawToBitmap(bitmap, new Rectangle(Point.Empty, gauge.Size));
+
+        int faceSize = Math.Min(gauge.ClientSize.Width, gauge.ClientSize.Height) - 6;
+        float radius = faceSize * 0.42f;
+        float centerX = ((gauge.ClientSize.Width - faceSize) / 2f) + (faceSize / 2f);
+        float pivotY = 3 + faceSize - (faceSize * 0.18f);
+        float labelInset = 12f + (labelFont.Height / 2f);
+        float labelRadius = radius - labelInset;
+        SizeF labelSize = graphics.MeasureString("5", labelFont);
+        var labelBounds = new RectangleF(
+            centerX - (labelSize.Width / 2f),
+            pivotY - labelRadius - (labelSize.Height / 2f),
+            labelSize.Width,
+            labelSize.Height);
+        bool foundLabelPixel = false;
+
+        for (int y = (int)labelBounds.Top; y < labelBounds.Bottom; y++)
+        {
+            for (int x = (int)labelBounds.Left; x < labelBounds.Right; x++)
+            {
+                Color pixel = bitmap.GetPixel(x, y);
+                foundLabelPixel |= pixel.ToArgb() == Color.Magenta.ToArgb();
+                Assert.That(pixel.ToArgb(), Is.Not.EqualTo(Color.Lime.ToArgb()), "The needle should not paint over the center scale label.");
+            }
+        }
+
+        Assert.That(foundLabelPixel, Is.True, "The center scale label should remain visible.");
+    }
+
+    [Test]
     public void Thermometer_CaptionAndOrientationRemainConfigurable()
     {
         using var gauge = new KryptonThermometerGauge();
