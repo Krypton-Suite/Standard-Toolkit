@@ -58,14 +58,16 @@ internal sealed class ViewDrawAmpereMeterGauge : ViewDrawPanel
         SmoothingMode smoothing = graphics.SmoothingMode;
         PixelOffsetMode offset = graphics.PixelOffsetMode;
         TextRenderingHint text = graphics.TextRenderingHint;
+        float dpiScale = graphics.DpiX / 96f;
         graphics.SmoothingMode = SmoothingMode.AntiAlias;
         graphics.PixelOffsetMode = PixelOffsetMode.HighQuality;
         graphics.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
         try
         {
             Rectangle bounds = ClientRectangle;
-            bounds.Inflate(-3, -3);
-            if (bounds.Width < 24 || bounds.Height < 24)
+            int outerInset = (int)Math.Ceiling(ScaleForDpi(3f, dpiScale));
+            bounds.Inflate(-outerInset, -outerInset);
+            if (bounds.Width < ScaleForDpi(24f, dpiScale) || bounds.Height < ScaleForDpi(24f, dpiScale))
             {
                 return;
             }
@@ -86,8 +88,8 @@ internal sealed class ViewDrawAmpereMeterGauge : ViewDrawPanel
 
             // Square panel bezel.
             using (var faceBrush = new SolidBrush(face))
-            using (var borderPen = new Pen(border, 2f))
-            using (var path = RoundedRect(DialBounds, Math.Max(4f, size * 0.04f)))
+            using (var borderPen = new Pen(border, ScaleForDpi(2f, dpiScale)))
+            using (var path = RoundedRect(DialBounds, Math.Max(ScaleForDpi(4f, dpiScale), size * 0.04f)))
             {
                 graphics.FillPath(faceBrush, path);
                 graphics.DrawPath(borderPen, path);
@@ -98,16 +100,15 @@ internal sealed class ViewDrawAmpereMeterGauge : ViewDrawPanel
             Pivot = new PointF(DialBounds.X + (size / 2f), pivotY);
             float radius = size * 0.42f;
 
-            DrawRanges(graphics, Pivot, radius - 8f, values);
-            float labelInset = DrawTicks(graphics, Pivot, radius, values, tick);
+            DrawRanges(graphics, Pivot, radius - ScaleForDpi(8f, dpiScale), values, dpiScale);
+            float needleInset = DrawTicks(graphics, Pivot, radius, values, tick, dpiScale);
 
             float angle = GaugeGeometry.ValueToAngle(values.StartAngle, values.SweepAngle, values.Normalize(_owner.DisplayedValue));
-            float needleInset = values.ShowScaleLabels ? labelInset + 8f : 18f;
-            DrawNeedle(graphics, Pivot, Math.Max(0f, radius - needleInset), angle, needle);
+            DrawNeedle(graphics, Pivot, Math.Max(0f, radius - needleInset), angle, needle, dpiScale);
 
-            float capRadius = Math.Max(5f, size * 0.055f);
+            float capRadius = Math.Max(ScaleForDpi(5f, dpiScale), size * 0.055f);
             using (var capBrush = new SolidBrush(cap))
-            using (var capBorder = new Pen(border, 1f))
+            using (var capBorder = new Pen(border, ScaleForDpi(1f, dpiScale)))
             {
                 graphics.FillEllipse(capBrush, Pivot.X - capRadius, Pivot.Y - capRadius, capRadius * 2f, capRadius * 2f);
                 graphics.DrawEllipse(capBorder, Pivot.X - capRadius, Pivot.Y - capRadius, capRadius * 2f, capRadius * 2f);
@@ -123,15 +124,15 @@ internal sealed class ViewDrawAmpereMeterGauge : ViewDrawPanel
         }
     }
 
-    private void DrawRanges(Graphics graphics, PointF center, float radius, AmpereMeterGaugeValues values)
+    private void DrawRanges(Graphics graphics, PointF center, float radius, AmpereMeterGaugeValues values, float dpiScale)
     {
-        if (values.Ranges.Count == 0 || radius < 8f)
+        if (values.Ranges.Count == 0 || radius < ScaleForDpi(8f, dpiScale))
         {
             return;
         }
 
         using (var path = new GraphicsPath())
-        using (var pen = new Pen(Color.Black, Math.Max(5f, radius * 0.1f))
+        using (var pen = new Pen(Color.Black, Math.Max(ScaleForDpi(5f, dpiScale), radius * 0.1f))
         {
             EndCap = LineCap.Flat,
             StartCap = LineCap.Flat
@@ -157,26 +158,30 @@ internal sealed class ViewDrawAmpereMeterGauge : ViewDrawPanel
         }
     }
 
-    private float DrawTicks(Graphics graphics, PointF center, float radius, AmpereMeterGaugeValues values, Color tickColor)
+    private float DrawTicks(Graphics graphics, PointF center, float radius, AmpereMeterGaugeValues values, Color tickColor, float dpiScale)
     {
         bool bipolar = values.Minimum < 0d;
         double zeroNormalized = bipolar ? values.Normalize(0d) : -1d;
 
-        using (var tickPen = new Pen(tickColor, 1.5f))
-        using (var zeroPen = new Pen(tickColor, 2.5f))
-        using (var minorPen = new Pen(tickColor, 1f))
+        using (var tickPen = new Pen(tickColor, ScaleForDpi(1.5f, dpiScale)))
+        using (var zeroPen = new Pen(tickColor, ScaleForDpi(2.5f, dpiScale)))
+        using (var minorPen = new Pen(tickColor, ScaleForDpi(1f, dpiScale)))
         {
             EnsureFonts();
+            float labelHeight = _labelFont == null ? 0f : graphics.MeasureString("Mg", _labelFont).Height;
             float labelInset = values.ShowScaleLabels && _labelFont != null
-                ? 12f + (_labelFont.Height / 2f)
-                : 18f;
+                ? ScaleForDpi(12f, dpiScale) + (labelHeight / 2f)
+                : ScaleForDpi(18f, dpiScale);
+            float needleInset = values.ShowScaleLabels && _labelFont != null
+                ? labelInset + (labelHeight / 2f) + ScaleForDpi(8f, dpiScale)
+                : labelInset;
             int majors = values.MajorTickCount;
             for (int i = 0; i < majors; i++)
             {
                 double n = i / (double)(majors - 1);
                 float angle = GaugeGeometry.ValueToAngle(values.StartAngle, values.SweepAngle, n);
                 bool isZero = bipolar && values.ShowCenterZeroMark && Math.Abs(n - zeroNormalized) < 0.02d;
-                float tickLen = isZero ? 14f : 10f;
+                float tickLen = ScaleForDpi(isZero ? 14f : 10f, dpiScale);
                 Pen majorPen = isZero ? zeroPen : tickPen;
                 PointF outer = GaugeGeometry.PointOnCircle(center, radius, angle);
                 PointF inner = GaugeGeometry.PointOnCircle(center, radius - tickLen, angle);
@@ -202,21 +207,21 @@ internal sealed class ViewDrawAmpereMeterGauge : ViewDrawPanel
                         double mn = (i + (m / (double)(values.MinorTickCount + 1))) / (majors - 1);
                         float minorAngle = GaugeGeometry.ValueToAngle(values.StartAngle, values.SweepAngle, mn);
                         PointF mOuter = GaugeGeometry.PointOnCircle(center, radius, minorAngle);
-                        PointF mInner = GaugeGeometry.PointOnCircle(center, radius - 6f, minorAngle);
+                        PointF mInner = GaugeGeometry.PointOnCircle(center, radius - ScaleForDpi(6f, dpiScale), minorAngle);
                         graphics.DrawLine(minorPen, mInner, mOuter);
                     }
                 }
             }
 
-            return labelInset;
+            return needleInset;
         }
     }
 
-    private static void DrawNeedle(Graphics graphics, PointF center, float length, float angle, Color color)
+    private static void DrawNeedle(Graphics graphics, PointF center, float length, float angle, Color color, float dpiScale)
     {
         PointF tip = GaugeGeometry.PointOnCircle(center, length, angle);
         PointF back = GaugeGeometry.PointOnCircle(center, length * 0.12f, angle + 180f);
-        using (var pen = new Pen(color, 2.25f)
+        using (var pen = new Pen(color, ScaleForDpi(2.25f, dpiScale))
         {
             EndCap = LineCap.Round,
             StartCap = LineCap.Round
@@ -225,6 +230,8 @@ internal sealed class ViewDrawAmpereMeterGauge : ViewDrawPanel
             graphics.DrawLine(pen, back, tip);
         }
     }
+
+    private static float ScaleForDpi(float value, float dpiScale) => value * dpiScale;
 
     private void DrawCaption(Graphics graphics, Rectangle dial, AmpereMeterGaugeValues values, Color color)
     {

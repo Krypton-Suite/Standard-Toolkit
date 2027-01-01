@@ -75,24 +75,27 @@ public class GaugeRangeTests
         Assert.That(gauge.AmpereMeterValues.SweepAngle, Is.EqualTo(140f));
     }
 
-    [Test]
-    public void AmpereMeter_ScaleMarksStayInsetWithinFace()
+    [TestCase(96f, 400)]
+    [TestCase(144f, 600)]
+    public void AmpereMeter_ScaleMarksStayInsetWithinFace(float dpi, int controlSize)
     {
         using var gauge = new KryptonAmpereMeterGauge
         {
-            Size = new Size(400, 300)
+            Size = new Size(controlSize, controlSize * 3 / 4)
         };
         gauge.StateCommon.Tick.Color1 = Color.Magenta;
         gauge.CreateControl();
 
         using var bitmap = new Bitmap(gauge.Width, gauge.Height);
+        bitmap.SetResolution(dpi, dpi);
         gauge.DrawToBitmap(bitmap, new Rectangle(Point.Empty, gauge.Size));
 
-        int faceSize = Math.Min(gauge.ClientSize.Width, gauge.ClientSize.Height) - 6;
+        int outerInset = (int)Math.Ceiling(3f * (dpi / 96f));
+        int faceSize = Math.Min(gauge.ClientSize.Width, gauge.ClientSize.Height) - (outerInset * 2);
         int inset = (int)Math.Ceiling(faceSize * 0.08d);
         var faceInterior = new Rectangle(
             (gauge.ClientSize.Width - faceSize) / 2 + inset,
-            3 + inset,
+            outerInset + inset,
             faceSize - (inset * 2),
             faceSize - (inset * 2));
         bool foundScaleMark = false;
@@ -132,12 +135,16 @@ public class GaugeRangeTests
         using var labelFont = new Font(gauge.Font.FontFamily, Math.Max(6f, gauge.Font.Size * 0.7f), gauge.Font.Style);
         gauge.DrawToBitmap(bitmap, new Rectangle(Point.Empty, gauge.Size));
 
-        int faceSize = Math.Min(gauge.ClientSize.Width, gauge.ClientSize.Height) - 6;
+        const float dpiScale = 1f;
+        const int outerInset = 3;
+        int faceSize = Math.Min(gauge.ClientSize.Width, gauge.ClientSize.Height) - (outerInset * 2);
         float radius = faceSize * 0.42f;
         float centerX = ((gauge.ClientSize.Width - faceSize) / 2f) + (faceSize / 2f);
-        float pivotY = 3 + faceSize - (faceSize * 0.18f);
-        float labelInset = 12f + (labelFont.Height / 2f);
+        float pivotY = outerInset + faceSize - (faceSize * 0.18f);
+        float labelHeight = graphics.MeasureString("Mg", labelFont).Height;
+        float labelInset = (12f * dpiScale) + (labelHeight / 2f);
         float labelRadius = radius - labelInset;
+        float needleInset = labelInset + (labelHeight / 2f) + (8f * dpiScale);
         SizeF labelSize = graphics.MeasureString("5", labelFont);
         var labelBounds = new RectangleF(
             centerX - (labelSize.Width / 2f),
