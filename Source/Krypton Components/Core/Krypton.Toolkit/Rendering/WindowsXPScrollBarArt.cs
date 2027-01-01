@@ -9,8 +9,7 @@ namespace Krypton.Toolkit;
 
 /// <summary>
 /// Paints Windows XP visual-style scrollbars from the extracted msstyles sheets.
-/// Embedded has no unique sheets in <c>Krypton.Resources</c>, so that theme is drawn
-/// from the active palette colours using the same part layout.
+/// When a sheet is missing, the same part layout is drawn from the active palette colours.
 /// </summary>
 internal static class WindowsXPScrollBarArt
 {
@@ -61,12 +60,6 @@ internal static class WindowsXPScrollBarArt
     /// <summary>Draws the shaft that fills the scrollbar track.</summary>
     internal static void DrawShaft(Graphics g, Rectangle rect, ScrollBarOrientation orientation, ScrollBarState state, WindowsXPScrollBarTheme theme)
     {
-        if (theme == WindowsXPScrollBarTheme.Embedded)
-        {
-            DrawEmbeddedShaft(g, rect, orientation, state);
-            return;
-        }
-
         WindowsXPScrollBarSheets? sheets = GetSheets(theme);
         Bitmap? shaft = orientation == ScrollBarOrientation.Vertical
             ? sheets?.ShaftVertical
@@ -90,12 +83,6 @@ internal static class WindowsXPScrollBarArt
     /// <summary>Draws a thumb from the orientation-specific sheet.</summary>
     internal static void DrawThumb(Graphics g, Rectangle rect, ScrollBarState state, ScrollBarOrientation orientation, WindowsXPScrollBarTheme theme)
     {
-        if (theme == WindowsXPScrollBarTheme.Embedded)
-        {
-            DrawEmbeddedThumb(g, rect, orientation, state);
-            return;
-        }
-
         WindowsXPScrollBarSheets? sheets = GetSheets(theme);
         Bitmap? thumb = orientation == ScrollBarOrientation.Vertical
             ? sheets?.ThumbVertical
@@ -116,12 +103,6 @@ internal static class WindowsXPScrollBarArt
     /// <summary>Draws the thumb gripper when the thumb is large enough to hold it.</summary>
     internal static void DrawGripper(Graphics g, Rectangle thumbRect, ScrollBarState state, ScrollBarOrientation orientation, WindowsXPScrollBarTheme theme)
     {
-        if (theme == WindowsXPScrollBarTheme.Embedded)
-        {
-            DrawEmbeddedGripper(g, thumbRect, orientation, state);
-            return;
-        }
-
         WindowsXPScrollBarSheets? sheets = GetSheets(theme);
         Bitmap? gripper = orientation == ScrollBarOrientation.Vertical
             ? sheets?.GripperVertical
@@ -157,12 +138,6 @@ internal static class WindowsXPScrollBarArt
         WindowsXPScrollBarTheme theme)
     {
         int slice = ArrowSlice(state, arrowUp, orientation);
-        if (theme == WindowsXPScrollBarTheme.Embedded)
-        {
-            DrawEmbeddedArrow(g, rect, state, arrowUp, orientation);
-            return;
-        }
-
         WindowsXPScrollBarSheets? sheets = GetSheets(theme);
         if (sheets?.Arrows == null)
         {
@@ -196,9 +171,7 @@ internal static class WindowsXPScrollBarArt
     /// <summary>Draws the size-box corner. Falls back to a shaft-coloured fill.</summary>
     internal static void DrawSizeGrip(Graphics g, Rectangle rect, WindowsXPScrollBarTheme theme, bool enabled)
     {
-        WindowsXPScrollBarSheets? sheets = theme == WindowsXPScrollBarTheme.Embedded
-            ? null
-            : GetSheets(theme);
+        WindowsXPScrollBarSheets? sheets = GetSheets(theme);
         Bitmap? grip = sheets?.SizeGrip;
         if (grip != null)
         {

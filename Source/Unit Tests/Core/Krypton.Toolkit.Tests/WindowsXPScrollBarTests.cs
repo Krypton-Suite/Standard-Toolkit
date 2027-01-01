@@ -54,8 +54,10 @@ public class WindowsXPScrollBarTests : KryptonTestFixture
         AssertSheet("Krypton.Toolkit.ResourceFiles.WindowsXPRoyaleNoir.WindowsXPRoyaleNoirImageResources", "ROYALESCROLLARROWSBmp", 17, 272);
         AssertSheet("Krypton.Toolkit.ResourceFiles.WindowsXPRoyaleNoir.WindowsXPRoyaleNoirImageResources", "DARKROYALESCROLLARROWSBmp", 17, 272);
         AssertSheet("Krypton.Toolkit.ResourceFiles.WindowsXPZune.WindowsXPZuneImageResources", "Scrollarrows", 17, 272);
+        AssertSheet("Krypton.Toolkit.ResourceFiles.WindowsXPEmbedded.WindowsXPEmbeddedImageResources", "ScrollArrows", 17, 272);
         AssertSheet("Krypton.Toolkit.ResourceFiles.WindowsXPLuna.WindowsXPLunaImageResources", "ScrollThumbVertical", 15, 88);
         AssertSheet("Krypton.Toolkit.ResourceFiles.WindowsXPZune.WindowsXPZuneImageResources", "Scrollshaftvertical", 17, 68);
+        AssertSheet("Krypton.Toolkit.ResourceFiles.WindowsXPEmbedded.WindowsXPEmbeddedImageResources", "SCROLLSHAFTVERTICALBmp", 17, 68);
     }
 
     [Test]
@@ -187,6 +189,59 @@ public class WindowsXPScrollBarTests : KryptonTestFixture
         ApplyMode(PaletteMode.WindowsXPZune);
         using Bitmap zune = PaintVertical();
         Assert.That(BitmapsEqual(luna, zune), Is.False);
+    }
+
+    [Test]
+    public void Embedded_PaintsGrayThumbOnPaleShaft()
+    {
+        ApplyMode(PaletteMode.WindowsXPEmbedded);
+        using var bar = new KryptonVScrollBar
+        {
+            Width = 17,
+            Height = 180,
+            Minimum = 0,
+            Maximum = 100,
+            LargeChange = 10,
+            Value = 40
+        };
+        using var bitmap = new Bitmap(bar.Width, bar.Height, PixelFormat.Format32bppArgb);
+        bar.DrawToBitmap(bitmap, new Rectangle(0, 0, bar.Width, bar.Height));
+
+        Color arrowFace = bitmap.GetPixel(8, 8);
+        Assert.That(Math.Abs(arrowFace.R - arrowFace.G), Is.LessThan(8), "Embedded up button should be gray.");
+        Assert.That(Math.Abs(arrowFace.B - arrowFace.R), Is.LessThan(8), "Embedded up button should not use Luna Blue chrome.");
+        Assert.That(arrowFace.R, Is.InRange(200, 230));
+
+        bool sawPaleShaft = false;
+        bool sawGrayThumb = false;
+        for (int y = 20; y < bitmap.Height - 20; y++)
+        {
+            Color sample = bitmap.GetPixel(bitmap.Width / 2, y);
+            if (sample.R >= 240 && sample.G >= 240 && sample.B >= 240)
+            {
+                sawPaleShaft = true;
+            }
+
+            if (sample.R >= 210 && sample.R <= 235
+                && Math.Abs(sample.R - sample.G) < 8
+                && Math.Abs(sample.B - sample.R) < 8)
+            {
+                sawGrayThumb = true;
+            }
+        }
+
+        Assert.That(sawPaleShaft, Is.True, "Embedded shaft should be the pale gray msstyles cylinder.");
+        Assert.That(sawGrayThumb, Is.True, "Embedded thumb should use the light-gray msstyles sheet.");
+    }
+
+    [Test]
+    public void Embedded_PaintDiffersFromLunaBlue()
+    {
+        ApplyMode(PaletteMode.WindowsXPLunaBlue);
+        using Bitmap luna = PaintVertical();
+        ApplyMode(PaletteMode.WindowsXPEmbedded);
+        using Bitmap embedded = PaintVertical();
+        Assert.That(BitmapsEqual(luna, embedded), Is.False);
     }
 
     [Test]

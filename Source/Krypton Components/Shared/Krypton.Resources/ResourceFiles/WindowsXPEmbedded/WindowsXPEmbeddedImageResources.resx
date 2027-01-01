@@ -323,7 +323,7 @@
     <value>..\..\Resources\RadioButton25.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="ResizeGrip2" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\ResizeGrip2.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDResizegrip2Bmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="Restoreglyph6Bmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>..\..\Resources\Restoreglyph6Bmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
@@ -341,31 +341,31 @@
     <value>..\..\Resources\RESTOREGLYPHBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="ScrollArrowGlyphs" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\ScrollArrowGlyphs.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDSCROLLARROWGLYPHSBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="SCROLLARROWGLYPHSSMALLBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\SCROLLARROWGLYPHSSMALLBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDSCROLLARROWGLYPHSSMALLBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="ScrollArrows" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\ScrollArrows.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDSCROLLARROWSBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="SCROLLSHAFTHORIZONTALBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\SCROLLSHAFTHORIZONTALBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDSCROLLSHAFTHORIZONTALBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="SCROLLSHAFTVERTICALBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\SCROLLSHAFTVERTICALBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDSCROLLSHAFTVERTICALBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="SCROLLTHUMBGRIPPERHORIZONTALBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\SCROLLTHUMBGRIPPERHORIZONTALBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDSCROLLTHUMBGRIPPERHORIZONTALBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="SCROLLTHUMBGRIPPERVERTICALBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\SCROLLTHUMBGRIPPERVERTICALBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDSCROLLTHUMBGRIPPERVERTICALBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="ScrollThumbHorizontal" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\ScrollThumbHorizontal.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDSCROLLTHUMBHORIZONTALBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="ScrollThumbVertical" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\ScrollThumbVertical.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDSCROLLTHUMBVERTICALBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="SEPARATORBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>..\..\Resources\SEPARATORBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>

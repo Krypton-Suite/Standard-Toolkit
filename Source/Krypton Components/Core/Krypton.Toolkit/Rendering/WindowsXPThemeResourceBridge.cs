@@ -24,7 +24,7 @@ internal static partial class WindowsXPThemeResourceBridge
 
     /// <summary>Loads the scrollbar sprite sheets for one Windows XP theme.</summary>
     /// <param name="theme">Theme whose sheets should be returned.</param>
-    /// <returns>The matching sheets, or <see langword="null"/> when Embedded has no unique art.</returns>
+    /// <returns>The matching sheets for <paramref name="theme"/>.</returns>
     internal static WindowsXPScrollBarSheets? GetScrollBarSheets(WindowsXPScrollBarTheme theme)
     {
         switch (theme)
@@ -91,9 +91,17 @@ internal static partial class WindowsXPThemeResourceBridge
                     WindowsXPZuneImageResources.Scrollthumbgripperhorizontal,
                     null);
             case WindowsXPScrollBarTheme.Embedded:
-                // Embedded.msstyles was not available when the sheets were extracted.
-                // The Embedded resx still points at Luna Blue files; do not paint those.
-                return null;
+                return new WindowsXPScrollBarSheets(
+                    WindowsXPEmbeddedImageResources.ScrollArrows,
+                    WindowsXPEmbeddedImageResources.ScrollArrowGlyphs,
+                    WindowsXPEmbeddedImageResources.SCROLLARROWGLYPHSSMALLBmp,
+                    WindowsXPEmbeddedImageResources.SCROLLSHAFTVERTICALBmp,
+                    WindowsXPEmbeddedImageResources.SCROLLSHAFTHORIZONTALBmp,
+                    WindowsXPEmbeddedImageResources.ScrollThumbVertical,
+                    WindowsXPEmbeddedImageResources.ScrollThumbHorizontal,
+                    WindowsXPEmbeddedImageResources.SCROLLTHUMBGRIPPERVERTICALBmp,
+                    WindowsXPEmbeddedImageResources.SCROLLTHUMBGRIPPERHORIZONTALBmp,
+                    WindowsXPEmbeddedImageResources.ResizeGrip2);
             default:
                 return new WindowsXPScrollBarSheets(
                     WindowsXPLunaImageResources.ScrollArrows,
