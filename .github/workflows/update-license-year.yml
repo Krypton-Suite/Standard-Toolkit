@@ -8,8 +8,8 @@ name: Update License Year
 
 on:
   schedule:
-    # 06:00 UTC on 1 January each year
-    - cron: '0 6 1 1 *'
+    # 06:00 UTC on 31 December each year; prepare headers for the following year
+    - cron: '0 6 31 12 *'
   workflow_dispatch:
     inputs:
       dry_run:
@@ -35,7 +35,14 @@ jobs:
         id: update_year
         shell: pwsh
         run: |
-          $year = (Get-Date).Year
+          $now = Get-Date
+          $year = $now.Year
+
+          # The annual run happens on 31 December, so target the upcoming year.
+          if ($now.Month -eq 12 -and $now.Day -eq 31) {
+            $year++
+          }
+
           $dryRun = '${{ inputs.dry_run }}' -ieq 'true'
           echo "year=$year" >> $env:GITHUB_OUTPUT
           echo "dry_run=$($dryRun.ToString().ToLower())" >> $env:GITHUB_OUTPUT
@@ -44,6 +51,10 @@ jobs:
           if ($dryRun) { $scriptArgs.DryRun = $true }
 
           $updatedFiles = & "${{ github.workspace }}/.github/scripts/Update-LicenseYear.ps1" @scriptArgs
+          if ($LASTEXITCODE -and $LASTEXITCODE -ne 0) {
+            throw "The license-year update script failed with exit code $LASTEXITCODE."
+          }
+
           echo "updated_files=$updatedFiles" >> $env:GITHUB_OUTPUT
 
           if ($dryRun) {
@@ -55,6 +66,41 @@ jobs:
           - No files were modified and no pull request was created.
           "@ | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Encoding utf8
           }
+
+      - name: Validate license header end years
+        shell: pwsh
+        env:
+          TARGET_YEAR: ${{ steps.update_year.outputs.year }}
+        run: |
+          $targetYear = [int]$env:TARGET_YEAR
+          $extensions = @('.cs', '.licenseheader', '.yml', '.yaml', '.md')
+          $pattern = 'Modifications by Peter Wagner[^\r\n]*?\d{4}\s*-\s*(\d{4})'
+          $staleHeaders = [System.Collections.Generic.List[string]]::new()
+
+          Get-ChildItem -Path $env:GITHUB_WORKSPACE -Recurse -File -Force |
+            Where-Object {
+              ($extensions -contains $_.Extension -or $_.Name -eq '.editorconfig') -and
+              $_.FullName -notmatch '[\\/]bin[\\/]|[\\/]obj[\\/]|[\\/]Artefacts[\\/]|[\\/]\.git[\\/]'
+            } |
+            ForEach-Object {
+              $path = $_.FullName
+              $lineNumber = 0
+
+              foreach ($line in [System.IO.File]::ReadLines($path)) {
+                $lineNumber++
+                if ($line -match $pattern -and [int]$Matches[1] -lt $targetYear) {
+                  $relativePath = $path.Substring($env:GITHUB_WORKSPACE.Length).TrimStart('/', '\\')
+                  $staleHeaders.Add($relativePath + ':' + $lineNumber + ' (end year ' + $Matches[1] + ')')
+                }
+              }
+            }
+
+          if ($staleHeaders.Count -gt 0) {
+            $staleHeaders | ForEach-Object { Write-Error "Outdated license header: $_" }
+            throw "Found $($staleHeaders.Count) license header(s) older than target year $targetYear."
+          }
+
+          Write-Host "Validation passed: no license header end years are older than $targetYear."
 
       - name: Create pull request into alpha
         if: steps.update_year.outputs.dry_run != 'true' && steps.update_year.outputs.updated_files != '0'
@@ -79,7 +125,7 @@ jobs:
         if: steps.update_year.outputs.updated_files == '0'
         run: |
           if [ "${{ steps.update_year.outputs.dry_run }}" = "true" ]; then
-            echo "Dry run: all license headers already use end year ${{ steps.update_year.outputs.year }}."
+            echo "Dry run: all license headers already use end year ${{ steps.update_year.outputs.year }} or later."
           else
-            echo "All license headers already use end year ${{ steps.update_year.outputs.year }}."
+            echo "All license headers already use end year ${{ steps.update_year.outputs.year }} or later."
           fi
