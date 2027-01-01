@@ -48,6 +48,8 @@
 
 ## 2027-11-xx - Build 2711 (V120 Nightly) - November 2027
 
+- Resolved [#5022](https://github.com/Krypton-Suite/Standard-Toolkit/issues/5022), Visual Studio freezes when changing the color palette on `KryptonManager`
+  - Visual Studio designer PaletteMode drop-downs stay responsive and still list extra themes.
 - Resolved [#5038](https://github.com/Krypton-Suite/Standard-Toolkit/issues/5038), Documentation mentions "4.8.2" when 4.7.2 should
 - Resolved [#5033](https://github.com/Krypton-Suite/Standard-Toolkit/issues/5033), Getting and opening Alpha `sln` file results in files not being visible
   - Fixed the issue where opening the solution `sln` file resulted in files not being visible.
