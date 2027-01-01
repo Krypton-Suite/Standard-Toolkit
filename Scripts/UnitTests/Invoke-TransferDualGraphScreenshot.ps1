@@ -8,7 +8,8 @@
 
     Default captures keep the #4669 DualSeries Microsoft 365 Blue / Black Dark Mode pair
     and also write #4985 shots for Microsoft 365 Black, SideBySide, empty, unknown total,
-    and a runtime palette switch.
+    and a runtime palette switch. #4987 adds 0/25/50/75/99/100 percent SideBySide and
+    DualSeries stills in Microsoft 365 Blue and Black Dark Mode.
 
     # UnitTest-CI: exclude
 
@@ -20,7 +21,8 @@ param(
     [string]$Configuration = 'Debug',
     [string]$TargetFramework = 'net472',
     [string]$BinDir,
-    [string]$OutputDirectory
+    [string]$OutputDirectory,
+    [switch]$PercentOnly
 )
 
 $ErrorActionPreference = 'Stop'
@@ -134,6 +136,38 @@ function Seed-Samples {
     [System.Windows.Forms.Application]::DoEvents()
 }
 
+function Seed-Percent {
+    param(
+        $Form,
+        $FormType,
+        [int]$Percent
+    )
+
+    $panel = Get-DemoPanel -Form $Form -FormType $FormType
+    $unknown = $FormType.GetField('chkUnknownTotal', $flags).GetValue($Form)
+    $panel.ShowProgressGraph = $true
+    $panel.Clear()
+    $panel.Resume()
+
+    if ($null -ne $unknown) {
+        $unknown.Checked = $false
+    }
+
+    [long]$total = 10000000
+    [long]$target = [long][Math]::Round($total * ($Percent / 100.0))
+    $steps = 40
+    $rand = New-Object System.Random 42
+    for ($i = 1; $i -le $steps; $i++) {
+        [long]$received = [long][Math]::Round($target * ($i / [double]$steps))
+        $delta = 180000 + $rand.Next(0, 80000)
+        $panel.SetProgress($received, $total)
+        $panel.AddSample([double]($delta / 0.28))
+    }
+
+    Update-DemoStatus -Form $Form -FormType $FormType -Panel $panel -Received $target -TotalText ('{0:N0}' -f $total)
+    [System.Windows.Forms.Application]::DoEvents()
+}
+
 function Show-DemoForm {
     param($Form)
 
@@ -155,6 +189,7 @@ function Capture-Theme {
         [string]$LayoutName = 'DualSeries',
         [switch]$UnknownTotal,
         [switch]$Empty,
+        [int]$Percent = -1,
         [ValidateSet('Normal', 'Paused', 'Cancelled', 'Error')]
         [string]$StatusName = 'Normal'
     )
@@ -165,14 +200,21 @@ function Capture-Theme {
     try {
         Show-DemoForm -Form $form
         Set-DemoLayout -Form $form -FormType $formType -LayoutName $LayoutName
-        Seed-Samples -Form $form -FormType $formType -UnknownTotal:$UnknownTotal -Empty:$Empty
+        if ($Percent -ge 0) {
+            Seed-Percent -Form $form -FormType $formType -Percent $Percent
+        }
+        else {
+            Seed-Samples -Form $form -FormType $formType -UnknownTotal:$UnknownTotal -Empty:$Empty
+        }
         $panel = Get-DemoPanel -Form $form -FormType $formType
         switch ($StatusName) {
             'Paused' { $panel.Pause() }
             'Cancelled' { $panel.Cancel() }
             'Error' { $panel.SetError() }
         }
-        Update-DemoStatus -Form $form -FormType $formType -Panel $panel -Received 8557433 -TotalText '10,000,000'
+        if ($Percent -lt 0) {
+            Update-DemoStatus -Form $form -FormType $formType -Panel $panel -Received 8557433 -TotalText '10,000,000'
+        }
         Start-Sleep -Milliseconds 250
         $path = Join-Path $OutputDirectory $FileName
         Save-UnitTestWindowPng -Form $form -Path $path -SettleMs 200
@@ -219,21 +261,32 @@ if (-not (Test-Path -LiteralPath $OutputDirectory)) {
     New-Item -ItemType Directory -Path $OutputDirectory | Out-Null
 }
 
-Capture-Theme -ModeName 'Microsoft365Blue' -FileName '4669-transfer-dual-graph-default-light.png'
-Capture-Theme -ModeName 'Microsoft365BlackDarkMode' -FileName '4669-transfer-dual-graph-default-dark.png'
-Capture-Theme -ModeName 'Microsoft365Blue' -FileName '4985-transfer-graph-dual-light.png'
-Capture-Theme -ModeName 'Microsoft365BlackDarkMode' -FileName '4985-transfer-graph-dual-dark.png'
-Capture-Theme -ModeName 'Microsoft365Black' -FileName '4985-transfer-graph-dual-black.png'
-Capture-Theme -ModeName 'Microsoft365Blue' -FileName '4985-transfer-graph-side-light.png' -LayoutName 'SideBySide'
-Capture-Theme -ModeName 'Microsoft365BlackDarkMode' -FileName '4985-transfer-graph-side-dark.png' -LayoutName 'SideBySide'
-Capture-Theme -ModeName 'Microsoft365Black' -FileName '4985-transfer-graph-side-black.png' -LayoutName 'SideBySide'
-Capture-Theme -ModeName 'Microsoft365BlackDarkMode' -FileName '4985-transfer-graph-empty-dark.png' -Empty
-Capture-Theme -ModeName 'Microsoft365BlackDarkMode' -FileName '4985-transfer-graph-unknown-dark.png' -UnknownTotal
-Capture-RuntimeSwitch
-Capture-Theme -ModeName 'Microsoft365Blue' -FileName '4985-transfer-graph-paused-light.png' -StatusName 'Paused'
-Capture-Theme -ModeName 'Microsoft365BlackDarkMode' -FileName '4985-transfer-graph-paused-dark.png' -StatusName 'Paused'
-Capture-Theme -ModeName 'Microsoft365Blue' -FileName '4985-transfer-graph-cancelled-light.png' -StatusName 'Cancelled'
-Capture-Theme -ModeName 'Microsoft365BlackDarkMode' -FileName '4985-transfer-graph-cancelled-dark.png' -StatusName 'Cancelled'
-Capture-Theme -ModeName 'Microsoft365Blue' -FileName '4985-transfer-graph-error-light.png' -StatusName 'Error'
-Capture-Theme -ModeName 'Microsoft365BlackDarkMode' -FileName '4985-transfer-graph-error-dark.png' -StatusName 'Error'
+if (-not $PercentOnly) {
+    Capture-Theme -ModeName 'Microsoft365Blue' -FileName '4669-transfer-dual-graph-default-light.png'
+    Capture-Theme -ModeName 'Microsoft365BlackDarkMode' -FileName '4669-transfer-dual-graph-default-dark.png'
+    Capture-Theme -ModeName 'Microsoft365Blue' -FileName '4985-transfer-graph-dual-light.png'
+    Capture-Theme -ModeName 'Microsoft365BlackDarkMode' -FileName '4985-transfer-graph-dual-dark.png'
+    Capture-Theme -ModeName 'Microsoft365Black' -FileName '4985-transfer-graph-dual-black.png'
+    Capture-Theme -ModeName 'Microsoft365Blue' -FileName '4985-transfer-graph-side-light.png' -LayoutName 'SideBySide'
+    Capture-Theme -ModeName 'Microsoft365BlackDarkMode' -FileName '4985-transfer-graph-side-dark.png' -LayoutName 'SideBySide'
+    Capture-Theme -ModeName 'Microsoft365Black' -FileName '4985-transfer-graph-side-black.png' -LayoutName 'SideBySide'
+    Capture-Theme -ModeName 'Microsoft365BlackDarkMode' -FileName '4985-transfer-graph-empty-dark.png' -Empty
+    Capture-Theme -ModeName 'Microsoft365BlackDarkMode' -FileName '4985-transfer-graph-unknown-dark.png' -UnknownTotal
+    Capture-RuntimeSwitch
+    Capture-Theme -ModeName 'Microsoft365Blue' -FileName '4985-transfer-graph-paused-light.png' -StatusName 'Paused'
+    Capture-Theme -ModeName 'Microsoft365BlackDarkMode' -FileName '4985-transfer-graph-paused-dark.png' -StatusName 'Paused'
+    Capture-Theme -ModeName 'Microsoft365Blue' -FileName '4985-transfer-graph-cancelled-light.png' -StatusName 'Cancelled'
+    Capture-Theme -ModeName 'Microsoft365BlackDarkMode' -FileName '4985-transfer-graph-cancelled-dark.png' -StatusName 'Cancelled'
+    Capture-Theme -ModeName 'Microsoft365Blue' -FileName '4985-transfer-graph-error-light.png' -StatusName 'Error'
+    Capture-Theme -ModeName 'Microsoft365BlackDarkMode' -FileName '4985-transfer-graph-error-dark.png' -StatusName 'Error'
+}
+
+foreach ($percent in 0, 25, 50, 75, 99, 100) {
+    foreach ($layout in 'SideBySide', 'DualSeries') {
+        $layoutTag = if ($layout -eq 'SideBySide') { 'side' } else { 'dual' }
+        Capture-Theme -ModeName 'Microsoft365Blue' -FileName ("4987-transfer-graph-{0}-p{1}-light.png" -f $layoutTag, $percent) -LayoutName $layout -Percent $percent
+        Capture-Theme -ModeName 'Microsoft365BlackDarkMode' -FileName ("4987-transfer-graph-{0}-p{1}-dark.png" -f $layoutTag, $percent) -LayoutName $layout -Percent $percent
+    }
+}
+
 Write-Host 'Transfer graph screenshots complete.'

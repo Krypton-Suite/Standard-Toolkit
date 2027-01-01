@@ -48,6 +48,10 @@
 
 ## 2027-11-xx - Build 2711 (V120 Nightly) - November 2027
 
+- Resolved [#4987](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4987), Time/Transfer graphs never go to/render 100% properly
+  - Percent progress now uses a fixed 0-100 axis, so a completed transfer reaches the top of the plot.
+  - Speed, progress, and dual-series charts span the plot width while the sample window is still filling, including transfers that finish before the default capacity.
+  - To use, you will need to download the [Krypton.Standard.Toolkit](https://www.nuget.org/packages/Krypton.Standard.Toolkit) NuGet package, as this control is part of the `Krypton.Graphs` assembly.
 - Resolved [#5022](https://github.com/Krypton-Suite/Standard-Toolkit/issues/5022), Visual Studio freezes when changing the color palette on `KryptonManager`
   - Visual Studio designer PaletteMode drop-downs stay responsive and still list extra themes.
 - Resolved [#5038](https://github.com/Krypton-Suite/Standard-Toolkit/issues/5038), Documentation mentions "4.8.2" when 4.7.2 should
