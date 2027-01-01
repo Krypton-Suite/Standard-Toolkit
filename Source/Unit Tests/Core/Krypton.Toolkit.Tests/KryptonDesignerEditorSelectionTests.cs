@@ -22,35 +22,35 @@ public class KryptonDesignerEditorSelectionTests : KryptonTestFixture
     [Test]
     public void UseKryptonEditors_DefaultsToTrue_AndRoundTrips()
     {
-        Assert.That(KryptonManager.UseKryptonEditors, Is.True);
+        Assert.That(KryptonManager.KryptonEditorStyle, Is.EqualTo(DesignerEditorStyle.Krypton));
 
         using var manager = new KryptonManager();
-        Assert.That(manager.GlobalUseKryptonEditors, Is.True);
+        Assert.That(manager.GlobalUseKryptonEditorStyle, Is.EqualTo(DesignerEditorStyle.Krypton));
         Assert.That(manager.IsDefault, Is.True);
 
-        manager.GlobalUseKryptonEditors = false;
-        Assert.That(KryptonManager.UseKryptonEditors, Is.False);
+        manager.GlobalUseKryptonEditorStyle = DesignerEditorStyle.Win32;
+        Assert.That(KryptonManager.KryptonEditorStyle, Is.EqualTo(DesignerEditorStyle.Win32));
         Assert.That(manager.IsDefault, Is.False);
 
-        var property = TypeDescriptor.GetProperties(manager)[nameof(KryptonManager.GlobalUseKryptonEditors)];
+        var property = TypeDescriptor.GetProperties(manager)[nameof(KryptonManager.GlobalUseKryptonEditorStyle)];
         property!.ResetValue(manager);
-        Assert.That(manager.GlobalUseKryptonEditors, Is.True);
-        Assert.That(KryptonManager.UseKryptonEditors, Is.True);
+        Assert.That(manager.GlobalUseKryptonEditorStyle, Is.EqualTo(DesignerEditorStyle.Krypton));
+        Assert.That(KryptonManager.KryptonEditorStyle, Is.EqualTo(DesignerEditorStyle.Krypton));
     }
 
     [Test]
     public void GlobalUseKryptonEditors_SerializesOnlyWhenFalse()
     {
         using var manager = new KryptonManager();
-        var property = TypeDescriptor.GetProperties(manager)[nameof(KryptonManager.GlobalUseKryptonEditors)];
+        var property = TypeDescriptor.GetProperties(manager)[nameof(KryptonManager.GlobalUseKryptonEditorStyle)];
         Assert.That(property, Is.Not.Null);
         Assert.That(property!.ShouldSerializeValue(manager), Is.False);
 
-        manager.GlobalUseKryptonEditors = false;
+        manager.GlobalUseKryptonEditorStyle = DesignerEditorStyle.Win32;
         Assert.That(property.ShouldSerializeValue(manager), Is.True);
 
         property.ResetValue(manager);
-        Assert.That(manager.GlobalUseKryptonEditors, Is.True);
+        Assert.That(manager.GlobalUseKryptonEditorStyle, Is.EqualTo(DesignerEditorStyle.Krypton));
         Assert.That(property.ShouldSerializeValue(manager), Is.False);
     }
 
@@ -68,7 +68,7 @@ public class KryptonDesignerEditorSelectionTests : KryptonTestFixture
         Assert.That(kryptonResult, Is.EqualTo(textBox.Text));
         Assert.That(context.ChangedCount, Is.EqualTo(0));
 
-        KryptonManager.UseKryptonEditors = false;
+        KryptonManager.KryptonEditorStyle = DesignerEditorStyle.Win32;
         var nativeService = new CapturingEditorService();
         var nativeResult = editor.EditValue(context, nativeService, textBox.Text);
         Assert.That(nativeService.Captured, Is.True);
@@ -86,19 +86,19 @@ public class KryptonDesignerEditorSelectionTests : KryptonTestFixture
         var context = new DescriptorContext(textBox, nameof(KryptonTextBox.Text));
         var editor = new KryptonDesignerMultilineStringEditor();
 
-        KryptonManager.UseKryptonEditors = true;
+        KryptonManager.KryptonEditorStyle = DesignerEditorStyle.Krypton;
         var first = new CapturingEditorService();
         editor.EditValue(context, first, textBox.Text);
         Assert.That(first.ShownFormType!.Name, Does.Contain("VisualMultilineStringEditorForm"));
 
-        KryptonManager.UseKryptonEditors = false;
+        KryptonManager.KryptonEditorStyle = DesignerEditorStyle.Win32;
         var second = new CapturingEditorService();
         editor.EditValue(context, second, textBox.Text);
         Assert.That(second.Captured, Is.True);
         Assert.That(second.ShownFormType?.Name ?? string.Empty, Does.Not.Contain("VisualMultilineStringEditorForm"));
         Assert.That(second.DropDownControlType?.Name ?? string.Empty, Does.Not.Contain("VisualMultilineStringEditorForm"));
 
-        KryptonManager.UseKryptonEditors = true;
+        KryptonManager.KryptonEditorStyle = DesignerEditorStyle.Krypton;
         var third = new CapturingEditorService();
         editor.EditValue(context, third, textBox.Text);
         Assert.That(third.ShownFormType!.Name, Does.Contain("VisualMultilineStringEditorForm"));
@@ -113,7 +113,7 @@ public class KryptonDesignerEditorSelectionTests : KryptonTestFixture
 
         Assert.That(editor.GetEditStyle(context), Is.EqualTo(UITypeEditorEditStyle.Modal));
 
-        KryptonManager.UseKryptonEditors = false;
+        KryptonManager.KryptonEditorStyle = DesignerEditorStyle.Win32;
         Assert.That(editor.GetEditStyle(context), Is.EqualTo(UITypeEditorEditStyle.DropDown));
     }
 
@@ -129,7 +129,7 @@ public class KryptonDesignerEditorSelectionTests : KryptonTestFixture
         Assert.That(kryptonService.ShownFormType, Is.Not.Null);
         Assert.That(kryptonService.ShownFormType!.Namespace, Does.StartWith("Krypton."));
 
-        KryptonManager.UseKryptonEditors = false;
+        KryptonManager.KryptonEditorStyle = DesignerEditorStyle.Win32;
         var nativeService = new CapturingEditorService();
         editor.EditValue(context, nativeService, textBox.ButtonSpecs);
         Assert.That(nativeService.ShownFormType, Is.Not.Null);
@@ -144,7 +144,7 @@ public class KryptonDesignerEditorSelectionTests : KryptonTestFixture
         using var menu = new KryptonContextMenu();
         var service = new CapturingEditorService();
 
-        KryptonManager.UseKryptonEditors = false;
+        KryptonManager.KryptonEditorStyle = DesignerEditorStyle.Win32;
         editor.EditValue(null, service, menu.Items);
 
         Assert.That(service.Captured, Is.True);
@@ -165,7 +165,7 @@ public class KryptonDesignerEditorSelectionTests : KryptonTestFixture
         Assert.That(kryptonService.ShownFormType, Is.Not.Null);
         Assert.That(kryptonService.ShownFormType!.Namespace, Does.StartWith("Krypton."));
 
-        KryptonManager.UseKryptonEditors = false;
+        KryptonManager.KryptonEditorStyle = DesignerEditorStyle.Win32;
         var nativeService = new CapturingEditorService();
         editor.EditValue(context, nativeService, value);
         Assert.That(nativeService.ShownFormType, Is.Not.Null);
@@ -184,7 +184,7 @@ public class KryptonDesignerEditorSelectionTests : KryptonTestFixture
         Assert.That(kryptonService.ShownFormType, Is.Not.Null);
         Assert.That(kryptonService.ShownFormType!.Name, Does.Contain("VisualMultilineStringEditorForm"));
 
-        KryptonManager.UseKryptonEditors = false;
+        KryptonManager.KryptonEditorStyle = DesignerEditorStyle.Win32;
         var nativeService = new CapturingEditorService();
         editor.EditValue(context, nativeService, textBox.Lines);
         Assert.That(nativeService.Captured, Is.True);
@@ -201,7 +201,7 @@ public class KryptonDesignerEditorSelectionTests : KryptonTestFixture
         var context = new DescriptorContext(host, nameof(KryptonTextBox.Lines));
         var editor = new KryptonDesignerStringCollectionEditor();
 
-        KryptonManager.UseKryptonEditors = false;
+        KryptonManager.KryptonEditorStyle = DesignerEditorStyle.Win32;
         var nativeService = new CapturingEditorService();
         editor.EditValue(context, nativeService, value);
         Assert.That(nativeService.Captured, Is.True);
@@ -258,7 +258,7 @@ public class KryptonDesignerEditorSelectionTests : KryptonTestFixture
         var editor = new KryptonDesignerMultilineStringEditor();
         var service = new CapturingEditorService();
 
-        KryptonManager.UseKryptonEditors = false;
+        KryptonManager.KryptonEditorStyle = DesignerEditorStyle.Win32;
         Assert.DoesNotThrow(() => editor.EditValue(context, service, textBox.Text));
         Assert.That(service.Captured, Is.True);
         Assert.That(service.ShownFormType, Is.Not.EqualTo(typeof(KryptonDesignerMultilineStringEditor)));
@@ -270,7 +270,7 @@ public class KryptonDesignerEditorSelectionTests : KryptonTestFixture
         var editor = new KryptonDesignerImageEditor();
         Assert.That(editor.GetPaintValueSupported(null), Is.True);
 
-        KryptonManager.UseKryptonEditors = false;
+        KryptonManager.KryptonEditorStyle = DesignerEditorStyle.Win32;
         Assert.That(editor.GetPaintValueSupported(null), Is.True);
     }
 

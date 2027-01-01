@@ -20,7 +20,7 @@ public partial class KryptonDesignerEditorSelectionDemo : KryptonForm
     public KryptonDesignerEditorSelectionDemo()
     {
         InitializeComponent();
-        kryptonManager.GlobalUseKryptonEditors = true;
+        kryptonManager.GlobalUseKryptonEditorStyle = DesignerEditorStyle.Krypton;
         kchkUseKryptonEditors.Checked = true;
         kpgSample.SelectedObject = _sample;
         UpdateModeLabel();
@@ -28,7 +28,7 @@ public partial class KryptonDesignerEditorSelectionDemo : KryptonForm
 
     private void kchkUseKryptonEditors_CheckedChanged(object? sender, EventArgs e)
     {
-        kryptonManager.GlobalUseKryptonEditors = kchkUseKryptonEditors.Checked;
+        kryptonManager.GlobalUseKryptonEditorStyle = kchkUseKryptonEditors.Checked ? DesignerEditorStyle.Krypton : DesignerEditorStyle.Win32;
         kpgSample.SelectedObject = _sample;
         kpgSample.Refresh();
         UpdateModeLabel();
@@ -42,7 +42,7 @@ public partial class KryptonDesignerEditorSelectionDemo : KryptonForm
 
     private void UpdateModeLabel()
     {
-        klblMode.Text = KryptonManager.UseKryptonEditors
+        klblMode.Text = KryptonManager.KryptonEditorStyle == DesignerEditorStyle.Krypton
             ? @"Editor mode: Krypton (default). Open Image, MultilineText, Lines, FolderPath, or Items."
             : @"Editor mode: native WinForms. Open the same properties to compare the stock dialogs.";
     }

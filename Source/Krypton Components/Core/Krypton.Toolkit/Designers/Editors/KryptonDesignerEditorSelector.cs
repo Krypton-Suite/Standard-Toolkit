@@ -13,7 +13,7 @@ namespace Krypton.Toolkit;
 /// Chooses the Krypton or native designer editor at invocation time.
 /// </summary>
 /// <remarks>
-/// The mode is read from <see cref="KryptonManager.UseKryptonEditors"/> on every call and is never cached.
+/// The mode is read from <see cref="KryptonManager.KryptonEditorStyle"/> on every call and is never cached.
 /// Native instances are created only through <see cref="KryptonDesignerNativeEditorBridge"/> so a registered
 /// Krypton type cannot recurse into itself. When the selected side cannot be created, the remaining valid
 /// implementation is used so a property is never left without an editor.
@@ -33,7 +33,7 @@ internal static class KryptonDesignerEditorSelector
         string nativeTypeName,
         ITypeDescriptorContext? context = null)
     {
-        if (KryptonManager.UseKryptonEditors)
+        if (KryptonManager.KryptonEditorStyle == DesignerEditorStyle.Krypton)
         {
             return null;
         }
@@ -58,7 +58,7 @@ internal static class KryptonDesignerEditorSelector
         Type collectionType,
         object? editValue = null)
     {
-        if (KryptonManager.UseKryptonEditors || string.IsNullOrEmpty(nativeTypeName))
+        if (KryptonManager.KryptonEditorStyle == DesignerEditorStyle.Krypton || string.IsNullOrEmpty(nativeTypeName))
         {
             return null;
         }

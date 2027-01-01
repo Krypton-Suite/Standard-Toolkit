@@ -16,7 +16,7 @@ public class KryptonDesignerFolderNameEditor : UITypeEditor
 {
     #region Identity
     /// <summary>
-    /// Native editor type used when <see cref="KryptonManager.UseKryptonEditors"/> is <see langword="false"/>.
+    /// Native editor type used when <see cref="KryptonManager.KryptonEditorStyle"/> is <see langword="false"/>.
     /// </summary>
     protected virtual string NativeEditorTypeName => KryptonDesignerEditorCatalog.FolderName;
 

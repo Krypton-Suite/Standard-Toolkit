@@ -11,7 +11,7 @@ namespace Krypton.Toolkit;
 
 /// <summary>
 /// Native Windows Forms designer editor type names used when
-/// <see cref="KryptonManager.UseKryptonEditors"/> is <see langword="false"/>.
+/// <see cref="KryptonManager.KryptonEditorStyle"/> is <see langword="false"/>.
 /// </summary>
 internal static class KryptonDesignerEditorCatalog
 {

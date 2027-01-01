@@ -31,7 +31,7 @@ public sealed class KryptonManager : Component
     private static PaletteBackStyle _globalMdiPanelStyle = PaletteBackStyle.PanelAlternate;
     private static bool _globalShowAdministratorSuffix = true;
     internal static bool _globalUseKryptonFileDialogs = true;
-    private static bool _globalUseKryptonEditors = true;
+    private static DesignerEditorStyle _globalUseKryptonEditorStyle = DesignerEditorStyle.Krypton;
     private static bool _globalUseKryptonScrollbars = false;
     private static ScrollbarCornerStyle _globalScrollbarCornerStyle = ScrollbarCornerStyle.ThemedCorner;
     private static DropDownArrowRenderMode _globalDropDownArrowRenderMode = DropDownArrowRenderMode.Unicode;
@@ -520,14 +520,14 @@ public sealed class KryptonManager : Component
     /// </remarks>
     [Category(@"Visuals")]
     [Description(@"Should design-time property editors use Krypton dialogs instead of native Windows Forms editors.")]
-    [DefaultValue(true)]
-    public bool GlobalUseKryptonEditors
+    [DefaultValue(DesignerEditorStyle.Krypton)]
+    public DesignerEditorStyle GlobalUseKryptonEditorStyle
     {
-        get => UseKryptonEditors;
-        set => UseKryptonEditors = value;
+        get => KryptonEditorStyle;
+        set => KryptonEditorStyle = value;
     }
-    private bool ShouldSerializeGlobalUseKryptonEditors() => !GlobalUseKryptonEditors;
-    private void ResetGlobalUseKryptonEditors() => GlobalUseKryptonEditors = true;
+    private bool ShouldSerializeGlobalUseKryptonEditors() => GlobalUseKryptonEditorStyle != DesignerEditorStyle.Krypton;
+    private void ResetGlobalUseKryptonEditors() => GlobalUseKryptonEditorStyle = DesignerEditorStyle.Krypton;
 
     /// <summary>
     /// Gets or sets a value indicating whether scrollable controls should use Krypton-themed scrollbars instead of native scrollbars.
@@ -1351,17 +1351,17 @@ public sealed class KryptonManager : Component
     /// The default is <see langword="true"/>. Future editor invocations honour a change; an editor that is already open is left alone.
     /// </remarks>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
-    public static bool UseKryptonEditors
+    public static DesignerEditorStyle KryptonEditorStyle
     {
-        get => _globalUseKryptonEditors;
+        get => _globalUseKryptonEditorStyle;
 
         set
         {
             // Only interested if the value changes
-            if (_globalUseKryptonEditors != value)
+            if (_globalUseKryptonEditorStyle != value)
             {
                 // Use new value
-                _globalUseKryptonEditors = value;
+                _globalUseKryptonEditorStyle = value;
             }
         }
     }

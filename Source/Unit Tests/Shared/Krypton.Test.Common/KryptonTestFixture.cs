@@ -16,19 +16,19 @@ namespace Krypton.Test.Common;
 public abstract class KryptonTestFixture
 {
     private PaletteMode _previousMode;
-    private bool _previousUseKryptonEditors;
+    private DesignerEditorStyle _previousUseKryptonEditorStyle;
 
     [SetUp]
     public void CaptureGlobalPalette()
     {
         _previousMode = KryptonManager.CurrentGlobalPaletteMode;
-        _previousUseKryptonEditors = KryptonManager.UseKryptonEditors;
+        _previousUseKryptonEditorStyle = KryptonManager.KryptonEditorStyle;
     }
 
     [TearDown]
     public void RestoreGlobalPalette()
     {
-        KryptonManager.UseKryptonEditors = _previousUseKryptonEditors;
+        KryptonManager.KryptonEditorStyle = _previousUseKryptonEditorStyle;
 
         if (KryptonManager.CurrentGlobalPaletteMode == _previousMode)
         {

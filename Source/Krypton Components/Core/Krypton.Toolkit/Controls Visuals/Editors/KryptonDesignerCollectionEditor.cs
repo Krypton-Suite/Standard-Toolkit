@@ -104,7 +104,7 @@ public abstract class KryptonDesignerCollectionEditor : CollectionEditor
         protected abstract VisualDesignerCollectionForm CreateKryptonDesignerCollectionForm();
 
         /// <summary>
-        /// Native collection editor type used when <see cref="KryptonManager.UseKryptonEditors"/> is <see langword="false"/>.
+        /// Native collection editor type used when <see cref="KryptonManager.KryptonEditorStyle"/> is <see langword="false"/>.
         /// </summary>
         /// <remarks>
         /// Mixed-type collections and custom tree forms leave this unset so native mode still opens the Krypton form.
