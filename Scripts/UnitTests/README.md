@@ -344,3 +344,12 @@ powershell -NoProfile -ExecutionPolicy Bypass -STA -File .\Scripts\UnitTests\Inv
 
 Writes `Documents/PR/4836-select-resource-light.png` and `…-dark.png` (local PR assets; do not commit). The capture is the Krypton Select Resource dialog with project-image thumbnails and a palette preview.
 
+## Typical usage (#5022 designer palette drop-downs)
+
+```powershell
+dotnet build ".\Source\TestHarnesses\TestForm\TestForm.csproj" -c Debug -f net472
+powershell -NoProfile -ExecutionPolicy Bypass -STA -File .\Scripts\UnitTests\Invoke-Bug5022DropdownScreenshot.ps1
+```
+
+Writes `Documents/PR/5022-designer-dropdowns-light.png` and `…-dark.png` (local PR assets; do not commit).
+
