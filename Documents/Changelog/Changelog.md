@@ -48,6 +48,12 @@
 
 ## 2027-11-xx - Build 2711 (V120 Nightly) - November 2027
 
+- Resolved [#4982](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4982), Windows XP scrollbars now paint the authentic Luna, Royale, Royale Noir, Zune, and Embedded chrome.
+  - Standalone `KryptonHScrollBar` / `KryptonVScrollBar` use the XP sprite sheets for arrows, shaft, thumb, gripper, and size grip.
+  - Luna Blue now uses the authentic `luna.msstyles` sheets: light-blue arrows and thumbs on the near-white shaft.
+  - Zune now uses the authentic `Zune.msstyles` sheets: light-gray arrows and thumbs on the pale shaft.
+  - Hosted Windows XP scrollbars use the native 17px system metric so the Luna chrome is not stretched.
+  - While an XP theme is active, hosted controls use Krypton scrollbars unless `UseKryptonScrollbars` is explicitly set to `false`. Switching away from an XP theme restores native bars when the property is unset.
 - Resolved [#5022](https://github.com/Krypton-Suite/Standard-Toolkit/issues/5022), Visual Studio freezes when changing the color palette on `KryptonManager`
   - Visual Studio designer PaletteMode drop-downs stay responsive and still list extra themes.
 - Resolved [#5038](https://github.com/Krypton-Suite/Standard-Toolkit/issues/5038), Documentation mentions "4.8.2" when 4.7.2 should

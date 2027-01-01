@@ -53,6 +53,8 @@ internal static class KryptonScrollBarRenderer
 
     private static PaletteBase _palette;
     private static PaletteRedirect _paletteRedirect;
+    private static bool _xpActive;
+    private static WindowsXPScrollBarTheme _xpTheme;
     #endregion
 
     #region Identity
@@ -71,8 +73,20 @@ internal static class KryptonScrollBarRenderer
     /// </summary>
     internal static Color BackgroundFillColor => _backgroundColors[4];
 
-    public static void InitColors()
+    /// <summary>
+    /// Gets whether the last <see cref="InitColors(Control)"/> call selected Windows XP scrollbar art.
+    /// </summary>
+    internal static bool UsesWindowsXPArt => _xpActive;
+
+    public static void InitColors() => InitColors(null);
+
+    /// <summary>
+    /// Reloads scrollbar colours from the palette resolved for <paramref name="control"/>.
+    /// </summary>
+    /// <param name="control">Scrollbar or host whose palette should be used.</param>
+    public static void InitColors(Control? control)
     {
+        _xpActive = WindowsXPScrollBarArt.TryGetTheme(control, out _xpTheme);
 
         // add Palette Handler
         //if (_palette != null)
@@ -82,7 +96,7 @@ internal static class KryptonScrollBarRenderer
 
         //KryptonManager.GlobalPaletteChanged += OnGlobalPaletteChanged;
 
-        _palette = KryptonManager.CurrentGlobalPalette;
+        _palette = ResolvePaintPalette(control);
         _paletteRedirect = new PaletteRedirect(_palette);
 
         if (RetroRenderHelper.IsRetroPalette(_palette))
@@ -329,6 +343,12 @@ internal static class KryptonScrollBarRenderer
             return;
         }
 
+        if (_xpActive)
+        {
+            WindowsXPScrollBarArt.DrawShaft(g, rect, orientation, ScrollBarState.Normal, _xpTheme);
+            return;
+        }
+
         if (orientation == ScrollBarOrientation.Vertical)
         {
             DrawBackgroundVertical(g, rect);
@@ -358,8 +378,23 @@ internal static class KryptonScrollBarRenderer
         }
 
         if (rect.Width <= 0 || rect.Height <= 0
-                            || state != ScrollBarState.Pressed || g.IsVisibleClipEmpty
+                            || g.IsVisibleClipEmpty
                             || !g.VisibleClipBounds.IntersectsWith(rect))
+        {
+            return;
+        }
+
+        if (_xpActive)
+        {
+            if (state == ScrollBarState.Pressed)
+            {
+                WindowsXPScrollBarArt.DrawShaft(g, rect, orientation, ScrollBarState.Pressed, _xpTheme);
+            }
+
+            return;
+        }
+
+        if (state != ScrollBarState.Pressed)
         {
             return;
         }
@@ -394,8 +429,14 @@ internal static class KryptonScrollBarRenderer
 
         if (rect.IsEmpty || g.IsVisibleClipEmpty
                          || !g.VisibleClipBounds.IntersectsWith(rect)
-                         || state == ScrollBarState.Disabled)
+                         || (state == ScrollBarState.Disabled && !_xpActive))
         {
+            return;
+        }
+
+        if (_xpActive)
+        {
+            WindowsXPScrollBarArt.DrawThumb(g, rect, state, orientation, _xpTheme);
             return;
         }
 
@@ -418,7 +459,21 @@ internal static class KryptonScrollBarRenderer
     public static void DrawThumbGrip(
         Graphics g,
         Rectangle rect,
-        ScrollBarOrientation orientation)
+        ScrollBarOrientation orientation) =>
+        DrawThumbGrip(g, rect, orientation, ScrollBarState.Normal);
+
+    /// <summary>
+    /// Draws the grip of the thumb.
+    /// </summary>
+    /// <param name="g">The <see cref="Graphics"/> used to paint.</param>
+    /// <param name="rect">The rectangle in which to paint.</param>
+    /// <param name="orientation">The <see cref="ScrollBarOrientation"/>.</param>
+    /// <param name="state">The thumb state used by Windows XP gripper sheets.</param>
+    public static void DrawThumbGrip(
+        Graphics g,
+        Rectangle rect,
+        ScrollBarOrientation orientation,
+        ScrollBarState state)
     {
         if (g == null)
         {
@@ -428,6 +483,12 @@ internal static class KryptonScrollBarRenderer
         if (rect.IsEmpty || g.IsVisibleClipEmpty
                          || !g.VisibleClipBounds.IntersectsWith(rect))
         {
+            return;
+        }
+
+        if (_xpActive)
+        {
+            WindowsXPScrollBarArt.DrawGripper(g, rect, state, orientation, _xpTheme);
             return;
         }
 
@@ -524,6 +585,12 @@ internal static class KryptonScrollBarRenderer
             return;
         }
 
+        if (_xpActive)
+        {
+            WindowsXPScrollBarArt.DrawArrowButton(g, rect, state, arrowUp, orientation, _xpTheme);
+            return;
+        }
+
         if (orientation == ScrollBarOrientation.Vertical)
         {
             DrawArrowButtonVertical(g, rect, state, arrowUp);
@@ -532,6 +599,29 @@ internal static class KryptonScrollBarRenderer
         {
             DrawArrowButtonHorizontal(g, rect, state, arrowUp);
         }
+    }
+
+    private static PaletteBase ResolvePaintPalette(Control? control)
+    {
+        for (Control? current = control; current != null; current = current.Parent)
+        {
+            if (current is VisualControlBase visual)
+            {
+                return visual.GetResolvedPalette();
+            }
+
+            if (current is VisualPanel panel)
+            {
+                return panel.GetResolvedPalette();
+            }
+
+            if (current is VisualForm form)
+            {
+                return form.GetResolvedPalette();
+            }
+        }
+
+        return KryptonManager.CurrentGlobalPalette;
     }
 
     #endregion

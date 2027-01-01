@@ -341,13 +341,13 @@
     <value>..\..\Resources\RESTOREGLYPH23.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="Scrollarrowglyphs" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\Scrollarrowglyphs.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\ZUNESCROLLARROWGLYPHSBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="Scrollarrowglyphssmall" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>..\..\Resources\Scrollarrowglyphssmall.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="Scrollarrows" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\Scrollarrows.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\ZUNESCROLLARROWSBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="Scrollshafthorizontal" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>..\..\Resources\Scrollshafthorizontal.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
@@ -362,10 +362,10 @@
     <value>..\..\Resources\Scrollthumbgrippervertical.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="Scrollthumbhorizontal" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\Scrollthumbhorizontal.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\ZUNESCROLLTHUMBHORIZONTALBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="Scrollthumbvertical" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\Scrollthumbvertical.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\ZUNESCROLLTHUMBVERTICALBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="Separator" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>..\..\Resources\Separator.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>

@@ -1,4 +1,4 @@
-#region BSD License
+﻿#region BSD License
 /*
  *
  *  New BSD 3-Clause License (https://github.com/Krypton-Suite/Standard-Toolkit/blob/master/LICENSE)
@@ -90,7 +90,13 @@ internal sealed class KryptonScrollBarCorner : Control
         // Refresh the renderer-derived defaults so the inherit chain reflects the
         // current global palette, then draw through the standard back renderer so
         // per-state overrides (solid color, gradient, image) all work.
-        KryptonScrollBarRenderer.InitColors();
+        KryptonScrollBarRenderer.InitColors(this);
+        if (KryptonScrollBarRenderer.UsesWindowsXPArt &&
+            WindowsXPScrollBarArt.TryGetTheme(this, out WindowsXPScrollBarTheme theme))
+        {
+            WindowsXPScrollBarArt.DrawSizeGrip(e.Graphics, ClientRectangle, theme, Enabled);
+            return;
+        }
 
         PaletteState state = Enabled ? PaletteState.Normal : PaletteState.Disabled;
         PaletteBack paletteBack = Enabled ? _stateNormal : _stateDisabled;

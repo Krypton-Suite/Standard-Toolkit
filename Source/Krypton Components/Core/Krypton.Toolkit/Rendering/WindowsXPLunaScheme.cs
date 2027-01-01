@@ -48,3 +48,18 @@ internal interface IWindowsXPSpriteTheme
     /// <summary>Gets the sprite theme whose bitmaps should be drawn.</summary>
     WindowsXPSpriteTheme Theme { get; }
 }
+
+/// <summary>
+/// Windows XP scrollbar sheet family. Embedded is separate because that palette
+/// does not implement <see cref="IWindowsXPLunaScheme"/> or <see cref="IWindowsXPSpriteTheme"/>.
+/// </summary>
+internal enum WindowsXPScrollBarTheme
+{
+    LunaBlue = 0,
+    LunaOlive = 1,
+    LunaSilver = 2,
+    Royale = 3,
+    RoyaleNoir = 4,
+    Zune = 5,
+    Embedded = 6
+}

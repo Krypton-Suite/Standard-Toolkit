@@ -1831,11 +1831,17 @@ public class KryptonScrollbarManager : IDisposable
     // The KryptonScrollBar draws its arrows and thumb with fixed 15px content plus a
     // 2px inset on each side, so it needs a 19px lane at 96 DPI. The system metric is
     // 17px, which clips the buttons and thumb; widen the lane by 2px to compensate.
+    // Windows XP sprites are already 17px, so that theme uses the system metric.
     private const int ScrollBarLanePadding = 2;
 
-    private static int ManagedScrollBarWidth => SystemInformation.VerticalScrollBarWidth + ScrollBarLanePadding;
+    private int ManagedScrollBarWidth =>
+        SystemInformation.VerticalScrollBarWidth + ScrollBarLanePaddingPx;
 
-    private static int ManagedScrollBarHeight => SystemInformation.HorizontalScrollBarHeight + ScrollBarLanePadding;
+    private int ManagedScrollBarHeight =>
+        SystemInformation.HorizontalScrollBarHeight + ScrollBarLanePaddingPx;
+
+    private int ScrollBarLanePaddingPx =>
+        KryptonScrollBarTheming.IsWindowsXPScrollBar(_targetControl) ? 0 : ScrollBarLanePadding;
 
     /// <summary>
     /// Returns native-child bounds clipped so overlay themed scrollbars do not cover content.

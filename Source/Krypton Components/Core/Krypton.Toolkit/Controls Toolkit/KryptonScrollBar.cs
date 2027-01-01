@@ -548,7 +548,7 @@ public class KryptonScrollBar : Control
             rect.Height -= 2;
         }
 
-        KryptonScrollBarRenderer.InitColors();
+        KryptonScrollBarRenderer.InitColors(this);
 
         // draws the background
         KryptonScrollBarRenderer.DrawBackground(
@@ -570,12 +570,13 @@ public class KryptonScrollBar : Control
             _thumbState,
             _orientation);
 
-        if (Enabled)
+        if (Enabled || KryptonScrollBarRenderer.UsesWindowsXPArt)
         {
             KryptonScrollBarRenderer.DrawThumbGrip(
                 e.Graphics,
                 _thumbRectangle,
-                _orientation);
+                _orientation,
+                _thumbState);
         }
 
         // draw arrows
@@ -1466,7 +1467,7 @@ public class KryptonScrollBar : Control
             _palette.PalettePaintInternal += OnPalettePaint;
 
             // Repaint
-            KryptonScrollBarRenderer.InitColors();
+            KryptonScrollBarRenderer.InitColors(this);
         }
 
         Invalidate();

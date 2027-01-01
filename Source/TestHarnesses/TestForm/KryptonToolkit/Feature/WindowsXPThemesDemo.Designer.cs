@@ -31,6 +31,9 @@
             this.kgrpSample = new Krypton.Toolkit.KryptonGroupBox();
             this.klblGroupBody = new Krypton.Toolkit.KryptonLabel();
             this.kryptonProgressBar1 = new Krypton.Toolkit.KryptonProgressBar();
+            this.khsbSample = new Krypton.Toolkit.KryptonHScrollBar();
+            this.kvsbSample = new Krypton.Toolkit.KryptonVScrollBar();
+            this.klstScrollSample = new Krypton.Toolkit.KryptonListBox();
             this.menuStrip1 = new System.Windows.Forms.MenuStrip();
             this.fileToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.sampleToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
@@ -46,6 +49,9 @@
             //
             // kryptonPanel1
             //
+            this.kryptonPanel1.Controls.Add(this.klstScrollSample);
+            this.kryptonPanel1.Controls.Add(this.kvsbSample);
+            this.kryptonPanel1.Controls.Add(this.khsbSample);
             this.kryptonPanel1.Controls.Add(this.kgrpSample);
             this.kryptonPanel1.Controls.Add(this.kryptonProgressBar1);
             this.kryptonPanel1.Controls.Add(this.ktxtSample);
@@ -70,7 +76,7 @@
             this.klblInstructions.Size = new System.Drawing.Size(746, 40);
             this.klblInstructions.StateCommon.ShortText.MultiLine = Krypton.Toolkit.InheritBool.True;
             this.klblInstructions.TabIndex = 0;
-            this.klblInstructions.Values.Text = "Switch Windows XP Extra themes (Luna / Royale / Zune / Embedded). Check buttons, checks, radios, inputs, group box, progress bar, menu, and form chrome.";
+            this.klblInstructions.Values.Text = "Switch Windows XP Extra themes (Luna / Royale / Zune / Embedded). Check buttons, checks, radios, inputs, group box, progress bar, menu, form chrome, and the XP scrollbar samples (#4982).";
             //
             // klblTheme
             //
@@ -148,6 +154,31 @@
             this.kgrpSample.TabIndex = 8;
             this.kgrpSample.Values.Heading = "Sample Group";
             //
+            // khsbSample
+            //
+            this.khsbSample.Location = new System.Drawing.Point(400, 184);
+            this.khsbSample.Maximum = 100;
+            this.khsbSample.Name = "khsbSample";
+            this.khsbSample.Size = new System.Drawing.Size(220, 19);
+            this.khsbSample.TabIndex = 10;
+            this.khsbSample.Value = 30;
+            //
+            // kvsbSample
+            //
+            this.kvsbSample.Location = new System.Drawing.Point(640, 184);
+            this.kvsbSample.Maximum = 100;
+            this.kvsbSample.Name = "kvsbSample";
+            this.kvsbSample.Size = new System.Drawing.Size(19, 160);
+            this.kvsbSample.TabIndex = 11;
+            this.kvsbSample.Value = 40;
+            //
+            // klstScrollSample
+            //
+            this.klstScrollSample.Location = new System.Drawing.Point(400, 220);
+            this.klstScrollSample.Name = "klstScrollSample";
+            this.klstScrollSample.Size = new System.Drawing.Size(220, 120);
+            this.klstScrollSample.TabIndex = 12;
+            //
             // klblGroupBody
             //
             this.klblGroupBody.Location = new System.Drawing.Point(12, 12);
@@ -186,7 +217,7 @@
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point);
-            this.ClientSize = new System.Drawing.Size(784, 461);
+            this.ClientSize = new System.Drawing.Size(784, 500);
             this.Controls.Add(this.kryptonPanel1);
             this.Controls.Add(this.menuStrip1);
             this.MainMenuStrip = this.menuStrip1;
@@ -226,6 +257,9 @@
         private Krypton.Toolkit.KryptonGroupBox kgrpSample;
         private Krypton.Toolkit.KryptonLabel klblGroupBody;
         private Krypton.Toolkit.KryptonProgressBar kryptonProgressBar1;
+        private Krypton.Toolkit.KryptonHScrollBar khsbSample;
+        private Krypton.Toolkit.KryptonVScrollBar kvsbSample;
+        private Krypton.Toolkit.KryptonListBox klstScrollSample;
         private System.Windows.Forms.MenuStrip menuStrip1;
         private System.Windows.Forms.ToolStripMenuItem fileToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem sampleToolStripMenuItem;
