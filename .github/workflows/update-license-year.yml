@@ -68,6 +68,7 @@ jobs:
           }
 
       - name: Validate license header end years
+        if: steps.update_year.outputs.dry_run != 'true'
         shell: pwsh
         env:
           TARGET_YEAR: ${{ steps.update_year.outputs.year }}
