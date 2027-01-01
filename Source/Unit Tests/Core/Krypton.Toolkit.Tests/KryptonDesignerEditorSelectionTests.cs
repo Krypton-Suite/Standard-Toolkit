@@ -1,0 +1,240 @@
+﻿#region BSD License
+/*
+ *  New BSD 3-Clause License (https://github.com/Krypton-Suite/Standard-Toolkit/blob/master/LICENSE)
+ *  Modifications by Peter Wagner (aka Wagnerp), Simon Coghlan (aka Smurf-IV), Giduac, Ahmed Abdelhameed, tobitege, KamaniAR, Lesandro Gotardo (aka lesandrog), Jorge A. Avilés (aka mcpbcs) et al. 2026 - 2027. All rights reserved.
+ */
+#endregion
+
+using System.ComponentModel;
+using System.Drawing.Design;
+using System.Reflection;
+using System.Windows.Forms.Design;
+using Krypton.Test.Common;
+using Krypton.Toolkit;
+
+namespace Krypton.Toolkit.Tests;
+
+[TestFixture]
+[NUnit.Framework.Category("Unit")]
+public class KryptonDesignerEditorSelectionTests : KryptonTestFixture
+{
+    [Test]
+    public void UseKryptonEditors_DefaultsToTrue_AndRoundTrips()
+    {
+        Assert.That(KryptonManager.UseKryptonEditors, Is.True);
+
+        using var manager = new KryptonManager();
+        Assert.That(manager.GlobalUseKryptonEditors, Is.True);
+        Assert.That(manager.IsDefault, Is.True);
+
+        manager.GlobalUseKryptonEditors = false;
+        Assert.That(KryptonManager.UseKryptonEditors, Is.False);
+        Assert.That(manager.IsDefault, Is.False);
+
+        var property = TypeDescriptor.GetProperties(manager)[nameof(KryptonManager.GlobalUseKryptonEditors)];
+        property!.ResetValue(manager);
+        Assert.That(manager.GlobalUseKryptonEditors, Is.True);
+        Assert.That(KryptonManager.UseKryptonEditors, Is.True);
+    }
+
+    [Test]
+    public void GlobalUseKryptonEditors_SerializesOnlyWhenFalse()
+    {
+        using var manager = new KryptonManager();
+        var property = TypeDescriptor.GetProperties(manager)[nameof(KryptonManager.GlobalUseKryptonEditors)];
+        Assert.That(property, Is.Not.Null);
+        Assert.That(property!.ShouldSerializeValue(manager), Is.False);
+
+        manager.GlobalUseKryptonEditors = false;
+        Assert.That(property.ShouldSerializeValue(manager), Is.True);
+
+        property.ResetValue(manager);
+        Assert.That(manager.GlobalUseKryptonEditors, Is.True);
+        Assert.That(property.ShouldSerializeValue(manager), Is.False);
+    }
+
+    [Test]
+    public void MultilineEditor_UsesKryptonFormByDefault_AndNativeFormWhenSwitched()
+    {
+        using var textBox = new KryptonTextBox { Text = "Sample" };
+        var context = new DescriptorContext(textBox, nameof(KryptonTextBox.Text));
+        var editor = new KryptonDesignerMultilineStringEditor();
+
+        var kryptonService = new CapturingEditorService();
+        var kryptonResult = editor.EditValue(context, kryptonService, textBox.Text);
+        Assert.That(kryptonService.ShownFormType, Is.Not.Null);
+        Assert.That(kryptonService.ShownFormType!.Name, Does.Contain("VisualMultilineStringEditorForm"));
+        Assert.That(kryptonResult, Is.EqualTo(textBox.Text));
+        Assert.That(context.ChangedCount, Is.EqualTo(0));
+
+        KryptonManager.UseKryptonEditors = false;
+        var nativeService = new CapturingEditorService();
+        var nativeResult = editor.EditValue(context, nativeService, textBox.Text);
+        Assert.That(nativeService.Captured, Is.True);
+        Assert.That(nativeService.ShownFormType?.Name ?? string.Empty, Does.Not.Contain("VisualMultilineStringEditorForm"));
+        Assert.That(nativeService.DropDownControlType?.Name ?? string.Empty, Does.Not.Contain("VisualMultilineStringEditorForm"));
+        Assert.That(nativeResult, Is.InstanceOf<string>());
+        Assert.That(context.Instance, Is.SameAs(textBox));
+        Assert.That(context.PropertyDescriptor?.Name, Is.EqualTo(nameof(KryptonTextBox.Text)));
+    }
+
+    [Test]
+    public void Selector_ReadsModeAtInvocation_WithoutCaching()
+    {
+        using var textBox = new KryptonTextBox { Text = "One" };
+        var context = new DescriptorContext(textBox, nameof(KryptonTextBox.Text));
+        var editor = new KryptonDesignerMultilineStringEditor();
+
+        KryptonManager.UseKryptonEditors = true;
+        var first = new CapturingEditorService();
+        editor.EditValue(context, first, textBox.Text);
+        Assert.That(first.ShownFormType!.Name, Does.Contain("VisualMultilineStringEditorForm"));
+
+        KryptonManager.UseKryptonEditors = false;
+        var second = new CapturingEditorService();
+        editor.EditValue(context, second, textBox.Text);
+        Assert.That(second.Captured, Is.True);
+        Assert.That(second.ShownFormType?.Name ?? string.Empty, Does.Not.Contain("VisualMultilineStringEditorForm"));
+        Assert.That(second.DropDownControlType?.Name ?? string.Empty, Does.Not.Contain("VisualMultilineStringEditorForm"));
+
+        KryptonManager.UseKryptonEditors = true;
+        var third = new CapturingEditorService();
+        editor.EditValue(context, third, textBox.Text);
+        Assert.That(third.ShownFormType!.Name, Does.Contain("VisualMultilineStringEditorForm"));
+    }
+
+    [Test]
+    public void GetEditStyle_QueriesTheActiveImplementation()
+    {
+        using var textBox = new KryptonTextBox();
+        var context = new DescriptorContext(textBox, nameof(KryptonTextBox.Text));
+        var editor = new KryptonDesignerMultilineStringEditor();
+
+        Assert.That(editor.GetEditStyle(context), Is.EqualTo(UITypeEditorEditStyle.Modal));
+
+        KryptonManager.UseKryptonEditors = false;
+        Assert.That(editor.GetEditStyle(context), Is.EqualTo(UITypeEditorEditStyle.DropDown));
+    }
+
+    [Test]
+    public void SpecializedCollection_StaysKryptonWhenNativeModeIsOn()
+    {
+        var editor = new KryptonDesignerButtonSpecAnyCollectionEditor();
+        var service = new CapturingEditorService();
+
+        KryptonManager.UseKryptonEditors = false;
+        editor.EditValue(null, service, null);
+
+        Assert.That(service.Captured, Is.True);
+        Assert.That(service.ShownFormType, Is.Not.Null);
+        Assert.That(service.ShownFormType!.Namespace, Does.StartWith("Krypton."));
+    }
+
+    [Test]
+    public void StringListCollection_UsesNativeCollectionEditorInNativeMode()
+    {
+        var editor = new KryptonDesignerStringListCollectionEditor();
+        var value = new List<string> { "one" };
+        using var host = new KryptonTextBox();
+        var context = new DescriptorContext(host, nameof(KryptonTextBox.Lines));
+
+        var kryptonService = new CapturingEditorService();
+        editor.EditValue(context, kryptonService, value);
+        Assert.That(kryptonService.ShownFormType, Is.Not.Null);
+        Assert.That(kryptonService.ShownFormType!.Namespace, Does.StartWith("Krypton."));
+
+        KryptonManager.UseKryptonEditors = false;
+        var nativeService = new CapturingEditorService();
+        editor.EditValue(context, nativeService, value);
+        Assert.That(nativeService.ShownFormType, Is.Not.Null);
+        Assert.That(nativeService.ShownFormType!.Namespace, Does.Not.StartWith("Krypton."));
+    }
+
+    [Test]
+    public void NativeBridge_MissingType_ReturnsNullInsteadOfThrowing()
+    {
+        var tryCreate = typeof(KryptonTextBox).Assembly
+            .GetType("Krypton.Toolkit.KryptonDesignerNativeEditorBridge", throwOnError: true)!
+            .GetMethod("TryCreateUITypeEditor", BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public);
+        Assert.That(tryCreate, Is.Not.Null);
+
+        var missing = tryCreate!.Invoke(null, new object[] { "Krypton.Toolkit.Tests.DoesNotExistEditor" });
+        Assert.That(missing, Is.Null);
+    }
+
+    [Test]
+    public void NativeDispatch_DoesNotRecurseIntoTheRegisteredKryptonType()
+    {
+        using var textBox = new KryptonTextBox { Text = "Safe" };
+        var context = new DescriptorContext(textBox, nameof(KryptonTextBox.Text));
+        var editor = new KryptonDesignerMultilineStringEditor();
+        var service = new CapturingEditorService();
+
+        KryptonManager.UseKryptonEditors = false;
+        Assert.DoesNotThrow(() => editor.EditValue(context, service, textBox.Text));
+        Assert.That(service.Captured, Is.True);
+        Assert.That(service.ShownFormType, Is.Not.EqualTo(typeof(KryptonDesignerMultilineStringEditor)));
+    }
+
+    [Test]
+    public void ImageEditor_ForwardsPaintSupport()
+    {
+        var editor = new KryptonDesignerImageEditor();
+        Assert.That(editor.GetPaintValueSupported(null), Is.True);
+
+        KryptonManager.UseKryptonEditors = false;
+        Assert.That(editor.GetPaintValueSupported(null), Is.True);
+    }
+
+    private sealed class CapturingEditorService : IWindowsFormsEditorService, IServiceProvider
+    {
+        public bool Captured { get; private set; }
+
+        public Type? ShownFormType { get; private set; }
+
+        public Type? DropDownControlType { get; private set; }
+
+        public void CloseDropDown()
+        {
+        }
+
+        public void DropDownControl(Control control)
+        {
+            Captured = true;
+            DropDownControlType = control.GetType();
+        }
+
+        public DialogResult ShowDialog(Form dialog)
+        {
+            Captured = true;
+            ShownFormType = dialog.GetType();
+            return DialogResult.Cancel;
+        }
+
+        public object? GetService(Type serviceType) =>
+            serviceType == typeof(IWindowsFormsEditorService) ? this : null;
+    }
+
+    private sealed class DescriptorContext : ITypeDescriptorContext
+    {
+        public DescriptorContext(object instance, string propertyName)
+        {
+            Instance = instance;
+            PropertyDescriptor = TypeDescriptor.GetProperties(instance)[propertyName];
+        }
+
+        public int ChangedCount { get; private set; }
+
+        public IContainer? Container => null;
+
+        public object Instance { get; }
+
+        public PropertyDescriptor? PropertyDescriptor { get; }
+
+        public object? GetService(Type serviceType) => null;
+
+        public bool OnComponentChanging() => true;
+
+        public void OnComponentChanged() => ChangedCount++;
+    }
+}

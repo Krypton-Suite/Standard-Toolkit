@@ -193,8 +193,7 @@ public abstract class HeaderValuesBase : Storage,
     [Category(@"Visuals")]
     [Description(@"Heading text.")]
     [RefreshProperties(RefreshProperties.All)]
-    // ToDo V120 LTS: Migrate designer editor to KryptonDesignerMultilineStringEditor (replaces System.ComponentModel.Design.MultilineStringEditor).
-    [Editor(typeof(MultilineStringEditor), typeof(UITypeEditor))]
+    [Editor(typeof(KryptonDesignerMultilineStringEditor), typeof(UITypeEditor))]
     [AllowNull]
     public virtual string Heading
     {
@@ -229,8 +228,7 @@ public abstract class HeaderValuesBase : Storage,
     [Category(@"Visuals")]
     [Description(@"Header description text.")]
     [RefreshProperties(RefreshProperties.All)]
-    // ToDo V120 LTS: Migrate designer editor to KryptonDesignerMultilineStringEditor (replaces System.ComponentModel.Design.MultilineStringEditor).
-    [Editor(typeof(MultilineStringEditor), typeof(UITypeEditor))]
+    [Editor(typeof(KryptonDesignerMultilineStringEditor), typeof(UITypeEditor))]
     public virtual string Description
     {
         get => _description;

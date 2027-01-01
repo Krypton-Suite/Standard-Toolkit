@@ -259,8 +259,7 @@ public abstract class ButtonSpec : Component,
     [Localizable(true)]
     [Category(@"Appearance")]
     [Description(@"Button text.")]
-    // ToDo V120 LTS: Migrate designer editor to KryptonDesignerMultilineStringEditor (replaces System.ComponentModel.Design.MultilineStringEditor).
-    [Editor(typeof(MultilineStringEditor), typeof(UITypeEditor))]
+    [Editor(typeof(KryptonDesignerMultilineStringEditor), typeof(UITypeEditor))]
     public string Text
     {
         get => _text;
@@ -285,8 +284,7 @@ public abstract class ButtonSpec : Component,
     [Localizable(true)]
     [Category(@"Appearance")]
     [Description(@"Button extra text.")]
-    // ToDo V120 LTS: Migrate designer editor to KryptonDesignerMultilineStringEditor (replaces System.ComponentModel.Design.MultilineStringEditor).
-    [Editor(typeof(MultilineStringEditor), typeof(UITypeEditor))]
+    [Editor(typeof(KryptonDesignerMultilineStringEditor), typeof(UITypeEditor))]
     public string ExtraText
     {
         get => _extraText;
@@ -362,8 +360,7 @@ public abstract class ButtonSpec : Component,
     [Localizable(true)]
     [Category(@"ToolTip")]
     [Description(@"Button tooltip title text.")]
-    // ToDo V120 LTS: Migrate designer editor to KryptonDesignerMultilineStringEditor (replaces System.ComponentModel.Design.MultilineStringEditor).
-    [Editor(typeof(MultilineStringEditor), typeof(UITypeEditor))]
+    [Editor(typeof(KryptonDesignerMultilineStringEditor), typeof(UITypeEditor))]
     [DefaultValue(@"")]
     public string ToolTipTitle
     {
@@ -389,8 +386,7 @@ public abstract class ButtonSpec : Component,
     [Localizable(true)]
     [Category(@"ToolTip")]
     [Description(@"Button tooltip body text.")]
-    // ToDo V120 LTS: Migrate designer editor to KryptonDesignerMultilineStringEditor (replaces System.ComponentModel.Design.MultilineStringEditor).
-    [Editor(typeof(MultilineStringEditor), typeof(UITypeEditor))]
+    [Editor(typeof(KryptonDesignerMultilineStringEditor), typeof(UITypeEditor))]
     [DefaultValue(@"")]
     public string ToolTipBody
     {

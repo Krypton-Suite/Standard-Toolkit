@@ -1584,8 +1584,7 @@ public class KryptonCheckedListBox : VisualControlBase,
     /// Gets or sets the format specifier characters that indicate how a value is to be Displayed.
     /// </summary>
     [Description(@"The format specifier characters that indicate how a value is to be Displayed.")]
-    // ToDo V120 LTS: Migrate designer editor to a Krypton-themed equivalent (replaces System.Windows.Forms.Design.FormatStringEditor).
-    [Editor(@"System.Windows.Forms.Design.FormatStringEditor", typeof(UITypeEditor))]
+    [Editor(typeof(KryptonDesignerFormatStringEditor), typeof(UITypeEditor))]
     [MergableProperty(false)]
     [DefaultValue(@"")]
     public string FormatString
@@ -1995,8 +1994,7 @@ public class KryptonCheckedListBox : VisualControlBase,
     /// <value>The display member.</value>
     [Category("Data")]
     [Description("Indicates the property to display for the items in the control.")]
-    // ToDo V120 LTS: Migrate designer editor to a Krypton-themed equivalent (replaces System.Windows.Forms.Design.DataMemberFieldEditor).
-    [Editor("System.Windows.Forms.Design.DataMemberFieldEditor, System.Design", typeof(UITypeEditor))]
+    [Editor(typeof(KryptonDesignerDataMemberFieldEditor), typeof(UITypeEditor))]
     [DefaultValue("")]
     public string DisplayMember
     {
@@ -2015,8 +2013,7 @@ public class KryptonCheckedListBox : VisualControlBase,
     /// <value>The value member.</value>
     [Category("Data")]
     [Description("Indicates the property to use as the actual value of items in the control.")]
-    // ToDo V120 LTS: Migrate designer editor to a Krypton-themed equivalent (replaces System.Windows.Forms.Design.DataMemberFieldEditor).
-    [Editor("System.Windows.Forms.Design.DataMemberFieldEditor, System.Design", typeof(UITypeEditor))]
+    [Editor(typeof(KryptonDesignerDataMemberFieldEditor), typeof(UITypeEditor))]
     [DefaultValue("")]
     public string ValueMember
     {

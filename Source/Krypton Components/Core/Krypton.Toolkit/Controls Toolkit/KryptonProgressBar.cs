@@ -632,8 +632,7 @@ public class KryptonProgressBar : Control, IContentValues
     /// <summary>
     /// Gets or sets the text associated with this control.
     /// </summary>
-    // ToDo V120 LTS: Migrate designer editor to KryptonDesignerMultilineStringEditor (replaces System.ComponentModel.Design.MultilineStringEditor).
-    [Editor(typeof(MultilineStringEditor), typeof(UITypeEditor))]
+    [Editor(typeof(KryptonDesignerMultilineStringEditor), typeof(UITypeEditor))]
     [RefreshProperties(RefreshProperties.Repaint)]
     [DefaultValue("")]
     [AllowNull]

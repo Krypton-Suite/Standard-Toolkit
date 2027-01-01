@@ -17,11 +17,16 @@ public sealed class KryptonDesignerFormatStringEditor : UITypeEditor
     #region Identity
     /// <inheritdoc />
     public override UITypeEditorEditStyle GetEditStyle(ITypeDescriptorContext? context) =>
-        UITypeEditorEditStyle.Modal;
+        KryptonDesignerEditorSelector.SelectEditStyle(this, KryptonDesignerEditorCatalog.FormatString, context, UITypeEditorEditStyle.Modal);
 
     /// <inheritdoc />
     public override object? EditValue(ITypeDescriptorContext? context, IServiceProvider provider, object? value)
     {
+        if (KryptonDesignerEditorSelector.TryEditNative(this, KryptonDesignerEditorCatalog.FormatString, context, provider, value, out var nativeResult))
+        {
+            return nativeResult;
+        }
+
         if (context?.Instance is null
             || provider.GetService(typeof(IWindowsFormsEditorService)) is not IWindowsFormsEditorService editorService)
         {

@@ -31,6 +31,7 @@ public sealed class KryptonManager : Component
     private static PaletteBackStyle _globalMdiPanelStyle = PaletteBackStyle.PanelAlternate;
     private static bool _globalShowAdministratorSuffix = true;
     internal static bool _globalUseKryptonFileDialogs = true;
+    private static bool _globalUseKryptonEditors = true;
     private static bool _globalUseKryptonScrollbars = false;
     private static ScrollbarCornerStyle _globalScrollbarCornerStyle = ScrollbarCornerStyle.ThemedCorner;
     private static DropDownArrowRenderMode _globalDropDownArrowRenderMode = DropDownArrowRenderMode.Unicode;
@@ -331,6 +332,7 @@ public sealed class KryptonManager : Component
                                ShouldSerializeShowAdministratorSuffix() ||
                                ShouldSerializeToolkitStrings() ||
                                ShouldSerializeUseKryptonFileDialogs() ||
+                               ShouldSerializeGlobalUseKryptonEditors() ||
                                ShouldSerializeGlobalUseKryptonScrollbars() ||
                                ShouldSerializeGlobalSpellCheck() ||
                                ShouldSerializeGlobalScrollbarCornerStyle() ||
@@ -358,6 +360,7 @@ public sealed class KryptonManager : Component
         ResetShowAdministratorSuffix();
         ResetToolkitStrings();
         ResetUseKryptonFileDialogs();
+        ResetGlobalUseKryptonEditors();
         ResetGlobalUseKryptonScrollbars();
         ResetGlobalSpellCheck();
         ResetGlobalScrollbarCornerStyle();
@@ -506,6 +509,25 @@ public sealed class KryptonManager : Component
     }
     private bool ShouldSerializeUseKryptonFileDialogs() => !UseKryptonFileDialogs;
     private void ResetUseKryptonFileDialogs() => UseKryptonFileDialogs = true;
+
+    /// <summary>
+    /// Gets or sets a value indicating whether design-time property editors use Krypton dialogs instead of native Windows Forms editors.
+    /// </summary>
+    /// <remarks>
+    /// The default is <see langword="true"/>. Set to <see langword="false"/> to open the standard Windows Forms editor
+    /// wherever an equivalent native editor exists. Specialized Krypton editors with no native equivalent stay Krypton.
+    /// The value is process-wide and is read when an editor is invoked.
+    /// </remarks>
+    [Category(@"Visuals")]
+    [Description(@"Should design-time property editors use Krypton dialogs instead of native Windows Forms editors.")]
+    [DefaultValue(true)]
+    public bool GlobalUseKryptonEditors
+    {
+        get => UseKryptonEditors;
+        set => UseKryptonEditors = value;
+    }
+    private bool ShouldSerializeGlobalUseKryptonEditors() => !GlobalUseKryptonEditors;
+    private void ResetGlobalUseKryptonEditors() => GlobalUseKryptonEditors = true;
 
     /// <summary>
     /// Gets or sets a value indicating whether scrollable controls should use Krypton-themed scrollbars instead of native scrollbars.
@@ -1316,6 +1338,30 @@ public sealed class KryptonManager : Component
 
                 // Fire change event
                 OnGlobalMdiPanelStyleChanged(EventArgs.Empty);
+            }
+        }
+    }
+    #endregion
+
+    #region Static UseKryptonEditors
+    /// <summary>
+    /// Gets and sets the global flag that decides if design-time property editors use Krypton dialogs instead of native Windows Forms editors.
+    /// </summary>
+    /// <remarks>
+    /// The default is <see langword="true"/>. Future editor invocations honour a change; an editor that is already open is left alone.
+    /// </remarks>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
+    public static bool UseKryptonEditors
+    {
+        get => _globalUseKryptonEditors;
+
+        set
+        {
+            // Only interested if the value changes
+            if (_globalUseKryptonEditors != value)
+            {
+                // Use new value
+                _globalUseKryptonEditors = value;
             }
         }
     }

@@ -315,6 +315,12 @@
     <Compile Update="KryptonToolkit\Feature\WinFormsDesignerSdkDemo.Designer.cs">
       <DependentUpon>WinFormsDesignerSdkDemo.cs</DependentUpon>
     </Compile>
+    <Compile Update="KryptonToolkit\Feature\KryptonDesignerEditorSelectionDemo.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="KryptonToolkit\Feature\KryptonDesignerEditorSelectionDemo.Designer.cs">
+      <DependentUpon>KryptonDesignerEditorSelectionDemo.cs</DependentUpon>
+    </Compile>
     <Compile Update="KryptonUtilities\Feature\KryptonSpellCheckerDemo.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -359,6 +365,9 @@
     </Compile>
     <EmbeddedResource Update="KryptonToolkit\Feature\FormClientBackColorDemo.resx">
       <DependentUpon>FormClientBackColorDemo.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="KryptonToolkit\Feature\KryptonDesignerEditorSelectionDemo.resx">
+      <DependentUpon>KryptonDesignerEditorSelectionDemo.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Update="KryptonToolkit\Feature\BorderlessFormDemo.resx">
       <DependentUpon>BorderlessFormDemo.cs</DependentUpon>

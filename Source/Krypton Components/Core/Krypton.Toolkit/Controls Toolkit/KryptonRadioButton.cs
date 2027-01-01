@@ -231,8 +231,7 @@ public class KryptonRadioButton : VisualSimpleBase
     /// <summary>
     /// Gets or sets the text associated with this control. 
     /// </summary>
-    // ToDo V120 LTS: Migrate designer editor to KryptonDesignerMultilineStringEditor (replaces System.ComponentModel.Design.MultilineStringEditor).
-    [Editor(typeof(MultilineStringEditor), typeof(UITypeEditor))]
+    [Editor(typeof(KryptonDesignerMultilineStringEditor), typeof(UITypeEditor))]
     [AllowNull]
     public override string Text
     {

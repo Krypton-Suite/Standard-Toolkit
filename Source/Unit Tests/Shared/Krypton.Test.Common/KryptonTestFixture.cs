@@ -10,18 +10,26 @@ using Krypton.Toolkit;
 namespace Krypton.Test.Common;
 
 /// <summary>
-/// Restores <see cref="KryptonManager.CurrentGlobalPaletteMode"/> after each test so later tests do not depend on order.
+/// Restores <see cref="KryptonManager.CurrentGlobalPaletteMode"/> and
+/// <see cref="KryptonManager.UseKryptonEditors"/> after each test so later tests do not depend on order.
 /// </summary>
 public abstract class KryptonTestFixture
 {
     private PaletteMode _previousMode;
+    private bool _previousUseKryptonEditors;
 
     [SetUp]
-    public void CaptureGlobalPalette() => _previousMode = KryptonManager.CurrentGlobalPaletteMode;
+    public void CaptureGlobalPalette()
+    {
+        _previousMode = KryptonManager.CurrentGlobalPaletteMode;
+        _previousUseKryptonEditors = KryptonManager.UseKryptonEditors;
+    }
 
     [TearDown]
     public void RestoreGlobalPalette()
     {
+        KryptonManager.UseKryptonEditors = _previousUseKryptonEditors;
+
         if (KryptonManager.CurrentGlobalPaletteMode == _previousMode)
         {
             return;

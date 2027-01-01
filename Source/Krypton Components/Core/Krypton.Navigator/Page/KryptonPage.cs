@@ -625,8 +625,7 @@ public class KryptonPage : VisualPanel
     [Localizable(true)]
     [Category(@"Appearance")]
     [Description(@"Page tooltip title text.")]
-    // ToDo V120 LTS: Migrate designer editor to KryptonDesignerMultilineStringEditor (replaces System.ComponentModel.Design.MultilineStringEditor).
-    [Editor(typeof(MultilineStringEditor), typeof(UITypeEditor))]
+    [Editor(typeof(KryptonDesignerMultilineStringEditor), typeof(UITypeEditor))]
     [DefaultValue("")]
     public virtual string ToolTipTitle
     {
@@ -651,8 +650,7 @@ public class KryptonPage : VisualPanel
     [Localizable(true)]
     [Category(@"Appearance")]
     [Description(@"Page tooltip body text.")]
-    // ToDo V120 LTS: Migrate designer editor to KryptonDesignerMultilineStringEditor (replaces System.ComponentModel.Design.MultilineStringEditor).
-    [Editor(typeof(MultilineStringEditor), typeof(UITypeEditor))]
+    [Editor(typeof(KryptonDesignerMultilineStringEditor), typeof(UITypeEditor))]
     [DefaultValue("")]
     public virtual string ToolTipBody
     {

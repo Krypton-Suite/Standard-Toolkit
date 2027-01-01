@@ -17,11 +17,20 @@ public sealed class KryptonDesignerMaskedTextBoxTextEditor : UITypeEditor
     #region Identity
     /// <inheritdoc />
     public override UITypeEditorEditStyle GetEditStyle(ITypeDescriptorContext? context) =>
-        context?.Instance is not null ? UITypeEditorEditStyle.DropDown : base.GetEditStyle(context);
+        KryptonDesignerEditorSelector.SelectEditStyle(
+            this,
+            KryptonDesignerEditorCatalog.MaskedTextBoxText,
+            context,
+            context?.Instance is not null ? UITypeEditorEditStyle.DropDown : base.GetEditStyle(context));
 
     /// <inheritdoc />
     public override object? EditValue(ITypeDescriptorContext? context, IServiceProvider provider, object? value)
     {
+        if (KryptonDesignerEditorSelector.TryEditNative(this, KryptonDesignerEditorCatalog.MaskedTextBoxText, context, provider, value, out var nativeResult))
+        {
+            return nativeResult;
+        }
+
         if (context?.Instance is null
             || provider.GetService(typeof(IWindowsFormsEditorService)) is not IWindowsFormsEditorService editorService)
         {
@@ -34,6 +43,7 @@ public sealed class KryptonDesignerMaskedTextBoxTextEditor : UITypeEditor
     }
 
     /// <inheritdoc />
-    public override bool GetPaintValueSupported(ITypeDescriptorContext? context) => false;
+    public override bool GetPaintValueSupported(ITypeDescriptorContext? context) =>
+        KryptonDesignerEditorSelector.SelectPaintValueSupported(this, KryptonDesignerEditorCatalog.MaskedTextBoxText, context, false);
     #endregion
 }
