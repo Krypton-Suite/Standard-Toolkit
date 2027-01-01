@@ -46,6 +46,8 @@
 
 # 2027-02-22 - Build 2027 (V115 - Patch 1) - February 2027
 
+- Resolved [#5022](https://github.com/Krypton-Suite/Standard-Toolkit/issues/5022), Visual Studio freezes when changing the color palette on `KryptonManager`
+  - Visual Studio designer PaletteMode drop-downs stay responsive and still list extra themes.
 - Resolved [#5038](https://github.com/Krypton-Suite/Standard-Toolkit/issues/5038), Documentation mentions "4.8.2" when 4.7.2 should
 - Implemented [#4762](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4762), Release workflows can publish `.nupkg` and `.snupkg` files as downloadable GitHub Actions run artifacts.
   - Set the `NUGET_ARTIFACTS_ENABLED` repository variable to `true`, or enable `nuget_artifacts` when manually dispatching a release workflow. The feature is opt-in and disabled when neither option is enabled.

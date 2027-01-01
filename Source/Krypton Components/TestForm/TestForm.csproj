@@ -152,6 +152,12 @@
     <Compile Update="KryptonToolkit\Bugs\Bug3661KryptonContextMenuOverflowDemo.Designer.cs">
       <DependentUpon>Bug3661KryptonContextMenuOverflowDemo.cs</DependentUpon>
     </Compile>
+    <Compile Update="KryptonToolkit\Bugs\Bug5022DesignerDropdownDemo.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="KryptonToolkit\Bugs\Bug5022DesignerDropdownDemo.Designer.cs">
+      <DependentUpon>Bug5022DesignerDropdownDemo.cs</DependentUpon>
+    </Compile>
     <Compile Update="KryptonComboBoxUserControlDemo.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -223,6 +229,9 @@
   <ItemGroup>
     <EmbeddedResource Update="KryptonToolkit\Bugs\Bug3381KryptonButtonRoundedTextCenteringDemo.resx">
       <DependentUpon>Bug3381KryptonButtonRoundedTextCenteringDemo.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="KryptonToolkit\Bugs\Bug5022DesignerDropdownDemo.resx">
+      <DependentUpon>Bug5022DesignerDropdownDemo.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Update="KryptonToolkit\Feature\BorderlessFormDemo.resx">
       <DependentUpon>BorderlessFormDemo.cs</DependentUpon>
