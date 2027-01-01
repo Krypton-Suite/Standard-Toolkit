@@ -162,7 +162,7 @@ builder.AppendLine("#region BSD License");
 builder.AppendLine("/*");
 builder.AppendLine(" *");
 builder.AppendLine(" *  New BSD 3-Clause License (https://github.com/Krypton-Suite/Standard-Toolkit/blob/master/LICENSE)");
-builder.AppendLine(" *  Modifications by Peter Wagner (aka Wagnerp), Simon Coghlan (aka Smurf-IV), Giduac, Ahmed Abdelhameed, tobitege, KamaniAR, Lesandro Gotardo (aka lesandrog), Jorge A. Avilés (aka mcpbcs) et al. 2026 - 2026. All rights reserved.");
+builder.AppendLine(" *  Modifications by Peter Wagner (aka Wagnerp), Simon Coghlan (aka Smurf-IV), Giduac, Ahmed Abdelhameed, tobitege, KamaniAR, Lesandro Gotardo (aka lesandrog), Jorge A. Avilés (aka mcpbcs) et al. 2026 - 2027. All rights reserved.");
 builder.AppendLine(" *");
 builder.AppendLine(" */");
 builder.AppendLine("#endregion");
