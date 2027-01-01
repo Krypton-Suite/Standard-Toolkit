@@ -25,32 +25,32 @@ public class KryptonDesignerEditorSelectionTests : KryptonTestFixture
         Assert.That(KryptonManager.KryptonEditorStyle, Is.EqualTo(DesignerEditorStyle.Krypton));
 
         using var manager = new KryptonManager();
-        Assert.That(manager.GlobalUseKryptonEditorStyle, Is.EqualTo(DesignerEditorStyle.Krypton));
+        Assert.That(manager.GlobalKryptonEditorStyle, Is.EqualTo(DesignerEditorStyle.Krypton));
         Assert.That(manager.IsDefault, Is.True);
 
-        manager.GlobalUseKryptonEditorStyle = DesignerEditorStyle.Win32;
+        manager.GlobalKryptonEditorStyle = DesignerEditorStyle.Win32;
         Assert.That(KryptonManager.KryptonEditorStyle, Is.EqualTo(DesignerEditorStyle.Win32));
         Assert.That(manager.IsDefault, Is.False);
 
-        var property = TypeDescriptor.GetProperties(manager)[nameof(KryptonManager.GlobalUseKryptonEditorStyle)];
+        var property = TypeDescriptor.GetProperties(manager)[nameof(KryptonManager.GlobalKryptonEditorStyle)];
         property!.ResetValue(manager);
-        Assert.That(manager.GlobalUseKryptonEditorStyle, Is.EqualTo(DesignerEditorStyle.Krypton));
+        Assert.That(manager.GlobalKryptonEditorStyle, Is.EqualTo(DesignerEditorStyle.Krypton));
         Assert.That(KryptonManager.KryptonEditorStyle, Is.EqualTo(DesignerEditorStyle.Krypton));
     }
 
     [Test]
-    public void GlobalUseKryptonEditors_SerializesOnlyWhenFalse()
+    public void GlobalKryptonEditors_SerializesOnlyWhenFalse()
     {
         using var manager = new KryptonManager();
-        var property = TypeDescriptor.GetProperties(manager)[nameof(KryptonManager.GlobalUseKryptonEditorStyle)];
+        var property = TypeDescriptor.GetProperties(manager)[nameof(KryptonManager.GlobalKryptonEditorStyle)];
         Assert.That(property, Is.Not.Null);
         Assert.That(property!.ShouldSerializeValue(manager), Is.False);
 
-        manager.GlobalUseKryptonEditorStyle = DesignerEditorStyle.Win32;
+        manager.GlobalKryptonEditorStyle = DesignerEditorStyle.Win32;
         Assert.That(property.ShouldSerializeValue(manager), Is.True);
 
         property.ResetValue(manager);
-        Assert.That(manager.GlobalUseKryptonEditorStyle, Is.EqualTo(DesignerEditorStyle.Krypton));
+        Assert.That(manager.GlobalKryptonEditorStyle, Is.EqualTo(DesignerEditorStyle.Krypton));
         Assert.That(property.ShouldSerializeValue(manager), Is.False);
     }
 

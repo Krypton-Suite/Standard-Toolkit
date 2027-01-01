@@ -521,13 +521,13 @@ public sealed class KryptonManager : Component
     [Category(@"Visuals")]
     [Description(@"Should design-time property editors use Krypton dialogs instead of native Windows Forms editors.")]
     [DefaultValue(DesignerEditorStyle.Krypton)]
-    public DesignerEditorStyle GlobalUseKryptonEditorStyle
+    public DesignerEditorStyle GlobalKryptonEditorStyle
     {
         get => KryptonEditorStyle;
         set => KryptonEditorStyle = value;
     }
-    private bool ShouldSerializeGlobalUseKryptonEditors() => GlobalUseKryptonEditorStyle != DesignerEditorStyle.Krypton;
-    private void ResetGlobalUseKryptonEditors() => GlobalUseKryptonEditorStyle = DesignerEditorStyle.Krypton;
+    private bool ShouldSerializeGlobalUseKryptonEditors() => GlobalKryptonEditorStyle != DesignerEditorStyle.Krypton;
+    private void ResetGlobalUseKryptonEditors() => GlobalKryptonEditorStyle = DesignerEditorStyle.Krypton;
 
     /// <summary>
     /// Gets or sets a value indicating whether scrollable controls should use Krypton-themed scrollbars instead of native scrollbars.

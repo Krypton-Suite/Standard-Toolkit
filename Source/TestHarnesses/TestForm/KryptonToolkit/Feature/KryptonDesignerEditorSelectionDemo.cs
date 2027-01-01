@@ -20,7 +20,7 @@ public partial class KryptonDesignerEditorSelectionDemo : KryptonForm
     public KryptonDesignerEditorSelectionDemo()
     {
         InitializeComponent();
-        kryptonManager.GlobalUseKryptonEditorStyle = DesignerEditorStyle.Krypton;
+        kryptonManager.GlobalKryptonEditorStyle = DesignerEditorStyle.Krypton;
         kchkUseKryptonEditors.Checked = true;
         kpgSample.SelectedObject = _sample;
         UpdateModeLabel();
@@ -28,7 +28,7 @@ public partial class KryptonDesignerEditorSelectionDemo : KryptonForm
 
     private void kchkUseKryptonEditors_CheckedChanged(object? sender, EventArgs e)
     {
-        kryptonManager.GlobalUseKryptonEditorStyle = kchkUseKryptonEditors.Checked ? DesignerEditorStyle.Krypton : DesignerEditorStyle.Win32;
+        kryptonManager.GlobalKryptonEditorStyle = kchkUseKryptonEditors.Checked ? DesignerEditorStyle.Krypton : DesignerEditorStyle.Win32;
         kpgSample.SelectedObject = _sample;
         kpgSample.Refresh();
         UpdateModeLabel();
