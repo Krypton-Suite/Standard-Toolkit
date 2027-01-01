@@ -324,6 +324,9 @@ public class KryptonTimelineItemCollectionEditor : KryptonDesignerStandardCollec
     }
 
     /// <inheritdoc />
+    protected override string? NativeCollectionEditorTypeName => KryptonDesignerEditorCatalog.Collection;
+
+    /// <inheritdoc />
     protected override Type CreateCollectionItemType() => typeof(KryptonTimelineItem);
 
     /// <inheritdoc />

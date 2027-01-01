@@ -14,6 +14,14 @@ internal static class KryptonDesignerClientEditorMode
 {
     private const string ManagerTypeName = @"KryptonManager";
     private const string FlagPropertyName = @"GlobalUseKryptonEditors";
+    private static readonly string[] NativeDesignAssemblyNames =
+    {
+        @"System.Design, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+        @"System.Drawing.Design, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+        @"System.Windows.Forms.Design",
+        @"System.Design",
+        @"System.Drawing.Design"
+    };
 
     /// <summary>
     /// Returns <see langword="true"/> when Krypton editors should run.
@@ -47,9 +55,7 @@ internal static class KryptonDesignerClientEditorMode
     {
         try
         {
-            var type = Type.GetType(typeName + @", System.Design", throwOnError: false)
-                       ?? Type.GetType(typeName + @", System.Drawing", throwOnError: false)
-                       ?? Type.GetType(typeName + @", System.Windows.Forms.Design", throwOnError: false);
+            var type = TryGetNativeEditorType(typeName);
             if (type is null || !typeof(UITypeEditor).IsAssignableFrom(type) || type.IsAbstract)
             {
                 return null;
@@ -67,6 +73,43 @@ internal static class KryptonDesignerClientEditorMode
         {
             return null;
         }
+    }
+
+    /// <summary>
+    /// Locates a Framework or modern designer editor type.
+    /// <c>ImageEditor</c> lives in <c>System.Drawing.Design</c> on .NET Framework and needs the strong name.
+    /// </summary>
+    private static Type? TryGetNativeEditorType(string typeName)
+    {
+        var type = Type.GetType(typeName, throwOnError: false)
+                   ?? Type.GetType(typeName + @", System.Design", throwOnError: false)
+                   ?? Type.GetType(typeName + @", System.Drawing.Design", throwOnError: false)
+                   ?? Type.GetType(typeName + @", System.Drawing", throwOnError: false)
+                   ?? Type.GetType(typeName + @", System.Windows.Forms.Design", throwOnError: false)
+                   ?? Type.GetType(typeName + @", System.Design, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a", throwOnError: false)
+                   ?? Type.GetType(typeName + @", System.Drawing.Design, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a", throwOnError: false);
+        if (type is not null)
+        {
+            return type;
+        }
+
+        foreach (var assemblyName in NativeDesignAssemblyNames)
+        {
+            try
+            {
+                var assembly = Assembly.Load(assemblyName);
+                type = assembly.GetType(typeName, throwOnError: false);
+                if (type is not null)
+                {
+                    return type;
+                }
+            }
+            catch (Exception)
+            {
+            }
+        }
+
+        return null;
     }
 
     private static bool TryReadFromContainer(IContainer? container, out bool value)

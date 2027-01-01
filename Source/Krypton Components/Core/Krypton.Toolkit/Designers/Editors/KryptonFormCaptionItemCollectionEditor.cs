@@ -23,6 +23,9 @@ public sealed class KryptonFormCaptionItemCollectionEditor : KryptonDesignerStan
     }
 
     /// <inheritdoc />
+    protected override string? NativeCollectionEditorTypeName => KryptonDesignerEditorCatalog.Collection;
+
+    /// <inheritdoc />
     /// <remarks>
     /// <see cref="CollectionEditor"/> treats the constructor type as the collection type and
     /// otherwise falls back to <see cref="object"/> for new items. Return the item type explicitly.

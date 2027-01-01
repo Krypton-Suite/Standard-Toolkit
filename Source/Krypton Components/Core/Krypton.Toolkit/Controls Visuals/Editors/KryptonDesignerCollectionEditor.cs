@@ -107,8 +107,8 @@ public abstract class KryptonDesignerCollectionEditor : CollectionEditor
         /// Native collection editor type used when <see cref="KryptonManager.UseKryptonEditors"/> is <see langword="false"/>.
         /// </summary>
         /// <remarks>
-        /// Specialized Krypton-only collections leave this unset so native mode still opens the Krypton form.
-        /// A generic <see cref="CollectionEditor"/> is not treated as an equivalent for those specialized collections.
+        /// Mixed-type collections and custom tree forms leave this unset so native mode still opens the Krypton form.
+        /// Single-type collections map to the generic native <see cref="CollectionEditor"/>.
         /// </remarks>
         protected virtual string? NativeCollectionEditorTypeName => null;
 
@@ -156,7 +156,7 @@ public abstract class KryptonDesignerCollectionEditor : CollectionEditor
         /// <inheritdoc />
         public override object? EditValue(ITypeDescriptorContext? context, IServiceProvider? provider, object? value)
         {
-            var native = KryptonDesignerEditorSelector.TryGetNativeCollectionEditor(this, NativeCollectionEditorTypeName, CollectionType);
+            var native = KryptonDesignerEditorSelector.TryGetNativeCollectionEditor(this, NativeCollectionEditorTypeName, CollectionType, value);
             if (native is not null)
             {
                 return native.EditValue(context, provider!, value);

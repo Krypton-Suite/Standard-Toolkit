@@ -88,7 +88,7 @@ public partial class KryptonDesignerEditorSelectionDemo : KryptonForm
         public List<string> Items { get; }
 
         [Category(@"Sample")]
-        [Description(@"Specialized ButtonSpec collection. Native mode still uses the Krypton editor.")]
+        [Description(@"ButtonSpec collection. Native mode opens the stock Collection Editor.")]
         [Editor(typeof(KryptonDesignerButtonSpecAnyCollectionEditor), typeof(System.Drawing.Design.UITypeEditor))]
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
         public ButtonSpecCollection<ButtonSpecAny> ButtonSpecs { get; }

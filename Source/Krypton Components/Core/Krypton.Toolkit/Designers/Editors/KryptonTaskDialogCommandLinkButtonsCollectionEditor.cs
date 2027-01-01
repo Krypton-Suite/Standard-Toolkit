@@ -22,6 +22,9 @@ public sealed class KryptonTaskDialogCommandLinkButtonsCollectionEditor : Krypto
         : base(typeof(InternalKryptonCommandLinkButton))
     {
     }
+
+    /// <inheritdoc />
+    protected override string? NativeCollectionEditorTypeName => KryptonDesignerEditorCatalog.Collection;
     #endregion
 
     #region Public

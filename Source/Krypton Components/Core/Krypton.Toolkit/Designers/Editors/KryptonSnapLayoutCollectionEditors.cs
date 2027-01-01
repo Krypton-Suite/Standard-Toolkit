@@ -23,6 +23,9 @@ public sealed class KryptonSnapLayoutCardCollectionEditor : KryptonDesignerStand
     }
 
     /// <inheritdoc />
+    protected override string? NativeCollectionEditorTypeName => KryptonDesignerEditorCatalog.Collection;
+
+    /// <inheritdoc />
     protected override Type[] CreateNewItemTypes() => new[] { DesignerCollectionItemType };
 
     /// <inheritdoc />
@@ -41,6 +44,9 @@ public sealed class KryptonSnapLayoutZoneCollectionEditor : KryptonDesignerStand
         : base(typeof(KryptonSnapLayoutZone))
     {
     }
+
+    /// <inheritdoc />
+    protected override string? NativeCollectionEditorTypeName => KryptonDesignerEditorCatalog.Collection;
 
     /// <inheritdoc />
     protected override Type[] CreateNewItemTypes() => new[] { DesignerCollectionItemType };

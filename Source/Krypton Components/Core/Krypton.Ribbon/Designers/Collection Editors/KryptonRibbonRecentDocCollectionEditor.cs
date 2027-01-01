@@ -1,4 +1,4 @@
-#region BSD License
+﻿#region BSD License
 /*
  * 
  * Original BSD 3-Clause License (https://github.com/ComponentFactory/Krypton/blob/master/LICENSE)
@@ -23,6 +23,9 @@ internal class KryptonRibbonRecentDocCollectionEditor : KryptonDesignerStandardC
         : base(typeof(KryptonRibbonRecentDocCollection))
     {
     }
+
+    /// <inheritdoc />
+    protected override string? NativeCollectionEditorTypeName => KryptonDesignerEditorCatalog.Collection;
 
     /// <summary>
     /// Gets the data types that this collection editor can contain. 

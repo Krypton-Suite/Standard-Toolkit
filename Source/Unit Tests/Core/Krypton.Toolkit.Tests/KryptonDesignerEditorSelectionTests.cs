@@ -118,13 +118,34 @@ public class KryptonDesignerEditorSelectionTests : KryptonTestFixture
     }
 
     [Test]
-    public void SpecializedCollection_StaysKryptonWhenNativeModeIsOn()
+    public void ButtonSpecCollection_UsesNativeCollectionEditorInNativeMode()
     {
+        using var textBox = new KryptonTextBox();
+        var context = new DescriptorContext(textBox, nameof(KryptonTextBox.ButtonSpecs));
         var editor = new KryptonDesignerButtonSpecAnyCollectionEditor();
+
+        var kryptonService = new CapturingEditorService();
+        editor.EditValue(context, kryptonService, textBox.ButtonSpecs);
+        Assert.That(kryptonService.ShownFormType, Is.Not.Null);
+        Assert.That(kryptonService.ShownFormType!.Namespace, Does.StartWith("Krypton."));
+
+        KryptonManager.UseKryptonEditors = false;
+        var nativeService = new CapturingEditorService();
+        editor.EditValue(context, nativeService, textBox.ButtonSpecs);
+        Assert.That(nativeService.ShownFormType, Is.Not.Null);
+        Assert.That(nativeService.ShownFormType!.Namespace, Does.Not.StartWith("Krypton."));
+        Assert.That(nativeService.ShownFormType.FullName, Does.Contain("CollectionEditor"));
+    }
+
+    [Test]
+    public void MixedTypeCollection_StaysKryptonWhenNativeModeIsOn()
+    {
+        var editor = new KryptonContextMenuCollectionEditor();
+        using var menu = new KryptonContextMenu();
         var service = new CapturingEditorService();
 
         KryptonManager.UseKryptonEditors = false;
-        editor.EditValue(null, service, null);
+        editor.EditValue(null, service, menu.Items);
 
         Assert.That(service.Captured, Is.True);
         Assert.That(service.ShownFormType, Is.Not.Null);
@@ -202,6 +223,19 @@ public class KryptonDesignerEditorSelectionTests : KryptonTestFixture
         Assert.That(stringArray!.GetType().FullName, Is.EqualTo("System.Windows.Forms.Design.StringArrayEditor"));
         Assert.That(image, Is.Not.Null);
         Assert.That(image!.GetType().FullName, Is.EqualTo("System.Drawing.Design.ImageEditor"));
+
+        var tryCreateCollection = typeof(KryptonTextBox).Assembly
+            .GetType("Krypton.Toolkit.KryptonDesignerNativeEditorBridge", throwOnError: true)!
+            .GetMethod("TryCreateCollectionEditor", BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public);
+        Assert.That(tryCreateCollection, Is.Not.Null);
+
+        using var host = new KryptonTextBox();
+        var nativeButtonSpecs = tryCreateCollection!.Invoke(null, new object[] { "System.ComponentModel.Design.CollectionEditor", host.ButtonSpecs.GetType() });
+        Assert.That(nativeButtonSpecs, Is.Not.Null);
+        var itemType = nativeButtonSpecs!.GetType()
+            .GetProperty("CollectionItemType", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public)!
+            .GetValue(nativeButtonSpecs, null);
+        Assert.That(itemType, Is.EqualTo(typeof(ButtonSpecAny)));
     }
 
     [Test]

@@ -50,18 +50,21 @@ internal static class KryptonDesignerEditorSelector
     /// <param name="kryptonEditor">Registered Krypton collection editor.</param>
     /// <param name="nativeTypeName">Catalog type name of the native equivalent.</param>
     /// <param name="collectionType">Collection item type passed to a native <see cref="CollectionEditor"/> constructor.</param>
+    /// <param name="editValue">Collection instance being edited. Used so the generic native <see cref="CollectionEditor"/> can infer the item type.</param>
     /// <returns>Native collection editor, or <see langword="null"/> to keep the Krypton implementation.</returns>
     internal static CollectionEditor? TryGetNativeCollectionEditor(
         CollectionEditor kryptonEditor,
         string? nativeTypeName,
-        Type collectionType)
+        Type collectionType,
+        object? editValue = null)
     {
         if (KryptonManager.UseKryptonEditors || string.IsNullOrEmpty(nativeTypeName))
         {
             return null;
         }
 
-        var native = KryptonDesignerNativeEditorBridge.TryCreateCollectionEditor(nativeTypeName!, collectionType);
+        var constructorType = ResolveNativeCollectionConstructorType(nativeTypeName!, collectionType, editValue);
+        var native = KryptonDesignerNativeEditorBridge.TryCreateCollectionEditor(nativeTypeName!, constructorType);
         return IsSafeNativeEditor(kryptonEditor, native) ? native : null;
     }
 
@@ -149,5 +152,28 @@ internal static class KryptonDesignerEditorSelector
         && native.GetType() != kryptonEditor.GetType()
         && native.GetType().Namespace is not null
         && !native.GetType().Namespace!.StartsWith(@"Krypton.", StringComparison.Ordinal);
+
+    /// <summary>
+    /// The generic native <see cref="CollectionEditor"/> infers items from a collection type.
+    /// Krypton editors often pass the item type instead, which makes <c>CollectionItemType</c> <see cref="object"/>.
+    /// Specialized native editors keep the item type they were written for.
+    /// </summary>
+    private static Type ResolveNativeCollectionConstructorType(
+        string nativeTypeName,
+        Type collectionType,
+        object? editValue)
+    {
+        if (!string.Equals(nativeTypeName, KryptonDesignerEditorCatalog.Collection, StringComparison.Ordinal))
+        {
+            return collectionType;
+        }
+
+        if (editValue != null && !(editValue is string) && editValue is IEnumerable)
+        {
+            return editValue.GetType();
+        }
+
+        return collectionType;
+    }
     #endregion
 }
