@@ -6,6 +6,8 @@
 
 name: Update License Year
 
+run-name: Update license headers (${{ github.event_name }})
+
 on:
   schedule:
     # 06:00 UTC on 31 December each year; prepare headers for the following year
@@ -18,24 +20,33 @@ on:
         default: false
 
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
+
+concurrency:
+  group: update-license-year-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   update-license-year:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      pull-requests: write
     steps:
       - name: Checkout alpha
         uses: actions/checkout@v7
         with:
           ref: alpha
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Update license header end year
         id: update_year
         shell: pwsh
         run: |
-          $now = Get-Date
+          # Use UTC so the target year is deterministic on GitHub-hosted runners.
+          $now = [DateTime]::UtcNow
           $year = $now.Year
 
           # The annual run happens on 31 December, so target the upcoming year.
@@ -51,21 +62,19 @@ jobs:
           if ($dryRun) { $scriptArgs.DryRun = $true }
 
           $updatedFiles = & "${{ github.workspace }}/.github/scripts/Update-LicenseYear.ps1" @scriptArgs
-          if ($LASTEXITCODE -and $LASTEXITCODE -ne 0) {
-            throw "The license-year update script failed with exit code $LASTEXITCODE."
-          }
-
           echo "updated_files=$updatedFiles" >> $env:GITHUB_OUTPUT
 
-          if ($dryRun) {
-            @"
-          ## License year dry run
+          $trigger = if ($env:GITHUB_EVENT_NAME -eq 'schedule') { 'Scheduled annual run' } else { 'Manual run' }
+          $summary = @"
+          ## License year update
 
+          - Trigger: **$trigger**
+          - UTC date: **$($now.ToString('yyyy-MM-dd HH:mm:ss'))**
           - Target year: **$year**
-          - Files that would be updated: **$updatedFiles**
-          - No files were modified and no pull request was created.
-          "@ | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Encoding utf8
-          }
+          - Files $($(if ($dryRun) { 'that would be updated' } else { 'updated' })): **$updatedFiles**
+          - Mode: **$($(if ($dryRun) { 'Dry run (no changes)' } else { 'Apply changes' }))**
+          "@
+          $summary | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Encoding utf8
 
       - name: Validate license header end years
         if: steps.update_year.outputs.dry_run != 'true'
