@@ -65,14 +65,16 @@ jobs:
           echo "updated_files=$updatedFiles" >> $env:GITHUB_OUTPUT
 
           $trigger = if ($env:GITHUB_EVENT_NAME -eq 'schedule') { 'Scheduled annual run' } else { 'Manual run' }
+          $fileAction = if ($dryRun) { 'that would be updated' } else { 'updated' }
+          $mode = if ($dryRun) { 'Dry run (no changes)' } else { 'Apply changes' }
           $summary = @"
           ## License year update
 
           - Trigger: **$trigger**
           - UTC date: **$($now.ToString('yyyy-MM-dd HH:mm:ss'))**
           - Target year: **$year**
-          - Files $($(if ($dryRun) { 'that would be updated' } else { 'updated' })): **$updatedFiles**
-          - Mode: **$($(if ($dryRun) { 'Dry run (no changes)' } else { 'Apply changes' }))**
+          - Files $fileAction: **$updatedFiles**
+          - Mode: **$mode**
           "@
           $summary | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Encoding utf8
 
