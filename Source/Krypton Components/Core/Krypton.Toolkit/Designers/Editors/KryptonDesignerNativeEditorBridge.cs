@@ -10,12 +10,27 @@
 namespace Krypton.Toolkit;
 
 /// <summary>
-/// Creates native WinForms designer editors from <c>System.Design</c> / <c>System.Windows.Forms.Design</c>.
+/// Creates native WinForms designer editors from <c>System.Design</c>, <c>System.Windows.Forms.Design</c>, and <c>System.Drawing.Design</c>.
 /// </summary>
 internal static class KryptonDesignerNativeEditorBridge
 {
     #region Static Fields
-    private static Assembly? _designAssembly;
+    private static readonly string[] DesignAssemblyNames =
+    {
+        @"System.Windows.Forms.Design",
+        @"System.Design",
+        @"System.Drawing.Design",
+        @"System.Drawing",
+        @"System.Design, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+        @"System.Drawing.Design, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+        @"System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a"
+    };
+    private static readonly Type[] UITypeEditorConstructorFallbacks =
+    {
+        typeof(string[]),
+        typeof(string),
+        typeof(StringCollection)
+    };
     private static readonly Dictionary<string, UITypeEditor> _uiTypeEditors = new Dictionary<string, UITypeEditor>(StringComparer.Ordinal);
     private static readonly Dictionary<string, CollectionEditor> _collectionEditors = new Dictionary<string, CollectionEditor>(StringComparer.Ordinal);
     private static readonly object _sync = new object();
@@ -43,11 +58,12 @@ internal static class KryptonDesignerNativeEditorBridge
     /// Tries to create a native <see cref="UITypeEditor"/>.
     /// </summary>
     /// <param name="typeName">Short or fully-qualified native editor type name.</param>
+    /// <param name="constructorArgument">Optional <see cref="Type"/> passed to editors such as <c>StringArrayEditor</c> that have no parameterless constructor.</param>
     /// <returns>Native editor, or <see langword="null"/> when the type cannot be created.</returns>
     /// <remarks>
     /// Successful instances are cached by type name. The editor-mode flag is not cached.
     /// </remarks>
-    internal static UITypeEditor? TryCreateUITypeEditor(string typeName)
+    internal static UITypeEditor? TryCreateUITypeEditor(string typeName, Type? constructorArgument = null)
     {
         if (string.IsNullOrWhiteSpace(typeName))
         {
@@ -61,7 +77,7 @@ internal static class KryptonDesignerNativeEditorBridge
                 return cached;
             }
 
-            var created = CreateUITypeEditorCore(typeName);
+            var created = CreateUITypeEditorCore(typeName, constructorArgument);
             if (created is not null)
             {
                 _uiTypeEditors[typeName] = created;
@@ -104,7 +120,7 @@ internal static class KryptonDesignerNativeEditorBridge
     #endregion
 
     #region Implementation
-    private static UITypeEditor? CreateUITypeEditorCore(string typeName)
+    private static UITypeEditor? CreateUITypeEditorCore(string typeName, Type? constructorArgument)
     {
         var editorType = TryGetDesignType(typeName);
         if (editorType is null || !typeof(UITypeEditor).IsAssignableFrom(editorType) || editorType.IsAbstract)
@@ -112,19 +128,37 @@ internal static class KryptonDesignerNativeEditorBridge
             return null;
         }
 
-        try
+        // Most native editors are parameterless. StringArrayEditor and StringCollectionEditor require a Type argument.
+        var created = TryCreate(editorType, null) as UITypeEditor;
+        if (created is not null)
         {
-            return Activator.CreateInstance(
-                editorType,
-                BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic,
-                binder: null,
-                args: null,
-                culture: null) as UITypeEditor;
+            return created;
         }
-        catch (Exception)
+
+        if (constructorArgument is not null)
         {
-            return null;
+            created = TryCreate(editorType, new object[] { constructorArgument }) as UITypeEditor;
+            if (created is not null)
+            {
+                return created;
+            }
         }
+
+        foreach (var fallback in UITypeEditorConstructorFallbacks)
+        {
+            if (fallback == constructorArgument)
+            {
+                continue;
+            }
+
+            created = TryCreate(editorType, new object[] { fallback }) as UITypeEditor;
+            if (created is not null)
+            {
+                return created;
+            }
+        }
+
+        return null;
     }
 
     private static CollectionEditor? CreateCollectionEditorCore(string typeName, Type collectionType)
@@ -172,8 +206,11 @@ internal static class KryptonDesignerNativeEditorBridge
             {
                 var qualified = Type.GetType(typeName, throwOnError: false)
                                 ?? Type.GetType(typeName + @", System.Design", throwOnError: false)
+                                ?? Type.GetType(typeName + @", System.Drawing.Design", throwOnError: false)
                                 ?? Type.GetType(typeName + @", System.Drawing", throwOnError: false)
-                                ?? Type.GetType(typeName + @", System.Windows.Forms.Design", throwOnError: false);
+                                ?? Type.GetType(typeName + @", System.Windows.Forms.Design", throwOnError: false)
+                                ?? Type.GetType(typeName + @", System.Design, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a", throwOnError: false)
+                                ?? Type.GetType(typeName + @", System.Drawing.Design, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a", throwOnError: false);
                 if (qualified is not null)
                 {
                     return qualified;
@@ -194,33 +231,54 @@ internal static class KryptonDesignerNativeEditorBridge
 
     private static Type? TryGetFromDesignAssembly(string fullName)
     {
-        var assembly = TryGetDesignAssembly();
-        return assembly?.GetType(fullName, throwOnError: false);
-    }
-
-    private static Assembly? TryGetDesignAssembly()
-    {
-        if (_designAssembly is not null)
+        foreach (var assembly in GetDesignAssemblies())
         {
-            return _designAssembly;
-        }
-
-        foreach (var assembly in AppDomain.CurrentDomain.GetAssemblies())
-        {
-            var name = assembly.GetName().Name;
-            if (name is "System.Windows.Forms.Design" or "System.Design")
+            var type = assembly.GetType(fullName, throwOnError: false);
+            if (type is not null)
             {
-                _designAssembly = assembly;
-                return _designAssembly;
+                return type;
             }
         }
 
-        foreach (var assemblyName in new[] { "System.Windows.Forms.Design", "System.Design" })
+        return null;
+    }
+
+    private static Assembly[] GetDesignAssemblies()
+    {
+        // Re-scan on each lookup. A cached list can miss System.Drawing.Design if it loads later,
+        // and Assembly.Load("System.Drawing.Design") fails on .NET Framework without the strong name.
+        var found = new List<Assembly>();
+        foreach (var assembly in AppDomain.CurrentDomain.GetAssemblies())
         {
+            var name = assembly.GetName().Name;
+            if (name is @"System.Windows.Forms.Design" or @"System.Design" or @"System.Drawing.Design" or @"System.Drawing"
+                && !found.Contains(assembly))
+            {
+                found.Add(assembly);
+            }
+        }
+
+        foreach (var assemblyName in DesignAssemblyNames)
+        {
+            var simpleName = assemblyName.Split(',')[0];
+            var alreadyLoaded = false;
+            foreach (var assembly in found)
+            {
+                if (assembly.GetName().Name == simpleName)
+                {
+                    alreadyLoaded = true;
+                    break;
+                }
+            }
+
+            if (alreadyLoaded)
+            {
+                continue;
+            }
+
             try
             {
-                _designAssembly = Assembly.Load(assemblyName);
-                return _designAssembly;
+                found.Add(Assembly.Load(assemblyName));
             }
             catch (FileNotFoundException)
             {
@@ -230,7 +288,7 @@ internal static class KryptonDesignerNativeEditorBridge
             }
         }
 
-        return null;
+        return found.ToArray();
     }
     #endregion
 }

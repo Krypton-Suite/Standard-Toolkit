@@ -26,15 +26,21 @@ internal static class KryptonDesignerEditorSelector
     /// </summary>
     /// <param name="kryptonEditor">Registered Krypton editor. Used only as a recursion guard.</param>
     /// <param name="nativeTypeName">Catalog type name of the native equivalent.</param>
+    /// <param name="context">Optional designer context used to supply a <see cref="Type"/> constructor argument.</param>
     /// <returns>Native editor, or <see langword="null"/> to keep the Krypton implementation.</returns>
-    internal static UITypeEditor? TryGetNativeUITypeEditor(UITypeEditor kryptonEditor, string nativeTypeName)
+    internal static UITypeEditor? TryGetNativeUITypeEditor(
+        UITypeEditor kryptonEditor,
+        string nativeTypeName,
+        ITypeDescriptorContext? context = null)
     {
         if (KryptonManager.UseKryptonEditors)
         {
             return null;
         }
 
-        var native = KryptonDesignerNativeEditorBridge.TryCreateUITypeEditor(nativeTypeName);
+        var native = KryptonDesignerNativeEditorBridge.TryCreateUITypeEditor(
+            nativeTypeName,
+            context?.PropertyDescriptor?.PropertyType);
         return IsSafeNativeEditor(kryptonEditor, native) ? native : null;
     }
 
@@ -68,7 +74,7 @@ internal static class KryptonDesignerEditorSelector
         ITypeDescriptorContext? context,
         UITypeEditorEditStyle kryptonStyle)
     {
-        var native = TryGetNativeUITypeEditor(kryptonEditor, nativeTypeName);
+        var native = TryGetNativeUITypeEditor(kryptonEditor, nativeTypeName, context);
         return native is not null ? native.GetEditStyle(context) : kryptonStyle;
     }
 
@@ -84,7 +90,7 @@ internal static class KryptonDesignerEditorSelector
         object? value,
         out object? result)
     {
-        var native = TryGetNativeUITypeEditor(kryptonEditor, nativeTypeName);
+        var native = TryGetNativeUITypeEditor(kryptonEditor, nativeTypeName, context);
         if (native is null)
         {
             result = null;
@@ -104,7 +110,7 @@ internal static class KryptonDesignerEditorSelector
         ITypeDescriptorContext? context,
         bool kryptonSupported)
     {
-        var native = TryGetNativeUITypeEditor(kryptonEditor, nativeTypeName);
+        var native = TryGetNativeUITypeEditor(kryptonEditor, nativeTypeName, context);
         return native is not null ? native.GetPaintValueSupported(context) : kryptonSupported;
     }
 
@@ -114,7 +120,7 @@ internal static class KryptonDesignerEditorSelector
     /// <returns><see langword="true"/> when the native editor handled the call.</returns>
     internal static bool TryPaintNative(UITypeEditor kryptonEditor, string nativeTypeName, PaintValueEventArgs e)
     {
-        var native = TryGetNativeUITypeEditor(kryptonEditor, nativeTypeName);
+        var native = TryGetNativeUITypeEditor(kryptonEditor, nativeTypeName, e.Context);
         if (native is null)
         {
             return false;

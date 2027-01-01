@@ -5,6 +5,7 @@
  */
 #endregion
 
+using System.Collections.Specialized;
 using System.ComponentModel;
 using System.Drawing.Design;
 using System.Reflection;
@@ -151,14 +152,67 @@ public class KryptonDesignerEditorSelectionTests : KryptonTestFixture
     }
 
     [Test]
-    public void NativeBridge_MissingType_ReturnsNullInsteadOfThrowing()
+    public void StringArrayEditor_UsesNativeEditorWhenSwitched()
+    {
+        using var textBox = new KryptonTextBox { Lines = new[] { "First line", "Second line" } };
+        var context = new DescriptorContext(textBox, nameof(KryptonTextBox.Lines));
+        var editor = new KryptonDesignerStringArrayEditor();
+
+        var kryptonService = new CapturingEditorService();
+        editor.EditValue(context, kryptonService, textBox.Lines);
+        Assert.That(kryptonService.ShownFormType, Is.Not.Null);
+        Assert.That(kryptonService.ShownFormType!.Name, Does.Contain("VisualMultilineStringEditorForm"));
+
+        KryptonManager.UseKryptonEditors = false;
+        var nativeService = new CapturingEditorService();
+        editor.EditValue(context, nativeService, textBox.Lines);
+        Assert.That(nativeService.Captured, Is.True);
+        Assert.That(nativeService.ShownFormType, Is.Not.Null);
+        Assert.That(nativeService.ShownFormType!.Namespace, Does.Not.StartWith("Krypton."));
+        Assert.That(nativeService.ShownFormType.Name, Does.Not.Contain("VisualMultilineStringEditorForm"));
+    }
+
+    [Test]
+    public void StringCollectionEditor_UsesNativeEditorWhenSwitched()
+    {
+        var value = new StringCollection { "Alpha", "Beta" };
+        using var host = new KryptonTextBox();
+        var context = new DescriptorContext(host, nameof(KryptonTextBox.Lines));
+        var editor = new KryptonDesignerStringCollectionEditor();
+
+        KryptonManager.UseKryptonEditors = false;
+        var nativeService = new CapturingEditorService();
+        editor.EditValue(context, nativeService, value);
+        Assert.That(nativeService.Captured, Is.True);
+        Assert.That(nativeService.ShownFormType, Is.Not.Null);
+        Assert.That(nativeService.ShownFormType!.Namespace, Does.Not.StartWith("Krypton."));
+    }
+
+    [Test]
+    public void NativeBridge_CreatesStringArrayAndImageEditors()
     {
         var tryCreate = typeof(KryptonTextBox).Assembly
             .GetType("Krypton.Toolkit.KryptonDesignerNativeEditorBridge", throwOnError: true)!
             .GetMethod("TryCreateUITypeEditor", BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public);
         Assert.That(tryCreate, Is.Not.Null);
 
-        var missing = tryCreate!.Invoke(null, new object[] { "Krypton.Toolkit.Tests.DoesNotExistEditor" });
+        var stringArray = tryCreate!.Invoke(null, new object?[] { "System.Windows.Forms.Design.StringArrayEditor", typeof(string[]) });
+        var image = tryCreate.Invoke(null, new object?[] { "System.Drawing.Design.ImageEditor", null });
+        Assert.That(stringArray, Is.Not.Null);
+        Assert.That(stringArray!.GetType().FullName, Is.EqualTo("System.Windows.Forms.Design.StringArrayEditor"));
+        Assert.That(image, Is.Not.Null);
+        Assert.That(image!.GetType().FullName, Is.EqualTo("System.Drawing.Design.ImageEditor"));
+    }
+
+    [Test]
+    public void NativeBridge_MissingType_ReturnsNullInsteadOfThrowing()
+    {
+        var tryCreate = typeof(KryptonTextBox).Assembly
+            .GetType("Krypton.Toolkit.KryptonDesignerNativeEditorBridge", throwOnError: true)!
+            .GetMethod("TryCreateUITypeEditor", BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public, binder: null, types: new[] { typeof(string), typeof(Type) }, modifiers: null);
+        Assert.That(tryCreate, Is.Not.Null);
+
+        var missing = tryCreate!.Invoke(null, new object?[] { "Krypton.Toolkit.Tests.DoesNotExistEditor", null });
         Assert.That(missing, Is.Null);
     }
 
