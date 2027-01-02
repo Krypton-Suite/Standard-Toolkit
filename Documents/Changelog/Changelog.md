@@ -46,6 +46,9 @@
 
 # 2027-02-22 - Build 2027 (V115 - Patch 1) - February 2027
 
+- Implemented [#4876](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4876), `KryptonManager` can switch design-time property editors between Krypton dialogs and native Windows Forms editors.
+  - Krypton editors remain the default. Set `KryptonManager.KryptonEditorStyle` or `GlobalKryptonEditorStyle` to `DesignerEditorStyle.Win32` to open the stock editor wherever an equivalent exists.
+  - Native mode also opens the stock `Lines` / string-collection editors, the Framework image picker, and the stock collection editor for `ButtonSpecs` and other single-type collections. Mixed-type collections such as context menus stay Krypton.
 - Resolved [#5022](https://github.com/Krypton-Suite/Standard-Toolkit/issues/5022), Visual Studio freezes when changing the color palette on `KryptonManager`
   - Visual Studio designer PaletteMode drop-downs stay responsive and still list extra themes.
 - Resolved [#5038](https://github.com/Krypton-Suite/Standard-Toolkit/issues/5038), Documentation mentions "4.8.2" when 4.7.2 should

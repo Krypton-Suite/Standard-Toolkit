@@ -277,13 +277,12 @@ powershell -NoProfile -ExecutionPolicy Bypass -STA -File .\Scripts\UnitTests\Inv
 
 Writes `Documents/PR/4483-dark-*.png` (local PR assets; do not commit).
 
-## Typical usage (#5022 designer palette drop-downs)
+## Typical usage (#4876 Krypton / native editors)
 
 ```powershell
 dotnet build ".\Source\Krypton Components\TestForm\TestForm.csproj" -c Debug -f net472
-powershell -NoProfile -ExecutionPolicy Bypass -STA -File .\Scripts\UnitTests\Invoke-Bug5022DropdownScreenshot.ps1
-powershell -NoProfile -ExecutionPolicy Bypass -STA -File .\Scripts\UnitTests\UnitTest-PaletteModeDropdown.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -STA -File .\Scripts\UnitTests\Invoke-KryptonDesignerEditorSelectionScreenshot.ps1
 ```
 
-Writes `Documents/PR/5022-designer-dropdowns-light.png` and `…-dark.png` (local PR assets; do not commit).
+Writes `Documents/PR/4876-krypton-native-editor-switch-*.png` (local PR assets; do not commit).
 

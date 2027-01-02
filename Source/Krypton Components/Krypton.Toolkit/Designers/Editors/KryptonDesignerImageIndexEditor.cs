@@ -2,7 +2,7 @@
 /*
  *
  * New BSD 3-Clause License (https://github.com/Krypton-Suite/Standard-Toolkit/blob/master/LICENSE)
- * Modifications by Peter Wagner (aka Wagnerp), Simon Coghlan (aka Smurf-IV), Giduac, Ahmed Abdelhameed, tobitege et al. 2026 - 2026. All rights reserved.
+ * Modifications by Peter Wagner (aka Wagnerp), Simon Coghlan (aka Smurf-IV), Giduac, Ahmed Abdelhameed, tobitege et al. 2026 - 2027. All rights reserved.
  *
  */
 #endregion
@@ -23,11 +23,20 @@ public sealed class KryptonDesignerImageIndexEditor : UITypeEditor
     #region Identity
     /// <inheritdoc />
     public override UITypeEditorEditStyle GetEditStyle(ITypeDescriptorContext? context) =>
-        context?.Instance is not null ? UITypeEditorEditStyle.DropDown : base.GetEditStyle(context);
+        KryptonDesignerEditorSelector.SelectEditStyle(
+            this,
+            KryptonDesignerEditorCatalog.ImageIndex,
+            context,
+            context?.Instance is not null ? UITypeEditorEditStyle.DropDown : base.GetEditStyle(context));
 
     /// <inheritdoc />
     public override object? EditValue(ITypeDescriptorContext? context, IServiceProvider provider, object? value)
     {
+        if (KryptonDesignerEditorSelector.TryEditNative(this, KryptonDesignerEditorCatalog.ImageIndex, context, provider, value, out var nativeResult))
+        {
+            return nativeResult;
+        }
+
         if (context?.Instance is null
             || provider.GetService(typeof(IWindowsFormsEditorService)) is not IWindowsFormsEditorService editorService)
         {
@@ -47,11 +56,20 @@ public sealed class KryptonDesignerImageIndexEditor : UITypeEditor
 
     /// <inheritdoc />
     public override bool GetPaintValueSupported(ITypeDescriptorContext? context) =>
-        ImageEditor.GetPaintValueSupported(context);
+        KryptonDesignerEditorSelector.SelectPaintValueSupported(
+            this,
+            KryptonDesignerEditorCatalog.ImageIndex,
+            context,
+            ImageEditor.GetPaintValueSupported(context));
 
     /// <inheritdoc />
     public override void PaintValue(PaintValueEventArgs e)
     {
+        if (KryptonDesignerEditorSelector.TryPaintNative(this, KryptonDesignerEditorCatalog.ImageIndex, e))
+        {
+            return;
+        }
+
         if (e.Context is null)
         {
             return;

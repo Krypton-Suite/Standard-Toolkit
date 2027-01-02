@@ -2,7 +2,7 @@
 /*
  *
  * New BSD 3-Clause License (https://github.com/Krypton-Suite/Standard-Toolkit/blob/master/LICENSE)
- * Modifications by Peter Wagner (aka Wagnerp), Simon Coghlan (aka Smurf-IV), Giduac, Ahmed Abdelhameed, tobitege et al. 2026 - 2026. All rights reserved.
+ * Modifications by Peter Wagner (aka Wagnerp), Simon Coghlan (aka Smurf-IV), Giduac, Ahmed Abdelhameed, tobitege et al. 2026 - 2027. All rights reserved.
  *
  */
 #endregion
@@ -15,15 +15,18 @@ namespace Krypton.Toolkit;
 public sealed class KryptonDesignerDataMemberFieldEditor : UITypeEditor
 {
     /// <inheritdoc />
-    public override bool IsDropDownResizable => true;
+    public override bool IsDropDownResizable =>
+        KryptonDesignerEditorSelector.SelectDropDownResizable(this, KryptonDesignerEditorCatalog.DataMemberField, true);
 
     /// <inheritdoc />
     public override UITypeEditorEditStyle GetEditStyle(ITypeDescriptorContext? context) =>
-        UITypeEditorEditStyle.DropDown;
+        KryptonDesignerEditorSelector.SelectEditStyle(this, KryptonDesignerEditorCatalog.DataMemberField, context, UITypeEditorEditStyle.DropDown);
 
     /// <inheritdoc />
     public override object? EditValue(ITypeDescriptorContext? context, IServiceProvider provider, object? value) =>
-        KryptonDesignerDesignBindingEditorHelper.EditDataMember(context, provider, value);
+        KryptonDesignerEditorSelector.TryEditNative(this, KryptonDesignerEditorCatalog.DataMemberField, context, provider, value, out var nativeResult)
+            ? nativeResult
+            : KryptonDesignerDesignBindingEditorHelper.EditDataMember(context, provider, value);
 }
 
 /// <summary>
@@ -32,15 +35,18 @@ public sealed class KryptonDesignerDataMemberFieldEditor : UITypeEditor
 public sealed class KryptonDesignerDataSourceListEditor : UITypeEditor
 {
     /// <inheritdoc />
-    public override bool IsDropDownResizable => true;
+    public override bool IsDropDownResizable =>
+        KryptonDesignerEditorSelector.SelectDropDownResizable(this, KryptonDesignerEditorCatalog.DataSourceList, true);
 
     /// <inheritdoc />
     public override UITypeEditorEditStyle GetEditStyle(ITypeDescriptorContext? context) =>
-        UITypeEditorEditStyle.DropDown;
+        KryptonDesignerEditorSelector.SelectEditStyle(this, KryptonDesignerEditorCatalog.DataSourceList, context, UITypeEditorEditStyle.DropDown);
 
     /// <inheritdoc />
     public override object? EditValue(ITypeDescriptorContext? context, IServiceProvider provider, object? value) =>
-        KryptonDesignerDesignBindingEditorHelper.EditDataSource(context, provider, value);
+        KryptonDesignerEditorSelector.TryEditNative(this, KryptonDesignerEditorCatalog.DataSourceList, context, provider, value, out var nativeResult)
+            ? nativeResult
+            : KryptonDesignerDesignBindingEditorHelper.EditDataSource(context, provider, value);
 }
 
 /// <summary>

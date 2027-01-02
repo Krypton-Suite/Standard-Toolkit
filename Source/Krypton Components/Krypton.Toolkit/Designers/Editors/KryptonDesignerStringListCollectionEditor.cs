@@ -1,8 +1,8 @@
-#region BSD License
+﻿#region BSD License
 /*
  *
  * New BSD 3-Clause License (https://github.com/Krypton-Suite/Standard-Toolkit/blob/master/LICENSE)
- * Modifications by Peter Wagner (aka Wagnerp), Simon Coghlan (aka Smurf-IV), Giduac, Ahmed Abdelhameed, tobitege et al. 2026 - 2026. All rights reserved.
+ * Modifications by Peter Wagner (aka Wagnerp), Simon Coghlan (aka Smurf-IV), Giduac, Ahmed Abdelhameed, tobitege et al. 2026 - 2027. All rights reserved.
  *
  */
 #endregion
@@ -22,6 +22,9 @@ public sealed class KryptonDesignerStringListCollectionEditor : KryptonDesignerS
         : base(typeof(string))
     {
     }
+
+    /// <inheritdoc />
+    protected override string? NativeCollectionEditorTypeName => KryptonDesignerEditorCatalog.Collection;
     #endregion
 
     #region Protected

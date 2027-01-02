@@ -2,7 +2,7 @@
 /*
  *
  *  New BSD 3-Clause License (https://github.com/Krypton-Suite/Standard-Toolkit/blob/master/LICENSE)
- *  Modifications by Peter Wagner(aka Wagnerp) & Simon Coghlan(aka Smurf-IV), tobitege et al. 2024 - 2026. All rights reserved.
+ *  Modifications by Peter Wagner(aka Wagnerp) & Simon Coghlan(aka Smurf-IV), tobitege et al. 2024 - 2027. All rights reserved.
  *
  */
 #endregion
@@ -61,6 +61,7 @@ public partial class StartScreen : KryptonForm
     private void AddButtons()
     {
         CreateButton<WinFormsDesignerSdkDemo>("593 WinForms Designer SDK", "Issue #593: runtime host for the OOP designer sample controls. Custom designers, smart tags, and Client editors are visible only in Visual Studio when this library is consumed via NuGet (packed nupkg or local feed), not from a ProjectReference IDE build of TestForm.");
+        CreateButton<KryptonDesignerEditorSelectionDemo>("4876 Krypton / Native Editors", "Issue #4876: set KryptonManager.KryptonEditorStyle, then edit Image, multiline text, lines, folder, string list, and ButtonSpecs in the property grid. Krypton editors are the default; native mode opens the stock WinForms dialogs where an equivalent exists. Mixed-type collections such as context menus stay Krypton.");
         CreateButton<ThemeCatalogDemo>("4230 Theme Catalog / 3870 Theme ListView", "Issue #4230: core vs extra palettes, ShowExtraThemes, extra-only Sparkle, theme browser, and KryptonThemeAvailability export/import. Issue #3870: KryptonThemeListView shows stored or generated theme previews (Large Icons / Tile / Details); hover a row for a live theme preview; custom palettes without a Thumbnail use the Kr tile.");
         CreateButton<ApplicationStringsTest>("Custom Strings", "Issue #3757: store and localise custom strings via KryptonCustomStrings in Krypton.Toolkit.Utilities.");
         CreateButton<TranslationsXmlDemoForm>("Toolkit Translations XML (Import/Export)", "Export/import KryptonManager toolkit strings via ToolkitTranslations.xml (designer/runtime validation). Ribbon instance captions: see Ribbon Translations (#4369).");

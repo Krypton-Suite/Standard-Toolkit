@@ -5,7 +5,7 @@
  *  © Component Factory Pty Ltd, 2006 - 2016, (Version 4.5.0.0) All rights reserved.
  *
  *  New BSD 3-Clause License (https://github.com/Krypton-Suite/Standard-Toolkit/blob/master/LICENSE)
- *  Modifications by Peter Wagner (aka Wagnerp), Simon Coghlan (aka Smurf-IV), Giduac & Ahmed Abdelhameed, tobitege et al. 2017 - 2026. All rights reserved.
+ *  Modifications by Peter Wagner (aka Wagnerp), Simon Coghlan (aka Smurf-IV), Giduac & Ahmed Abdelhameed, tobitege et al. 2017 - 2027. All rights reserved.
  *
  */
 #endregion
@@ -1813,8 +1813,7 @@ public class KryptonComboBox : VisualControlBase,
     /// </summary>
     [Category(@"Data")]
     [Description(@"Indicates the property to use as the actual value of the items in the control.")]
-    // ToDo V120 LTS: Migrate designer editor to a Krypton-themed equivalent (replaces System.Windows.Forms.Design.DataMemberFieldEditor).
-    [Editor(@"System.Windows.Forms.Design.DataMemberFieldEditor", typeof(UITypeEditor))]
+    [Editor(typeof(KryptonDesignerDataMemberFieldEditor), typeof(UITypeEditor))]
     [DefaultValue(@"")]
     public string ValueMember
     {
@@ -1843,8 +1842,7 @@ public class KryptonComboBox : VisualControlBase,
     [Category(@"Data")]
     [Description(@"Indicates the property to display for the items in this control.")]
     [TypeConverter(@"System.Windows.Forms.Design.DataMemberFieldConverter")]
-    // ToDo V120 LTS: Migrate designer editor to a Krypton-themed equivalent (replaces System.Windows.Forms.Design.DataMemberFieldEditor).
-    [Editor(@"System.Windows.Forms.Design.DataMemberFieldEditor", typeof(UITypeEditor))]
+    [Editor(typeof(KryptonDesignerDataMemberFieldEditor), typeof(UITypeEditor))]
     [DefaultValue(@"")]
     public string DisplayMember
     {
@@ -2301,8 +2299,7 @@ public class KryptonComboBox : VisualControlBase,
     /// Gets or sets the format specifier characters that indicate how a value is to be Displayed.
     /// </summary>
     [Description(@"The format specifier characters that indicate how a value is to be Displayed.")]
-    // ToDo V120 LTS: Migrate designer editor to a Krypton-themed equivalent (replaces System.Windows.Forms.Design.FormatStringEditor).
-    [Editor(@"System.Windows.Forms.Design.FormatStringEditor", typeof(UITypeEditor))]
+    [Editor(typeof(KryptonDesignerFormatStringEditor), typeof(UITypeEditor))]
     [MergableProperty(false)]
     [DefaultValue(@"")]
     public string FormatString

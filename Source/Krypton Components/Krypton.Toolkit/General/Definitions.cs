@@ -4,7 +4,7 @@
  *  © Component Factory Pty Ltd, 2006 - 2016, (Version 4.5.0.0) All rights reserved.
  *
  *  New BSD 3-Clause License (https://github.com/Krypton-Suite/Standard-Toolkit/blob/master/LICENSE)
- *  Modifications by Peter Wagner (aka Wagnerp), Simon Coghlan (aka Smurf-IV), Gidua, Ahmed Abdelhameed, tobitege et al. 2017 - 2026. All rights reserved.
+ *  Modifications by Peter Wagner (aka Wagnerp), Simon Coghlan (aka Smurf-IV), Gidua, Ahmed Abdelhameed, tobitege et al. 2017 - 2027. All rights reserved.
  */
 #endregion
 
@@ -5161,6 +5161,25 @@ public enum FormCaptionTextBoxEdge
     /// In the centre of the caption, between the side chrome. The title keeps the near side of the slot.
     /// </summary>
     Center = 2
+}
+
+#endregion
+
+#region Enum DesignerEditorStyle
+
+/// <summary>
+/// Specifies the visual style used by a designer editor.
+/// </summary>
+public enum DesignerEditorStyle
+{
+    /// <summary>
+    /// Specifies the Krypton visual style.
+    /// </summary>
+    Krypton = 0,
+    /// <summary>
+    /// Specifies the Win32 implementation.
+    /// </summary>
+    Win32 = 1,
 }
 
 #endregion

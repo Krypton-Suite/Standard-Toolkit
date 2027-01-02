@@ -5,7 +5,7 @@
  *  © Component Factory Pty Ltd, 2006 - 2016, (Version 4.5.0.0) All rights reserved.
  *
  *  New BSD 3-Clause License (https://github.com/Krypton-Suite/Standard-Toolkit/blob/master/LICENSE)
- *  Modifications by Peter Wagner(aka Wagnerp) & Simon Coghlan(aka Smurf-IV), tobitege et al. 2017 - 2026. All rights reserved.
+ *  Modifications by Peter Wagner(aka Wagnerp) & Simon Coghlan(aka Smurf-IV), tobitege et al. 2017 - 2027. All rights reserved.
  *
  */
 #endregion
@@ -28,6 +28,7 @@ public sealed class KryptonManager : Component
     private static bool _globalUseThemeFormChromeBorderWidth = true;
     private static bool _globalShowAdministratorSuffix = true;
     internal static bool _globalUseKryptonFileDialogs = true;
+    private static DesignerEditorStyle _globalUseKryptonEditorStyle = DesignerEditorStyle.Krypton;
     private static bool _globalUseKryptonScrollbars = false;
     private static ScrollbarCornerStyle _globalScrollbarCornerStyle = ScrollbarCornerStyle.ThemedCorner;
     private static DropDownArrowRenderMode _globalDropDownArrowRenderMode = DropDownArrowRenderMode.Unicode;
@@ -264,6 +265,7 @@ public sealed class KryptonManager : Component
                                ShouldSerializeShowAdministratorSuffix() ||
                                ShouldSerializeToolkitStrings() ||
                                ShouldSerializeUseKryptonFileDialogs() ||
+                               ShouldSerializeGlobalKryptonEditorStyle() ||
                                ShouldSerializeGlobalUseKryptonScrollbars() ||
                                ShouldSerializeGlobalScrollbarCornerStyle() ||
                                ShouldSerializeGlobalDropDownArrowRenderMode() ||
@@ -286,6 +288,7 @@ public sealed class KryptonManager : Component
         ResetShowAdministratorSuffix();
         ResetToolkitStrings();
         ResetUseKryptonFileDialogs();
+        ResetGlobalKryptonEditorStyle();
         ResetGlobalUseKryptonScrollbars();
         ResetGlobalScrollbarCornerStyle();
         ResetGlobalDropDownArrowRenderMode();
@@ -432,6 +435,25 @@ public sealed class KryptonManager : Component
     }
     private bool ShouldSerializeUseKryptonFileDialogs() => !UseKryptonFileDialogs;
     private void ResetUseKryptonFileDialogs() => UseKryptonFileDialogs = true;
+
+    /// <summary>
+    /// Gets or sets the design-time editor style used by Krypton property editors.
+    /// </summary>
+    /// <remarks>
+    /// The default is <see cref="DesignerEditorStyle.Krypton"/>. Set to <see cref="DesignerEditorStyle.Win32"/> to open the standard Windows Forms editor
+    /// wherever an equivalent native editor exists. Specialized Krypton editors with no native equivalent stay Krypton.
+    /// The value is process-wide and is read when an editor is invoked.
+    /// </remarks>
+    [Category(@"Visuals")]
+    [Description(@"Design-time property editor style: Krypton dialogs or native Windows Forms editors.")]
+    [DefaultValue(DesignerEditorStyle.Krypton)]
+    public DesignerEditorStyle GlobalKryptonEditorStyle
+    {
+        get => KryptonEditorStyle;
+        set => KryptonEditorStyle = value;
+    }
+    private bool ShouldSerializeGlobalKryptonEditorStyle() => GlobalKryptonEditorStyle != DesignerEditorStyle.Krypton;
+    private void ResetGlobalKryptonEditorStyle() => GlobalKryptonEditorStyle = DesignerEditorStyle.Krypton;
 
     /// <summary>
     /// Gets or sets a value indicating whether scrollable controls should use Krypton-themed scrollbars instead of native scrollbars.
@@ -1049,6 +1071,30 @@ public sealed class KryptonManager : Component
 
                 // Fire change event
                 OnGlobalUseThemeFormChromeBorderWidthChanged(EventArgs.Empty);
+            }
+        }
+    }
+    #endregion
+
+    #region Static KryptonEditorStyle
+    /// <summary>
+    /// Gets and sets the global design-time editor style.
+    /// </summary>
+    /// <remarks>
+    /// The default is <see cref="DesignerEditorStyle.Krypton"/>. Future editor invocations honour a change; an editor that is already open is left alone.
+    /// </remarks>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
+    public static DesignerEditorStyle KryptonEditorStyle
+    {
+        get => _globalUseKryptonEditorStyle;
+
+        set
+        {
+            // Only interested if the value changes
+            if (_globalUseKryptonEditorStyle != value)
+            {
+                // Use new value
+                _globalUseKryptonEditorStyle = value;
             }
         }
     }
