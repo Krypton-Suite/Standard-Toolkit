@@ -3,7 +3,7 @@
 #
 # Monitors whether Release (Nightly) is being dispatched by GitHub's scheduler.
 #
-# Runs after the nightly release's expected 23:42 UTC start. It checks the
+# Runs after the nightly release's expected 22:00 UTC start. It checks the
 # latest schedule-triggered run on the default branch, and creates or updates
 # a single tracking issue when dispatch is missing or the scheduled run is
 # unhealthy. The issue is closed automatically after a healthy scheduled run.
@@ -15,7 +15,7 @@ name: Monitor Nightly Schedule
 
 on:
   schedule:
-    # 03:15 UTC allows the 23:42 UTC release run several hours to finish.
+    # 03:15 UTC allows the 22:00 UTC release run several hours to finish.
     - cron: '15 3 * * *'
   workflow_dispatch:
 
@@ -50,7 +50,7 @@ jobs:
           issue_title="[Monitoring] Release (Nightly) schedule alert"
           issue_label="nightly-schedule-monitor"
 
-          expected_cron="42 23 * * *"
+          expected_cron="30 23 * * *"
 
           max_age_hours=25
           max_run_duration_hours=6
