@@ -1,4 +1,4 @@
-# Submits the stable Krypton templates VSIX to the Visual Studio Marketplace.
+# Submits a channel-specific Krypton templates VSIX to the Visual Studio Marketplace.
 # Authentication uses Visual Studio Marketplace Trusted Publishing (GitHub Actions OIDC).
 # The publishing job must have id-token: write and be authorized by the publisher's
 # Trusted Publishing policy for this repository, workflow, and GitHub environment.
@@ -10,7 +10,15 @@ param(
     [string] $VsixPath,
 
     [Parameter(Mandatory = $true)]
-    [string] $RepoRoot
+    [string] $RepoRoot,
+
+    [Parameter(Mandatory = $true)]
+    [ValidateSet('alpha', 'canary', 'rc', 'stable', 'lts')]
+    [string] $Channel,
+
+    [Parameter(Mandatory = $false)]
+    [ValidatePattern('^[1-9][0-9]{2,}$')]
+    [string] $LtsVersion
 )
 
 $ErrorActionPreference = 'Stop'
@@ -21,6 +29,13 @@ if (-not (Test-Path -LiteralPath $VsixPath -PathType Leaf)) {
 
 if ([string]::IsNullOrWhiteSpace($RepoRoot) -or -not (Test-Path -LiteralPath $RepoRoot -PathType Container)) {
     throw "Repository root was not found: $RepoRoot"
+}
+
+if ($Channel -eq 'lts' -and [string]::IsNullOrWhiteSpace($LtsVersion)) {
+    throw "The LTS channel requires -LtsVersion (for example 125)."
+}
+if ($Channel -ne 'lts' -and -not [string]::IsNullOrWhiteSpace($LtsVersion)) {
+    throw '-LtsVersion can only be supplied when -Channel is lts.'
 }
 
 # GitHub Actions exposes these variables to jobs granted id-token: write.
@@ -43,23 +58,32 @@ catch {
 }
 
 if ([string]::IsNullOrWhiteSpace([string]$manifestObject.publisher)) {
-    throw "Marketplace publish manifest must specify the publisher identifier."
+    throw 'Marketplace publish manifest must specify the publisher identifier.'
 }
-
 if ($manifestObject.publisher -ne 'KryptonSuite') {
     throw "Marketplace manifest publisher '$($manifestObject.publisher)' does not match the KryptonSuite Trusted Publishing publisher."
 }
 
-$privateJson = if ($env:VSMARKETPLACE_PRIVATE -eq 'false') { 'false' } else { 'true' }
-$manifest = [System.IO.File]::ReadAllText($manifestPath)
-$manifest = $manifest.TrimStart([char]0xFEFF)
-$updated = [regex]::Replace($manifest, '"private"\s*:\s*(true|false)', ('"private": ' + $privateJson))
-if ($updated -eq $manifest) {
-    throw "publishManifest.json is missing a private property."
+$identityInternalName = switch ($Channel) {
+    'alpha'  { 'Krypton.Suite.StandardToolkit.Templates.Alpha' }
+    'canary' { 'Krypton.Suite.StandardToolkit.Templates.Canary' }
+    'rc'     { 'Krypton.Suite.StandardToolkit.Templates.RC' }
+    'stable' { 'Krypton.Suite.StandardToolkit.Templates' }
+    'lts' { "Krypton.Suite.StandardToolkit.Templates.LTS.V$LtsVersion" }
 }
 
+if (-not $manifestObject.identity) {
+    throw 'Marketplace publish manifest must contain an identity object.'
+}
+$manifestObject.identity.internalName = $identityInternalName
+$manifestObject.private = ($env:VSMARKETPLACE_PRIVATE -ne 'false')
+
+# Keep the channel-specific manifest beside overview.md so relative asset paths resolve.
+$manifestSuffix = if ($Channel -eq 'lts') { "-v$LtsVersion" } else { '' }
+$channelManifestPath = Join-Path (Split-Path -Parent $manifestPath) "publishManifest.$Channel$manifestSuffix.json"
+$manifestJson = $manifestObject | ConvertTo-Json -Depth 20
 $utf8NoBom = New-Object System.Text.UTF8Encoding $false
-[System.IO.File]::WriteAllText($manifestPath, $updated, $utf8NoBom)
+[System.IO.File]::WriteAllText($channelManifestPath, $manifestJson, $utf8NoBom)
 
 $publisherScript = Join-Path $RepoRoot 'Scripts\CI\Get-VsixPublisher.ps1'
 if (-not (Test-Path -LiteralPath $publisherScript -PathType Leaf)) {
@@ -69,19 +93,28 @@ if (-not (Test-Path -LiteralPath $publisherScript -PathType Leaf)) {
 $publisher = (& $publisherScript | Select-Object -Last 1)
 if ([string]::IsNullOrWhiteSpace([string]$publisher) -or
     -not (Test-Path -LiteralPath ([string]$publisher) -PathType Leaf)) {
-    throw "Get-VsixPublisher.ps1 did not return an existing VsixPublisher.exe path."
+    throw 'Get-VsixPublisher.ps1 did not return an existing VsixPublisher.exe path.'
 }
 
 Write-Host "Using VsixPublisher: $publisher"
 Write-Host "Marketplace publisher: $($manifestObject.publisher)"
-Write-Host "Marketplace listing private: $privateJson"
-Write-Host "Authentication: GitHub Actions OIDC (no PAT)"
+Write-Host "Marketplace channel: $Channel"
+if ($Channel -eq 'lts') { Write-Host "Marketplace LTS toolkit version: V$LtsVersion" }
+Write-Host "Marketplace internal name: $identityInternalName"
+Write-Host "Marketplace listing private: $($manifestObject.private)"
+Write-Host 'Authentication: GitHub Actions OIDC (no PAT)'
 Write-Host "Publishing VSIX: $VsixPath"
 
-& $publisher publish -payload $VsixPath -publishManifest $manifestPath -oidc
-$exitCode = $LASTEXITCODE
-if ($exitCode -ne 0) {
-    throw "VsixPublisher exited with code $exitCode while publishing through Marketplace Trusted Publishing."
+try {
+    & $publisher publish -payload $VsixPath -publishManifest $channelManifestPath -oidc
+    $exitCode = $LASTEXITCODE
+    if ($exitCode -ne 0) {
+        throw "VsixPublisher exited with code $exitCode while publishing through Marketplace Trusted Publishing."
+    }
+    Write-Host "Visual Studio Marketplace publication completed successfully for '$Channel'."
 }
-
-Write-Host "Visual Studio Marketplace publication completed successfully."
+finally {
+    if (Test-Path -LiteralPath $channelManifestPath) {
+        Remove-Item -LiteralPath $channelManifestPath -Force
+    }
+}
