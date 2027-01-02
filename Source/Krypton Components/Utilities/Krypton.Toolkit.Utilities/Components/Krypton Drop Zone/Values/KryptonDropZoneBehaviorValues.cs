@@ -1,4 +1,4 @@
-#region BSD License
+﻿#region BSD License
 /*
  *
  *  New BSD 3-Clause License (https://github.com/Krypton-Suite/Standard-Toolkit/blob/master/LICENSE)
@@ -138,8 +138,7 @@ public class KryptonDropZoneBehaviorValues : Storage
     [Category(@"Validation")]
     [Description(@"A list of allowed file extensions (including the dot, e.g., '.txt').")]
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
-    // ToDo V120 LTS: Migrate designer editor to KryptonDesignerCollectionForm (replaces System.ComponentModel.Design.CollectionEditor).
-    [Editor("System.ComponentModel.Design.CollectionEditor, System.Design", typeof(UITypeEditor))]
+    [Editor(typeof(KryptonDesignerStringListCollectionEditor), typeof(UITypeEditor))]
     [Localizable(true)]
     public List<string> AllowedExtensions => _allowedExtensions;
 

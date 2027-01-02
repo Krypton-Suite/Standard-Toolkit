@@ -237,8 +237,7 @@ public class KryptonContextMenuItem : KryptonContextMenuItemBase, IKryptonContex
     [KryptonPersist]
     [Category(@"Appearance")]
     [Description(@"Standard menu item text.")]
-    // ToDo V120 LTS: Migrate designer editor to KryptonDesignerMultilineStringEditor (replaces System.ComponentModel.Design.MultilineStringEditor).
-    [Editor(typeof(MultilineStringEditor), typeof(UITypeEditor))]
+    [Editor(typeof(KryptonDesignerMultilineStringEditor), typeof(UITypeEditor))]
     [DefaultValue(@"MenuItem")]
     [Localizable(true)]
     [Bindable(true)]
@@ -262,8 +261,7 @@ public class KryptonContextMenuItem : KryptonContextMenuItemBase, IKryptonContex
     [KryptonPersist]
     [Category(@"Appearance")]
     [Description(@"Standard menu item extra text.")]
-    // ToDo V120 LTS: Migrate designer editor to KryptonDesignerMultilineStringEditor (replaces System.ComponentModel.Design.MultilineStringEditor).
-    [Editor(typeof(MultilineStringEditor), typeof(UITypeEditor))]
+    [Editor(typeof(KryptonDesignerMultilineStringEditor), typeof(UITypeEditor))]
     [Localizable(true)]
     [Bindable(true)]
     public string ExtraText

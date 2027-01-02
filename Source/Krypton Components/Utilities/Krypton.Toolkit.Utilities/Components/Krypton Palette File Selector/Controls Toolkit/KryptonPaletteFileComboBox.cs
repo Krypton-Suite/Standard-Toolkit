@@ -38,7 +38,7 @@ public class KryptonPaletteFileComboBox : KryptonComboBox
     [Category(@"Data")]
     [Description(@"Folder that is scanned for .kthemex, .ktheme, and optional .xml palette files.")]
     [DefaultValue(@"")]
-    [Editor(typeof(FolderNameEditor), typeof(UITypeEditor))]
+    [Editor(KryptonWinFormsDesignerSdk.FolderNameEditor, typeof(UITypeEditor))]
     public string PaletteDirectory
     {
         get => _controller.PaletteDirectory;

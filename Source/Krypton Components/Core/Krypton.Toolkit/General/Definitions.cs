@@ -5588,3 +5588,22 @@ public enum WindowTitleBarTheme
 }
 
 #endregion
+
+#region Enum DesignerEditorStyle
+
+/// <summary>
+/// Specifies the visual style used by a designer editor.
+/// </summary>
+public enum DesignerEditorStyle
+{
+    /// <summary>
+    /// Specifies the Krypton visual style.
+    /// </summary>
+    Krypton = 0,
+    /// <summary>
+    /// Specifies the Win32 implementation.
+    /// </summary>
+    Win32 = 1,
+}
+
+#endregion

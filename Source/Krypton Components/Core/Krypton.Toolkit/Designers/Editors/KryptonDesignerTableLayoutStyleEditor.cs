@@ -29,11 +29,20 @@ public class KryptonDesignerTableLayoutStyleEditor : UITypeEditor
 
     /// <inheritdoc />
     public override UITypeEditorEditStyle GetEditStyle(ITypeDescriptorContext? context) =>
-        context?.Instance is TableLayoutPanel ? UITypeEditorEditStyle.Modal : base.GetEditStyle(context);
+        KryptonDesignerEditorSelector.SelectEditStyle(
+            this,
+            KryptonDesignerEditorCatalog.TableLayoutStyle,
+            context,
+            context?.Instance is TableLayoutPanel ? UITypeEditorEditStyle.Modal : base.GetEditStyle(context));
 
     /// <inheritdoc />
     public override object? EditValue(ITypeDescriptorContext? context, IServiceProvider provider, object? value)
     {
+        if (KryptonDesignerEditorSelector.TryEditNative(this, KryptonDesignerEditorCatalog.TableLayoutStyle, context, provider, value, out var nativeResult))
+        {
+            return nativeResult;
+        }
+
         if (context?.Instance is not TableLayoutPanel panel)
         {
             return value;

@@ -39,6 +39,9 @@ public class KryptonDesignerButtonSpecAnyCollectionEditor : KryptonDesignerStand
 
     #region Protected
     /// <inheritdoc />
+    protected override string? NativeCollectionEditorTypeName => KryptonDesignerEditorCatalog.Collection;
+
+    /// <inheritdoc />
     protected override Type[] CreateNewItemTypes() => [DesignerCollectionItemType];
 
     /// <inheritdoc />

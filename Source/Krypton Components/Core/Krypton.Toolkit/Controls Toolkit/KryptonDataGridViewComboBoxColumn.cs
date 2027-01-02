@@ -417,8 +417,7 @@ ComboBoxCellTemplate?.AutoCompleteSource ?? ThrowHelper.ThrowInvalidOperationExc
     [Category(@"Data")]
     [Description(@"Indicates the property to display for the items in this control.")]
     [TypeConverter(@"System.Windows.Forms.Design.DataMemberFieldConverter")]
-    // ToDo V120 LTS: Migrate designer editor to a Krypton-themed equivalent (replaces System.Windows.Forms.Design.DataMemberFieldEditor).
-    [Editor(@"System.Windows.Forms.Design.DataMemberFieldEditor", typeof(UITypeEditor))]
+    [Editor(typeof(KryptonDesignerDataMemberFieldEditor), typeof(UITypeEditor))]
     [DefaultValue(@"")]
     public string DisplayMember {
         get =>
@@ -463,8 +462,7 @@ ComboBoxCellTemplate?.AutoCompleteSource ?? ThrowHelper.ThrowInvalidOperationExc
     [Category(@"Data")]
     [Description(@"Indicates the property to display for the items in this control.")]
     [TypeConverter(@"System.Windows.Forms.Design.DataMemberFieldConverter")]
-    // ToDo V120 LTS: Migrate designer editor to a Krypton-themed equivalent (replaces System.Windows.Forms.Design.DataMemberFieldEditor).
-    [Editor(@"System.Windows.Forms.Design.DataMemberFieldEditor", typeof(UITypeEditor))]
+    [Editor(typeof(KryptonDesignerDataMemberFieldEditor), typeof(UITypeEditor))]
     [DefaultValue(@"")]
     public string ValueMember {
         get =>
@@ -508,8 +506,7 @@ ComboBoxCellTemplate?.AutoCompleteSource ?? ThrowHelper.ThrowInvalidOperationExc
     [Category(@"Data")]
     [Description(@"Indicates the Datasource for the items in this control.")]
     [TypeConverter(@"System.Windows.Forms.Design.DataSourceConverter")]
-    // ToDo V120 LTS: Migrate designer editor to a Krypton-themed equivalent (replaces System.Windows.Forms.Design.DataSourceListEditor).
-    [Editor(@"System.Windows.Forms.Design.DataSourceListEditor", typeof(UITypeEditor))]
+    [Editor(typeof(KryptonDesignerDataSourceListEditor), typeof(UITypeEditor))]
     [DefaultValue(null)]
     public object? DataSource {
 

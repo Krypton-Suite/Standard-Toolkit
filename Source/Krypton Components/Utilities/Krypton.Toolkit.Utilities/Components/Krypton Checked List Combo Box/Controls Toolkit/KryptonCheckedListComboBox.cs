@@ -138,8 +138,7 @@ public class KryptonCheckedListComboBox : KryptonComboBoxUserControl
     /// </summary>
     [Category(@"Data")]
     [Description(@"Indicates the property to display for the items when a data source is set.")]
-    // ToDo V120 LTS: Migrate designer editor to a Krypton-themed equivalent (replaces System.Windows.Forms.Design.DataMemberFieldEditor).
-    [Editor(@"System.Windows.Forms.Design.DataMemberFieldEditor, System.Design", typeof(UITypeEditor))]
+    [Editor(typeof(KryptonDesignerDataMemberFieldEditor), typeof(UITypeEditor))]
     [DefaultValue("")]
     public string? DisplayMember
     {
@@ -156,8 +155,7 @@ public class KryptonCheckedListComboBox : KryptonComboBoxUserControl
     /// </summary>
     [Category(@"Data")]
     [Description(@"Indicates the property to use as the actual value when a data source is set.")]
-    // ToDo V120 LTS: Migrate designer editor to a Krypton-themed equivalent (replaces System.Windows.Forms.Design.DataMemberFieldEditor).
-    [Editor(@"System.Windows.Forms.Design.DataMemberFieldEditor, System.Design", typeof(UITypeEditor))]
+    [Editor(typeof(KryptonDesignerDataMemberFieldEditor), typeof(UITypeEditor))]
     [DefaultValue("")]
     public string? ValueMember
     {
@@ -171,8 +169,7 @@ public class KryptonCheckedListComboBox : KryptonComboBoxUserControl
     /// </summary>
     [Category(@"Data")]
     [Description(@"Formatting applied to displayed text when formatting is enabled.")]
-    // ToDo V120 LTS: Migrate designer editor to a Krypton-themed equivalent (replaces System.Windows.Forms.Design.FormatStringEditor).
-    [Editor(@"System.Windows.Forms.Design.FormatStringEditor, System.Design", typeof(UITypeEditor))]
+    [Editor(typeof(KryptonDesignerFormatStringEditor), typeof(UITypeEditor))]
     [DefaultValue("")]
     public string? FormatString
     {

@@ -53,4 +53,13 @@ internal static class KryptonWinFormsDesignerSdk
 #else
     internal const string InitialDirectoryEditor = "Krypton.Toolkit.Design.Client.KryptonDesignerFolderNameEditor, Krypton.Toolkit.Design.Client";
 #endif
+
+    /// <summary>
+    /// <see cref="EditorAttribute"/> type name for selected-path folder properties.
+    /// </summary>
+#if NETFRAMEWORK
+    internal const string SelectedPathEditor = "Krypton.Toolkit.KryptonDesignerSelectedPathEditor, Krypton.Toolkit";
+#else
+    internal const string SelectedPathEditor = "Krypton.Toolkit.Design.Client.KryptonDesignerFolderNameEditor, Krypton.Toolkit.Design.Client";
+#endif
 }

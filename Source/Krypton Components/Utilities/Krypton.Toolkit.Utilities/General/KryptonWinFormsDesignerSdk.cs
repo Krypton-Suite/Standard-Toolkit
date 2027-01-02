@@ -28,4 +28,13 @@ internal static class KryptonWinFormsDesignerSdk
 #else
     internal const string ImageEditor = "Krypton.Toolkit.Design.Client.KryptonDesignerImageEditor, Krypton.Toolkit.Design.Client";
 #endif
+
+    /// <summary>
+    /// <see cref="EditorAttribute"/> type name for the folder picker (see Toolkit helper).
+    /// </summary>
+#if NETFRAMEWORK
+    internal const string FolderNameEditor = "Krypton.Toolkit.KryptonDesignerFolderNameEditor, Krypton.Toolkit";
+#else
+    internal const string FolderNameEditor = "Krypton.Toolkit.Design.Client.KryptonDesignerFolderNameEditor, Krypton.Toolkit.Design.Client";
+#endif
 }

@@ -22,6 +22,9 @@ public sealed class KryptonDesignerTreeNodeCollectionEditor : KryptonDesignerCol
         : base(typeof(TreeNode))
     {
     }
+
+    /// <inheritdoc />
+    protected override string? NativeCollectionEditorTypeName => KryptonDesignerEditorCatalog.TreeNodeCollection;
     #endregion
 
     #region Protected

@@ -1,4 +1,4 @@
-#region BSD License
+﻿#region BSD License
 /*
  *
  * New BSD 3-Clause License (https://github.com/Krypton-Suite/Standard-Toolkit/blob/master/LICENSE)
@@ -15,13 +15,23 @@ namespace Krypton.Toolkit;
 public class KryptonDesignerFolderNameEditor : UITypeEditor
 {
     #region Identity
+    /// <summary>
+    /// Native editor type used when <see cref="KryptonManager.KryptonEditorStyle"/> is <see langword="false"/>.
+    /// </summary>
+    protected virtual string NativeEditorTypeName => KryptonDesignerEditorCatalog.FolderName;
+
     /// <inheritdoc />
     public override UITypeEditorEditStyle GetEditStyle(ITypeDescriptorContext? context) =>
-        UITypeEditorEditStyle.Modal;
+        KryptonDesignerEditorSelector.SelectEditStyle(this, NativeEditorTypeName, context, UITypeEditorEditStyle.Modal);
 
     /// <inheritdoc />
     public override object? EditValue(ITypeDescriptorContext? context, IServiceProvider provider, object? value)
     {
+        if (KryptonDesignerEditorSelector.TryEditNative(this, NativeEditorTypeName, context, provider, value, out var nativeResult))
+        {
+            return nativeResult;
+        }
+
         using var dialog = CreateFolderDialog(context, @"Select a directory");
         if (value is string path && !string.IsNullOrWhiteSpace(path))
         {
@@ -58,6 +68,9 @@ public class KryptonDesignerFolderNameEditor : UITypeEditor
 public sealed class KryptonDesignerSelectedPathEditor : KryptonDesignerFolderNameEditor
 {
     #region Protected
+    /// <inheritdoc />
+    protected override string NativeEditorTypeName => KryptonDesignerEditorCatalog.SelectedPath;
+
     /// <inheritdoc />
     protected override KryptonFolderBrowserDialog CreateFolderDialog(ITypeDescriptorContext? context, string description) =>
         base.CreateFolderDialog(context, @"Select the directory that will initially be opened in the dialog.");

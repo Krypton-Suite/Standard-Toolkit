@@ -17,11 +17,20 @@ public class KryptonDesignerStringCollectionEditor : UITypeEditor
     #region Identity
     /// <inheritdoc />
     public override UITypeEditorEditStyle GetEditStyle(ITypeDescriptorContext? context) =>
-        context?.Instance != null ? UITypeEditorEditStyle.Modal : base.GetEditStyle(context);
+        KryptonDesignerEditorSelector.SelectEditStyle(
+            this,
+            KryptonDesignerEditorCatalog.StringCollection,
+            context,
+            context?.Instance != null ? UITypeEditorEditStyle.Modal : base.GetEditStyle(context));
 
     /// <inheritdoc />
     public override object? EditValue(ITypeDescriptorContext? context, IServiceProvider provider, object? value)
     {
+        if (KryptonDesignerEditorSelector.TryEditNative(this, KryptonDesignerEditorCatalog.StringCollection, context, provider, value, out var nativeResult))
+        {
+            return nativeResult;
+        }
+
         if (context?.Instance is null || value is null)
         {
             return value;

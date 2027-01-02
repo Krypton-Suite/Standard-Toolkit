@@ -1,4 +1,4 @@
-#region BSD License
+﻿#region BSD License
 /*
  *
  * New BSD 3-Clause License (https://github.com/Krypton-Suite/Standard-Toolkit/blob/master/LICENSE)
@@ -22,6 +22,9 @@ public sealed class KryptonDesignerStringListCollectionEditor : KryptonDesignerS
         : base(typeof(string))
     {
     }
+
+    /// <inheritdoc />
+    protected override string? NativeCollectionEditorTypeName => KryptonDesignerEditorCatalog.Collection;
     #endregion
 
     #region Protected

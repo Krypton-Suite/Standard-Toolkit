@@ -175,8 +175,7 @@ internal partial class KryptonWorkspaceCollectionForm : VisualDesignerCollection
             /// Gets and sets the page tooltip title text.
             /// </summary>
             [Category(@"Appearance")]
-            // ToDo V120 LTS: Migrate designer editor to KryptonDesignerMultilineStringEditor (replaces System.ComponentModel.Design.MultilineStringEditor).
-            [Editor(typeof(MultilineStringEditor), typeof(UITypeEditor))]
+            [Editor(typeof(KryptonDesignerMultilineStringEditor), typeof(UITypeEditor))]
             [DefaultValue("")]
             public string ToolTipTitle
             {
@@ -188,8 +187,7 @@ internal partial class KryptonWorkspaceCollectionForm : VisualDesignerCollection
             /// Gets and sets the page tooltip body text.
             /// </summary>
             [Category(@"Appearance")]
-            // ToDo V120 LTS: Migrate designer editor to KryptonDesignerMultilineStringEditor (replaces System.ComponentModel.Design.MultilineStringEditor).
-            [Editor(typeof(MultilineStringEditor), typeof(UITypeEditor))]
+            [Editor(typeof(KryptonDesignerMultilineStringEditor), typeof(UITypeEditor))]
             [DefaultValue("")]
             public string ToolTipBody
             {

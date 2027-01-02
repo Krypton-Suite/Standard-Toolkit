@@ -103,13 +103,65 @@ public abstract class KryptonDesignerCollectionEditor : CollectionEditor
         /// <returns>Editor form instance.</returns>
         protected abstract VisualDesignerCollectionForm CreateKryptonDesignerCollectionForm();
 
+        /// <summary>
+        /// Native collection editor type used when <see cref="KryptonManager.KryptonEditorStyle"/> is <see langword="false"/>.
+        /// </summary>
+        /// <remarks>
+        /// Mixed-type collections and custom tree forms leave this unset so native mode still opens the Krypton form.
+        /// Single-type collections map to the generic native <see cref="CollectionEditor"/>.
+        /// </remarks>
+        protected virtual string? NativeCollectionEditorTypeName => null;
+
         /// <inheritdoc />
         protected override CollectionForm CreateCollectionForm() =>
             ThrowHelper.ThrowNotSupportedException<CollectionForm>($"{GetType().Name} uses {nameof(VisualDesignerCollectionForm)}.");
 
         /// <inheritdoc />
+        public override UITypeEditorEditStyle GetEditStyle(ITypeDescriptorContext? context)
+        {
+            var native = KryptonDesignerEditorSelector.TryGetNativeCollectionEditor(this, NativeCollectionEditorTypeName, CollectionType);
+            return native is not null ? native.GetEditStyle(context) : base.GetEditStyle(context);
+        }
+
+        /// <inheritdoc />
+        public override bool GetPaintValueSupported(ITypeDescriptorContext? context)
+        {
+            var native = KryptonDesignerEditorSelector.TryGetNativeCollectionEditor(this, NativeCollectionEditorTypeName, CollectionType);
+            return native is not null ? native.GetPaintValueSupported(context) : base.GetPaintValueSupported(context);
+        }
+
+        /// <inheritdoc />
+        public override void PaintValue(PaintValueEventArgs e)
+        {
+            var native = KryptonDesignerEditorSelector.TryGetNativeCollectionEditor(this, NativeCollectionEditorTypeName, CollectionType);
+            if (native is not null)
+            {
+                native.PaintValue(e);
+                return;
+            }
+
+            base.PaintValue(e);
+        }
+
+        /// <inheritdoc />
+        public override bool IsDropDownResizable
+        {
+            get
+            {
+                var native = KryptonDesignerEditorSelector.TryGetNativeCollectionEditor(this, NativeCollectionEditorTypeName, CollectionType);
+                return native is not null ? native.IsDropDownResizable : base.IsDropDownResizable;
+            }
+        }
+
+        /// <inheritdoc />
         public override object? EditValue(ITypeDescriptorContext? context, IServiceProvider? provider, object? value)
         {
+            var native = KryptonDesignerEditorSelector.TryGetNativeCollectionEditor(this, NativeCollectionEditorTypeName, CollectionType, value);
+            if (native is not null)
+            {
+                return native.EditValue(context, provider!, value);
+            }
+
             // The base editor only records this inside its own EditValue. Keep it for CreateInstance and the dialog.
             _editorContext = context;
             try

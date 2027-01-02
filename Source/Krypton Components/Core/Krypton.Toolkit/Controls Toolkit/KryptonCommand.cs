@@ -208,8 +208,7 @@ public class KryptonCommand : Component, IKryptonCommand, INotifyPropertyChanged
     [Localizable(true)]
     [Category(@"Appearance")]
     [Description(@"Command text.")]
-    // ToDo V120 LTS: Migrate designer editor to KryptonDesignerMultilineStringEditor (replaces System.ComponentModel.Design.MultilineStringEditor).
-    [Editor(typeof(MultilineStringEditor), typeof(UITypeEditor))]
+    [Editor(typeof(KryptonDesignerMultilineStringEditor), typeof(UITypeEditor))]
     public string Text
     {
         get => _text;
@@ -235,8 +234,7 @@ public class KryptonCommand : Component, IKryptonCommand, INotifyPropertyChanged
     [Localizable(true)]
     [Category(@"Appearance")]
     [Description(@"Command extra text.")]
-    // ToDo V120 LTS: Migrate designer editor to KryptonDesignerMultilineStringEditor (replaces System.ComponentModel.Design.MultilineStringEditor).
-    [Editor(typeof(MultilineStringEditor), typeof(UITypeEditor))]
+    [Editor(typeof(KryptonDesignerMultilineStringEditor), typeof(UITypeEditor))]
     public string ExtraText
     {
         get => _extraText;

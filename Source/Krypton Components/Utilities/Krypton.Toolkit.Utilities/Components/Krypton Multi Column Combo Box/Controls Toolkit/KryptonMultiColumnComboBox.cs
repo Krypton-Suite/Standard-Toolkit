@@ -137,8 +137,7 @@ public class KryptonMultiColumnComboBox : KryptonComboBoxUserControl
     /// </summary>
     [Category(@"Data")]
     [Description(@"Property shown in the editor and used when filtering as you type.")]
-    // ToDo V120 LTS: Migrate designer editor to a Krypton-themed equivalent (replaces System.Windows.Forms.Design.DataMemberFieldEditor).
-    [Editor(@"System.Windows.Forms.Design.DataMemberFieldEditor, System.Design", typeof(UITypeEditor))]
+    [Editor(typeof(KryptonDesignerDataMemberFieldEditor), typeof(UITypeEditor))]
     [DefaultValue("")]
     public string DisplayMember
     {
@@ -161,8 +160,7 @@ public class KryptonMultiColumnComboBox : KryptonComboBoxUserControl
     /// </summary>
     [Category(@"Data")]
     [Description(@"Property used as the logical selected value.")]
-    // ToDo V120 LTS: Migrate designer editor to a Krypton-themed equivalent (replaces System.Windows.Forms.Design.DataMemberFieldEditor).
-    [Editor(@"System.Windows.Forms.Design.DataMemberFieldEditor, System.Design", typeof(UITypeEditor))]
+    [Editor(typeof(KryptonDesignerDataMemberFieldEditor), typeof(UITypeEditor))]
     [DefaultValue("")]
     public string ValueMember
     {
@@ -200,8 +198,7 @@ public class KryptonMultiColumnComboBox : KryptonComboBoxUserControl
     [Category(@"Data")]
     [Description(@"Columns shown in the drop-down grid.")]
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
-    // ToDo V120 LTS: Migrate designer editor to KryptonDesignerCollectionForm (replaces System.ComponentModel.Design.CollectionEditor).
-    [Editor(@"System.ComponentModel.Design.CollectionEditor, System.Design", typeof(UITypeEditor))]
+    [Editor(typeof(KryptonDesignerMultiColumnComboBoxColumnCollectionEditor), typeof(UITypeEditor))]
     [MergableProperty(false)]
     public KryptonMultiColumnComboBoxColumnCollection Columns => _columns;
 

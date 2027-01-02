@@ -700,8 +700,7 @@ public class KryptonMaskedTextBox : VisualControlBase,
     /// <summary>
     /// Gets and sets the text associated with the control.
     /// </summary>
-    // ToDo V120 LTS: Migrate designer editor to a Krypton-themed equivalent (replaces System.Windows.Forms.Design.MaskedTextBoxTextEditor).
-    [Editor(@"System.Windows.Forms.Design.MaskedTextBoxTextEditor", typeof(UITypeEditor))]
+    [Editor(typeof(KryptonDesignerMaskedTextBoxTextEditor), typeof(UITypeEditor))]
     [RefreshProperties(RefreshProperties.All)]
     [AllowNull]
     [DesignerSerializationVisibility( DesignerSerializationVisibility.Visible)]
