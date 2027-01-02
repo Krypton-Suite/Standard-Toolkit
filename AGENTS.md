@@ -36,6 +36,7 @@ Before considering a task complete:
 - For completed features and bug fixes, capture a screenshot of the successful local **build log** into the local `Documents/PR/` description. Do not leave **Build log** as a placeholder, and do **not** upload or attach the image to the GitHub pull request (see **Build Log Screenshot**).
 - For UI-visible changes, capture screenshots (or a short GIF when motion is the point) into the local `Documents/PR/` description. Do not leave **Screenshots / GIFs** as a placeholder, and do **not** upload or attach the images to the GitHub pull request (see **UI Screenshots / GIFs**).
 - When UI behaviour is verified with ad-hoc PowerShell / UI Automation (mouse synthesise, screenshots, hosted `TestForm` demos), **keep those scripts under `Scripts/UnitTests/`** instead of leaving them only under `Bin/` or deleting them after the session. Prefer reusable, named scripts with a short note in `Scripts/UnitTests/README.md` (see **Unit Test Scripts**).
+- When adding or changing library-owned localisable strings, put them on that library’s translation catalog (see **Translation Catalogs**). Do not add a second persistence stack or hardcode new user-visible chrome that the catalog cannot override.
 
 ## Shell Guidelines
 
@@ -54,6 +55,7 @@ Before considering a task complete:
 ## Project Structure & Module Organization
 
 - `Source/Krypton Components`: Visual Studio solution `Krypton Toolkit Suite 2022 - VS2022.slnx`, with library projects in three folders. `Core` holds Docking, Navigator, Ribbon, Toolkit, Workspace, Interop, Resources, Shared, and Themes. `Utilities` holds Toolkit.Utilities, Navigator.Utilities, UpdateHelper, JumpList, Charting, Gauges, Drawing, Dialogs, and Graphs. `Design` holds every `Krypton.*.Design` project, including `Krypton.Graphs.Design`, plus Design.Client and Design.Protocol. `Krypton.Standard.Toolkit` stays beside those three folders. New library projects go in `Core`, `Design`, or `Utilities`.
+- `Krypton.Translations` lives in `Source/Krypton Components/Shared`. It is the WinForms-free catalog engine, `IsPackable=false`, and is packed beside other bundled DLLs (see **Translation Catalogs**).
 - Design-time projects (`Krypton.*.Design`, `Krypton.Toolkit.Design.Client`, `Krypton.Toolkit.Design.Protocol`) live in `Source/Krypton Components/Design` and the **Design** solution folder. They are not packable on their own; pack copies them into consumer nupkgs (see **WinForms Designer Extensibility SDK**).
 - `Krypton.Standard.Toolkit` is the aggregate NuGet project: it bundles referenced binaries (including `Krypton.Themes.dll` and `lib\{tfm}\Design\WinForms`) into one nupkg.
 - `Source/TestHarnesses/TestForm`: WinForms sample app used to validate changes; add or extend demos here when features or bugs are completed (see **TestForm Demos**). Library folders omit `.` from assembly names (`KryptonToolkit`, `KryptonToolkitUtilities`, not `Krypton.Toolkit`); new feature demos sit under that folder’s `Feature` subfolder and issue repros under `Bugs`.
@@ -79,8 +81,82 @@ Before considering a task complete:
 - Out-of-process designers for modern Windows TFMs live in `Krypton.*.Design` (issue [#593](https://github.com/Krypton-Suite/Standard-Toolkit/issues/593)). Runtime libraries must not reference `Microsoft.WinForms.Designer.SDK` or ProjectReference a Design project (cycle). See **WinForms Designer Extensibility SDK**.
 - `Krypton.Ribbon` depends on `Krypton.Toolkit`.
 - `Krypton.Navigator` depends on `Krypton.Toolkit`.
+- `Krypton.Translations` is the shared catalog engine (`IsPackable=false`, no WinForms). Libraries own strings and defaults; the engine owns load, save, validate, merge, discover, and culture fallback. Toolkit must not take a cycle on sibling catalogs. See **Translation Catalogs**.
 - Rendering flows through the palette and renderer abstractions.
 - New controls should integrate with the palette system rather than hardcoding appearance.
+- New library-owned localisable strings go on that library’s translation catalog rather than hardcoded UI text.
+
+## Translation Catalogs
+
+Issue [#4996](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4996). Each Standard Toolkit assembly that owns localisable strings has an independent catalog. `Krypton.Translations` is the shared engine. Existing `KryptonManager` ToolkitTranslations APIs, `ToolkitTranslations.*` files, Ribbon instance files, and `KryptonCustomStrings` files stay in place.
+
+### Placement
+
+| Layer | Role |
+| ----- | ---- |
+| `Krypton.Translations` | WinForms-free engine: registry, XML/JSON, file store, culture fallback, validation, merge, security checks. `UseWindowsForms=false`. TFMs follow the suite so restore and pack stay aligned. |
+| Owning library | Strings type, English defaults, `Reset`, and a `*TranslationCatalog.Ensure()` adapter. |
+| `Krypton.Toolkit` / `KryptonManager` | Facade for Toolkit strings and designer verbs. Existing load/save/discover/switch APIs stay. |
+
+`Krypton.Translations` cannot reference `Krypton.Shared`. Engine throws use the local internal `ThrowHelper` in that assembly. Pack `Krypton.Translations.dll` with `Krypton.Translations.Package.targets` and `_KryptonPackageLibFolder`. Do not publish it as its own NuGet package. Framework packs also bundle `System.Text.Json` and its dependencies.
+
+### Catalog identifiers
+
+| Catalog | Owner | Legacy basename |
+| ------- | ----- | --------------- |
+| `Krypton.Toolkit` | `KryptonManager.Strings` | `ToolkitTranslations` |
+| `Krypton.Docking` | `DockingTranslationCatalog.Strings` | `DockingTranslations` |
+| `Krypton.Workspace` | `WorkspaceTranslationCatalog.Strings` | `WorkspaceTranslations` |
+| `Krypton.Navigator` | `NavigatorTranslationCatalog.Strings` | `NavigatorTranslations` |
+| `Krypton.Ribbon` | Toolkit `GeneralRibbonStrings` | `RibbonChromeTranslations` |
+| `Krypton.Navigator.Utilities` | Toolkit `NavigatorFormIntegrationStrings` | `NavigatorUtilitiesTranslations` |
+| `Krypton.Toolkit.Utilities` | Utilities component strings | `UtilitiesTranslations` |
+| `Krypton.CustomStrings` | Application custom strings | `CustomTranslations` |
+| `Krypton.Dialogs` | Dialogs strings | `DialogsTranslations` |
+| `Krypton.Drawing` | Screen colour picker strings | `DrawingTranslations` |
+| `Krypton.Gauges` | Gauge default chrome | `GaugesTranslations` |
+| `Krypton.Graphs` | Graph label formats | `GraphsTranslations` |
+| `Krypton.Resources` | Outlook grid strings | `ResourcesTranslations` |
+
+Toolkit-hosted strings such as `GeneralRibbonStrings` and `NavigatorFormIntegrationStrings` stay on `KryptonManager.Strings`. Sibling catalogs adapt those objects; they do not move the types.
+
+No catalog: JumpList, UpdateHelper, Charting (caller text only), Themes (display names), Design assemblies, `Krypton.Standard.Toolkit`.
+
+### When adding or changing localisable strings
+
+1. Put the English default on the **owning library’s** strings type. New files go under that project’s `Translations\` folder. Follow the neighbouring `*Strings` / `*TranslationCatalog` layout.
+2. If the library already has a catalog, add the property (or nested strings object) and include it in `Reset`. Call `Ensure()` on the path that reads the string.
+3. If the library has no catalog yet, add one:
+   - `ProjectReference` `Krypton.Translations` with `PrivateAssets=all`.
+   - Catalog id is the assembly name (`Krypton.Docking`).
+   - Prefer `TranslationCatalogBootstrap.EnsureObjectGraphCatalog` over an existing strings object. Use `EnsureDictionaryCatalog` only when there is no strings type.
+   - Pass a legacy basename (`DockingTranslations`) and the strings `Reset` method.
+   - Register on first use. Do not load unrelated catalogs, Themes, or scan every assembly at startup.
+4. Read chrome through the catalog strings object. Per-instance values such as Navigator page `Text`, Gauge `Caption` / `Units`, and Graph instance labels stay control data. Catalogs cover library defaults only.
+5. Keep existing Toolkit / Ribbon / custom-strings import and export. New generic files (`TranslationCatalog` XML, `catalogId` JSON) are additional. Schemas: `Documents/Assets/TranslationCatalog.xsd`, `Documents/Assets/TranslationCatalog.schema.json`.
+6. Catalog culture changes must not change `CurrentCulture` or `CurrentUICulture`. `KryptonManager.TrySwitchTranslationsCulture` keeps today’s UI-culture behaviour.
+7. Designer load/save/culture must swallow missing or invalid files. Toolkit designer verbs call `KryptonManager` facade methods because Toolkit uses `PrivateAssets=all` on Translations.
+8. Extend NUnit coverage (`Krypton.Translations.Tests`, `LibraryTranslationCatalogTests`, or the owning library fixture) and append the TestForm catalogs demo when the new strings are user-visible.
+
+File layouts: hierarchical `Translations/{id}/{culture}.xml|json` and flat `{id}.{culture}.xml|json`. Culture fallback is exact, parent, catalog default, application fallback, then built-in defaults, per key. Auto-discovery failures are swallowed.
+
+### Validation
+
+- TestForm: **Library Translation Catalogs (#4996)**
+- NUnit: `Source/Unit Tests/Shared/Krypton.Translations.Tests`, `LibraryTranslationCatalogTests`
+- After pack, Toolkit and Standard.Toolkit nupkgs contain `Krypton.Translations.dll` in each `lib\{tfm}\` folder. The Translations assembly must not reference WinForms.
+
+### Do not
+
+- Hardcode new library-owned user-visible chrome that a catalog cannot override.
+- Add a second XML/JSON persistence stack beside `Krypton.Translations`.
+- Move Toolkit-hosted strings into another assembly (that would break `KryptonManager.Strings.*`).
+- Change a catalog culture and also set `CurrentCulture` / `CurrentUICulture`, except through the existing `KryptonManager.TrySwitchTranslationsCulture` path.
+- Register Toolkit catalog auto-discovery in a way that replaces `ToolkitTranslations.*` discovery.
+- Treat Gauges / Graphs instance captions or Navigator page text as a process-wide catalog.
+- Invent catalogs for JumpList, UpdateHelper, Charting, Themes, or Design.
+- Add `UseWindowsForms=true` or a WinForms reference to `Krypton.Translations`.
+- Call catalog discovery from the `KryptonManager` static constructor, or load Themes while resolving strings.
 
 ## WinForms Designer Extensibility SDK
 
@@ -146,7 +222,7 @@ Concrete palette types always use namespace `Krypton.Toolkit`, even when the fil
 
 1. **`PaletteMode`** — Add the enum member in `Palette Base/PaletteMode.cs`. Keep **the same order** as `PaletteModeStrings.SupportedThemes`. **`Custom` must remain last.**
 2. **`PaletteModeStrings`** — Add display-name constant, property, `SupportedThemes` dictionary entry, and `Reset` / equality helpers so enum ↔ string stay in sync.
-3. **Palette class** — Implement `PaletteXxx` reusing an existing base/renderer (Office, Sparkle, Material, Visual Studio, …). Match surrounding file layout under `Palette Builtin\…`. New files: current Standard Toolkit BSD header only; UTF-8 with BOM; CRLF.
+3. **Palette class** — Implement `PaletteXxx` reusing an existing base/renderer (Office, Sparkle, Material, Visual Studio, …). Match surrounding file layout under `Palette Builtin\…`. New files: current Standard Toolkit BSD header only (current-year range; see **Coding Style & Naming Conventions**); UTF-8 with BOM; CRLF.
 4. **Catalog registration**
    - Extra: add `Extra(PaletteMode.…, KryptonThemeFamilies.…, KryptonThemeChromeKind.…, typeof(PaletteXxx), () => new PaletteXxx())` in `Krypton.Themes\KryptonExtendedThemeProvider.cs`. Pass `KryptonThemeShieldIconStyle` only when it is not `KryptonThemeChrome.DefaultShieldIconStyle(chrome)`. Add a `KryptonThemeFamilies` constant when introducing a new family key.
    - Core: add `Core(…)` in `KryptonCoreThemeProvider` with family and chrome kind. `KryptonThemeCatalog.CorePaletteCount` reflects registered core descriptors (expected 14 today).
@@ -309,7 +385,7 @@ When startup or a hot path is the task, time it before and after. Reuse `Scripts
 - Outputs land under `Bin\<Configuration>\<TargetFramework>\` by default; with `UseArtifactsOutput=true`, outputs land under `artifacts\bin\<Configuration>\<TargetFramework>\`.
 - Target frameworks are selected by MSBuild properties. VS2019/full MSBuild builds only .NET Framework 4.x TFMs; VS2022/full MSBuild excludes `net10.0-windows` and `net11.0-windows`; VS2026/full MSBuild excludes `net11.0-windows` unless explicitly enabled; CI or SDK-based builds can include `net472`, `net48`, `net481`, `net8.0-windows`, `net9.0-windows`, `net10.0-windows`, and `net11.0-windows` when the required SDKs are installed.
 - Extra `TfmSpecificPackageFile` items must use `_KryptonPackageLibFolder` (`netX.0-windows7.0`), not `$(TargetFramework)` (NU5128). Orchestrated pack builds Design projects (`KryptonBuildDesign`) before Pack; `Exists()` packing omits Design/WinForms if that target did not run (see **WinForms Designer Extensibility SDK**).
-- New files must use only the current Standard Toolkit BSD header. Do not add the original ComponentFactory BSD header unless the file is derived from original ComponentFactory source.
+- New files must use only the current Standard Toolkit BSD header. Do not add the original ComponentFactory BSD header unless the file is derived from original ComponentFactory source. Year range: see **Coding Style & Naming Conventions**.
 
 ## Generated .resx path length
 
@@ -338,7 +414,7 @@ Do not rename a public type to get under the limit.
 - Projects use `global using` like in GlobalDeclarations.cs, do not add new usings in other files
 - Before adding new variables check for existing ones
 - No variable aliasing
-- New files must use only the current Standard Toolkit BSD header. Do not add the original ComponentFactory BSD header unless the file is derived from original ComponentFactory source.
+- New files must use only the current Standard Toolkit BSD header. Do not add the original ComponentFactory BSD header unless the file is derived from original ComponentFactory source. For a **new** file, the `Modifications by Peter Wagner` year range is the current calendar year on both sides (for example `2027 - 2027`). Do not copy a neighbour’s start year (`2026 - 2027` is wrong for a file created in 2027). When editing an **existing** file, keep that file’s start year; do not rewrite `2017`, `2026`, or any other original start year.
 
 ## C# Rules
 
@@ -812,7 +888,7 @@ Put the new or updated example under `$demosRoot` (not this repo):
 Copy a neighbouring example in the same `Source\… Examples` folder **only when creating a new project** (no existing demo). Keep the same conventions:
 
 - Folder and project names like `KryptonXxx Examples` / `KryptonXxx Example` (match existing spelling, including spaces). Csproj names often include `2022`.
-- WinExe SDK-style csproj; designer-backed `Form1` (`*.cs` / `*.Designer.cs` / `*.resx`); `KryptonForm` host; current Standard Toolkit BSD header; UTF-8 with BOM; CRLF. Copy `Krypton.ico` from a neighbour when that folder uses it.
+- WinExe SDK-style csproj; designer-backed `Form1` (`*.cs` / `*.Designer.cs` / `*.resx`); `KryptonForm` host; current Standard Toolkit BSD header (current-year range; see **Coding Style & Naming Conventions**); UTF-8 with BOM; CRLF. Copy `Krypton.ico` from a neighbour when that folder uses it.
 - `AssemblyName` is the executable name **without** `.exe`. Krypton Explorer’s `LaunchApplication(@"…")` starts `.\<AssemblyName>.exe` from `Binaries\Krypton Demos\<Configuration>\`. Copy a neighbour’s `AssemblyName` style (it is not always identical to the folder name).
 - `OutputPath`: `..\..\..\Binaries\Krypton Demos\$(Configuration)\` (Explorer uses `..\..\Binaries\Krypton Demos\$(Configuration)\`).
 - Dual references: copy the neighbour’s `Choose` / `When` block that tests whether `$(SolutionName)` ends with `Nuget`. Dev arms `ProjectReference` this repo (`Krypton.Toolkit 2022.csproj` plus Navigator/Ribbon/Workspace/Docking/Utilities projects as needed). Nuget arms use the matching Canary packages (`Krypton.Toolkit.Canary`, `Krypton.Navigator.Canary`, `Krypton.Standard.Toolkit.Canary`, …).
@@ -917,6 +993,7 @@ dotnet test ".\Source\Unit Tests\Integration\Krypton.WinForms.Integration.Tests\
 - For UI-visible changes, capture screenshots per **UI Screenshots / GIFs** into the local `Documents/PR/` description; do not leave the template placeholder, and do not upload the images or GIFs to GitHub
 - For completed bug fixes and features, capture a build-log screenshot per **Build Log Screenshot** into the local `Documents/PR/` description; do not leave the template placeholder, and do not upload the image to GitHub
 - When adding or changing a Toolbox control, a `Storage` subclass, or constructor palette/values stamping, run `DesignerSerializationDefaultsTests`. Every toolbox component must stay free of designer **Modified** storage (see **Designer Serialization Defaults**)
+- When adding or changing library-owned localisable strings, keep them on that library’s translation catalog and extend `Krypton.Translations.Tests` or `LibraryTranslationCatalogTests` (see **Translation Catalogs**)
 
 ### Accessibility, DPI, and touchscreen audits
 

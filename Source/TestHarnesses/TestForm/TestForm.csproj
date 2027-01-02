@@ -27,6 +27,7 @@
     <!-- Krypton.Resources: direct reference required — typed ResourceFiles accessors no longer live in Krypton.Toolkit. -->
     <ProjectReference Include="..\..\Krypton Components\Shared\Krypton.Resources\Krypton.Resources.csproj" />
     <ProjectReference Include="..\..\Krypton Components\Shared\Krypton.Shared\Krypton.Shared.csproj" />
+    <ProjectReference Include="..\..\Krypton Components\Shared\Krypton.Translations\Krypton.Translations.csproj" />
     <ProjectReference Include="..\..\Krypton Components\Core\Krypton.Docking\Krypton.Docking 2022.csproj" />
     <ProjectReference Include="..\..\Krypton Components\Utilities\Krypton.Navigator.Utilities\Krypton.Navigator.Utilities.csproj" />
     <ProjectReference Include="..\..\Krypton Components\Core\Krypton.Navigator\Krypton.Navigator 2022.csproj" />

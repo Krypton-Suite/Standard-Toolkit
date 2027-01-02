@@ -44,6 +44,7 @@ global using Microsoft.Win32;
 global using Krypton.Dialogs.Properties;
 global using Krypton.Graphs;
 global using Krypton.Shared;
+global using Krypton.Translations;
 global using Krypton.Toolkit;
 
 [assembly: CLSCompliant(true)]

@@ -25,7 +25,7 @@ public class KryptonSpreadsheet : VisualPanel
     /// <summary>Clipboard format that keeps formulas and style indexes for a later paste in this process.</summary>
     public const string ClipboardFormat = "Krypton.Spreadsheet.Cells";
 
-    private readonly KryptonSpreadsheetStrings _strings = new KryptonSpreadsheetStrings();
+    private readonly KryptonSpreadsheetStrings _strings = CreateCatalogStrings();
     private readonly Panel _top = new Panel();
     private readonly Panel _bottom = new Panel();
     private readonly KryptonTextBox _name = new KryptonTextBox();
@@ -40,6 +40,14 @@ public class KryptonSpreadsheet : VisualPanel
     private string? _filePath = string.Empty;
     private static string _clipboardPayload = string.Empty;
     private static KryptonSpreadsheetWorkbook? _clipboardWorkbook;
+
+    private static KryptonSpreadsheetStrings CreateCatalogStrings()
+    {
+        ToolkitUtilitiesTranslationCatalog.Ensure();
+        var strings = new KryptonSpreadsheetStrings();
+        TranslationCatalogBootstrap.CopyStringProperties(ToolkitUtilitiesTranslationCatalog.Strings.Spreadsheet, strings);
+        return strings;
+    }
 
     /// <summary>Creates a spreadsheet with a new workbook and one sheet.</summary>
     public KryptonSpreadsheet()

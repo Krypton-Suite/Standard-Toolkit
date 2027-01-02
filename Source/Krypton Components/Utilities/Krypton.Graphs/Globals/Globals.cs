@@ -21,4 +21,5 @@ global using System.Windows.Forms;
 global using System.Windows.Forms.Design;
 
 global using Krypton.Shared;
+global using Krypton.Translations;
 global using Krypton.Toolkit;

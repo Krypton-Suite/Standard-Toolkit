@@ -1,0 +1,15 @@
+﻿{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Krypton Translation Catalog",
+  "type": "object",
+  "required": [ "schemaVersion", "catalogId", "translations" ],
+  "properties": {
+    "schemaVersion": { "type": "integer", "minimum": 1 },
+    "catalogId": { "type": "string" },
+    "culture": { "type": "string" },
+    "translations": {
+      "type": "object",
+      "additionalProperties": { "type": "string" }
+    }
+  }
+}

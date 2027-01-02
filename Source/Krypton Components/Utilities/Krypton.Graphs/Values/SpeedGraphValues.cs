@@ -48,7 +48,8 @@ public class SpeedGraphValues : Storage
         _paused = false;
         _showGrid = true;
         _showSpeedLabel = true;
-        _speedLabelFormat = DefaultSpeedLabelFormatValue;
+        GraphsTranslationCatalog.Ensure();
+        _speedLabelFormat = GraphsTranslationCatalog.Strings.SpeedLabelFormat;
         _sampleDisplay = DefaultSampleDisplayValue;
     }
 

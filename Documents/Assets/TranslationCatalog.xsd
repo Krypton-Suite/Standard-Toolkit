@@ -1,0 +1,30 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!--
+  XML Schema for generic Krypton.Translations catalog files.
+  Preferred layouts: Translations/{catalogId}/{culture}.xml or {catalogId}.{culture}.xml.
+  Existing ToolkitTranslations, RibbonTranslations, and CustomTranslations documents remain valid
+  through their original loaders.
+-->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:element name="TranslationCatalog">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="Translations" minOccurs="0">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="Translation" minOccurs="0" maxOccurs="unbounded">
+                <xs:complexType>
+                  <xs:attribute name="key" type="xs:string" use="required" />
+                  <xs:attribute name="value" type="xs:string" use="required" />
+                </xs:complexType>
+              </xs:element>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+      <xs:attribute name="schemaVersion" type="xs:positiveInteger" use="required" />
+      <xs:attribute name="id" type="xs:string" use="required" />
+      <xs:attribute name="culture" type="xs:string" use="optional" />
+    </xs:complexType>
+  </xs:element>
+</xs:schema>

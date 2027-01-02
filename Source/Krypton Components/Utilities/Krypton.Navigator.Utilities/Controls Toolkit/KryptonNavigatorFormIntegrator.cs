@@ -122,6 +122,7 @@ public class KryptonNavigatorFormIntegrator : Component, IDragTargetProvider
     /// </summary>
     public KryptonNavigatorFormIntegrator()
     {
+        NavigatorUtilitiesTranslationCatalog.Ensure();
         _tabGroups.Inserted += OnTabGroupsCollectionChanged;
         _tabGroups.Removed += OnTabGroupsCollectionChanged;
         _tabGroups.Cleared += OnTabGroupsCollectionCleared;

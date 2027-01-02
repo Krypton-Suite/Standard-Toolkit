@@ -77,7 +77,10 @@ internal class KryptonManagerDesigner : ComponentDesigner
                     new DesignerVerb(@"Generate Translation Template (JSON)...", OnGenerateTemplateJson),
                     new DesignerVerb(@"Analyze Translations...", OnAnalyzeTranslations),
                     new DesignerVerb(@"Merge Missing Translations...", OnMergeMissingTranslations),
-                    new DesignerVerb(@"Switch Translations Culture...", OnSwitchTranslationsCulture)
+                    new DesignerVerb(@"Switch Translations Culture...", OnSwitchTranslationsCulture),
+                    new DesignerVerb(@"Load Library Catalog...", OnLoadLibraryCatalog),
+                    new DesignerVerb(@"Save Library Catalog...", OnSaveLibraryCatalog),
+                    new DesignerVerb(@"Switch Library Catalog Culture...", OnSwitchLibraryCatalogCulture)
                 };
             }
 
@@ -147,6 +150,15 @@ internal class KryptonManagerDesigner : ComponentDesigner
 
     private void OnSwitchTranslationsCulture(object? sender, EventArgs e) =>
         KryptonManagerDesignerActions.SwitchTranslationsCulture(_manager, _service);
+
+    private void OnLoadLibraryCatalog(object? sender, EventArgs e) =>
+        KryptonManagerDesignerActions.LoadLibraryCatalog(_manager);
+
+    private void OnSaveLibraryCatalog(object? sender, EventArgs e) =>
+        KryptonManagerDesignerActions.SaveLibraryCatalog(_manager);
+
+    private void OnSwitchLibraryCatalogCulture(object? sender, EventArgs e) =>
+        KryptonManagerDesignerActions.SwitchLibraryCatalogCulture(_manager);
 
     #endregion
 }

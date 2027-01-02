@@ -65,9 +65,9 @@ public class NavigatorOutlook : Storage
         _orientation = Orientation.Vertical;
         _itemOrientation = ButtonOrientation.Auto;
         _headerSecondaryVisible = InheritBool.False;
-        TextMoreButtons = DEFAULT_MORE_BUTTONS;
-        TextFewerButtons = DEFAULT_FEWER_BUTTONS;
-        TextAddRemoveButtons = DEFAULT_ADD_REMOVE_BUTTONS;
+        TextMoreButtons = NavigatorTranslationCatalog.Strings.TextMoreButtons;
+        TextFewerButtons = NavigatorTranslationCatalog.Strings.TextFewerButtons;
+        TextAddRemoveButtons = NavigatorTranslationCatalog.Strings.TextAddRemoveButtons;
         _showDropDownButton = true;
     }
     #endregion

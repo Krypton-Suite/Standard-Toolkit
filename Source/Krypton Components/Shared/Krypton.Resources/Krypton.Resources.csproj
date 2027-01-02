@@ -688,6 +688,10 @@
 
 	</ItemGroup>
 
+	<ItemGroup>
+		<ProjectReference Include="..\Krypton.Translations\Krypton.Translations.csproj" PrivateAssets="all" />
+	</ItemGroup>
+
 	<PropertyGroup Condition="'$(Configuration)'!='Debug'">
 		<Optimize>True</Optimize>
 	</PropertyGroup>

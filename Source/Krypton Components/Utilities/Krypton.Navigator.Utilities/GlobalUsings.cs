@@ -17,6 +17,7 @@ global using System.Linq;
 global using System.Xml;
 
 global using Krypton.Shared;
+global using Krypton.Translations;
 global using Krypton.Navigator;
 global using Krypton.Toolkit;
 global using Krypton.Workspace;

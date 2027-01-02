@@ -31,7 +31,20 @@ public static class KryptonScreenColorPicker
     /// Gets the localisable overlay, flyout, and format strings.
     /// Shared by all screen colour pickers in the application.
     /// </summary>
-    public static KryptonScreenColorPickerStrings Strings { get; } = new KryptonScreenColorPickerStrings();
+    internal static KryptonScreenColorPickerStrings StringsInstance { get; } = new KryptonScreenColorPickerStrings();
+
+    /// <summary>
+    /// Gets the localisable overlay, flyout, and format strings.
+    /// Shared by all screen colour pickers in the application.
+    /// </summary>
+    public static KryptonScreenColorPickerStrings Strings
+    {
+        get
+        {
+            DrawingTranslationCatalog.Ensure();
+            return StringsInstance;
+        }
+    }
     /// <summary>
     /// Smallest odd number of source pixels shown in the magnifier flyout.
     /// </summary>

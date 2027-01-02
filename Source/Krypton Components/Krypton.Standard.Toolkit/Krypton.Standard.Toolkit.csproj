@@ -118,6 +118,7 @@
 		<ProjectReference Include="..\Core\Krypton.Ribbon\Krypton.Ribbon 2022.csproj" />
 		<ProjectReference Include="..\Core\Krypton.Toolkit\Krypton.Toolkit 2022.csproj" />
 		<ProjectReference Include="..\Shared\Krypton.Themes\Krypton.Themes.csproj" />
+		<ProjectReference Include="..\Shared\Krypton.Translations\Krypton.Translations.csproj" PrivateAssets="all" />
 		<ProjectReference Include="..\Utilities\Krypton.Toolkit.Utilities\Krypton.Toolkit.Utilities.csproj">
 			<PrivateAssets>All</PrivateAssets>
 		</ProjectReference>
@@ -255,6 +256,36 @@
 				<PackagePath>lib\$(_LibFolderName)\</PackagePath>
 			</TfmSpecificPackageFile>
 			<TfmSpecificPackageFile Include="$(_KryptonPackLibDir)Krypton.Shared.dll" Condition="Exists('$(_KryptonPackLibDir)Krypton.Shared.dll')">
+				<PackagePath>lib\$(_LibFolderName)\</PackagePath>
+			</TfmSpecificPackageFile>
+			<TfmSpecificPackageFile Include="$(_KryptonPackLibDir)Krypton.Translations.dll" Condition="Exists('$(_KryptonPackLibDir)Krypton.Translations.dll')">
+				<PackagePath>lib\$(_LibFolderName)\</PackagePath>
+			</TfmSpecificPackageFile>
+			<TfmSpecificPackageFile Include="$(_KryptonPackLibDir)System.Text.Json.dll" Condition="$(TargetFramework.StartsWith('net4')) And Exists('$(_KryptonPackLibDir)System.Text.Json.dll')">
+				<PackagePath>lib\$(_LibFolderName)\</PackagePath>
+			</TfmSpecificPackageFile>
+			<TfmSpecificPackageFile Include="$(_KryptonPackLibDir)System.Text.Encodings.Web.dll" Condition="$(TargetFramework.StartsWith('net4')) And Exists('$(_KryptonPackLibDir)System.Text.Encodings.Web.dll')">
+				<PackagePath>lib\$(_LibFolderName)\</PackagePath>
+			</TfmSpecificPackageFile>
+			<TfmSpecificPackageFile Include="$(_KryptonPackLibDir)System.Memory.dll" Condition="$(TargetFramework.StartsWith('net4')) And Exists('$(_KryptonPackLibDir)System.Memory.dll')">
+				<PackagePath>lib\$(_LibFolderName)\</PackagePath>
+			</TfmSpecificPackageFile>
+			<TfmSpecificPackageFile Include="$(_KryptonPackLibDir)System.Buffers.dll" Condition="$(TargetFramework.StartsWith('net4')) And Exists('$(_KryptonPackLibDir)System.Buffers.dll')">
+				<PackagePath>lib\$(_LibFolderName)\</PackagePath>
+			</TfmSpecificPackageFile>
+			<TfmSpecificPackageFile Include="$(_KryptonPackLibDir)System.Runtime.CompilerServices.Unsafe.dll" Condition="$(TargetFramework.StartsWith('net4')) And Exists('$(_KryptonPackLibDir)System.Runtime.CompilerServices.Unsafe.dll')">
+				<PackagePath>lib\$(_LibFolderName)\</PackagePath>
+			</TfmSpecificPackageFile>
+			<TfmSpecificPackageFile Include="$(_KryptonPackLibDir)System.Threading.Tasks.Extensions.dll" Condition="$(TargetFramework.StartsWith('net4')) And Exists('$(_KryptonPackLibDir)System.Threading.Tasks.Extensions.dll')">
+				<PackagePath>lib\$(_LibFolderName)\</PackagePath>
+			</TfmSpecificPackageFile>
+			<TfmSpecificPackageFile Include="$(_KryptonPackLibDir)Microsoft.Bcl.AsyncInterfaces.dll" Condition="$(TargetFramework.StartsWith('net4')) And Exists('$(_KryptonPackLibDir)Microsoft.Bcl.AsyncInterfaces.dll')">
+				<PackagePath>lib\$(_LibFolderName)\</PackagePath>
+			</TfmSpecificPackageFile>
+			<TfmSpecificPackageFile Include="$(_KryptonPackLibDir)System.IO.Pipelines.dll" Condition="$(TargetFramework.StartsWith('net4')) And Exists('$(_KryptonPackLibDir)System.IO.Pipelines.dll')">
+				<PackagePath>lib\$(_LibFolderName)\</PackagePath>
+			</TfmSpecificPackageFile>
+			<TfmSpecificPackageFile Include="$(_KryptonPackLibDir)System.Threading.Channels.dll" Condition="$(TargetFramework.StartsWith('net4')) And Exists('$(_KryptonPackLibDir)System.Threading.Channels.dll')">
 				<PackagePath>lib\$(_LibFolderName)\</PackagePath>
 			</TfmSpecificPackageFile>
 			<TfmSpecificPackageFile Include="..\Shared\Krypton.Shared\bin\$(Configuration)\$(TargetFramework)\Krypton.Shared.dll" Condition="!Exists('$(_KryptonPackLibDir)Krypton.Shared.dll') And Exists('..\Shared\Krypton.Shared\bin\$(Configuration)\$(TargetFramework)\Krypton.Shared.dll')">
@@ -403,6 +434,9 @@
 			<TfmSpecificPackageFile Include="$(_KryptonPackLibDir)Krypton.Shared.xml" Condition="Exists('$(_KryptonPackLibDir)Krypton.Shared.xml')">
 				<PackagePath>lib\$(_LibFolderName)\</PackagePath>
 			</TfmSpecificPackageFile>
+			<TfmSpecificPackageFile Include="$(_KryptonPackLibDir)Krypton.Translations.xml" Condition="Exists('$(_KryptonPackLibDir)Krypton.Translations.xml')">
+				<PackagePath>lib\$(_LibFolderName)\</PackagePath>
+			</TfmSpecificPackageFile>
 			<TfmSpecificPackageFile Include="..\Shared\Krypton.Shared\bin\$(Configuration)\$(TargetFramework)\Krypton.Shared.xml" Condition="!Exists('$(_KryptonPackLibDir)Krypton.Shared.xml') And Exists('..\Shared\Krypton.Shared\bin\$(Configuration)\$(TargetFramework)\Krypton.Shared.xml')">
 				<PackagePath>lib\$(_LibFolderName)\</PackagePath>
 			</TfmSpecificPackageFile>
@@ -493,6 +527,9 @@
 				<PackagePath>lib\$(_LibFolderName)\</PackagePath>
 			</TfmSpecificPackageFile>
 			<TfmSpecificPackageFile Include="$(_KryptonPackLibDir)Krypton.Shared.pdb" Condition="'$(IncludeSymbols)' == 'true' And Exists('$(_KryptonPackLibDir)Krypton.Shared.pdb')">
+				<PackagePath>lib\$(_LibFolderName)\</PackagePath>
+			</TfmSpecificPackageFile>
+			<TfmSpecificPackageFile Include="$(_KryptonPackLibDir)Krypton.Translations.pdb" Condition="'$(IncludeSymbols)' == 'true' And Exists('$(_KryptonPackLibDir)Krypton.Translations.pdb')">
 				<PackagePath>lib\$(_LibFolderName)\</PackagePath>
 			</TfmSpecificPackageFile>
 			<TfmSpecificPackageFile Include="..\Shared\Krypton.Shared\bin\$(Configuration)\$(TargetFramework)\Krypton.Shared.pdb" Condition="'$(IncludeSymbols)' == 'true' And !Exists('$(_KryptonPackLibDir)Krypton.Shared.pdb') And Exists('..\Shared\Krypton.Shared\bin\$(Configuration)\$(TargetFramework)\Krypton.Shared.pdb')">

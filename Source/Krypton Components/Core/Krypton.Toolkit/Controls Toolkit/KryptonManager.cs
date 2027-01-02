@@ -237,6 +237,9 @@ public sealed class KryptonManager : Component
         // Probe the application base directory for a Translations file and load it if found.
         RunAutoDiscovery();
 
+        // Register the Toolkit catalog after the existing ToolkitTranslations probe.
+        ToolkitTranslationCatalog.Ensure();
+
         // Extra themes load on the first UI idle, after the first form can paint.
         ScheduleDeferredThemeDiscovery();
     }
@@ -1029,6 +1032,48 @@ public sealed class KryptonManager : Component
         }
 
         return Strings.MergeMissingTranslationsToFile(path, includeDefaults);
+    }
+
+    /// <summary>
+    /// Loads a generic <c>Krypton.Toolkit</c> catalog file. Does not change <see cref="KryptonManager"/> ToolkitTranslations APIs.
+    /// </summary>
+    /// <param name="path">Path to a generic XML or JSON catalog file.</param>
+    public static void LoadLibraryCatalogFromFile(string path)
+    {
+        if (string.IsNullOrWhiteSpace(path))
+        {
+            ThrowHelper.ThrowArgumentNullException(nameof(path));
+        }
+
+        ToolkitTranslationCatalog.Ensure();
+        KryptonTranslationManager.ImportCatalog(ToolkitTranslationCatalog.CatalogId, path);
+    }
+
+    /// <summary>Saves the live Toolkit catalog to a generic XML or JSON file.</summary>
+    /// <param name="path">Destination path.</param>
+    public static void SaveLibraryCatalogToFile(string path)
+    {
+        if (string.IsNullOrWhiteSpace(path))
+        {
+            ThrowHelper.ThrowArgumentNullException(nameof(path));
+        }
+
+        ToolkitTranslationCatalog.Ensure();
+        KryptonTranslationManager.SaveCatalog(ToolkitTranslationCatalog.CatalogId, path);
+    }
+
+    /// <summary>
+    /// Changes the Toolkit catalog culture without changing <see cref="CultureInfo.CurrentCulture"/> or
+    /// <see cref="CultureInfo.CurrentUICulture"/>.
+    /// </summary>
+    /// <param name="culture">Culture to apply to the Toolkit catalog.</param>
+    /// <param name="directory">Optional directory to probe. When omitted, the application base directory is used.</param>
+    /// <returns><see langword="true"/> when a matching catalog file was loaded.</returns>
+    public static bool TrySwitchLibraryCatalogCulture(CultureInfo culture, string? directory = null)
+    {
+        ThrowHelper.ThrowIfNull(culture);
+        ToolkitTranslationCatalog.Ensure();
+        return KryptonTranslationManager.SetCulture(ToolkitTranslationCatalog.CatalogId, culture.Name, directory);
     }
 
     private static void RunAutoDiscovery()

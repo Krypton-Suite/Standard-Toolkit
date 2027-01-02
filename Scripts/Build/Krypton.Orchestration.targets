@@ -11,6 +11,7 @@
 		<!-- Shared / Interop -->
 		<KryptonSharedProject Condition="Exists('$(KryptonComponentsRoot)\Shared\Krypton.Shared\Krypton.Shared.csproj')">$(KryptonComponentsRoot)\Shared\Krypton.Shared\Krypton.Shared.csproj</KryptonSharedProject>
 		<KryptonSharedProject Condition="'$(KryptonSharedProject)' == '' and Exists('$(KryptonComponentsRoot)\Krypton.Interop\Krypton.Interop.csproj')">$(KryptonComponentsRoot)\Krypton.Interop\Krypton.Interop.csproj</KryptonSharedProject>
+		<KryptonTranslationsProject Condition="Exists('$(KryptonComponentsRoot)\Shared\Krypton.Translations\Krypton.Translations.csproj')">$(KryptonComponentsRoot)\Shared\Krypton.Translations\Krypton.Translations.csproj</KryptonTranslationsProject>
 
 		<!-- Core runtime projects -->
 		<KryptonToolkitProject Condition="Exists('$(KryptonComponentsRoot)\Krypton.Toolkit\Krypton.Toolkit 2022.csproj')">$(KryptonComponentsRoot)\Krypton.Toolkit\Krypton.Toolkit 2022.csproj</KryptonToolkitProject>
@@ -140,6 +141,11 @@
 		<MSBuild Projects="$(KryptonSharedProject)"
 		         Properties="$(KryptonComponentBuildProperties)"
 		         Targets="Restore;Build" />
+
+		<MSBuild Projects="$(KryptonTranslationsProject)"
+		         Properties="$(KryptonComponentBuildProperties)"
+		         Targets="Restore;Build"
+		         Condition="'$(KryptonTranslationsProject)' != ''" />
 
 		<MSBuild Projects="$(KryptonToolkitProject)"
 		         Properties="$(KryptonComponentBuildProperties)"

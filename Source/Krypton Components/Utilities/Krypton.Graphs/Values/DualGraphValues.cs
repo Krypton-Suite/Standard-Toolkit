@@ -43,8 +43,9 @@ public class DualGraphValues : Storage
         _showGrid = true;
         _showLabels = true;
         _showProgressSeries = true;
-        _speedLabelFormat = DefaultSpeedLabelFormatValue;
-        _progressLabelFormat = DefaultProgressLabelFormatValue;
+        GraphsTranslationCatalog.Ensure();
+        _speedLabelFormat = GraphsTranslationCatalog.Strings.SpeedLabelFormat;
+        _progressLabelFormat = GraphsTranslationCatalog.Strings.ProgressLabelFormat;
         _progressSampleDisplay = DefaultProgressDisplayValue;
     }
 
