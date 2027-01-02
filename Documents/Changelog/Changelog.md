@@ -48,6 +48,7 @@
 
 ## 2027-11-xx - Build 2711 (V120 Nightly) - November 2027
 
+- Implemented [#4826](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4826), NUnit.WinForms mouse, keyboard, and touch interaction tests for Krypton controls on an interactive desktop.
 - Resolved [#5022](https://github.com/Krypton-Suite/Standard-Toolkit/issues/5022), Visual Studio freezes when changing the color palette on `KryptonManager`
   - Visual Studio designer PaletteMode drop-downs stay responsive and still list extra themes.
 - Resolved [#5038](https://github.com/Krypton-Suite/Standard-Toolkit/issues/5038), Documentation mentions "4.8.2" when 4.7.2 should

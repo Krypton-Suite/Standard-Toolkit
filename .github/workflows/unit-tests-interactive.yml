@@ -1,0 +1,66 @@
+﻿# New BSD 3-Clause License (https://github.com/Krypton-Suite/Standard-Toolkit/blob/master/LICENSE)
+# Modifications by Peter Wagner (aka Wagnerp), Simon Coghlan (aka Smurf-IV), tobitege et al. 2027 - 2027. All rights reserved.
+#
+# Opt-in InteractiveDesktop / Touch run. Not triggered by pull_request or push.
+# GitHub-hosted runners are not assumed to support genuine pointer or touch injection.
+# Skipped tests stay skipped in the summary; they are not reported as passed.
+
+name: Unit Tests Interactive
+
+permissions:
+  contents: read
+
+on:
+  workflow_dispatch:
+    inputs:
+      filter:
+        description: NUnit filter
+        required: true
+        default: TestCategory=InteractiveDesktop
+        type: choice
+        options:
+          - TestCategory=InteractiveDesktop
+          - TestCategory=Touch
+          - TestCategory=InteractiveDesktop&TestCategory!=Touch
+
+jobs:
+  nunit-interactive:
+    name: NUnit InteractiveDesktop
+    runs-on: windows-2025-vs2026
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Setup .NET (10)
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: |
+            10.0.x
+      - name: Test interactive input
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force -Path TestResults | Out-Null
+          $filter = '${{ inputs.filter }}'
+          dotnet test "Source/Unit Tests/Integration/Krypton.WinForms.Integration.Tests/Krypton.WinForms.Integration.Tests.csproj" -c Debug -f net472 --nologo --filter "$filter" --logger "trx;LogFileName=Krypton.WinForms.Interactive.trx" --results-directory TestResults
+          $testExit = $LASTEXITCODE
+          $trx = Join-Path 'TestResults' 'Krypton.WinForms.Interactive.trx'
+          if (-not (Test-Path -LiteralPath $trx)) {
+            throw "Interactive TRX was not written: $trx"
+          }
+
+          [xml]$doc = Get-Content -LiteralPath $trx -Raw
+          $counters = $doc.TestRun.ResultSummary.Counters
+          $passed = [int]$counters.passed
+          $failed = [int]$counters.failed
+          $skipped = [int]$counters.notExecuted + [int]$counters.inconclusive
+          Write-Host "Interactive summary: passed=$passed failed=$failed skipped=$skipped"
+          Write-Host "Skipped tests are not counted as passed."
+          if ($failed -gt 0 -or $testExit -ne 0) {
+            exit 1
+          }
+      - name: Upload TRX
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: nunit-interactive-results
+          path: TestResults/**

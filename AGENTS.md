@@ -897,13 +897,14 @@ Commit, push, or open a Demos pull request only when the user explicitly asks. W
 
 ## Testing Guidelines
 
-The automated suite is NUnit only. Do not add xUnit or MSTest projects. `NUnit.WinForms` 4.2611.27 is the control-tester library on that runner, referenced by `Krypton.Test.WinForms`. It is not a second framework. NUnit stays at 4.6.1 because that package requires NUnit >= 4.6.1. Stock testers such as `ButtonTester` match BCL controls. Krypton controls use `KryptonControlTester<TControl, TThis>`. `KryptonButtonTester.Click` calls `PerformClick` on a visible, enabled button. That raises `Click` through `OnClick`. It does not send pointer input, so drag and tear-out tests stay `[Category("InteractiveDesktop")]` or PowerShell. Test Explorer in the Visual Studio 2022 or Visual Studio 2026 solution discovers `Source/Unit Tests`. Every test and helper project targets `net472` only, so it binds to the assembly Full MSBuild actually builds.
+The automated suite is NUnit only. Do not add xUnit or MSTest projects. `NUnit.WinForms` 4.2612.29 is the control-tester and input-controller library on that runner, referenced by `Krypton.Test.WinForms`. It is not a second framework. NUnit stays at 4.6.1 because that package requires NUnit >= 4.6.1. Stock testers such as `ButtonTester` match BCL controls. Krypton controls use `KryptonControlTester<TControl, TThis>`. `KryptonButtonTester.Click` still calls `PerformClick` on a visible, enabled button. Genuine mouse, keyboard, and touch tests use `MouseController`, `KeyboardController`, and `TouchController` on a shown STA form and are marked `[Category("InteractiveDesktop")]`. Touch tests also use `[Category("Touch")]`. Ordinary CI keeps `TestCategory!=InteractiveDesktop`. Test Explorer in the Visual Studio 2022 or Visual Studio 2026 solution discovers `Source/Unit Tests`. Every test and helper project targets `net472` only, so it binds to the assembly Full MSBuild actually builds.
 
 ```powershell
 dotnet test ".\Source\Unit Tests\Krypton.UnitTests.slnx" -c Debug -f net472
 dotnet test ".\Source\Unit Tests\Core\Krypton.Toolkit.Tests\Krypton.Toolkit.Tests.csproj" -c Debug -f net472
 dotnet test ".\Source\Unit Tests\Krypton.UnitTests.slnx" -c Debug -f net472 --filter "TestCategory=RightToLeft"
 dotnet test ".\Source\Unit Tests\Integration\Krypton.WinForms.Integration.Tests\Krypton.WinForms.Integration.Tests.csproj" -c Debug -f net472 --filter "TestCategory!=InteractiveDesktop"
+dotnet test ".\Source\Unit Tests\Integration\Krypton.WinForms.Integration.Tests\Krypton.WinForms.Integration.Tests.csproj" -c Debug -f net472 --filter "TestCategory=InteractiveDesktop"
 ```
 
 - Categories are `Unit`, `Integration`, `RightToLeft`, and `InteractiveDesktop`. CI runs WinForms and LTR/RTL with `TestCategory!=InteractiveDesktop`. An `InteractiveDesktop` test needs a pointer or a live drag and is excluded from the default run, not treated as passed.
