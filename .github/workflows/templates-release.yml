@@ -15,7 +15,6 @@ name: Visual Studio Templates Release
 on:
   push:
     branches:
-      - master
       - alpha
       - canary
       - gold
@@ -33,6 +32,8 @@ permissions:
 jobs:
   publish-templates:
     runs-on: windows-2025-vs2026
+    outputs:
+      tag: ${{ steps.publish_templates.outputs.tag }}
     environment: production
 
     steps:
@@ -80,6 +81,7 @@ jobs:
           echo "channel=$channel" >> $env:GITHUB_OUTPUT
 
       - name: Publish Visual Studio templates
+        id: publish_templates
         if: steps.templates_release_kill_switch.outputs.enabled == 'true'
         uses: ./.github/actions/publish-templates
         with:

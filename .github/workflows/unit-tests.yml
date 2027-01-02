@@ -403,6 +403,7 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           $projects = @(
+            'Source/Unit Tests/Shared/Krypton.Translations.Tests/Krypton.Translations.Tests.csproj',
             'Source/Unit Tests/Core/Krypton.Toolkit.Tests/Krypton.Toolkit.Tests.csproj',
             'Source/Unit Tests/Core/Krypton.Docking.Tests/Krypton.Docking.Tests.csproj',
             'Source/Unit Tests/Core/Krypton.Navigator.Tests/Krypton.Navigator.Tests.csproj',

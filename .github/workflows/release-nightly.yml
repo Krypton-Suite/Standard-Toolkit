@@ -10,12 +10,19 @@
 # Either override forces a build even when there are no commits, or only .github-only commits, in the
 # last 24 hours.
 #
-# SCHEDULED PUBLISH DAYS: In addition to the daily 24-hour change check, the workflow can also publish
-# on 1 January, 31 December and on UTC days of the year whose number ends in 0 (e.g. 10, 20, 30, 100, 300, 310),
-# even when there are no qualifying commits. Enable each rule via repository variables:
+# SCHEDULED PUBLISH DAYS:
+# The daily schedule remains 23:30 UTC. The 24-hour change check is bypassed when any
+# enabled scheduled publishing rule matches, so a release can be produced without commits:
+#   - Every Monday (UTC)
+#   - 1 January (UTC)
+#   - 31 December (UTC)
+#   - UTC day-of-year values ending in 0 (e.g. 10, 20, 30, 100, 300, 310)
+#
+# Enable each rule independently via repository variables:
+#   NIGHTLY_SCHEDULED_PUBLISH_MONDAY_ENABLED=true
 #   NIGHTLY_SCHEDULED_PUBLISH_JAN1_ENABLED=true
-#   NIGHTLY_SCHEDULED_PUBLISH_DAY_ENDS_ZERO_ENABLED=true
 #   NIGHTLY_SCHEDULED_PUBLISH_DEC31_ENABLED=true
+#   NIGHTLY_SCHEDULED_PUBLISH_DAY_ENDS_ZERO_ENABLED=true
 #
 # NUGET: Trusted publishing via NuGet/login (up to 3 attempts). Secret NUGET_USER is the nuget.org profile name.
 # A transient OIDC failure skips the NuGet push instead of failing the nightly. Package pushes retry with backoff.
@@ -29,8 +36,8 @@ permissions:
 
 on:
   schedule:
-    # Run at 23:42 UTC (~18 min before midnight; off-hour to reduce schedule queue delays)
-    - cron: '42 23 * * *'
+    # Daily at 23:30 UTC. (~30 minutes before midnight; has a 30 minute offset to reduce schedule queue delays)
+    - cron: '30 23 * * *'
   workflow_dispatch:  # Allow manual triggering for testing
     inputs:
       skip_change_check:
@@ -46,6 +53,8 @@ on:
 
 jobs:
   release-nightly:
+    outputs:
+      templates_tag: ${{ steps.publish_templates.outputs.tag }}
     runs-on: windows-2025-vs2026
     environment: production  # Requires approval before publishing
 
@@ -61,7 +70,7 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           $startedUtc = [DateTime]::UtcNow
-          $schedule = '42 23 * * *'
+          $schedule = '30 23 * * * (daily, UTC)'
           $eventName = $env:GITHUB_EVENT_NAME
           $ref = $env:GITHUB_REF
           $runUrl = "$env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY/actions/runs/$env:GITHUB_RUN_ID"
@@ -210,70 +219,127 @@ jobs:
           NIGHTLY_SCHEDULED_PUBLISH_JAN1_ENABLED: ${{ vars.NIGHTLY_SCHEDULED_PUBLISH_JAN1_ENABLED }}
           NIGHTLY_SCHEDULED_PUBLISH_DEC31_ENABLED: ${{ vars.NIGHTLY_SCHEDULED_PUBLISH_DEC31_ENABLED }}
           NIGHTLY_SCHEDULED_PUBLISH_DAY_ENDS_ZERO_ENABLED: ${{ vars.NIGHTLY_SCHEDULED_PUBLISH_DAY_ENDS_ZERO_ENABLED }}
+          NIGHTLY_SCHEDULED_PUBLISH_MONDAY_ENABLED: ${{ vars.NIGHTLY_SCHEDULED_PUBLISH_MONDAY_ENABLED }}
         run: |
           $ErrorActionPreference = 'Stop'
 
-          if ($env:SKIP_CHANGE_CHECK_INPUT -eq 'true' -or $env:SKIP_NIGHTLY_24_HOUR_CHECK -eq 'true') {
-            $reason = if ($env:SKIP_CHANGE_CHECK_INPUT -eq 'true') { 'workflow_dispatch input' } else { 'SKIP_NIGHTLY_24_HOUR_CHECK=true' }
-            Write-Host "Change check skipped via $reason - forcing nightly build"
-            echo "has_changes=true" >> $env:GITHUB_OUTPUT
-            exit 0
-          }
-
-          # Get commits from last 24 hours on alpha that touch paths outside .github.
-          # Use rev-list pathspec (merge-aware). Per-commit git diff-tree without -m misses
-          # merge/PR commits, so Source-only merges were incorrectly treated as .github-only
-          # and skipped. Exclude .github so automated CI syncs do not trigger a release.
-          $yesterday = (Get-Date).AddDays(-1).ToUniversalTime().ToString("yyyy-MM-dd HH:mm:ss")
-          $commitCount = [int](git rev-list --count --since="$yesterday" alpha -- . ':(exclude).github')
-
-          Write-Host "Commits in last 24 hours (excluding .github-only changes): $commitCount"
-
-          $todayUtc = (Get-Date).ToUniversalTime()
-          $dayOfYear = $todayUtc.DayOfYear
+          # Evaluate scheduled publishing rules first so their match/disabled status is
+          # visible even when the 24-hour change check is explicitly bypassed.
+          $nowUtc = [DateTime]::UtcNow
+          $dayOfYear = $nowUtc.DayOfYear
           $jan1PublishEnabled = $env:NIGHTLY_SCHEDULED_PUBLISH_JAN1_ENABLED -eq 'true'
           $dec31PublishEnabled = $env:NIGHTLY_SCHEDULED_PUBLISH_DEC31_ENABLED -eq 'true'
           $dayEndsZeroPublishEnabled = $env:NIGHTLY_SCHEDULED_PUBLISH_DAY_ENDS_ZERO_ENABLED -eq 'true'
-          $forcedPublishDay = $false
-          $forcedPublishReason = $null
+          $mondayPublishEnabled = $env:NIGHTLY_SCHEDULED_PUBLISH_MONDAY_ENABLED -eq 'true'
 
-          if ($jan1PublishEnabled -and $todayUtc.Month -eq 1 -and $todayUtc.Day -eq 1) {
-            $forcedPublishDay = $true
-            $forcedPublishReason = 'scheduled publish day (1 January; NIGHTLY_SCHEDULED_PUBLISH_JAN1_ENABLED=true)'
-          } elseif ($dec31PublishEnabled -and $todayUtc.Month -eq 12 -and $todayUtc.Day -eq 31) {
-            $forcedPublishDay = $true
-            $forcedPublishReason = 'scheduled publish day (31 December; NIGHTLY_SCHEDULED_PUBLISH_DEC31_ENABLED=true)'
-          } elseif ($dayEndsZeroPublishEnabled -and ($dayOfYear % 10 -eq 0)) {
-            $forcedPublishDay = $true
-            $forcedPublishReason = "scheduled publish day (day $dayOfYear of year ends in 0; NIGHTLY_SCHEDULED_PUBLISH_DAY_ENDS_ZERO_ENABLED=true)"
+          $matchedPublishRules = [System.Collections.Generic.List[string]]::new()
+
+          Write-Host '========== SCHEDULED PUBLISH DIAGNOSTICS =========='
+          Write-Host "Current UTC timestamp: $($nowUtc.ToString('o'))"
+          Write-Host "Current UTC date:      $($nowUtc.ToString('yyyy-MM-dd'))"
+          Write-Host "Current UTC weekday:   $($nowUtc.DayOfWeek)"
+          Write-Host "UTC day of year:       $dayOfYear"
+          Write-Host "Monday rule enabled:   $mondayPublishEnabled"
+          Write-Host "1 January rule enabled: $jan1PublishEnabled"
+          Write-Host "31 December rule enabled: $dec31PublishEnabled"
+          Write-Host "Day-ending-in-zero rule enabled: $dayEndsZeroPublishEnabled"
+
+          if ($nowUtc.DayOfWeek -eq [System.DayOfWeek]::Monday) {
+            if ($mondayPublishEnabled) {
+              $matchedPublishRules.Add('Monday (NIGHTLY_SCHEDULED_PUBLISH_MONDAY_ENABLED=true)')
+            } else {
+              Write-Host 'MONDAY RULE NOT ENABLED: today is Monday, but NIGHTLY_SCHEDULED_PUBLISH_MONDAY_ENABLED is not true.'
+            }
           }
+
+          if ($nowUtc.Month -eq 1 -and $nowUtc.Day -eq 1) {
+            if ($jan1PublishEnabled) {
+              $matchedPublishRules.Add('1 January (NIGHTLY_SCHEDULED_PUBLISH_JAN1_ENABLED=true)')
+            } else {
+              Write-Host '1 JANUARY RULE NOT ENABLED: today is 1 January, but NIGHTLY_SCHEDULED_PUBLISH_JAN1_ENABLED is not true.'
+            }
+          }
+
+          if ($nowUtc.Month -eq 12 -and $nowUtc.Day -eq 31) {
+            if ($dec31PublishEnabled) {
+              $matchedPublishRules.Add('31 December (NIGHTLY_SCHEDULED_PUBLISH_DEC31_ENABLED=true)')
+            } else {
+              Write-Host '31 DECEMBER RULE NOT ENABLED: today is 31 December, but NIGHTLY_SCHEDULED_PUBLISH_DEC31_ENABLED is not true.'
+            }
+          }
+
+          if ($dayOfYear % 10 -eq 0) {
+            if ($dayEndsZeroPublishEnabled) {
+              $matchedPublishRules.Add("UTC day $dayOfYear ends in zero (NIGHTLY_SCHEDULED_PUBLISH_DAY_ENDS_ZERO_ENABLED=true)")
+            } else {
+              Write-Host "DAY-OF-YEAR RULE NOT ENABLED: UTC day $dayOfYear ends in zero, but NIGHTLY_SCHEDULED_PUBLISH_DAY_ENDS_ZERO_ENABLED is not true."
+            }
+          }
+
+          $forcedPublishDay = $matchedPublishRules.Count -gt 0
+          $forcedPublishReason = if ($forcedPublishDay) { $matchedPublishRules -join '; ' } else { $null }
 
           if ($forcedPublishDay) {
-            Write-Host "Scheduled publish day matched: $forcedPublishReason"
-          } elseif ($todayUtc.Month -eq 1 -and $todayUtc.Day -eq 1) {
-            Write-Host '1 January matched, but NIGHTLY_SCHEDULED_PUBLISH_JAN1_ENABLED is not true - scheduled publish skipped'
-          } elseif ($dec31PublishEnabled -and $todayUtc.Month -eq 12 -and $todayUtc.Day -eq 31) {
-            Write-Host '31 December matched, but NIGHTLY_SCHEDULED_PUBLISH_DEC31_ENABLED is not true - scheduled publish skipped'
-          } elseif ($dayOfYear % 10 -eq 0) {
-            Write-Host "Day $dayOfYear of year ends in 0, but NIGHTLY_SCHEDULED_PUBLISH_DAY_ENDS_ZERO_ENABLED is not true - scheduled publish skipped"
+            Write-Host "::notice::FORCED PUBLISH RULE MATCHED: $forcedPublishReason"
+          } else {
+            Write-Host 'No enabled scheduled publishing rules matched this UTC date.'
+          }
+          Write-Host '===================================================='
+
+          # Explicit overrides take precedence over the commit check. The scheduled-rule
+          # diagnostics above are still emitted so the reason for the run is auditable.
+          if ($env:SKIP_CHANGE_CHECK_INPUT -eq 'true' -or $env:SKIP_NIGHTLY_24_HOUR_CHECK -eq 'true') {
+            $overrideReasons = [System.Collections.Generic.List[string]]::new()
+            if ($env:SKIP_CHANGE_CHECK_INPUT -eq 'true') {
+              $overrideReasons.Add('workflow_dispatch skip_change_check input')
+            }
+            if ($env:SKIP_NIGHTLY_24_HOUR_CHECK -eq 'true') {
+              $overrideReasons.Add('SKIP_NIGHTLY_24_HOUR_CHECK=true repository variable')
+            }
+            $overrideReason = $overrideReasons -join '; '
+            Write-Host "::notice::BUILD FORCED: 24-hour change check bypassed by $overrideReason."
+            if ($forcedPublishDay) {
+              Write-Host "An additional scheduled publishing rule also matched: $forcedPublishReason"
+            }
+            "has_changes=true" >> $env:GITHUB_OUTPUT
+            exit 0
           }
 
+          # Count commits on alpha in the last 24 hours that touch paths outside .github.
+          # rev-list with an exclude pathspec is merge-aware; per-commit diff-tree without -m
+          # can miss merge/PR commits and incorrectly classify source merges as .github-only.
+          $sinceUtc = $nowUtc.AddHours(-24).ToString('yyyy-MM-ddTHH:mm:ssZ')
+          $commitOutput = & git rev-list --count "--since=$sinceUtc" alpha -- . ':(exclude).github'
+          if ($LASTEXITCODE -ne 0) {
+            throw "git rev-list failed with exit code $LASTEXITCODE."
+          }
+          $commitCount = [int]($commitOutput | Select-Object -First 1)
+
+          Write-Host "Qualifying commits in the previous 24 hours (excluding .github-only changes): $commitCount"
+
+          # Final build decision: commits or an enabled scheduled publishing rule are
+          # independently sufficient to run the nightly build.
           if ($commitCount -gt 0 -or $forcedPublishDay) {
-            if ($commitCount -gt 0) {
-              Write-Host "Changes detected - proceeding with nightly build"
+            if ($commitCount -gt 0 -and $forcedPublishDay) {
+              Write-Host "::notice::BUILD TRIGGERED: $commitCount qualifying commit(s) detected and a scheduled publishing rule matched."
+              Write-Host "Scheduled publishing reason: $forcedPublishReason"
+            } elseif ($commitCount -gt 0) {
+              Write-Host "::notice::BUILD TRIGGERED: $commitCount qualifying commit(s) detected within the last 24 hours."
             } else {
-              Write-Host "No recent changes, but scheduled publish day - proceeding with nightly build"
+              Write-Host '::notice::BUILD FORCED: No qualifying commits detected, but an enabled scheduled publishing rule matched.'
+              Write-Host "Forced publishing reason: $forcedPublishReason"
             }
-            echo "has_changes=true" >> $env:GITHUB_OUTPUT
+
+            "has_changes=true" >> $env:GITHUB_OUTPUT
           } else {
-            Write-Host "No changes detected (or only .github-only changes) and not a scheduled publish day - skipping nightly build. Going back to sleep until next scheduled run."
-            echo "has_changes=false" >> $env:GITHUB_OUTPUT
+            Write-Host '::notice::BUILD SKIPPED: No qualifying commits detected and no enabled scheduled publishing rule matched.'
+            "has_changes=false" >> $env:GITHUB_OUTPUT
           }
 
       - name: Skip notification
         if: steps.nightly_release_kill_switch.outputs.enabled == 'true' && steps.check_changes.outputs.has_changes == 'false'
         run: |
-          Write-Host "::notice::No commits (other than .github-only changes) in the last 24 hours and not a scheduled publish day. Skipping nightly build and publish."
+          Write-Host "::notice::No qualifying commits were detected in the last 24 hours, and no enabled scheduled publishing rule matched. Skipping nightly build and publish."
 
       # .NET 10 required; .NET 11 with preview fallback. .NET 12 when USE_DOTNET_PREVIEW != false.
       - name: Setup .NET (10 and 11)
@@ -828,3 +894,36 @@ jobs:
           Invoke-RestMethod -Uri $env:DISCORD_NIGHTLY_ANNOUNCEMENT_WEBHOOK -Method Post -Body $payload -ContentType "application/json"
         env:
           DISCORD_NIGHTLY_ANNOUNCEMENT_WEBHOOK: ${{ secrets.DISCORD_NIGHTLY_ANNOUNCEMENT_WEBHOOK }}
+
+  publish-templates-marketplace:
+    needs: release-nightly
+    if: needs.release-nightly.result == 'success' && needs.release-nightly.outputs.templates_tag != ''
+    runs-on: windows-2025-vs2026
+    environment: production
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Download alpha templates VSIX
+        uses: actions/download-artifact@v8
+        with:
+          name: templates-alpha
+          path: artifacts/templates
+
+      - name: Publish alpha VSIX to the Visual Studio Marketplace
+        shell: pwsh
+        env:
+          VSMARKETPLACE_PRIVATE: ${{ vars.VSMARKETPLACE_PRIVATE }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $vsix = Get-ChildItem -Path "artifacts\templates" -Filter *.vsix -Recurse -File |
+            Sort-Object LastWriteTime -Descending |
+            Select-Object -First 1
+          if (-not $vsix) { throw "alpha templates artifact did not contain a VSIX." }
+          & "$env:GITHUB_WORKSPACE/Scripts/CI/Publish-TemplatesMarketplace.ps1" `
+            -VsixPath $vsix.FullName `
+            -RepoRoot $env:GITHUB_WORKSPACE `
+            -Channel 'alpha'

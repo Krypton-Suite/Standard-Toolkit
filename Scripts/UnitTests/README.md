@@ -80,6 +80,7 @@ Default output folder: `Bin\Debug\net472`.
 | `UnitTest-StartupTiming.ps1` | #4249 prints milliseconds for the first `KryptonManager` touch, an optional `-PaletteMode` switch before the form, and a minimal `KryptonForm` until `Shown`, plus whether `Krypton.Themes.dll` loaded at init, inside `Shown`, and after one idle pump | `exclude` |
 | `UnitTest-ShowDialogFormChrome.ps1` | #4584 bordered `KryptonForm` applies VisualForm custom chrome on handle create (before `ShowDialog`); Sizable and FixedDialog | `include` |
 | `UnitTest-ThemeCatalog.ps1` | #4230 theme catalog cores, discovery, availability, and export/import, including the hidden `Krypton.Themes.dll` half | `include` |
+| `UnitTest-PaletteModeDropdown.ps1` | #5022 `PaletteModeConverter.GetStandardValues` lists core and extra modes, stays deterministic, does not instantiate extra palettes, and colour conversion stays independent of theme discovery | `include` |
 | `UnitTest-TreeViewMultiSelect.ps1` | #4326 `KryptonTreeView.MultiSelect` stays independent of `CheckBoxes` | `include` |
 | `UnitTest-VuMeterMusic.ps1` | #4655 Play music and the stereo file move the VU meter demo | `exclude` |
 | `UnitTest-ApplicationUpdaterBannerPulse.ps1` | Banner and pulse manifest parse | `exclude` |
@@ -121,6 +122,7 @@ Default output folder: `Bin\Debug\net472`.
 | `Invoke-WindowsXPThemesScreenshot.ps1` | Hosts `WindowsXPThemesDemo` and writes Luna Blue, Olive, Silver, and an open-combo highlight PNG under `Documents/PR/` | `exclude` |
 | `Invoke-CustomRendererScreenshot.ps1` | Hosts `CustomRendererDemo` and writes the Luna renderer and stripe renderer PNGs under `Documents/PR/` | `exclude` |
 | `Invoke-ThemeListViewHoverScreenshot.ps1` | Hosts `ThemeCatalogDemo` (#3870), applies a list-view hover preview, writes PNG stills under `Documents/PR/` | `exclude` |
+| `Invoke-Bug5022DropdownScreenshot.ps1` | Hosts `Bug5022DesignerDropdownDemo` (#5022) under Microsoft 365 Blue / Black Dark Mode and writes `Documents/PR/5022-designer-dropdowns-light.png` and `…-dark.png` | `exclude` |
 | `Invoke-SchemeStripTextScreenshot.ps1` | Hosts `SchemeStripTextDemo` (#1100) and writes default/contrast PNGs under `Documents/PR/` | `exclude` |
 | `Invoke-PaletteBinaryScreenshot.ps1` | Hosts `PaletteBinaryDemo` (#2117) and writes `Documents/PR/2117-bulk-xml-upgrade-demo.png` | `exclude` |
 | `Invoke-PaletteCollectionEditorScreenshot.ps1` | Hosts `KryptonPaletteCollectionEditor` (#2117) and writes `Documents/PR/2117-pack-editor-demo.png` | `exclude` |

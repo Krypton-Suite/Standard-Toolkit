@@ -38,6 +38,8 @@ public class PaletteModeConverter : StringLookupConverter<PaletteMode>
     {
         // The manager static constructor probes before the designer sites the component.
         // Ask Visual Studio for Krypton.Themes when the PaletteMode drop-down opens.
+        // Discover once, then list already-registered modes. IsSelectable would
+        // otherwise call DiscoverThemes again for every SupportedThemes entry.
         KryptonThemeCatalog.DiscoverThemes(context);
 
         var values = new List<PaletteMode> { PaletteMode.Global };
@@ -53,7 +55,7 @@ public class PaletteModeConverter : StringLookupConverter<PaletteMode>
                 continue;
             }
 
-            if (KryptonThemeAvailability.IsSelectable(pair.Value))
+            if (KryptonThemeAvailability.IsSelectableRegistered(pair.Value))
             {
                 values.Add(pair.Value);
             }
