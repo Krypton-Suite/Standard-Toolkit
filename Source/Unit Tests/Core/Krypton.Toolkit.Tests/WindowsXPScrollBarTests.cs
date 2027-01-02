@@ -68,6 +68,9 @@ public class WindowsXPScrollBarTests : KryptonTestFixture
         AssertSheet("Krypton.Toolkit.ResourceFiles.WindowsXPLuna.WindowsXPLunaImageResources", "COMBOBUTTONBmp", 15, 64);
         AssertSheet("Krypton.Toolkit.ResourceFiles.WindowsXPZune.WindowsXPZuneImageResources", "Combobutton", 15, 64);
         AssertSheet("Krypton.Toolkit.ResourceFiles.WindowsXPEmbedded.WindowsXPEmbeddedImageResources", "FRAMELEFTBmp", 4, 62);
+        AssertSheet("Krypton.Toolkit.ResourceFiles.WindowsXPLuna.WindowsXPLunaImageResources", "RadioButton25", 25, 200);
+        AssertSheet("Krypton.Toolkit.ResourceFiles.WindowsXPZune.WindowsXPZuneImageResources", "RADIOBUTTON25", 25, 200);
+        AssertSheet("Krypton.Toolkit.ResourceFiles.WindowsXPEmbedded.WindowsXPEmbeddedImageResources", "RadioButton25", 25, 200);
     }
 
     [Test]
@@ -404,6 +407,17 @@ public class WindowsXPScrollBarTests : KryptonTestFixture
     }
 
     [Test]
+    public void LunaBlue_DisabledRadioKeepsWhiteFace()
+    {
+        ApplyMode(PaletteMode.WindowsXPLunaBlue);
+        using Bitmap painted = PaintRadio(enabled: false);
+        Assert.That(FindPixelNear(painted, Color.White, 8), Is.True,
+            "Disabled radio should keep the white msstyles face.");
+        Assert.That(FindPixelNear(painted, Color.FromArgb(202, 200, 187), 12), Is.True,
+            "Disabled radio should paint the msstyles CAC8BB ring.");
+    }
+
+    [Test]
     public void LunaBlue_CloseButtonPaintsMsstylesFaceAndWhiteGlyph()
     {
         ApplyMode(PaletteMode.WindowsXPLunaBlue);
@@ -648,16 +662,30 @@ public class WindowsXPScrollBarTests : KryptonTestFixture
         return bitmap;
     }
 
-    private static Bitmap PaintRadio()
+    private static Bitmap PaintRadio(bool enabled = true)
     {
         using var radio = new KryptonRadioButton
         {
             Width = 140,
             Height = 20,
-            Text = "Radio"
+            Text = "Radio",
+            Enabled = enabled
         };
+        using var form = new Form
+        {
+            StartPosition = FormStartPosition.Manual,
+            Location = new Point(80, 80),
+            ShowInTaskbar = false,
+            BackColor = Color.FromArgb(236, 233, 216),
+            ClientSize = new Size(radio.Width + 8, radio.Height + 8)
+        };
+        form.Controls.Add(radio);
+        form.Show();
+        Application.DoEvents();
         var bitmap = new Bitmap(radio.Width, radio.Height, PixelFormat.Format32bppArgb);
         radio.DrawToBitmap(bitmap, new Rectangle(0, 0, radio.Width, radio.Height));
+        form.Controls.Remove(radio);
+        form.Close();
         return bitmap;
     }
 
@@ -854,7 +882,8 @@ public class WindowsXPScrollBarTests : KryptonTestFixture
     }
 
     private static void AssertRadioChrome(Bitmap bitmap, Color ring, string theme) =>
-        Assert.That(FindPixelNear(bitmap, ring, 10), Is.True, theme + " radio should paint the msstyles ring.");
+        // The 25×25 sheet is scaled to 13×13, so the ring blends a little from 1C5180 / 21517B.
+        Assert.That(FindPixelNear(bitmap, ring, 36), Is.True, theme + " radio should paint the msstyles ring.");
 
     private static void AssertCloseButton(Bitmap bitmap, Color face, string theme)
     {

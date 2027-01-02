@@ -32,6 +32,11 @@ internal static class WindowsXPLunaArt
 
     private static readonly Dictionary<long, Bitmap> Cells = new Dictionary<long, Bitmap>();
 
+    private static readonly Dictionary<WindowsXPSpriteTheme, Bitmap> RadioHiResSheets =
+        new Dictionary<WindowsXPSpriteTheme, Bitmap>();
+
+    private const int RadioGlyphSize = 13;
+
     private static readonly Dictionary<Bitmap, Bitmap> OpaqueChroma = new Dictionary<Bitmap, Bitmap>();
 
     private static readonly Dictionary<Bitmap, Bitmap> PunchedChroma = new Dictionary<Bitmap, Bitmap>();
@@ -393,7 +398,7 @@ internal static class WindowsXPLunaArt
     {
         int group = checkState ? 4 : 0;
         int pose = !enabled ? 3 : pressed ? 2 : tracking ? 1 : 0;
-        return Cell(theme, WindowsXPLunaPart.Radio, group + pose, 8, true);
+        return CreateRadioCell(theme, group + pose);
     }
 
     internal static Bitmap Glyph(WindowsXPLunaScheme scheme, WindowsXPLunaPart part, PaletteState state) =>
@@ -442,6 +447,160 @@ internal static class WindowsXPLunaArt
         }
 
         Cells[key] = cell;
+        return cell;
+    }
+
+    /// <summary>
+    /// Builds a 13×13 radio from the 25×25 msstyles sheet. The 13×13 sheet is the
+    /// 96 DPI original and looks stair-stepped; the 25×25 sheet keeps the same
+    /// chrome with a smoother circle. Exterior white is punched so a disabled
+    /// face, which is also white, stays opaque.
+    /// </summary>
+    private static Bitmap CreateRadioCell(WindowsXPSpriteTheme theme, int row)
+    {
+        long key = CellKey(theme, WindowsXPLunaPart.Radio, row, glyph: false);
+        if (Cells.TryGetValue(key, out Bitmap? cached))
+        {
+            return cached;
+        }
+
+        Bitmap sheet = RadioHiResSheet(theme);
+        int states = 8;
+        int rowHeight = Math.Max(1, sheet.Height / states);
+        var source = new Bitmap(sheet.Width, rowHeight, PixelFormat.Format32bppArgb);
+        for (int y = 0; y < rowHeight; y++)
+        {
+            for (int x = 0; x < sheet.Width; x++)
+            {
+                source.SetPixel(x, y, sheet.GetPixel(x, (row * rowHeight) + y));
+            }
+        }
+
+        PunchRadioExterior(source);
+        Bitmap cell = source.Width == RadioGlyphSize && source.Height == RadioGlyphSize
+            ? source
+            : ScaleRadioCell(source);
+        if (!ReferenceEquals(cell, source))
+        {
+            source.Dispose();
+        }
+
+        Cells[key] = cell;
+        return cell;
+    }
+
+    private static Bitmap RadioHiResSheet(WindowsXPSpriteTheme theme)
+    {
+        if (RadioHiResSheets.TryGetValue(theme, out Bitmap? cached))
+        {
+            return cached;
+        }
+
+        Bitmap sheet = LoadRadioHiRes(theme) ?? Sheet(theme, WindowsXPLunaPart.Radio);
+        RadioHiResSheets[theme] = sheet;
+        return sheet;
+    }
+
+    private static Bitmap? LoadRadioHiRes(WindowsXPSpriteTheme theme)
+    {
+        switch (theme)
+        {
+            case WindowsXPSpriteTheme.LunaOlive:
+                return WindowsXPLunaImageResources.HOMESTEADRadiobutton25Bmp;
+            case WindowsXPSpriteTheme.LunaSilver:
+                return WindowsXPLunaImageResources.METALLICRadiobutton25Bmp;
+            case WindowsXPSpriteTheme.Royale:
+                return WindowsXPRoyaleNoirImageResources.ROYALERadiobutton25Bmp;
+            case WindowsXPSpriteTheme.RoyaleNoir:
+                return WindowsXPRoyaleNoirImageResources.DARKROYALERadiobutton25Bmp;
+            case WindowsXPSpriteTheme.Zune:
+                return WindowsXPZuneImageResources.RADIOBUTTON25;
+            case WindowsXPSpriteTheme.Embedded:
+                return WindowsXPEmbeddedImageResources.RadioButton25;
+            default:
+                return WindowsXPLunaImageResources.RadioButton25;
+        }
+    }
+
+    private static void PunchRadioExterior(Bitmap cell)
+    {
+        int width = cell.Width;
+        int height = cell.Height;
+        var exterior = new bool[width, height];
+        var pending = new Queue<Point>();
+
+        void TryEnqueue(int x, int y)
+        {
+            if (x < 0 || y < 0 || x >= width || y >= height || exterior[x, y])
+            {
+                return;
+            }
+
+            Color color = cell.GetPixel(x, y);
+            if (!IsWhite(color) && !IsMagenta(color))
+            {
+                return;
+            }
+
+            exterior[x, y] = true;
+            pending.Enqueue(new Point(x, y));
+        }
+
+        for (int x = 0; x < width; x++)
+        {
+            TryEnqueue(x, 0);
+            TryEnqueue(x, height - 1);
+        }
+
+        for (int y = 0; y < height; y++)
+        {
+            TryEnqueue(0, y);
+            TryEnqueue(width - 1, y);
+        }
+
+        while (pending.Count > 0)
+        {
+            Point point = pending.Dequeue();
+            TryEnqueue(point.X - 1, point.Y);
+            TryEnqueue(point.X + 1, point.Y);
+            TryEnqueue(point.X, point.Y - 1);
+            TryEnqueue(point.X, point.Y + 1);
+        }
+
+        for (int y = 0; y < height; y++)
+        {
+            for (int x = 0; x < width; x++)
+            {
+                if (exterior[x, y])
+                {
+                    cell.SetPixel(x, y, Color.Transparent);
+                }
+            }
+        }
+    }
+
+    private static Bitmap ScaleRadioCell(Bitmap source)
+    {
+        var cell = new Bitmap(RadioGlyphSize, RadioGlyphSize, PixelFormat.Format32bppArgb);
+        using (Graphics graphics = Graphics.FromImage(cell))
+        using (var attributes = new ImageAttributes())
+        {
+            graphics.Clear(Color.Transparent);
+            graphics.InterpolationMode = InterpolationMode.HighQualityBicubic;
+            graphics.PixelOffsetMode = PixelOffsetMode.HighQuality;
+            // TileFlipXY keeps the bicubic kernel from sampling past the punched edge as black.
+            attributes.SetWrapMode(WrapMode.TileFlipXY);
+            graphics.DrawImage(
+                source,
+                new Rectangle(0, 0, RadioGlyphSize, RadioGlyphSize),
+                0,
+                0,
+                source.Width,
+                source.Height,
+                GraphicsUnit.Pixel,
+                attributes);
+        }
+
         return cell;
     }
 

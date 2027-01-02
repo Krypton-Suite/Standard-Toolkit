@@ -63,6 +63,7 @@
   - Windows XP close and help caption glyphs keep the extracted anti-aliased edges instead of a hard white stamp.
   - Windows XP progress bars paint the msstyles chunk and track sheets with the official 6px chunk size and each theme's gap.
   - Windows XP push buttons 9-slice the msstyles sheets with the official 8,8,9,9 sizing margins.
+  - Windows XP radio buttons paint the 25×25 msstyles sheets scaled to the 13px glyph, and keep the white disabled face.
 - Resolved [#5022](https://github.com/Krypton-Suite/Standard-Toolkit/issues/5022), Visual Studio freezes when changing the color palette on `KryptonManager`
   - Visual Studio designer PaletteMode drop-downs stay responsive and still list extra themes.
 - Resolved [#5038](https://github.com/Krypton-Suite/Standard-Toolkit/issues/5038), Documentation mentions "4.8.2" when 4.7.2 should
