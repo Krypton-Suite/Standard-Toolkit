@@ -2,7 +2,7 @@
 /*
  *
  *  New BSD 3-Clause License (https://github.com/Krypton-Suite/Standard-Toolkit/blob/master/LICENSE)
- *  Modifications by Peter Wagner (aka Wagnerp), Simon Coghlan (aka Smurf-IV), Giduac, Ahmed Abdelhameed, tobitege, KamaniAR, Lesandro Gotardo (aka lesandrog), Jorge A. Avilés (aka mcpbcs) et al. 2026 - 2026. All rights reserved.
+ *  Modifications by Peter Wagner (aka Wagnerp), Simon Coghlan (aka Smurf-IV), Giduac, Ahmed Abdelhameed, tobitege, KamaniAR, Lesandro Gotardo (aka lesandrog), Jorge A. Avilés (aka mcpbcs) et al. 2026 - 2027. All rights reserved.
  *
  */
 #endregion
@@ -166,8 +166,7 @@ public class KryptonDropZone : KryptonPanel
     [Category("Behavior")]
     [Description("Allowed file extensions (including the dot, e.g., '.txt'). Use the collection editor to add or remove entries.")]
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-    // ToDo V120 LTS: Migrate designer editor to KryptonDesignerCollectionForm (replaces System.ComponentModel.Design.CollectionEditor).
-    [Editor("System.ComponentModel.Design.CollectionEditor, System.Design", typeof(UITypeEditor))]
+    [Editor(typeof(KryptonDesignerStringListCollectionEditor), typeof(UITypeEditor))]
     [Localizable(true)]
     public List<string> AllowedExtensions => _behavior.AllowedExtensions;
 

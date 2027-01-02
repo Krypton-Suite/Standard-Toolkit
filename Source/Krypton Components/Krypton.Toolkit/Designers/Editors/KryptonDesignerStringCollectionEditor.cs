@@ -2,7 +2,7 @@
 /*
  *
  * New BSD 3-Clause License (https://github.com/Krypton-Suite/Standard-Toolkit/blob/master/LICENSE)
- * Modifications by Peter Wagner (aka Wagnerp), Simon Coghlan (aka Smurf-IV), Giduac, Ahmed Abdelhameed, tobitege et al. 2026 - 2026. All rights reserved.
+ * Modifications by Peter Wagner (aka Wagnerp), Simon Coghlan (aka Smurf-IV), Giduac, Ahmed Abdelhameed, tobitege et al. 2026 - 2027. All rights reserved.
  *
  */
 #endregion
@@ -17,11 +17,20 @@ public class KryptonDesignerStringCollectionEditor : UITypeEditor
     #region Identity
     /// <inheritdoc />
     public override UITypeEditorEditStyle GetEditStyle(ITypeDescriptorContext? context) =>
-        context?.Instance != null ? UITypeEditorEditStyle.Modal : base.GetEditStyle(context);
+        KryptonDesignerEditorSelector.SelectEditStyle(
+            this,
+            KryptonDesignerEditorCatalog.StringCollection,
+            context,
+            context?.Instance != null ? UITypeEditorEditStyle.Modal : base.GetEditStyle(context));
 
     /// <inheritdoc />
     public override object? EditValue(ITypeDescriptorContext? context, IServiceProvider provider, object? value)
     {
+        if (KryptonDesignerEditorSelector.TryEditNative(this, KryptonDesignerEditorCatalog.StringCollection, context, provider, value, out var nativeResult))
+        {
+            return nativeResult;
+        }
+
         if (context?.Instance is null || value is null)
         {
             return value;

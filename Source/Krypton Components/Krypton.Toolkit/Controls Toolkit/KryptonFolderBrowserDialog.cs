@@ -1,8 +1,8 @@
-#region BSD License
+﻿#region BSD License
 /*
  *
  *  New BSD 3-Clause License (https://github.com/Krypton-Suite/Standard-Toolkit/blob/master/LICENSE)
- *  Modifications by Peter Wagner (aka Wagnerp), Simon Coghlan (aka Smurf-IV), Giduac, Ahmed Abdelhameed, tobitege,  KamaniAR, Lesandro Gotardo (aka lesandrog), Jorge A. Avilés (aka mcpbcs) et al. 2023 - 2026. All rights reserved.
+ *  Modifications by Peter Wagner (aka Wagnerp), Simon Coghlan (aka Smurf-IV), Giduac, Ahmed Abdelhameed, tobitege,  KamaniAR, Lesandro Gotardo (aka lesandrog), Jorge A. Avilés (aka mcpbcs) et al. 2023 - 2027. All rights reserved.
  *
  */
 #endregion
@@ -53,8 +53,7 @@ public class KryptonFolderBrowserDialog : ShellDialogWrapper, IDisposable
     /// </summary>
     [Browsable(true)]
     [DefaultValue("")]
-    // ToDo V120 LTS: Migrate designer editor to a Krypton-themed equivalent (replaces System.Windows.Forms.Design.SelectedPathEditor).
-    [Editor(@"System.Windows.Forms.Design.SelectedPathEditor", typeof(UITypeEditor))]
+    [Editor(KryptonWinFormsDesignerSdk.SelectedPathEditor, typeof(UITypeEditor))]
     [Localizable(true)]
     [Category(@"FolderBrowsing")]
     [Description(@"Sets the directory path of the initial folder shown in the dialog box.")]

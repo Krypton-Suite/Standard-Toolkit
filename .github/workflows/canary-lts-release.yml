@@ -1,5 +1,5 @@
 # New BSD 3-Clause License (https://github.com/Krypton-Suite/Standard-Toolkit/blob/master/LICENSE)
-# Modifications by Peter Wagner (aka Wagnerp), Simon Coghlan (aka Smurf-IV), tobitege et al. 2026 - 2026. All rights reserved.
+# Modifications by Peter Wagner (aka Wagnerp), Simon Coghlan (aka Smurf-IV), tobitege et al. 2026 - 2027. All rights reserved.
 #
 # Build and release Canary LTS NuGet packages. Only runs on the V105-LTS branch.
 # KILL-SWITCH: Set repository variable CANARY_LONG_TERM_SERVICING_RELEASE_DISABLED=true to disable.

@@ -1,7 +1,7 @@
 ﻿#region BSD License
 /*
  * New BSD 3-Clause License (https://github.com/Krypton-Suite/Standard-Toolkit/blob/master/LICENSE)
- * Modifications by Peter Wagner (aka Wagnerp), Simon Coghlan (aka Smurf-IV), Giduac, Ahmed Abdelhameed, tobitege, KamaniAR, Lesandro Gotardo (aka lesandrog), Jorge A. Avilés (aka mcpbcs) et al. 2026 - 2026. All rights reserved.
+ * Modifications by Peter Wagner (aka Wagnerp), Simon Coghlan (aka Smurf-IV), Giduac, Ahmed Abdelhameed, tobitege, KamaniAR, Lesandro Gotardo (aka lesandrog), Jorge A. Avilés (aka mcpbcs) et al. 2026 - 2027. All rights reserved.
  */
 #endregion
 
@@ -27,5 +27,14 @@ internal static class KryptonWinFormsDesignerSdk
     internal const string ImageEditor = "Krypton.Toolkit.KryptonDesignerImageEditor, Krypton.Toolkit";
 #else
     internal const string ImageEditor = "Krypton.Toolkit.Design.Client.KryptonDesignerImageEditor, Krypton.Toolkit.Design.Client";
+#endif
+
+    /// <summary>
+    /// <see cref="EditorAttribute"/> type name for the folder picker (see Toolkit helper).
+    /// </summary>
+#if NETFRAMEWORK
+    internal const string FolderNameEditor = "Krypton.Toolkit.KryptonDesignerFolderNameEditor, Krypton.Toolkit";
+#else
+    internal const string FolderNameEditor = "Krypton.Toolkit.Design.Client.KryptonDesignerFolderNameEditor, Krypton.Toolkit.Design.Client";
 #endif
 }

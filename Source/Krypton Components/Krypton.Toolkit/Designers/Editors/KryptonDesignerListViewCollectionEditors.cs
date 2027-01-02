@@ -2,7 +2,7 @@
 /*
  *
  * New BSD 3-Clause License (https://github.com/Krypton-Suite/Standard-Toolkit/blob/master/LICENSE)
- * Modifications by Peter Wagner (aka Wagnerp), Simon Coghlan (aka Smurf-IV), Giduac, Ahmed Abdelhameed, tobitege et al. 2026 - 2026. All rights reserved.
+ * Modifications by Peter Wagner (aka Wagnerp), Simon Coghlan (aka Smurf-IV), Giduac, Ahmed Abdelhameed, tobitege et al. 2026 - 2027. All rights reserved.
  *
  */
 #endregion
@@ -22,6 +22,9 @@ public sealed class KryptonDesignerColumnHeaderCollectionEditor : KryptonDesigne
         : base(typeof(ColumnHeader))
     {
     }
+
+    /// <inheritdoc />
+    protected override string? NativeCollectionEditorTypeName => KryptonDesignerEditorCatalog.ColumnHeaderCollection;
     #endregion
 
     #region Protected
@@ -77,6 +80,9 @@ public sealed class KryptonDesignerListViewItemCollectionEditor : KryptonDesigne
         : base(typeof(ListViewItem))
     {
     }
+
+    /// <inheritdoc />
+    protected override string? NativeCollectionEditorTypeName => KryptonDesignerEditorCatalog.ListViewItemCollection;
     #endregion
 
     #region Protected
@@ -121,6 +127,9 @@ public sealed class KryptonDesignerListViewGroupCollectionEditor : KryptonDesign
         : base(typeof(ListViewGroup))
     {
     }
+
+    /// <inheritdoc />
+    protected override string? NativeCollectionEditorTypeName => KryptonDesignerEditorCatalog.ListViewGroupCollection;
     #endregion
 
     #region Public
