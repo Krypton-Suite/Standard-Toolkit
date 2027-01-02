@@ -2,7 +2,7 @@
 /*
  *
  *  New BSD 3-Clause License (https://github.com/Krypton-Suite/Standard-Toolkit/blob/master/LICENSE)
- *  Modifications by Peter Wagner (aka Wagnerp), Simon Coghlan (aka Smurf-IV), Giduac, Ahmed Abdelhameed, tobitege,  KamaniAR, Lesandro Gotardo (aka lesandrog), Jorge A. Avilés (aka mcpbcs) et al. 2026 - 2026. All rights reserved.
+ *  Modifications by Peter Wagner (aka Wagnerp), Simon Coghlan (aka Smurf-IV), Giduac, Ahmed Abdelhameed, tobitege,  KamaniAR, Lesandro Gotardo (aka lesandrog), Jorge A. Avilés (aka mcpbcs) et al. 2026 - 2027. All rights reserved.
  *
  */
 #endregion
@@ -27,7 +27,13 @@ internal enum TransferSpeedGraphPaletteColor
     Border = 4,
 
     /// <summary>Speed-label text (palette element Color5).</summary>
-    Label = 5
+    Label = 5,
+
+    /// <summary>
+    /// Series crest stroke. Inherited from <see cref="PaletteElement.TransferSpeedGraphCrest"/>
+    /// or <see cref="PaletteElement.TransferProgressGraphCrest"/> Color1.
+    /// </summary>
+    Crest = 6
 }
 
 
@@ -71,4 +77,22 @@ public enum TransferGraphSampleDisplay
 
     /// <summary>Percent complete (0–100).</summary>
     Percent = 2
+}
+
+/// <summary>
+/// Runtime look of a transfer graph. Disabled chrome still wins when the control is disabled.
+/// </summary>
+public enum TransferGraphStatus
+{
+    /// <summary>Accepting samples and painting <c>StateNormal</c>.</summary>
+    Normal = 0,
+
+    /// <summary>Samples are frozen and the graph paints <c>StatePaused</c>.</summary>
+    Paused = 1,
+
+    /// <summary>Samples are frozen and the graph paints <c>StateCancelled</c>.</summary>
+    Cancelled = 2,
+
+    /// <summary>The graph paints <c>StateError</c>.</summary>
+    Error = 3
 }

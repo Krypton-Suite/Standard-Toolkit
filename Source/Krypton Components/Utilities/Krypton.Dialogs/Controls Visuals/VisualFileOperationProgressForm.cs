@@ -2,7 +2,7 @@
 /*
  *
  *  New BSD 3-Clause License (https://github.com/Krypton-Suite/Standard-Toolkit/blob/master/LICENSE)
- *  Modifications by Peter Wagner (aka Wagnerp), Simon Coghlan (aka Smurf-IV), Giduac, Ahmed Abdelhameed, tobitege,  KamaniAR, Lesandro Gotardo (aka lesandrog), Jorge A. Avilés (aka mcpbcs) et al. 2026 - 2026. All rights reserved.
+ *  Modifications by Peter Wagner (aka Wagnerp), Simon Coghlan (aka Smurf-IV), Giduac, Ahmed Abdelhameed, tobitege,  KamaniAR, Lesandro Gotardo (aka lesandrog), Jorge A. Avilés (aka mcpbcs) et al. 2026 - 2027. All rights reserved.
  *
  */
 #endregion
@@ -144,6 +144,7 @@ internal sealed partial class VisualFileOperationProgressForm : KryptonForm
         {
             _lblError.Text = message;
             _lblError.Visible = true;
+            _speedGraph.SetError();
             handler(safePath, hresult, message);
         });
     }
@@ -165,6 +166,7 @@ internal sealed partial class VisualFileOperationProgressForm : KryptonForm
         {
             e.Cancel = true;
             _state.Status = (int)PDOPSTATUS.CANCELLED;
+            _speedGraph.Cancel();
             return;
         }
 
@@ -280,6 +282,7 @@ internal sealed partial class VisualFileOperationProgressForm : KryptonForm
     private void OnCancel(object? sender, EventArgs e)
     {
         _state.Status = (int)PDOPSTATUS.CANCELLED;
+        _speedGraph.Cancel();
     }
 
     private static string Describe(int hresult)

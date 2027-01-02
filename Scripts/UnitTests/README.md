@@ -96,6 +96,8 @@ Default output folder: `Bin\Debug\net472`.
 | `Invoke-4412LabelAlternateScreenshot.ps1` | Hosts Normal vs Alternate labels (#4412) and writes `Documents/PR/4412-label-alternate-status-strip-text-demo.png` | `exclude` |
 | `Invoke-4413DisabledCaptionScreenshot.ps1` | Hosts `Bug4413DisabledCaptionGlyphDemo` (#4413) and writes `Documents/PR/4413-disabled-caption-glyph-demo.png` | `exclude` |
 | `Invoke-CountryChooserScreenshot.ps1` | Hosts `KryptonCountryChooserDemo` (#4726) and writes light/dark PNGs under `Documents/PR/` | `exclude` |
+| `Invoke-KryptonSpreadsheetScreenshot.ps1` | Hosts `KryptonSpreadsheetDemo` (#4743) and writes light/dark `Documents/PR/4743-krypton-spreadsheet-*.png` | `exclude` |
+| `Invoke-KryptonSpreadsheetDemosScreenshot.ps1` | Hosts the Demos `KryptonSpreadsheet Example` and writes `example-light.png` / `example-dark.png` in that project folder | `exclude` |
 | `Invoke-TimelineScreenshot.ps1` | Hosts `TimelineDemo` (#4218) and writes the default, custom style-colour, vertical, vis-style, and drag PNGs under `Documents/PR/` | `exclude` |
 | `Invoke-DateTimelineCollectionEditorScreenshot.ps1` | Hosts `Bug4746DateTimelineCollectionEditorDemo` (#4746) and writes light/dark `Documents/PR/4746-date-timeline-item-editor-*.png` | `exclude` |
 | `Invoke-4406MultilineEditorScreenshot.ps1` | Hosts `Feature3851RenderingDpiDemo`, opens the themed multiline text editor (#4406), and writes `Documents/PR/4406-multiline-string-editor.png` | `exclude` |
@@ -107,7 +109,7 @@ Default output folder: `Bin\Debug\net472`.
 | `Invoke-ApplicationUpdaterRecoveryScreenshot.ps1` | Shows the updater progress window after an interrupted download (#4669) and writes light/dark `Documents/PR/4669-application-updater-recovery-*.png` | `exclude` |
 | `Invoke-ApplicationUpdaterWindowScreenshot.ps1` | Captures the compact update prompt, release notes, remind-later dialog, and expanded progress footer (#4669) in Microsoft 365 Blue / Black Dark Mode | `exclude` |
 | `Invoke-UpdateManifestEditorScreenshot.ps1` | Hosts the update manifest editor and writes light/dark `Documents/PR/4669-update-manifest-editor-*.png` | `exclude` |
-| `Invoke-TransferDualGraphScreenshot.ps1` | Hosts `TransferProgressPanelDemo` in DualSeries layout (#4669) and writes light/dark `Documents/PR/4669-transfer-dual-graph-default-*.png` | `exclude` |
+| `Invoke-TransferDualGraphScreenshot.ps1` | Hosts `TransferProgressPanelDemo` (#4669 / #4985). Writes DualSeries Microsoft 365 Blue / Black Dark Mode `Documents/PR/4669-transfer-dual-graph-default-*.png`, plus #4985 DualSeries/SideBySide light, dark, and Microsoft 365 Black shots, empty/unknown-total dark shots, a runtime Blue-to-Black Dark Mode switch pair, and paused/cancelled/error light and dark stills | `exclude` |
 | `Invoke-SnapLayoutOverlayScreenshot.ps1` | Compiles a net472 host beside the Debug `Krypton.Toolkit` build, shows a `KryptonForm`, opens the palette snap menu (#4579), and writes `Documents/PR/4579-snap-layout-overlay.png`. `-CustomCard` adds a 70/30 card and writes `Documents/PR/custom-snap-layouts-menu.png`. `-Ghost` enables `ShowPreviewGhost` and writes `Documents/PR/4579-snap-preview-ghost.png` | `exclude` |
 | `Invoke-SnapGroupsAssistScreenshot.ps1` | Two `KryptonForm`s: registers a half/half group and captures the menu + `Group | …` caption; then captures the Assist peer picker. Writes `Documents/PR/4579-snap-groups-assist-group.png` and `…-assist.png` | `exclude` |
 | `Invoke-SearchBoxPerformanceScreenshot.ps1` | Hosts `KryptonSearchBoxPerformanceDemo` (#4580) and writes `Documents/PR/4580-searchbox-performance-demo.png` | `exclude` || `Invoke-DialogDpiScreenshot.ps1` | #4465 captures the long input prompt and exception dialog with `Save-UnitTestWindowPng` | `exclude` |
@@ -341,4 +343,13 @@ powershell -NoProfile -ExecutionPolicy Bypass -STA -File .\Scripts\UnitTests\Inv
 ```
 
 Writes `Documents/PR/4836-select-resource-light.png` and `…-dark.png` (local PR assets; do not commit). The capture is the Krypton Select Resource dialog with project-image thumbnails and a palette preview.
+
+## Typical usage (#5022 designer palette drop-downs)
+
+```powershell
+dotnet build ".\Source\TestHarnesses\TestForm\TestForm.csproj" -c Debug -f net472
+powershell -NoProfile -ExecutionPolicy Bypass -STA -File .\Scripts\UnitTests\Invoke-Bug5022DropdownScreenshot.ps1
+```
+
+Writes `Documents/PR/5022-designer-dropdowns-light.png` and `…-dark.png` (local PR assets; do not commit).
 

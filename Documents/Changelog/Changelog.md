@@ -48,6 +48,40 @@
 
 ## 2027-11-xx - Build 2711 (V120 Nightly) - November 2027
 
+- Resolved [#5022](https://github.com/Krypton-Suite/Standard-Toolkit/issues/5022), Visual Studio freezes when changing the color palette on `KryptonManager`
+  - Visual Studio designer PaletteMode drop-downs stay responsive and still list extra themes.
+- Resolved [#5038](https://github.com/Krypton-Suite/Standard-Toolkit/issues/5038), Documentation mentions "4.8.2" when 4.7.2 should
+- Resolved [#5033](https://github.com/Krypton-Suite/Standard-Toolkit/issues/5033), Getting and opening Alpha `sln` file results in files not being visible
+  - Fixed the issue where opening the solution `sln` file resulted in files not being visible.
+- Resolved [#5034](https://github.com/Krypton-Suite/Standard-Toolkit/issues/5034), Missing `EndProject` in Alpha `sln` file.
+  - Alpha solution file contains stale and obsolete solution-item references.
+  - Corrected the `.slnx` solution items so the referenced build scripts, shared build configuration files, issue templates, release workflows, and other solution files match the current repository structure.
+- Implemented [#5024](https://github.com/Krypton-Suite/Standard-Toolkit/issues/5024), Implement a public version of `ThrowHelper`
+  - The `KryptonThrowHelper` class is now public, allowing developers to utilise its methods for throwing exceptions in a consistent manner across their applications.
+  - To use, you will need to reference `Krypton.Shared.dll` to access the `KryptonThrowHelper` class.
+- Implemented [#4743](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4743), `KryptonSpreadsheet` edits a workbook of values and formulas, with XLSX, CSV, and TSV open and save.
+  - The grid is drawn from the palette. One rectangular selection supports editing, clipboard, formatting, sort, filter, freeze panes, undo, and print preview.
+  - Numbers are stored as double. A formula is text plus a cached value. Charts, macros, and full Excel compatibility are not included.
+  - Refreshed the touchscreen audit baseline after improved control discovery, removing obsolete entries and adding newly discovered controls such as `KryptonSpreadsheet`.
+  - `KryptonSpreadsheet` batches cell edits into one undo step, writes borders and number formats to XLSX, and undoes a row or column resize.
+  - `BeginUpdate` and `EndUpdate` suspend recalculation until the batch ends. Paste and data import use the same batch.
+  - Drag the fill handle to copy a selection. A straight number, date, or numbered text run continues as a series, and formulas are adjusted.
+  - Formulas include everyday functions such as `SUMIF`, `IFS`, and `TEXT`, plus whole-column and whole-row references, union, intersection, and array constants. The formula bar completes function names and outlines referenced cells. Whole-column and whole-row references evaluate over the used range.
+  - A formula can spill a rectangle of results. `#SPILL!` is shown when a neighbour blocks the spill. `LET`, `LAMBDA`, `INDIRECT`, `OFFSET`, worksheet tables, and structured references are included, together with the in-process Excel worksheet function catalogue. Locale-specific function names stay out.
+  - To use, you will need to download the [Krypton.Standard.Toolkit](https://www.nuget.org/packages/Krypton.Standard.Toolkit) NuGet package, as this control is part of the `Krypton.Toolkit.Utilities` assembly.
+- Implemented [#4985](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4985), The time series graph colours need work
+  - Transfer graphs now expose crest theme slots and contrast-safe builtin graph colours.
+  - Palettes can set `TransferSpeedGraphCrest` and `TransferProgressGraphCrest`. Speed, progress, and dual graphs paint `StateCommon.Crest` / `ProgressCrest`, and derive a crest only when the slot is empty.
+  - Black themes store a black plot, cyan speed series, a white label, and the original Black-theme grid and border colours. Sparkle and other low-contrast builtin graph slots store readable plot, series, grid, border, label, and crest colours.
+  - Transfer graphs now paint paused, cancelled, and error theme states
+  - Speed, progress, dual graphs, and the transfer progress panel expose `Status`, `StatePaused` / `StateCancelled` / `StateError`, and `Cancel` / `SetError` / `ClearError`.
+  - Palettes can set paused, cancelled, and error plot, series, grid, border, label, and crest slots. Empty state slots fall back to the matching Normal colours.
+  - To use, you will need to download the [Krypton.Standard.Toolkit](https://www.nuget.org/packages/Krypton.Standard.Toolkit) NuGet package, as this control is part of the `Krypton.Graphs` assembly.
+- Resolved [#4985](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4985), The time series graph colours need work
+  - Transfer progress graphs on Black themes use a black plot, cyan speed series, white label, and the original Black-theme grid and border colours.
+  - To use, you will need to download the [Krypton.Standard.Toolkit](https://www.nuget.org/packages/Krypton.Standard.Toolkit) NuGet package, as this control is part of the `Krypton.Graphs` assembly.
+- Resolved [#4950](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4950), Krypton Gauges need some TLC
+  - Improved analogue gauge layout and animation for thermometer captions, circular gauge captions and peak needles, and ampere-meter scale labels. Ampere-meter drawing metrics scale with display DPI, and labels retain clearance from the needle while staying inset within the face.
 - Implemented, **[Breaking Change]** Move Krypton Log Viewer to `Krypton.Dialogs`
   - `KryptonLogViewer` now lives in the `Krypton.Dialogs` assembly, which is part of the [Krypton.Standard.Toolkit](https://www.nuget.org/packages/Krypton.Standard.Toolkit) NuGet package. The assembly name and namespace are all changed.
 - Implemented, **[Breaking Change]** Move Krypton Exception Dialog to `Krypton.Dialogs`
@@ -57,9 +91,9 @@
 - Implemented [#4762](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4762), Release workflows can publish `.nupkg` and `.snupkg` files as downloadable GitHub Actions run artifacts.
   - Set the `NUGET_ARTIFACTS_ENABLED` repository variable to `true`, or enable `nuget_artifacts` when manually dispatching a release workflow. The feature is opt-in and disabled when neither option is enabled.
 - Implemented, **[Breaking Change]** Move the Krypton System Information dialog to `Krypton.Dialogs`
- - `KryptonSystemInformation` now lives in the `Krypton.Dialogs` assembly, which is part of the [Krypton.Standard.Toolkit](https://www.nuget.org/packages/Krypton.Standard.Toolkit) NuGet package. The assembly name and namespace are all changed.
+  - `KryptonSystemInformation` now lives in the `Krypton.Dialogs` assembly, which is part of the [Krypton.Standard.Toolkit](https://www.nuget.org/packages/Krypton.Standard.Toolkit) NuGet package. The assembly name and namespace are all changed.
 - Implemented [#4747](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4747), **[Breaking Change]** Move the Krypton AboutBox to `Krypton.Dialogs`
- - `KryptonAboutBox` now lives in the `Krypton.Dialogs` assembly, which is part of the [Krypton.Standard.Toolkit](https://www.nuget.org/packages/Krypton.Standard.Toolkit) NuGet package. The assembly name and namespace are all changed.
+  - `KryptonAboutBox` now lives in the `Krypton.Dialogs` assembly, which is part of the [Krypton.Standard.Toolkit](https://www.nuget.org/packages/Krypton.Standard.Toolkit) NuGet package. The assembly name and namespace are all changed.
 - Resolved missing accessible roles across Krypton controls and improved Material palette text contrast in low-contrast states.
 - Resolved, The DPI audit now respects fixed-size control dimensions, and an empty `KryptonDateRangePicker` keeps its default height after scaling.
 - Resolved [#4907](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4907), `Krypton.Shared.dll` is not included in the `Krypton.Standard.Toolkit` NuGet package
@@ -1373,7 +1407,7 @@
 - [#1238](https://github.com/Krypton-Suite/Standard-Toolkit/issues/1238), New `KryptonToastManager`
 - [#1239](https://github.com/Krypton-Suite/Standard-Toolkit/issues/1239), Toasts should behave like a `KryptonMessageBox`
 - [#1240](https://github.com/Krypton-Suite/Standard-Toolkit/issues/1240), New fade in/out ability for `KryptonForm`s
-    - **Note:** The developer must explicitly enable this feature, as it is turned off by default
+  - **Note:** The developer must explicitly enable this feature, as it is turned off by default
 - [#1281](https://github.com/Krypton-Suite/Standard-Toolkit/issues/1281), Implement User Input Types
 - [#1291](https://github.com/Krypton-Suite/Standard-Toolkit/issues/1291), Make `KryptonToastNotification` RTL Aware
 - [#1292](https://github.com/Krypton-Suite/Standard-Toolkit/issues/1292), `KryptonToastNotification`: Add support for border colouring

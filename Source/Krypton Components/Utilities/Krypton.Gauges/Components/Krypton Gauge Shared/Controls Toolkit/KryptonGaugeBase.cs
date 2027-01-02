@@ -2,7 +2,7 @@
 /*
  *
  *  New BSD 3-Clause License (https://github.com/Krypton-Suite/Standard-Toolkit/blob/master/LICENSE)
- *  Modifications by Peter Wagner(aka Wagnerp), Simon Coghlan(aka Smurf-IV), Giduac, tobitege, Lesandro, KamaniAR, et al. 2026 - 2026. All rights reserved.
+ *  Modifications by Peter Wagner(aka Wagnerp), Simon Coghlan(aka Smurf-IV), Giduac, tobitege, Lesandro, KamaniAR, et al. 2026 - 2027. All rights reserved.
  *
  */
 #endregion
@@ -484,7 +484,7 @@ public abstract class KryptonGaugeBase : VisualSimpleBase
         }
         else if (_peak > _displayed)
         {
-            _peak = Ease(_peak, _displayed, Math.Max(tau, 400));
+            _peak = Ease(_peak, _displayed, tau);
         }
 
         PerformNeedPaint(false);

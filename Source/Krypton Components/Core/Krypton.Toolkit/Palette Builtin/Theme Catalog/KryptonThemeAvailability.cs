@@ -2,7 +2,7 @@
 /*
  *
  *  New BSD 3-Clause License (https://github.com/Krypton-Suite/Standard-Toolkit/blob/master/LICENSE)
- *  Modifications by Peter Wagner (aka Wagnerp), Simon Coghlan (aka Smurf-IV), Giduac, Ahmed Abdelhameed, tobitege et al. 2026 - 2026. All rights reserved.
+ *  Modifications by Peter Wagner (aka Wagnerp), Simon Coghlan (aka Smurf-IV), Giduac, Ahmed Abdelhameed, tobitege et al. 2026 - 2027. All rights reserved.
  *
  */
 #endregion
@@ -140,6 +140,56 @@ public static class KryptonThemeAvailability
             }
 
             var family = KryptonThemeCatalog.GetFamily(mode);
+            if (family != null && _disabledFamilies.Contains(family))
+            {
+                return false;
+            }
+
+            if (family != null
+                && _disabledExtraFamilies.Contains(family)
+                && !KryptonThemeCatalog.IsCoreMode(mode))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /// <summary>
+    /// Returns whether selectors should list <paramref name="mode"/> using descriptors already registered.
+    /// </summary>
+    /// <param name="mode">Palette mode.</param>
+    /// <returns><see langword="true"/> when the implementation is registered and not disabled.</returns>
+    /// <remarks>
+    /// Unlike <see cref="IsSelectable"/>, this does not call <see cref="KryptonThemeCatalog.DiscoverThemes()"/>.
+    /// The <see cref="PaletteMode"/> drop-down discovers once, then uses this lookup for every mode.
+    /// </remarks>
+    internal static bool IsSelectableRegistered(PaletteMode mode)
+    {
+        if (mode == PaletteMode.Custom)
+        {
+            return _allowCustomThemes;
+        }
+
+        if (mode == PaletteMode.Global)
+        {
+            return false;
+        }
+
+        if (!KryptonThemeCatalog.IsRegistered(mode))
+        {
+            return false;
+        }
+
+        lock (_sync)
+        {
+            if (_disabledModes.Contains(mode))
+            {
+                return false;
+            }
+
+            var family = KryptonThemeCatalog.GetRegisteredFamily(mode);
             if (family != null && _disabledFamilies.Contains(family))
             {
                 return false;

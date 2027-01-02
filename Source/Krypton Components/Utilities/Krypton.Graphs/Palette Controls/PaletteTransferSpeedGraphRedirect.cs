@@ -2,7 +2,7 @@
 /*
  *
  *  New BSD 3-Clause License (https://github.com/Krypton-Suite/Standard-Toolkit/blob/master/LICENSE)
- *  Modifications by Peter Wagner (aka Wagnerp), Simon Coghlan (aka Smurf-IV), Giduac, Ahmed Abdelhameed, tobitege,  KamaniAR, Lesandro Gotardo (aka lesandrog), Jorge A. Avilés (aka mcpbcs) et al. 2026 - 2026. All rights reserved.
+ *  Modifications by Peter Wagner (aka Wagnerp), Simon Coghlan (aka Smurf-IV), Giduac, Ahmed Abdelhameed, tobitege,  KamaniAR, Lesandro Gotardo (aka lesandrog), Jorge A. Avilés (aka mcpbcs) et al. 2026 - 2027. All rights reserved.
  *
  */
 #endregion
@@ -29,6 +29,7 @@ public class PaletteTransferSpeedGraphRedirect : Storage
         Grid = new PaletteTransferSpeedGraphColorRedirect(redirect!, TransferSpeedGraphPaletteColor.Grid, needPaint, element);
         Border = new PaletteTransferSpeedGraphColorRedirect(redirect!, TransferSpeedGraphPaletteColor.Border, needPaint, element);
         Label = new PaletteTransferSpeedGraphColorRedirect(redirect!, TransferSpeedGraphPaletteColor.Label, needPaint, element);
+        Crest = new PaletteTransferSpeedGraphColorRedirect(redirect!, TransferSpeedGraphPaletteColor.Crest, needPaint, element);
     }
 
     /// <inheritdoc />
@@ -39,7 +40,8 @@ public class PaletteTransferSpeedGraphRedirect : Storage
         Series.IsDefault &&
         Grid.IsDefault &&
         Border.IsDefault &&
-        Label.IsDefault;
+        Label.IsDefault &&
+        Crest.IsDefault;
 
     /// <summary>
     /// Update the redirector with a new reference.
@@ -52,6 +54,7 @@ public class PaletteTransferSpeedGraphRedirect : Storage
         Grid.SetRedirector(redirect);
         Border.SetRedirector(redirect);
         Label.SetRedirector(redirect);
+        Crest.SetRedirector(redirect);
     }
 
     /// <summary>
@@ -108,4 +111,15 @@ public class PaletteTransferSpeedGraphRedirect : Storage
     public PaletteTransferSpeedGraphColorRedirect Label { get; }
 
     private bool ShouldSerializeLabel() => !Label.IsDefault;
+
+    /// <summary>
+    /// Gets the series crest stroke colour.
+    /// </summary>
+    [KryptonPersist]
+    [Category(@"Visuals")]
+    [Description(@"Series crest stroke. Defaults to the matching TransferSpeedGraphCrest or TransferProgressGraphCrest palette element.")]
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
+    public PaletteTransferSpeedGraphColorRedirect Crest { get; }
+
+    private bool ShouldSerializeCrest() => !Crest.IsDefault;
 }

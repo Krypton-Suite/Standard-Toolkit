@@ -2,7 +2,7 @@
 /*
  *
  *  New BSD 3-Clause License (https://github.com/Krypton-Suite/Standard-Toolkit/blob/master/LICENSE)
- *  Modifications by Peter Wagner(aka Wagnerp), Simon Coghlan(aka Smurf-IV), Giduac, tobitege, Lesandro, KamaniAR, et al. 2026 - 2026. All rights reserved.
+ *  Modifications by Peter Wagner(aka Wagnerp), Simon Coghlan(aka Smurf-IV), Giduac, tobitege, Lesandro, KamaniAR, et al. 2026 - 2027. All rights reserved.
  *
  */
 #endregion
@@ -100,7 +100,7 @@ partial class KryptonAnalogueGaugeDemo
         this.klblInstructions.Name = "klblInstructions";
         this.klblInstructions.Size = new System.Drawing.Size(732, 42);
         this.klblInstructions.TabIndex = 0;
-        this.klblInstructions.Values.Text = "Issue #4656: circular, linear, rectangular, thermometer, and ampere-meter (AC / DC) gauges. Drag the trackbar (ammeter values are scaled), toggle animation / interactive input, or drag the dedicated interactive circular gauge.";
+        this.klblInstructions.Values.Text = "Issues #4656 / #4950: circular, linear, rectangular, thermometer, and ampere-meter (AC / DC) gauges. Drag the trackbar (ammeter values are scaled), toggle animation / interactive input, or drag the dedicated interactive circular gauge. Ampere-meter scale marks should stay inset, with labels clear of the needle.";
         //
         // flpGauges
         //

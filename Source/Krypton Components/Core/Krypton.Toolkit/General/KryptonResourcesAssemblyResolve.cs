@@ -1,7 +1,7 @@
 ﻿#region BSD License
 /*
  *  New BSD 3-Clause License (https://github.com/Krypton-Suite/Standard-Toolkit/blob/master/LICENSE)
- *  Modifications by Peter Wagner (aka Wagnerp), Simon Coghlan (aka Smurf-IV), Giduac, Ahmed Abdelhameed, tobitege, KamaniAR, Lesandro Gotardo (aka lesandrog), Jorge A. Avilés (aka mcpbcs) et al. 2026 - 2026. All rights reserved.
+ *  Modifications by Peter Wagner (aka Wagnerp), Simon Coghlan (aka Smurf-IV), Giduac, Ahmed Abdelhameed, tobitege, KamaniAR, Lesandro Gotardo (aka lesandrog), Jorge A. Avilés (aka mcpbcs) et al. 2026 - 2027. All rights reserved.
  */
 #endregion
 
@@ -28,9 +28,12 @@ namespace Krypton.Toolkit
     internal static class KryptonResourcesAssemblyResolve
     {
         private const string ResourceName = "Krypton.Toolkit.ResourcesFallback.dll";
+        private static readonly object _resolveSync = new object();
         private static int _registered;
         private static int _reportedMissing;
         private static Assembly? _resolved;
+        [ThreadStatic]
+        private static bool _resolving;
 
         // Library module initializer: on modern TFMs this runs before any type initializer.
         // net472 relies on KryptonPreserializedResourceAssemblyResolve.Register instead.
@@ -65,25 +68,48 @@ namespace Krypton.Toolkit
                 return _resolved;
             }
 
-            var directory = Path.GetDirectoryName(typeof(KryptonResourcesAssemblyResolve).Assembly.Location);
-            if (!string.IsNullOrEmpty(directory))
+            // LoadFrom can raise AssemblyResolve again on the same thread. Return the in-flight result
+            // instead of starting a nested load that can stall the Visual Studio designer.
+            if (_resolving)
             {
-                var candidate = Path.Combine(directory, "Krypton.Resources.dll");
-                if (File.Exists(candidate))
+                return _resolved;
+            }
+
+            lock (_resolveSync)
+            {
+                if (_resolved != null)
                 {
-                    _resolved = Assembly.LoadFrom(candidate);
                     return _resolved;
                 }
-            }
 
-            _resolved = LoadEmbeddedFallback();
-            if (_resolved != null && Interlocked.Exchange(ref _reportedMissing, 1) == 0)
-            {
-                Trace.TraceWarning(
-                    "Krypton.Resources.dll was not found next to Krypton.Toolkit.dll. The application will keep running and control text stays available, but theme images are placeholders. Deploy the bundled Krypton.Resources.dll beside Krypton.Toolkit.dll.");
-            }
+                _resolving = true;
+                try
+                {
+                    var directory = Path.GetDirectoryName(typeof(KryptonResourcesAssemblyResolve).Assembly.Location);
+                    if (!string.IsNullOrEmpty(directory))
+                    {
+                        var candidate = Path.Combine(directory, "Krypton.Resources.dll");
+                        if (File.Exists(candidate))
+                        {
+                            _resolved = Assembly.LoadFrom(candidate);
+                            return _resolved;
+                        }
+                    }
 
-            return _resolved;
+                    _resolved = LoadEmbeddedFallback();
+                    if (_resolved != null && Interlocked.Exchange(ref _reportedMissing, 1) == 0)
+                    {
+                        Trace.TraceWarning(
+                            "Krypton.Resources.dll was not found next to Krypton.Toolkit.dll. The application will keep running and control text stays available, but theme images are placeholders. Deploy the bundled Krypton.Resources.dll beside Krypton.Toolkit.dll.");
+                    }
+
+                    return _resolved;
+                }
+                finally
+                {
+                    _resolving = false;
+                }
+            }
         }
 
         private static Assembly? LoadEmbeddedFallback()

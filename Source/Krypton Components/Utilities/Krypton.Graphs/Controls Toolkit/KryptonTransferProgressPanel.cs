@@ -2,7 +2,7 @@
 /*
  *
  *  New BSD 3-Clause License (https://github.com/Krypton-Suite/Standard-Toolkit/blob/master/LICENSE)
- *  Modifications by Peter Wagner (aka Wagnerp), Simon Coghlan (aka Smurf-IV), Giduac & Ahmed Abdelhameed, tobitege et al. 2026 - 2026. All rights reserved.
+ *  Modifications by Peter Wagner (aka Wagnerp), Simon Coghlan (aka Smurf-IV), Giduac & Ahmed Abdelhameed, tobitege et al. 2026 - 2027. All rights reserved.
  *
  */
 #endregion
@@ -264,6 +264,47 @@ public class KryptonTransferProgressPanel : UserControl
         _graph.Resume();
         _progressGraph.Resume();
         _dualGraph.Resume();
+    }
+
+    /// <summary>Freezes samples and paints cancelled chrome on the child graphs.</summary>
+    public void Cancel()
+    {
+        _graph.Cancel();
+        _progressGraph.Cancel();
+        _dualGraph.Cancel();
+    }
+
+    /// <summary>Paints error chrome on the child graphs.</summary>
+    public void SetError()
+    {
+        _graph.SetError();
+        _progressGraph.SetError();
+        _dualGraph.SetError();
+    }
+
+    /// <summary>Clears error chrome on the child graphs.</summary>
+    public void ClearError()
+    {
+        _graph.ClearError();
+        _progressGraph.ClearError();
+        _dualGraph.ClearError();
+    }
+
+    /// <summary>
+    /// Gets or sets the runtime status of the child graphs.
+    /// </summary>
+    [Category(@"Behavior")]
+    [DefaultValue(TransferGraphStatus.Normal)]
+    [Description(@"Selects normal, paused, cancelled, or error graph chrome.")]
+    public TransferGraphStatus Status
+    {
+        get => _graph.Status;
+        set
+        {
+            _graph.Status = value;
+            _progressGraph.Status = value;
+            _dualGraph.Status = value;
+        }
     }
 
     private void ApplyLayout()

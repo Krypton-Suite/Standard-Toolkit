@@ -2,7 +2,7 @@
 /*
  *
  *  New BSD 3-Clause License (https://github.com/Krypton-Suite/Standard-Toolkit/blob/master/LICENSE)
- *  Modifications by Peter Wagner (aka Wagnerp), Simon Coghlan (aka Smurf-IV), Giduac & Ahmed Abdelhameed, tobitege et al. 2026 - 2026. All rights reserved.
+ *  Modifications by Peter Wagner (aka Wagnerp), Simon Coghlan (aka Smurf-IV), Giduac & Ahmed Abdelhameed, tobitege et al. 2026 - 2027. All rights reserved.
  *
  */
 #endregion
@@ -26,7 +26,9 @@ global using System.Drawing.Imaging;
 global using System.Drawing.Printing;
 global using System.Drawing.Text;
 global using System.Globalization;
+global using System.Data;
 global using System.IO;
+global using System.IO.Compression;
 global using System.Linq;
 global using System.Management;
 global using System.Net;

@@ -2,7 +2,7 @@
 /*
  *
  *  New BSD 3-Clause License (https://github.com/Krypton-Suite/Standard-Toolkit/blob/master/LICENSE)
- *  Modifications by Peter Wagner (aka Wagnerp), Simon Coghlan (aka Smurf-IV), Giduac & Ahmed Abdelhameed, tobitege et al. 2026 - 2026. All rights reserved.
+ *  Modifications by Peter Wagner (aka Wagnerp), Simon Coghlan (aka Smurf-IV), Giduac & Ahmed Abdelhameed, tobitege et al. 2026 - 2027. All rights reserved.
  *
  */
 #endregion
@@ -148,7 +148,7 @@ internal partial class VisualApplicationUpdateProgressForm : KryptonForm
         btnRestart.Enabled = true;
         btnClose.Visible = true;
         btnClose.Enabled = true;
-        transferProgressPanel.Pause();
+        transferProgressPanel.SetError();
         SetStatus(message);
         return source.Task;
     }
@@ -429,6 +429,7 @@ internal partial class VisualApplicationUpdateProgressForm : KryptonForm
     {
         CancelRequested = true;
         btnCancel.Enabled = false;
+        transferProgressPanel.Cancel();
         CancelClicked?.Invoke(this, EventArgs.Empty);
     }
 
