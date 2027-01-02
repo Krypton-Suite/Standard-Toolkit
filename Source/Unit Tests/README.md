@@ -18,7 +18,7 @@ Visual Studio 2022 Full MSBuild builds the `net4x` assemblies. A test project on
 | NUnit.Analyzers | 4.7.0 |
 | coverlet.collector | 6.0.4 |
 
-There is no `Directory.Packages.props`. `Krypton.Test.Common` is not a test project. It references NUnit 4.6.1 because `KryptonTestFixture` uses `[SetUp]` and `[TearDown]`. `Krypton.Test.WinForms` references NUnit.WinForms 4.2611.27, which needs that NUnit version. `net472` uses the package's `net462` asset.
+There is no `Directory.Packages.props`. `Krypton.Test.Common` is not a test project. It references NUnit 4.6.1 because `KryptonTestFixture` uses `[SetUp]` and `[TearDown]`. `Krypton.Test.WinForms` references NUnit.WinForms 4.2612.29, which needs that NUnit version. `net472` uses the package's `net462` asset.
 
 ## Layout
 
@@ -28,11 +28,11 @@ There is no `Directory.Packages.props`. `Krypton.Test.Common` is not a test proj
 | `Shared/Krypton.Test.WinForms` | Hidden `KryptonForm` host, NUnit.WinForms testers for Krypton controls, bounded `DoEvents` until a handle exists, `DrawToBitmap`, parent/child direction builder |
 | `Core/*.Tests` | Toolkit, Docking, Navigator, Ribbon, Workspace |
 | `Utilities/*.Tests` | The utility libraries that already had test projects |
-| `Integration/Krypton.WinForms.Integration.Tests` | STA scenarios that do not need a mouse |
+| `Integration/Krypton.WinForms.Integration.Tests` | STA scenarios, including `InteractiveDesktop` mouse, keyboard, and touch fixtures |
 | `Integration/Krypton.RightToLeft.Tests` | Direction, layout, rendering size, form hit-testing, compliance inventory |
 | `RightToLeft/COMPLIANCE.md` | Inventory copied to the RTL test output |
 
-Categories are `Unit`, `Integration`, `RightToLeft`, and `InteractiveDesktop`.
+Categories are `Unit`, `Integration`, `RightToLeft`, `InteractiveDesktop`, and `Touch`.
 
 ## Commands
 
@@ -42,6 +42,8 @@ dotnet test ".\Source\Unit Tests\Core\Krypton.Toolkit.Tests\Krypton.Toolkit.Test
 dotnet test ".\Source\Unit Tests\Krypton.UnitTests.slnx" -c Debug -f net472 --filter "TestCategory=RightToLeft"
 dotnet test ".\Source\Unit Tests\Krypton.UnitTests.slnx" -c Debug -f net472 --filter "TestCategory=Integration"
 dotnet test ".\Source\Unit Tests\Integration\Krypton.WinForms.Integration.Tests\Krypton.WinForms.Integration.Tests.csproj" -c Debug -f net472 --filter "TestCategory!=InteractiveDesktop"
+dotnet test ".\Source\Unit Tests\Integration\Krypton.WinForms.Integration.Tests\Krypton.WinForms.Integration.Tests.csproj" -c Debug -f net472 --filter "TestCategory=InteractiveDesktop"
+dotnet test ".\Source\Unit Tests\Integration\Krypton.WinForms.Integration.Tests\Krypton.WinForms.Integration.Tests.csproj" -c Debug -f net472 --filter "TestCategory=Touch"
 ```
 
 `run.cmd` → **Run unit tests** runs these same Debug `net472` commands: the full solution, `TestCategory!=InteractiveDesktop`, RightToLeft, Integration, Toolkit only, and `DesignerSerializationDefaultsTests`.
@@ -63,9 +65,9 @@ Open the VS2022 suite solution, build Debug, and use Test Explorer. The adapter 
 
 `Krypton.WinForms.Integration.Tests` creates a hidden form, calls `CreateControl` / `CreateHandle`, and applies Office 2007 Blue and Office 2007 Black. Those palettes live in Toolkit. Microsoft 365 Black lives in Themes and is not required for this project.
 
-The default run does not drag. `DataGridView_DetachedScrollbarDrag_IsExcludedFromTheDefaultRun` and `Docking_DragAndDrop_IsExcludedFromTheDefaultRun` are `[Category("InteractiveDesktop")]` and call `Assert.Ignore`. CI uses `TestCategory!=InteractiveDesktop`. Those two tests are excluded, not passed.
+The default run does not send pointer, keyboard, or touch input. CI uses `TestCategory!=InteractiveDesktop`. Interactive tests live in `Krypton.WinForms.Integration.Tests` and skip when the desktop or touch injection is unavailable. A skip is not a pass.
 
-NUnit.WinForms finds a control by `Name` and can raise `Click` without pointer input. Stock testers such as `ButtonTester` match BCL types only. `KryptonButton` is not a `Button`, so tests use `KryptonControlTester<TControl, TThis>` and `KryptonButtonTester`. `KryptonButtonTester.Click` calls `PerformClick` when the button is visible and enabled, which runs `OnClick`. A hidden host from `CreateHandle` is not enough; the fixture must `Show` the form. Drag, tear-out, and scrollbar gestures stay `[Category("InteractiveDesktop")]` or PowerShell. The old NUnitForms package targeted NUnit 2 and is not used.
+NUnit.WinForms finds a control by `Name`. `KryptonButtonTester.Click` still calls `PerformClick` when the button is visible and enabled, which runs `OnClick`. Interaction fixtures show a `KryptonForm`, parent controls on `InternalKryptonPanel`, and drive `MouseController`, `KeyboardController`, and `TouchController`. Keyboard helpers target the inner edit, list, tree, or combo when the Krypton wrapper hosts one. NUnit.WinForms 4.2612.29 has no mouse-wheel API. Left-button press/release uses `SendMessage`. `KeyboardController.UseOn` selects all text on `TextBoxBase`. The `^` Control modifier did not apply on this package, and mouse plus keyboard cannot be combined, so Ctrl+C/X/Z/Y stay skipped with that reason. Touch pinch/rotate skip when Windows rejects the injected frame. The old NUnitForms package targeted NUnit 2 and is not used.
 
 ## LTR/RTL
 

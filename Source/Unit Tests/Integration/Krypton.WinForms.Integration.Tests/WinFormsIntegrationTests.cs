@@ -69,13 +69,6 @@ public class WinFormsIntegrationTests : KryptonTestFixture
     }
 
     [Test]
-    [Category("InteractiveDesktop")]
-    public void DataGridView_DetachedScrollbarDrag_IsExcludedFromTheDefaultRun()
-    {
-        Assert.Ignore("Dragging a detached scrollbar needs an interactive pointer. The layout test covers creation and state.");
-    }
-
-    [Test]
     public void Docking_SaveAndLoad_KeepsTheWorkspaceName()
     {
         using var firstHost = new ControlHost();
@@ -93,13 +86,6 @@ public class WinFormsIntegrationTests : KryptonTestFixture
         Assert.That(restored.Name, Is.EqualTo("Main"));
         Assert.That(restored.ResolvePath("Primary"), Is.Not.Null);
         Assert.That(secondWorkspace.IsDisposed, Is.False);
-    }
-
-    [Test]
-    [Category("InteractiveDesktop")]
-    public void Docking_DragAndDrop_IsExcludedFromTheDefaultRun()
-    {
-        Assert.Ignore("Docking drag-and-drop needs pointer input. Persistence is covered without a drag gesture.");
     }
 
     [Test]

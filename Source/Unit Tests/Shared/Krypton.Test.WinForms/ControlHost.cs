@@ -70,6 +70,21 @@ public sealed class ControlHost : IDisposable
     }
 
     /// <summary>
+    /// Shows, activates, and brings the host form to the foreground for pointer and keyboard input.
+    /// </summary>
+    public void ShowAndActivate()
+    {
+        Form.TopMost = true;
+        Form.Show();
+        Form.Activate();
+        Form.BringToFront();
+        UiThread.Pump();
+        UiThread.WaitUntil(
+            () => Form.Visible && Form.IsHandleCreated && Form.CanFocus,
+            failureMessage: "The interaction host form did not become visible and ready.");
+    }
+
+    /// <summary>
     /// Applies a core palette. Microsoft 365 Black lives in Krypton.Themes and is not required here.
     /// </summary>
     public static void ApplyCorePalette(PaletteMode mode)

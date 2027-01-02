@@ -31,7 +31,14 @@ Shared optional parameters for `include` scripts (forwarded by the invoker):
 
 Exit `0` on success; non-zero on failure. Prefer STA-safe WinForms work; the invoker launches each include script with `powershell -STA`.
 
-Workflow: [`.github/workflows/unit-tests.yml`](../../.github/workflows/unit-tests.yml) (also `workflow_call`-reusable). That workflow also runs the NUnit jobs. NUnit is the primary audit. These scripts are diagnostic.
+Workflow: [`.github/workflows/unit-tests.yml`](../../.github/workflows/unit-tests.yml) (also `workflow_call`-reusable). That workflow also runs the NUnit jobs. Ordinary NUnit WinForms CI uses `TestCategory!=InteractiveDesktop`. Genuine mouse, keyboard, and touch tests run only from [`.github/workflows/unit-tests-interactive.yml`](../../.github/workflows/unit-tests-interactive.yml) (`workflow_dispatch`) or a local interactive desktop:
+
+```powershell
+dotnet test ".\Source\Unit Tests\Integration\Krypton.WinForms.Integration.Tests\Krypton.WinForms.Integration.Tests.csproj" -c Debug -f net472 --filter "TestCategory=InteractiveDesktop"
+dotnet test ".\Source\Unit Tests\Integration\Krypton.WinForms.Integration.Tests\Krypton.WinForms.Integration.Tests.csproj" -c Debug -f net472 --filter "TestCategory=Touch"
+```
+
+Skipped interactive tests are not passes. NUnit is the primary audit. These scripts are diagnostic.
 
 ## NUnit classification
 

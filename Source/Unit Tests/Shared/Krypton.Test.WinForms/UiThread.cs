@@ -5,6 +5,8 @@
  */
 #endregion
 
+using System.Diagnostics;
+
 namespace Krypton.Test.WinForms;
 
 /// <summary>
@@ -51,6 +53,32 @@ public static class UiThread
     {
         for (var i = 0; i < iterations; i++)
         {
+            Application.DoEvents();
+        }
+    }
+
+    /// <summary>
+    /// Pumps messages until <paramref name="condition"/> is true or <paramref name="timeout"/> elapses.
+    /// </summary>
+    /// <param name="condition">The readiness or state check.</param>
+    /// <param name="timeout">The maximum wait. The default is five seconds.</param>
+    /// <param name="failureMessage">The timeout message when the condition stays false.</param>
+    public static void WaitUntil(Func<bool> condition, TimeSpan? timeout = null, string? failureMessage = null)
+    {
+        if (condition == null)
+        {
+            throw new ArgumentNullException(nameof(condition));
+        }
+
+        var limit = timeout ?? TimeSpan.FromSeconds(5);
+        var watch = Stopwatch.StartNew();
+        while (!condition())
+        {
+            if (watch.Elapsed >= limit)
+            {
+                throw new TimeoutException(failureMessage ?? "The UI condition was not reached before the timeout.");
+            }
+
             Application.DoEvents();
         }
     }
