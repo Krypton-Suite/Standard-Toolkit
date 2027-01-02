@@ -14,20 +14,28 @@ namespace Krypton.Toolkit;
 internal static class WindowsXPLunaArt
 {
     private static readonly Color MagentaKey = Color.FromArgb(255, 0, 255);
-    // Four pixels keeps the rounded corner, and the hot or default accent line, out of the stretched middle.
-    private static readonly Padding ButtonMargins = new Padding(4);
+    // Official pushbutton SizingMargins = 8, 8, 9, 9. That keeps the rounded corner and bevel out of the stretched middle.
+    private static readonly Padding ButtonMargins = new Padding(8, 9, 8, 9);
     private const int ButtonMatteDistance = 32 * 32;
     private static readonly Color ButtonMatte = Color.FromArgb(255, 1, 2, 3);
     // The rounded caption corner is about six pixels. A smaller inset stretches that curve across the title bar.
     private static readonly Padding CaptionMargins = new Padding(6, 10, 6, 8);
     private static readonly Padding CaptionButtonMargins = new Padding(5);
     private static readonly Padding ComboMargins = new Padding(3);
-    private static readonly Padding TrackMargins = new Padding(2);
+    // Official Luna progress track sizingMargins = 4, 4, 3, 3 on the 9×19 sheet.
+    private static readonly Padding ProgressTrackMargins = new Padding(4, 3, 4, 3);
+    private static readonly Padding ProgressTrackVerticalMargins = new Padding(3, 4, 3, 4);
+    private const int ProgressChunkSize = 6;
 
     private static readonly Dictionary<Bitmap, WindowsXPLunaSprite> Sprites =
         new Dictionary<Bitmap, WindowsXPLunaSprite>();
 
     private static readonly Dictionary<long, Bitmap> Cells = new Dictionary<long, Bitmap>();
+
+    private static readonly Dictionary<WindowsXPSpriteTheme, Bitmap> RadioHiResSheets =
+        new Dictionary<WindowsXPSpriteTheme, Bitmap>();
+
+    private const int RadioGlyphSize = 13;
 
     private static readonly Dictionary<Bitmap, Bitmap> OpaqueChroma = new Dictionary<Bitmap, Bitmap>();
 
@@ -40,7 +48,8 @@ internal static class WindowsXPLunaArt
         WindowsXPSpriteTheme.LunaSilver,
         WindowsXPSpriteTheme.Royale,
         WindowsXPSpriteTheme.RoyaleNoir,
-        WindowsXPSpriteTheme.Zune
+        WindowsXPSpriteTheme.Zune,
+        WindowsXPSpriteTheme.Embedded
     };
 
     private static readonly WindowsXPLunaPart[] Parts = (WindowsXPLunaPart[])Enum.GetValues(typeof(WindowsXPLunaPart));
@@ -288,6 +297,19 @@ internal static class WindowsXPLunaArt
         Draw(graphics, sprite, bounds, PaletteState.Normal);
     }
 
+    /// <summary>
+    /// Inner well of an XP progress track after the official 9-slice margins.
+    /// </summary>
+    internal static Rectangle GetProgressContentBounds(Rectangle bounds, bool vertical)
+    {
+        Padding margins = vertical ? ProgressTrackVerticalMargins : ProgressTrackMargins;
+        return new Rectangle(
+            bounds.X + margins.Left,
+            bounds.Y + margins.Top,
+            Math.Max(0, bounds.Width - margins.Horizontal),
+            Math.Max(0, bounds.Height - margins.Vertical));
+    }
+
     internal static void DrawProgressChunks(Graphics graphics, Rectangle valueBounds, WindowsXPLunaScheme scheme, bool vertical) =>
         DrawProgressChunks(graphics, valueBounds, (WindowsXPSpriteTheme)(int)scheme, vertical);
 
@@ -300,10 +322,13 @@ internal static class WindowsXPLunaArt
 
         WindowsXPLunaPart part = vertical ? WindowsXPLunaPart.ProgressChunkVertical : WindowsXPLunaPart.ProgressChunk;
         Bitmap chunk = Sheet(theme, part);
-        int tileAlong = vertical ? chunk.Height : chunk.Width;
-        int gap = 1;
+        int gap = ProgressSpaceSize(theme);
         var oldClip = graphics.Clip;
+        var oldInterpolation = graphics.InterpolationMode;
+        var oldOffset = graphics.PixelOffsetMode;
         graphics.SetClip(valueBounds, CombineMode.Intersect);
+        graphics.InterpolationMode = InterpolationMode.NearestNeighbor;
+        graphics.PixelOffsetMode = PixelOffsetMode.Half;
         try
         {
             if (vertical)
@@ -311,8 +336,9 @@ internal static class WindowsXPLunaArt
                 int y = valueBounds.Bottom;
                 while (y > valueBounds.Top)
                 {
-                    int height = Math.Min(tileAlong, y - valueBounds.Top);
+                    int height = Math.Min(ProgressChunkSize, y - valueBounds.Top);
                     y -= height;
+                    // Luna and Royale vertical sheets keep a 2px gap at the top; the fill sits at the bottom.
                     graphics.DrawImage(chunk,
                         new Rectangle(valueBounds.Left, y, valueBounds.Width, height),
                         new Rectangle(0, chunk.Height - height, chunk.Width, height),
@@ -325,7 +351,7 @@ internal static class WindowsXPLunaArt
                 int x = valueBounds.Left;
                 while (x < valueBounds.Right)
                 {
-                    int width = Math.Min(tileAlong, valueBounds.Right - x);
+                    int width = Math.Min(ProgressChunkSize, valueBounds.Right - x);
                     graphics.DrawImage(chunk,
                         new Rectangle(x, valueBounds.Top, width, valueBounds.Height),
                         new Rectangle(0, 0, width, chunk.Height),
@@ -337,6 +363,21 @@ internal static class WindowsXPLunaArt
         finally
         {
             graphics.Clip = oldClip;
+            graphics.InterpolationMode = oldInterpolation;
+            graphics.PixelOffsetMode = oldOffset;
+        }
+    }
+
+    private static int ProgressSpaceSize(WindowsXPSpriteTheme theme)
+    {
+        switch (theme)
+        {
+            case WindowsXPSpriteTheme.Royale:
+            case WindowsXPSpriteTheme.RoyaleNoir:
+            case WindowsXPSpriteTheme.Embedded:
+                return 1;
+            default:
+                return 2;
         }
     }
 
@@ -357,7 +398,7 @@ internal static class WindowsXPLunaArt
     {
         int group = checkState ? 4 : 0;
         int pose = !enabled ? 3 : pressed ? 2 : tracking ? 1 : 0;
-        return Cell(theme, WindowsXPLunaPart.Radio, group + pose, 8, true);
+        return CreateRadioCell(theme, group + pose);
     }
 
     internal static Bitmap Glyph(WindowsXPLunaScheme scheme, WindowsXPLunaPart part, PaletteState state) =>
@@ -365,7 +406,7 @@ internal static class WindowsXPLunaArt
 
     internal static Bitmap Glyph(WindowsXPSpriteTheme theme, WindowsXPLunaPart part, PaletteState state)
     {
-        int row = StateRow(state, 8);
+        int row = GlyphStateRow(state);
         long key = CellKey(theme, part, row, glyph: true);
         if (Cells.TryGetValue(key, out Bitmap? cached))
         {
@@ -395,7 +436,8 @@ internal static class WindowsXPLunaArt
             for (int x = 0; x < sheet.Width; x++)
             {
                 Color color = sheet.GetPixel(x, (row * rowHeight) + y);
-                if (clearWhite && color.R == 255 && color.G == 255 && color.B == 255)
+                // Radio sheets store the round face on white corners. Some themes may also key magenta.
+                if (IsMagenta(color) || (clearWhite && IsWhite(color)))
                 {
                     color = Color.Transparent;
                 }
@@ -405,6 +447,160 @@ internal static class WindowsXPLunaArt
         }
 
         Cells[key] = cell;
+        return cell;
+    }
+
+    /// <summary>
+    /// Builds a 13×13 radio from the 25×25 msstyles sheet. The 13×13 sheet is the
+    /// 96 DPI original and looks stair-stepped; the 25×25 sheet keeps the same
+    /// chrome with a smoother circle. Exterior white is punched so a disabled
+    /// face, which is also white, stays opaque.
+    /// </summary>
+    private static Bitmap CreateRadioCell(WindowsXPSpriteTheme theme, int row)
+    {
+        long key = CellKey(theme, WindowsXPLunaPart.Radio, row, glyph: false);
+        if (Cells.TryGetValue(key, out Bitmap? cached))
+        {
+            return cached;
+        }
+
+        Bitmap sheet = RadioHiResSheet(theme);
+        int states = 8;
+        int rowHeight = Math.Max(1, sheet.Height / states);
+        var source = new Bitmap(sheet.Width, rowHeight, PixelFormat.Format32bppArgb);
+        for (int y = 0; y < rowHeight; y++)
+        {
+            for (int x = 0; x < sheet.Width; x++)
+            {
+                source.SetPixel(x, y, sheet.GetPixel(x, (row * rowHeight) + y));
+            }
+        }
+
+        PunchRadioExterior(source);
+        Bitmap cell = source.Width == RadioGlyphSize && source.Height == RadioGlyphSize
+            ? source
+            : ScaleRadioCell(source);
+        if (!ReferenceEquals(cell, source))
+        {
+            source.Dispose();
+        }
+
+        Cells[key] = cell;
+        return cell;
+    }
+
+    private static Bitmap RadioHiResSheet(WindowsXPSpriteTheme theme)
+    {
+        if (RadioHiResSheets.TryGetValue(theme, out Bitmap? cached))
+        {
+            return cached;
+        }
+
+        Bitmap sheet = LoadRadioHiRes(theme) ?? Sheet(theme, WindowsXPLunaPart.Radio);
+        RadioHiResSheets[theme] = sheet;
+        return sheet;
+    }
+
+    private static Bitmap? LoadRadioHiRes(WindowsXPSpriteTheme theme)
+    {
+        switch (theme)
+        {
+            case WindowsXPSpriteTheme.LunaOlive:
+                return WindowsXPLunaImageResources.HOMESTEADRadiobutton25Bmp;
+            case WindowsXPSpriteTheme.LunaSilver:
+                return WindowsXPLunaImageResources.METALLICRadiobutton25Bmp;
+            case WindowsXPSpriteTheme.Royale:
+                return WindowsXPRoyaleNoirImageResources.ROYALERadiobutton25Bmp;
+            case WindowsXPSpriteTheme.RoyaleNoir:
+                return WindowsXPRoyaleNoirImageResources.DARKROYALERadiobutton25Bmp;
+            case WindowsXPSpriteTheme.Zune:
+                return WindowsXPZuneImageResources.RADIOBUTTON25;
+            case WindowsXPSpriteTheme.Embedded:
+                return WindowsXPEmbeddedImageResources.RadioButton25;
+            default:
+                return WindowsXPLunaImageResources.RadioButton25;
+        }
+    }
+
+    private static void PunchRadioExterior(Bitmap cell)
+    {
+        int width = cell.Width;
+        int height = cell.Height;
+        var exterior = new bool[width, height];
+        var pending = new Queue<Point>();
+
+        void TryEnqueue(int x, int y)
+        {
+            if (x < 0 || y < 0 || x >= width || y >= height || exterior[x, y])
+            {
+                return;
+            }
+
+            Color color = cell.GetPixel(x, y);
+            if (!IsWhite(color) && !IsMagenta(color))
+            {
+                return;
+            }
+
+            exterior[x, y] = true;
+            pending.Enqueue(new Point(x, y));
+        }
+
+        for (int x = 0; x < width; x++)
+        {
+            TryEnqueue(x, 0);
+            TryEnqueue(x, height - 1);
+        }
+
+        for (int y = 0; y < height; y++)
+        {
+            TryEnqueue(0, y);
+            TryEnqueue(width - 1, y);
+        }
+
+        while (pending.Count > 0)
+        {
+            Point point = pending.Dequeue();
+            TryEnqueue(point.X - 1, point.Y);
+            TryEnqueue(point.X + 1, point.Y);
+            TryEnqueue(point.X, point.Y - 1);
+            TryEnqueue(point.X, point.Y + 1);
+        }
+
+        for (int y = 0; y < height; y++)
+        {
+            for (int x = 0; x < width; x++)
+            {
+                if (exterior[x, y])
+                {
+                    cell.SetPixel(x, y, Color.Transparent);
+                }
+            }
+        }
+    }
+
+    private static Bitmap ScaleRadioCell(Bitmap source)
+    {
+        var cell = new Bitmap(RadioGlyphSize, RadioGlyphSize, PixelFormat.Format32bppArgb);
+        using (Graphics graphics = Graphics.FromImage(cell))
+        using (var attributes = new ImageAttributes())
+        {
+            graphics.Clear(Color.Transparent);
+            graphics.InterpolationMode = InterpolationMode.HighQualityBicubic;
+            graphics.PixelOffsetMode = PixelOffsetMode.HighQuality;
+            // TileFlipXY keeps the bicubic kernel from sampling past the punched edge as black.
+            attributes.SetWrapMode(WrapMode.TileFlipXY);
+            graphics.DrawImage(
+                source,
+                new Rectangle(0, 0, RadioGlyphSize, RadioGlyphSize),
+                0,
+                0,
+                source.Width,
+                source.Height,
+                GraphicsUnit.Pixel,
+                attributes);
+        }
+
         return cell;
     }
 
@@ -431,19 +627,56 @@ internal static class WindowsXPLunaArt
         int template = row;
         if (!anyMagenta && !anyInk)
         {
-            int states = Math.Max(1, sheet.Height / rowHeight);
-            for (int candidate = 0; candidate < states; candidate++)
+            // Official close/help Normal and Hot rows are blank white. Keep the extracted
+            // shape from the matching inked row in the same four-state group.
+            template = FindInkedGlyphRow(sheet, row, rowHeight);
+        }
+
+        bool stampWhite = !anyMagenta && !anyInk;
+        int maxDeficit = 0;
+        int minDeficit = 255;
+        int saturateDeficit = 0;
+        if (stampWhite)
+        {
+            var deficits = new List<int>();
+            for (int y = 0; y < rowHeight; y++)
             {
-                if (RowHasInk(sheet, candidate, rowHeight))
+                for (int x = 0; x < sheet.Width; x++)
                 {
-                    template = candidate;
-                    break;
+                    Color color = sheet.GetPixel(x, (template * rowHeight) + y);
+                    if (!IsWhite(color) && !IsMagenta(color))
+                    {
+                        int deficit = GlyphInkDeficit(color);
+                        deficits.Add(deficit);
+                        if (deficit > maxDeficit)
+                        {
+                            maxDeficit = deficit;
+                        }
+
+                        if (deficit < minDeficit)
+                        {
+                            minDeficit = deficit;
+                        }
+                    }
+                }
+            }
+
+            saturateDeficit = maxDeficit;
+            if (deficits.Count > 0)
+            {
+                deficits.Sort();
+                int median = deficits[deficits.Count / 2];
+                // Luna/Royale help pressed rows are shaded blue: a dark outline and a
+                // lighter fill. Normalising to the outline leaves the `?` half transparent.
+                // Close and Zune/Embedded help stay on the max so their fringe stays soft.
+                if (median > 0 && maxDeficit * 2 > median * 3)
+                {
+                    saturateDeficit = deficits[deficits.Count / 4];
                 }
             }
         }
 
         var cell = new Bitmap(sheet.Width, rowHeight, PixelFormat.Format32bppArgb);
-        bool stampWhite = !anyMagenta && !anyInk;
         for (int y = 0; y < rowHeight; y++)
         {
             for (int x = 0; x < sheet.Width; x++)
@@ -451,7 +684,18 @@ internal static class WindowsXPLunaArt
                 Color color = sheet.GetPixel(x, (template * rowHeight) + y);
                 if (stampWhite)
                 {
-                    cell.SetPixel(x, y, IsWhite(color) || IsMagenta(color) ? Color.Transparent : Color.White);
+                    if (IsWhite(color) || IsMagenta(color))
+                    {
+                        cell.SetPixel(x, y, Color.Transparent);
+                    }
+                    else
+                    {
+                        // Keep the extracted anti-aliased coverage. A hard white stamp
+                        // turns the fringe into extra ink and makes the X look blocky.
+                        int deficit = GlyphInkDeficit(color);
+                        int alpha = saturateDeficit <= 0 ? 255 : Math.Min(255, (deficit * 255) / saturateDeficit);
+                        cell.SetPixel(x, y, Color.FromArgb(alpha, 255, 255, 255));
+                    }
                 }
                 else if (IsMagenta(color) || (!anyMagenta && IsWhite(color)))
                 {
@@ -464,7 +708,98 @@ internal static class WindowsXPLunaArt
             }
         }
 
+        // Luna/Olive/Royale help pressed rows have no near-white fringe. A solid
+        // white stamp of that silhouette reads as a blocky 13×13 `?`.
+        if (stampWhite && minDeficit >= 128)
+        {
+            SoftenGlyphEdges(cell);
+        }
+
         return cell;
+    }
+
+    /// <summary>
+    /// Lowers alpha on silhouette pixels so a reconstructed white glyph does not
+    /// paint as a hard 13×13 stamp.
+    /// </summary>
+    private static void SoftenGlyphEdges(Bitmap cell)
+    {
+        int width = cell.Width;
+        int height = cell.Height;
+        var alpha = new int[width, height];
+        for (int y = 0; y < height; y++)
+        {
+            for (int x = 0; x < width; x++)
+            {
+                alpha[x, y] = cell.GetPixel(x, y).A;
+            }
+        }
+
+        for (int y = 0; y < height; y++)
+        {
+            for (int x = 0; x < width; x++)
+            {
+                if (alpha[x, y] == 0)
+                {
+                    continue;
+                }
+
+                bool edge = x == 0 || y == 0 || x == width - 1 || y == height - 1
+                    || alpha[x - 1, y] == 0
+                    || alpha[x + 1, y] == 0
+                    || alpha[x, y - 1] == 0
+                    || alpha[x, y + 1] == 0;
+                if (edge)
+                {
+                    int softened = (alpha[x, y] * 3) / 4;
+                    cell.SetPixel(x, y, Color.FromArgb(softened, 255, 255, 255));
+                }
+            }
+        }
+    }
+
+    private static int FindInkedGlyphRow(Bitmap sheet, int row, int rowHeight)
+    {
+        int states = Math.Max(1, sheet.Height / rowHeight);
+        int groupStart = (row / 4) * 4;
+        int groupEnd = Math.Min(states, groupStart + 4);
+        for (int candidate = groupStart; candidate < groupEnd; candidate++)
+        {
+            if (RowHasInk(sheet, candidate, rowHeight))
+            {
+                return candidate;
+            }
+        }
+
+        for (int candidate = 0; candidate < states; candidate++)
+        {
+            if (RowHasInk(sheet, candidate, rowHeight))
+            {
+                return candidate;
+            }
+        }
+
+        return row;
+    }
+
+    private static int GlyphStateRow(PaletteState state)
+    {
+        if (state == PaletteState.Disabled)
+        {
+            return 3;
+        }
+
+        if (state == PaletteState.Pressed || state == PaletteState.CheckedPressed)
+        {
+            return 2;
+        }
+
+        if (state == PaletteState.Tracking || state == PaletteState.CheckedTracking)
+        {
+            return 1;
+        }
+
+        return 0;
     }
 
     private static bool RowHasInk(Bitmap sheet, int row, int rowHeight)
@@ -591,8 +926,6 @@ internal static class WindowsXPLunaArt
         graphics.InterpolationMode = oldInterpolation;
         graphics.PixelOffsetMode = oldOffset;
     }
-
-    private static Bitmap CloneSheet(Bitmap source) => new Bitmap(source);
 
     private static Bitmap PrepareChroma(Bitmap source, bool punchTransparent)
     {
@@ -901,7 +1234,7 @@ internal static class WindowsXPLunaArt
         _frameThickness = Math.Max(1, frame.Width);
     }
 
-    // Royale, Royale Noir, and Zune sheets divide into the same row counts as Luna
+    // Royale, Royale Noir, Zune, and Embedded sheets divide into the same row counts as Luna
     // (button 20x115, caption 66x58, caption button 21x168, combo 15x64, frame sides ~x62).
     private static WindowsXPLunaSprite Define(WindowsXPLunaPart part, WindowsXPSpriteTheme theme, Bitmap bitmap)
     {
@@ -923,8 +1256,9 @@ internal static class WindowsXPLunaArt
             case WindowsXPLunaPart.CloseButton:
                 return new WindowsXPLunaSprite(bitmap, theme, part, Rows(bitmap, 8), CaptionButtonMargins, Color.Empty);
             case WindowsXPLunaPart.ProgressTrack:
+                return new WindowsXPLunaSprite(bitmap, theme, part, 1, ProgressTrackMargins, Color.Empty);
             case WindowsXPLunaPart.ProgressTrackVertical:
-                return new WindowsXPLunaSprite(bitmap, theme, part, 1, TrackMargins, Color.Empty);
+                return new WindowsXPLunaSprite(bitmap, theme, part, 1, ProgressTrackVerticalMargins, Color.Empty);
             default:
                 return new WindowsXPLunaSprite(bitmap, theme, part, 1, Padding.Empty, Color.Empty);
         }
@@ -942,6 +1276,7 @@ internal static class WindowsXPLunaArt
             case WindowsXPSpriteTheme.Royale: return LoadRoyale(part);
             case WindowsXPSpriteTheme.RoyaleNoir: return LoadRoyaleNoir(part);
             case WindowsXPSpriteTheme.Zune: return LoadZune(part);
+            case WindowsXPSpriteTheme.Embedded: return LoadEmbedded(part);
             default: return LoadBlue(part);
         }
     }
@@ -956,12 +1291,10 @@ internal static class WindowsXPLunaArt
             case WindowsXPLunaPart.Caption: return WindowsXPLunaImageResources.FRAMECAPTIONBmp!;
             case WindowsXPLunaPart.FrameLeft: return WindowsXPLunaImageResources.FRAMELEFTBmp!;
             case WindowsXPLunaPart.FrameRight: return WindowsXPLunaImageResources.FRAMERIGHTBmp!;
-            // FrameBottom.bmp is the classic gray window edge. Luna Blue's bottom is the same blue strip as the side frame.
-            case WindowsXPLunaPart.FrameBottom: return WindowsXPRoyaleNoirImageResources.ROYALEFRAMEBOTTOMBmp!;
+            case WindowsXPLunaPart.FrameBottom: return WindowsXPLunaImageResources.FrameBottom!;
             case WindowsXPLunaPart.CaptionButton: return WindowsXPLunaImageResources.CAPTIONBUTTONBmp!;
             case WindowsXPLunaPart.CloseButton: return WindowsXPLunaImageResources.CLOSEBUTTONBmp!;
-            // The Blue horizontal chunk file is orange. Luna Blue progress is the green block.
-            case WindowsXPLunaPart.ProgressChunk: return CloneSheet(WindowsXPLunaImageResources.METALLICPROGRESSCHUNKBmp!);
+            case WindowsXPLunaPart.ProgressChunk: return WindowsXPLunaImageResources.ProgressChunk!;
             case WindowsXPLunaPart.ProgressChunkVertical: return WindowsXPLunaImageResources.PROGRESSCHUNKVERTBmp!;
             case WindowsXPLunaPart.ProgressTrack: return WindowsXPLunaImageResources.ProgressTrack!;
             case WindowsXPLunaPart.ProgressTrackVertical: return WindowsXPLunaImageResources.PROGRESSTRACKVERTBmp!;
@@ -1116,12 +1449,43 @@ internal static class WindowsXPLunaArt
         }
     }
 
+    private static Bitmap LoadEmbedded(WindowsXPLunaPart part)
+    {
+        switch (part)
+        {
+            case WindowsXPLunaPart.Button: return WindowsXPEmbeddedImageResources.Button!;
+            case WindowsXPLunaPart.ComboButton: return WindowsXPEmbeddedImageResources.COMBOBUTTONBmp!;
+            case WindowsXPLunaPart.ComboGlyph: return WindowsXPEmbeddedImageResources.COMBOBUTTONGLYPHBmp!;
+            case WindowsXPLunaPart.Caption: return WindowsXPEmbeddedImageResources.FRAMECAPTIONBmp!;
+            case WindowsXPLunaPart.FrameLeft: return WindowsXPEmbeddedImageResources.FRAMELEFTBmp!;
+            case WindowsXPLunaPart.FrameRight: return WindowsXPEmbeddedImageResources.FRAMERIGHTBmp!;
+            case WindowsXPLunaPart.FrameBottom: return WindowsXPEmbeddedImageResources.FrameBottom!;
+            case WindowsXPLunaPart.CaptionButton: return WindowsXPEmbeddedImageResources.CAPTIONBUTTONBmp!;
+            case WindowsXPLunaPart.CloseButton: return WindowsXPEmbeddedImageResources.CLOSEBUTTONBmp!;
+            case WindowsXPLunaPart.ProgressChunk: return WindowsXPEmbeddedImageResources.ProgressChunk!;
+            case WindowsXPLunaPart.ProgressChunkVertical: return WindowsXPEmbeddedImageResources.PROGRESSCHUNKVERTBmp!;
+            case WindowsXPLunaPart.ProgressTrack: return WindowsXPEmbeddedImageResources.ProgressTrack!;
+            case WindowsXPLunaPart.ProgressTrackVertical: return WindowsXPEmbeddedImageResources.PROGRESSTRACKVERTBmp!;
+            case WindowsXPLunaPart.Checkbox: return WindowsXPEmbeddedImageResources.Checkbox13Bmp!;
+            case WindowsXPLunaPart.Radio: return WindowsXPEmbeddedImageResources.Radiobutton13Bmp!;
+            case WindowsXPLunaPart.MinimizeGlyph: return WindowsXPEmbeddedImageResources.MINIMIZEGLYPHBmp!;
+            case WindowsXPLunaPart.MaximizeGlyph: return WindowsXPEmbeddedImageResources.MAXIMIZEGLYPHBmp!;
+            case WindowsXPLunaPart.RestoreGlyph: return WindowsXPEmbeddedImageResources.RESTOREGLYPHBmp!;
+            case WindowsXPLunaPart.CloseGlyph: return WindowsXPEmbeddedImageResources.CLOSEGLYPHBmp!;
+            case WindowsXPLunaPart.HelpGlyph: return WindowsXPEmbeddedImageResources.HELPGLYPHBmp!;
+            default: return WindowsXPEmbeddedImageResources.Button!;
+        }
+    }
+
     private static long CellKey(WindowsXPSpriteTheme theme, WindowsXPLunaPart part, int row, bool glyph) =>
         ((long)theme << 24) | ((long)part << 12) | (uint)row | (glyph ? 1L << 40 : 0L);
 
     private static bool IsMagenta(Color color) => color.R == 255 && color.G == 0 && color.B == 255;
 
     private static bool IsWhite(Color color) => color.R == 255 && color.G == 255 && color.B == 255;
+
+    private static int GlyphInkDeficit(Color color) =>
+        Math.Max(255 - color.R, Math.Max(255 - color.G, 255 - color.B));
 }
 
 /// <summary>Layout of one cached Luna sprite sheet.</summary>

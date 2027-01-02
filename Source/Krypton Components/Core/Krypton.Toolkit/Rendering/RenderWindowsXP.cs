@@ -146,6 +146,46 @@ public class RenderWindowsXP : RenderStandard
 
         base.DrawBorder(context, rect, palette, orientation, state);
     }
+
+    /// <inheritdoc />
+    public override void DrawDropDownButton([DisallowNull] RenderContext context,
+        Rectangle displayRect,
+        [DisallowNull] IPaletteContent palette,
+        PaletteState state,
+        VisualOrientation orientation)
+    {
+        if (TryDrawLunaComboGlyph(context, displayRect, state))
+        {
+            return;
+        }
+
+        base.DrawDropDownButton(context, displayRect, palette, state, orientation);
+    }
+
+    /// <inheritdoc />
+    public override void DrawInputControlDropDownGlyph([DisallowNull] RenderContext context,
+        Rectangle cellRect,
+        [DisallowNull] IPaletteContent paletteContent,
+        PaletteState state)
+    {
+        if (TryDrawLunaComboGlyph(context, cellRect, state))
+        {
+            return;
+        }
+
+        base.DrawInputControlDropDownGlyph(context, cellRect, paletteContent, state);
+    }
+
+    private static bool TryDrawLunaComboGlyph(RenderContext context, Rectangle bounds, PaletteState state)
+    {
+        if (context?.Graphics == null || !WindowsXPLunaArt.TryGetTheme(context.Control, out WindowsXPSpriteTheme theme))
+        {
+            return false;
+        }
+
+        WindowsXPLunaArt.DrawComboGlyph(context.Graphics, bounds, theme, state);
+        return true;
+    }
 }
 
 /// <summary>
@@ -260,46 +300,6 @@ public class RenderWindowsXPSprite : RenderWindowsXP
 
         return base.EvalTransparentPaint(paletteBack, state);
     }
-
-    /// <inheritdoc />
-    public override void DrawDropDownButton([DisallowNull] RenderContext context,
-        Rectangle displayRect,
-        [DisallowNull] IPaletteContent palette,
-        PaletteState state,
-        VisualOrientation orientation)
-    {
-        if (TryDrawLunaComboGlyph(context, displayRect, state))
-        {
-            return;
-        }
-
-        base.DrawDropDownButton(context, displayRect, palette, state, orientation);
-    }
-
-    /// <inheritdoc />
-    public override void DrawInputControlDropDownGlyph([DisallowNull] RenderContext context,
-        Rectangle cellRect,
-        [DisallowNull] IPaletteContent paletteContent,
-        PaletteState state)
-    {
-        if (TryDrawLunaComboGlyph(context, cellRect, state))
-        {
-            return;
-        }
-
-        base.DrawInputControlDropDownGlyph(context, cellRect, paletteContent, state);
-    }
-
-    private static bool TryDrawLunaComboGlyph(RenderContext context, Rectangle bounds, PaletteState state)
-    {
-        if (context?.Graphics == null || !WindowsXPLunaArt.TryGetTheme(context.Control, out WindowsXPSpriteTheme theme))
-        {
-            return false;
-        }
-
-        WindowsXPLunaArt.DrawComboGlyph(context.Graphics, bounds, theme, state);
-        return true;
-    }
 }
 
 /// <summary>
@@ -344,8 +344,8 @@ public sealed class RenderWindowsXPZune : RenderWindowsXPSprite
     }
 }
 
-/// <summary>Windows XP Embedded renderer.</summary>
-public sealed class RenderWindowsXPEmbedded : RenderWindowsXP
+/// <summary>Windows XP Embedded renderer. Buttons, combo, caption, frames, and related chrome come from the Embedded sprite sheets.</summary>
+public sealed class RenderWindowsXPEmbedded : RenderWindowsXPSprite
 {
     /// <summary>Initialize a new instance of the <see cref="RenderWindowsXPEmbedded"/> class.</summary>
     public RenderWindowsXPEmbedded()

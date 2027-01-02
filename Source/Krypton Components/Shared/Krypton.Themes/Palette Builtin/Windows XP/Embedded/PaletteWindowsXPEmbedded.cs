@@ -8,7 +8,7 @@
 namespace Krypton.Themes;
 
 /// <summary>Windows XP Embedded palette.</summary>
-public sealed class PaletteWindowsXPEmbedded : PaletteWindowsXPLunaBase
+public sealed class PaletteWindowsXPEmbedded : PaletteWindowsXPLunaBase, IWindowsXPSpriteTheme
 {
     /// <summary>Initialize a new instance of the <see cref="PaletteWindowsXPEmbedded"/> class.</summary>
     public PaletteWindowsXPEmbedded() => ThemeName = nameof(PaletteWindowsXPEmbedded);
@@ -18,4 +18,7 @@ public sealed class PaletteWindowsXPEmbedded : PaletteWindowsXPLunaBase
 
     /// <inheritdoc />
     protected override LunaPalette Luna => EmbeddedColors.Palette;
+
+    /// <inheritdoc />
+    WindowsXPSpriteTheme IWindowsXPSpriteTheme.Theme => WindowsXPSpriteTheme.Embedded;
 }

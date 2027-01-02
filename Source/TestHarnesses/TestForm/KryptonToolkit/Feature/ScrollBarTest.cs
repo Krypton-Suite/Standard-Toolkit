@@ -1,4 +1,4 @@
-#region BSD License
+﻿#region BSD License
 /*
  *
  *  New BSD 3-Clause License (https://github.com/Krypton-Suite/Standard-Toolkit/blob/master/LICENSE)
@@ -35,6 +35,7 @@ public partial class ScrollBarTest : KryptonForm
         _animationTimer.Tick += AnimationTimer_Tick;
 
         InitializeDemo();
+        Text = "Krypton ScrollBar Controls Demo — Windows XP themes use sprite sheets (#4982)";
     }
 
     #endregion

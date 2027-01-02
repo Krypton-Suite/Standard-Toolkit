@@ -45,6 +45,10 @@ public partial class WindowsXPThemesDemo : KryptonForm
         _suppressApply = false;
         ApplySelectedTheme();
         RefreshStatus();
+        for (int i = 1; i <= 24; i++)
+        {
+            klstScrollSample.Items.Add($"XP hosted item {i}");
+        }
     }
 
     private void WindowsXPThemesDemo_FormClosed(object sender, FormClosedEventArgs e) =>

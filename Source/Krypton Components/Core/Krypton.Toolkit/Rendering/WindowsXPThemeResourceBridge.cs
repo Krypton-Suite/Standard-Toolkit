@@ -22,6 +22,101 @@ internal static partial class WindowsXPThemeResourceBridge
 
     internal static Bitmap? ZuneButton => WindowsXPZuneImageResources.Button;
 
+    /// <summary>Loads the scrollbar sprite sheets for one Windows XP theme.</summary>
+    /// <param name="theme">Theme whose sheets should be returned.</param>
+    /// <returns>The matching sheets for <paramref name="theme"/>.</returns>
+    internal static WindowsXPScrollBarSheets? GetScrollBarSheets(WindowsXPScrollBarTheme theme)
+    {
+        switch (theme)
+        {
+            case WindowsXPScrollBarTheme.LunaOlive:
+                return new WindowsXPScrollBarSheets(
+                    WindowsXPLunaImageResources.HOMESTEADSCROLLARROWSBmp,
+                    WindowsXPLunaImageResources.HOMESTEADSCROLLARROWGLYPHSBmp,
+                    WindowsXPLunaImageResources.HOMESTEADSCROLLARROWGLYPHSSMALLBmp,
+                    WindowsXPLunaImageResources.HOMESTEADSCROLLSHAFTVERTICALBmp,
+                    WindowsXPLunaImageResources.HOMESTEADSCROLLSHAFTHORIZONTALBmp,
+                    WindowsXPLunaImageResources.HOMESTEADSCROLLTHUMBVERTICALBmp,
+                    WindowsXPLunaImageResources.HOMESTEADSCROLLTHUMBHORIZONTALBmp,
+                    WindowsXPLunaImageResources.HOMESTEADSCROLLTHUMBGRIPPERVERTICALBmp,
+                    WindowsXPLunaImageResources.HOMESTEADSCROLLTHUMBGRIPPERHORIZONTALBmp,
+                    WindowsXPLunaImageResources.HOMESTEADResizegrip2Bmp);
+            case WindowsXPScrollBarTheme.LunaSilver:
+                return new WindowsXPScrollBarSheets(
+                    WindowsXPLunaImageResources.METALLICSCROLLARROWSBmp,
+                    WindowsXPLunaImageResources.METALLICSCROLLARROWGLYPHSBmp,
+                    WindowsXPLunaImageResources.METALLICSCROLLARROWGLYPHSSMALLBmp,
+                    WindowsXPLunaImageResources.METALLICSCROLLSHAFTVERTICALBmp,
+                    WindowsXPLunaImageResources.METALLICSCROLLSHAFTHORIZONTALBmp,
+                    WindowsXPLunaImageResources.METALLICSCROLLTHUMBVERTICALBmp,
+                    WindowsXPLunaImageResources.METALLICSCROLLTHUMBHORIZONTALBmp,
+                    WindowsXPLunaImageResources.METALLICSCROLLTHUMBGRIPPERVERTICALBmp,
+                    WindowsXPLunaImageResources.METALLICSCROLLTHUMBGRIPPERHORIZONTALBmp,
+                    WindowsXPLunaImageResources.METALLICResizegrip2Bmp);
+            case WindowsXPScrollBarTheme.Royale:
+                // Royale button chrome already loads ROYALE* sheets from the Royale Noir resource set.
+                return new WindowsXPScrollBarSheets(
+                    WindowsXPRoyaleNoirImageResources.ROYALESCROLLARROWSBmp,
+                    WindowsXPRoyaleNoirImageResources.ROYALESCROLLARROWGLYPHSBmp,
+                    WindowsXPRoyaleNoirImageResources.ROYALESCROLLARROWGLYPHSSMALLBmp,
+                    WindowsXPRoyaleNoirImageResources.ROYALESCROLLSHAFTVERTICALBmp,
+                    WindowsXPRoyaleNoirImageResources.ROYALESCROLLSHAFTHORIZONTALBmp,
+                    WindowsXPRoyaleNoirImageResources.ROYALESCROLLTHUMBVERTICALBmp,
+                    WindowsXPRoyaleNoirImageResources.ROYALESCROLLTHUMBHORIZONTALBmp,
+                    WindowsXPRoyaleNoirImageResources.ROYALESCROLLTHUMBGRIPPERVERTICALBmp,
+                    WindowsXPRoyaleNoirImageResources.ROYALESCROLLTHUMBGRIPPERHORIZONTALBmp,
+                    WindowsXPRoyaleNoirImageResources.ROYALEResizegrip2Bmp);
+            case WindowsXPScrollBarTheme.RoyaleNoir:
+                return new WindowsXPScrollBarSheets(
+                    WindowsXPRoyaleNoirImageResources.DARKROYALESCROLLARROWSBmp,
+                    WindowsXPRoyaleNoirImageResources.DARKROYALESCROLLARROWGLYPHSBmp,
+                    WindowsXPRoyaleNoirImageResources.DARKROYALESCROLLARROWGLYPHSSMALLBmp,
+                    WindowsXPRoyaleNoirImageResources.DARKROYALESCROLLSHAFTVERTICALBmp,
+                    WindowsXPRoyaleNoirImageResources.DARKROYALESCROLLSHAFTHORIZONTALBmp,
+                    WindowsXPRoyaleNoirImageResources.DARKROYALESCROLLTHUMBVERTICALBmp,
+                    WindowsXPRoyaleNoirImageResources.DARKROYALESCROLLTHUMBHORIZONTALBmp,
+                    WindowsXPRoyaleNoirImageResources.DARKROYALESCROLLTHUMBGRIPPERVERTICALBmp,
+                    WindowsXPRoyaleNoirImageResources.DARKROYALESCROLLTHUMBGRIPPERHORIZONTALBmp,
+                    WindowsXPRoyaleNoirImageResources.DARKROYALEResizegrip2Bmp);
+            case WindowsXPScrollBarTheme.Zune:
+                return new WindowsXPScrollBarSheets(
+                    WindowsXPZuneImageResources.Scrollarrows,
+                    WindowsXPZuneImageResources.Scrollarrowglyphs,
+                    WindowsXPZuneImageResources.Scrollarrowglyphssmall,
+                    WindowsXPZuneImageResources.Scrollshaftvertical,
+                    WindowsXPZuneImageResources.Scrollshafthorizontal,
+                    WindowsXPZuneImageResources.Scrollthumbvertical,
+                    WindowsXPZuneImageResources.Scrollthumbhorizontal,
+                    WindowsXPZuneImageResources.Scrollthumbgrippervertical,
+                    WindowsXPZuneImageResources.Scrollthumbgripperhorizontal,
+                    null);
+            case WindowsXPScrollBarTheme.Embedded:
+                return new WindowsXPScrollBarSheets(
+                    WindowsXPEmbeddedImageResources.ScrollArrows,
+                    WindowsXPEmbeddedImageResources.ScrollArrowGlyphs,
+                    WindowsXPEmbeddedImageResources.SCROLLARROWGLYPHSSMALLBmp,
+                    WindowsXPEmbeddedImageResources.SCROLLSHAFTVERTICALBmp,
+                    WindowsXPEmbeddedImageResources.SCROLLSHAFTHORIZONTALBmp,
+                    WindowsXPEmbeddedImageResources.ScrollThumbVertical,
+                    WindowsXPEmbeddedImageResources.ScrollThumbHorizontal,
+                    WindowsXPEmbeddedImageResources.SCROLLTHUMBGRIPPERVERTICALBmp,
+                    WindowsXPEmbeddedImageResources.SCROLLTHUMBGRIPPERHORIZONTALBmp,
+                    WindowsXPEmbeddedImageResources.ResizeGrip2);
+            default:
+                return new WindowsXPScrollBarSheets(
+                    WindowsXPLunaImageResources.ScrollArrows,
+                    WindowsXPLunaImageResources.ScrollArrowGlyphs,
+                    WindowsXPLunaImageResources.SCROLLARROWGLYPHSSMALLBmp,
+                    WindowsXPLunaImageResources.SCROLLSHAFTVERTICALBmp,
+                    WindowsXPLunaImageResources.SCROLLSHAFTHORIZONTALBmp,
+                    WindowsXPLunaImageResources.ScrollThumbVertical,
+                    WindowsXPLunaImageResources.ScrollThumbHorizontal,
+                    WindowsXPLunaImageResources.SCROLLTHUMBGRIPPERVERTICALBmp,
+                    WindowsXPLunaImageResources.SCROLLTHUMBGRIPPERHORIZONTALBmp,
+                    WindowsXPLunaImageResources.ResizeGrip2);
+        }
+    }
+
     /// <summary>
     /// Draws a vertically stacked XP theme sprite state (typically five states).
     /// </summary>

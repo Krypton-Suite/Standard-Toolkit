@@ -585,15 +585,14 @@ public class KryptonVScrollBar : Control
 
         // Get DPI scaling factor
         float dpiFactor = GetDpiFactor();
-        int borderOffset = (int)Math.Round(1 * dpiFactor);
+        KryptonScrollBarRenderer.InitColors(this);
+        int borderOffset = KryptonScrollBarRenderer.UsesWindowsXPArt ? 0 : (int)Math.Round(1 * dpiFactor);
 
         // adjust the rectangle for vertical scrollbar
         rect.X += borderOffset;
         rect.Y += _arrowHeight + borderOffset;
         rect.Width -= borderOffset * 2;
         rect.Height -= (_arrowHeight * 2) + (borderOffset * 2);
-
-        KryptonScrollBarRenderer.InitColors();
 
         // draws the background
         KryptonScrollBarRenderer.DrawBackground(
@@ -615,12 +614,13 @@ public class KryptonVScrollBar : Control
             _thumbState,
             ScrollBarOrientation.Vertical);
 
-        if (Enabled)
+        if (Enabled || KryptonScrollBarRenderer.UsesWindowsXPArt)
         {
             KryptonScrollBarRenderer.DrawThumbGrip(
                 e.Graphics,
                 _thumbRectangle,
-                ScrollBarOrientation.Vertical);
+                ScrollBarOrientation.Vertical,
+                _thumbState);
         }
 
         // draw arrows
@@ -674,8 +674,8 @@ public class KryptonVScrollBar : Control
             originalClip = null;
         }
 
-        // draw border with rounding support
-        if (_palette != null)
+        // XP sprite chrome already includes its edge. A second palette border frames it.
+        if (_palette != null && !KryptonScrollBarRenderer.UsesWindowsXPArt)
         {
             IRenderer renderer = _palette.GetRenderer();
             using var renderContext = new RenderContext(this, e.Graphics, e.ClipRectangle, renderer);
@@ -696,7 +696,7 @@ public class KryptonVScrollBar : Control
                 VisualOrientation.Top,
                 borderState);
         }
-        else
+        else if (!KryptonScrollBarRenderer.UsesWindowsXPArt)
         {
             // Fallback to simple border if no palette available
             using var pen = new Pen(Enabled ? KryptonScrollBarRenderer.BorderColors[0] : _disabledBorderColor);
@@ -1086,16 +1086,18 @@ public class KryptonVScrollBar : Control
 
         // Get DPI scaling factor
         float dpiFactor = GetDpiFactor();
+        KryptonScrollBarRenderer.InitColors(this);
+        bool windowsXp = KryptonScrollBarRenderer.UsesWindowsXPArt;
 
-        // set up the width's, height's and rectangles for vertical scrollbar
-        // Scale dimensions based on DPI
-        _arrowHeight = (int)Math.Round(17 * dpiFactor);
-        _arrowWidth = (int)Math.Round(15 * dpiFactor);
-        _thumbWidth = (int)Math.Round(15 * dpiFactor);
+        // XP sheets are 17px square buttons. Keep the buttons square and fill the
+        // control thickness instead of leaving the 2px Office inset.
+        _arrowWidth = windowsXp ? Math.Max(1, Width) : (int)Math.Round(15 * dpiFactor);
+        _arrowHeight = windowsXp ? _arrowWidth : (int)Math.Round(17 * dpiFactor);
+        _thumbWidth = _arrowWidth;
         _thumbHeight = GetThumbSize();
 
-        int borderOffset = (int)Math.Round(1 * dpiFactor);
-        int horizontalOffset = (int)Math.Round(2 * dpiFactor);
+        int borderOffset = windowsXp ? 0 : (int)Math.Round(1 * dpiFactor);
+        int horizontalOffset = windowsXp ? 0 : (int)Math.Round(2 * dpiFactor);
 
         _clickedBarRectangle = ClientRectangle;
         _clickedBarRectangle.Inflate(-borderOffset, -borderOffset);
@@ -1279,7 +1281,7 @@ public class KryptonVScrollBar : Control
     /// <returns>The height of the thumb.</returns>
     private int GetThumbSize()
     {
-        int borderOffset = (int)Math.Round(1 * GetDpiFactor());
+        int borderOffset = KryptonScrollBarRenderer.UsesWindowsXPArt ? 0 : (int)Math.Round(1 * GetDpiFactor());
         var trackSize = Math.Max(0, Height - (2 * _arrowHeight) - (borderOffset * 2));
 
         if (_maximum == 0 || _largeChange == 0)
@@ -1290,7 +1292,8 @@ public class KryptonVScrollBar : Control
         int contentRange = Math.Max(1, _maximum - _minimum + 1);
         var newThumbSize = _largeChange * trackSize / (float)contentRange;
 
-        return Convert.ToInt32(Math.Min(trackSize, Math.Max(newThumbSize, 10f)));
+        float minimum = KryptonScrollBarRenderer.UsesWindowsXPArt ? 22f * GetDpiFactor() : 10f;
+        return Convert.ToInt32(Math.Min(trackSize, Math.Max(newThumbSize, minimum)));
     }
 
     /// <summary>
@@ -1421,9 +1424,10 @@ public class KryptonVScrollBar : Control
             _palette.PalettePaintInternal += OnPalettePaint;
 
             // Repaint
-            KryptonScrollBarRenderer.InitColors();
+            KryptonScrollBarRenderer.InitColors(this);
         }
 
+        SetUpScrollBar();
         Invalidate();
     }
 

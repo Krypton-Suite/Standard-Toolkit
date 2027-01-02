@@ -1464,17 +1464,16 @@ public class KryptonTreeView : VisualControlBase,
 
     /// <summary>
     /// Gets or sets whether to use Krypton-themed scrollbars instead of native scrollbars.
+    /// If not explicitly set, uses <see cref="KryptonManager.UseKryptonScrollbars"/>, or Krypton bars while a Windows XP theme is active.
     /// </summary>
     [Category(@"Behavior")]
-    [Description(@"Gets or sets whether to use Krypton-themed scrollbars instead of native scrollbars.")]
-    [DefaultValue(false)]
+    [Description(@"Gets or sets whether to use Krypton-themed scrollbars instead of native scrollbars. If not explicitly set, uses the global value from KryptonManager.UseKryptonScrollbars, or Krypton bars while a Windows XP theme is active.")]
     public bool UseKryptonScrollbars
     {
-        get => _useKryptonScrollbars ?? KryptonManager.UseKryptonScrollbars;
+        get => KryptonScrollBarTheming.ResolveUseKryptonScrollbars(_useKryptonScrollbars, this);
         set
         {
-            bool currentValue = _useKryptonScrollbars ?? KryptonManager.UseKryptonScrollbars;
-            if (currentValue != value)
+            if (_useKryptonScrollbars != value)
             {
                 _useKryptonScrollbars = value;
                 UpdateScrollbarManager();
@@ -1484,7 +1483,11 @@ public class KryptonTreeView : VisualControlBase,
 
     private bool ShouldSerializeUseKryptonScrollbars() => _useKryptonScrollbars.HasValue;
 
-    private void ResetUseKryptonScrollbars() => _useKryptonScrollbars = null;
+    private void ResetUseKryptonScrollbars()
+    {
+        _useKryptonScrollbars = null;
+        UpdateScrollbarManager();
+    }
 
     /// <summary>
     /// Gets access to the scrollbar manager settings used when UseKryptonScrollbars is enabled.
@@ -1728,6 +1731,7 @@ public class KryptonTreeView : VisualControlBase,
         _treeView.Recreate();
         UpdateItemHeight();
         _treeView.Invalidate();
+        UpdateScrollbarManager();
         base.OnPaletteChanged(e);
     }
 

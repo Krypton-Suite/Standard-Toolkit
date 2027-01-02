@@ -413,16 +413,26 @@ public class KryptonScrollbarManager : IDisposable
             _targetControl.ParentChanged -= OnTargetControlParentChanged;
             UnhookScrollbarHostControl();
 
-            // Restore original ScrollBars values for RichTextBox/TextBox
+            // Restore original ScrollBars values for RichTextBox/TextBox.
+            // ShowScrollBar must run even when the property value did not change,
+            // because hide only suppressed the native bar.
             if (_targetControl is RichTextBox richTextBox && _originalRichTextBoxScrollBars.HasValue)
             {
                 richTextBox.ScrollBars = _originalRichTextBoxScrollBars.Value;
                 _originalRichTextBoxScrollBars = null;
+                if (_targetControl.IsHandleCreated)
+                {
+                    _ = PI.ShowScrollBar(_targetControl.Handle, (int)PI.SB_.BOTH, true);
+                }
             }
             else if (_targetControl is TextBox textBox && _originalTextBoxScrollBars.HasValue)
             {
                 textBox.ScrollBars = _originalTextBoxScrollBars.Value;
                 _originalTextBoxScrollBars = null;
+                if (_targetControl.IsHandleCreated)
+                {
+                    _ = PI.ShowScrollBar(_targetControl.Handle, (int)PI.SB_.BOTH, true);
+                }
             }
 
             // Restore AutoScroll if it was disabled
@@ -743,12 +753,14 @@ public class KryptonScrollbarManager : IDisposable
         bool hasVScroll = PI.GetScrollInfo(_targetControl.Handle, PI.SB_.VERT, ref vScrollInfo);
         int hScrollableMaximum = GetNativeScrollableMaximum(hScrollInfo);
         int vScrollableMaximum = GetNativeScrollableMaximum(vScrollInfo);
+        bool allowHorizontal = AllowsNativeHorizontalScrollbar(_targetControl);
+        bool allowVertical = AllowsNativeVerticalScrollbar(_targetControl);
 
         if (_targetControl is ListBox listBox)
         {
             UpdateListBoxHorizontalScrollbar(listBox, hScrollInfo, hasHScroll);
         }
-        else if (hasHScroll && hScrollableMaximum > hScrollInfo.nMin)
+        else if (allowHorizontal && hasHScroll && hScrollableMaximum > hScrollInfo.nMin)
         {
             if (_horizontalScrollBar == null)
             {
@@ -785,7 +797,7 @@ public class KryptonScrollbarManager : IDisposable
         {
             UpdateListBoxVerticalScrollbar(listBoxForVertical);
         }
-        else if (hasVScroll && vScrollableMaximum > vScrollInfo.nMin)
+        else if (allowVertical && hasVScroll && vScrollableMaximum > vScrollInfo.nMin)
         {
             if (_verticalScrollBar == null)
             {
@@ -984,6 +996,42 @@ public class KryptonScrollbarManager : IDisposable
         return contentWidth;
     }
 
+    private static bool AllowsNativeHorizontalScrollbar(Control control)
+    {
+        if (control is TextBox textBox)
+        {
+            return textBox.ScrollBars == ScrollBars.Horizontal || textBox.ScrollBars == ScrollBars.Both;
+        }
+
+        if (control is RichTextBox richTextBox)
+        {
+            return richTextBox.ScrollBars == RichTextBoxScrollBars.Horizontal ||
+                   richTextBox.ScrollBars == RichTextBoxScrollBars.Both ||
+                   richTextBox.ScrollBars == RichTextBoxScrollBars.ForcedHorizontal ||
+                   richTextBox.ScrollBars == RichTextBoxScrollBars.ForcedBoth;
+        }
+
+        return true;
+    }
+
+    private static bool AllowsNativeVerticalScrollbar(Control control)
+    {
+        if (control is TextBox textBox)
+        {
+            return textBox.ScrollBars == ScrollBars.Vertical || textBox.ScrollBars == ScrollBars.Both;
+        }
+
+        if (control is RichTextBox richTextBox)
+        {
+            return richTextBox.ScrollBars == RichTextBoxScrollBars.Vertical ||
+                   richTextBox.ScrollBars == RichTextBoxScrollBars.Both ||
+                   richTextBox.ScrollBars == RichTextBoxScrollBars.ForcedVertical ||
+                   richTextBox.ScrollBars == RichTextBoxScrollBars.ForcedBoth;
+        }
+
+        return true;
+    }
+
     private static int GetNativeScrollableMaximum(WIN32ScrollBars.ScrollInfo scrollInfo)
     {
         int page = Math.Max(1, scrollInfo.nPage);
@@ -1027,7 +1075,10 @@ public class KryptonScrollbarManager : IDisposable
 
     private bool NativeScrollbarsAppearVisible()
     {
-        if (_targetControl is not ListBox && _targetControl is not ListView)
+        if (_targetControl is not ListBox &&
+            _targetControl is not ListView &&
+            _targetControl is not TextBox &&
+            _targetControl is not RichTextBox)
         {
             return false;
         }
@@ -1185,27 +1236,29 @@ public class KryptonScrollbarManager : IDisposable
 
         try
         {
-            // RichTextBox uses RichTextBoxScrollBars property
+            // Keep TextBox/RichTextBox ScrollBars so GetScrollInfo still reports overflow.
+            // Setting ScrollBars.None removes WS_VSCROLL and the wrapper never creates a Krypton bar.
             if (_targetControl is RichTextBox richTextBox)
             {
-                // Store original value if not already stored
                 if (_originalRichTextBoxScrollBars == null)
                 {
                     _originalRichTextBoxScrollBars = richTextBox.ScrollBars;
                 }
-                richTextBox.ScrollBars = RichTextBoxScrollBars.None;
+
+                _ = PI.ShowScrollBar(_targetControl.Handle, (int)PI.SB_.BOTH, false);
+                _targetControl.Invalidate();
                 return;
             }
 
-            // TextBox uses ScrollBars property
             if (_targetControl is TextBox textBox)
             {
-                // Store original value if not already stored
                 if (_originalTextBoxScrollBars == null)
                 {
                     _originalTextBoxScrollBars = textBox.ScrollBars;
                 }
-                textBox.ScrollBars = ScrollBars.None;
+
+                _ = PI.ShowScrollBar(_targetControl.Handle, (int)PI.SB_.BOTH, false);
+                _targetControl.Invalidate();
                 return;
             }
 
@@ -1831,11 +1884,17 @@ public class KryptonScrollbarManager : IDisposable
     // The KryptonScrollBar draws its arrows and thumb with fixed 15px content plus a
     // 2px inset on each side, so it needs a 19px lane at 96 DPI. The system metric is
     // 17px, which clips the buttons and thumb; widen the lane by 2px to compensate.
+    // Windows XP sprites are already 17px, so that theme uses the system metric.
     private const int ScrollBarLanePadding = 2;
 
-    private static int ManagedScrollBarWidth => SystemInformation.VerticalScrollBarWidth + ScrollBarLanePadding;
+    private int ManagedScrollBarWidth =>
+        SystemInformation.VerticalScrollBarWidth + ScrollBarLanePaddingPx;
 
-    private static int ManagedScrollBarHeight => SystemInformation.HorizontalScrollBarHeight + ScrollBarLanePadding;
+    private int ManagedScrollBarHeight =>
+        SystemInformation.HorizontalScrollBarHeight + ScrollBarLanePaddingPx;
+
+    private int ScrollBarLanePaddingPx =>
+        KryptonScrollBarTheming.IsWindowsXPScrollBar(_targetControl) ? 0 : ScrollBarLanePadding;
 
     /// <summary>
     /// Returns native-child bounds clipped so overlay themed scrollbars do not cover content.

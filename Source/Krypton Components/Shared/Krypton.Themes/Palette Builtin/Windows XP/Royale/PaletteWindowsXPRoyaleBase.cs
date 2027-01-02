@@ -304,6 +304,12 @@ public abstract class PaletteWindowsXPRoyaleBase : PaletteProfessionalSystem
             ? WindowsXPLunaArt.Glyph(theme, part, state)
             : base.GetButtonSpecImage(style, state);
 
+    /// <inheritdoc />
+    public override Color GetButtonSpecImageTransparentColor(PaletteButtonSpecStyle style) =>
+        TryGetSpriteTheme(out _) && GlyphPart(style) is not null
+            ? SharedStaticVariables.EMPTY_COLOR
+            : base.GetButtonSpecImageTransparentColor(style);
+
     private bool TryGetSpriteTheme(out WindowsXPSpriteTheme theme)
     {
         if (this is IWindowsXPSpriteTheme sprite)

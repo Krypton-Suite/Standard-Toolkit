@@ -2792,7 +2792,11 @@ public abstract class PaletteBase : Component
     {
         lock (_colorLock)
         {
-            return SchemeColors[(int)colorIndex];
+            Color[] colors = SchemeColors;
+            int index = (int)colorIndex;
+            return index >= 0 && index < colors.Length
+                ? colors[index]
+                : SharedStaticVariables.EMPTY_COLOR;
         }
     }
 
