@@ -1,5 +1,5 @@
 # Publishes one Visual Studio templates GitHub release for a toolkit channel.
-# Called from the stable, canary, nightly, and release-candidate workflows after NuGet
+# Called from stable, canary, nightly, release-candidate, and configurable LTS workflows after NuGet
 # publish, and from templates-release.yml for the V110 current channel.
 #
 # KILL-SWITCH: repository variable TEMPLATES_RELEASE_DISABLED=true skips publishing.
@@ -11,10 +11,14 @@ description: Build and validate the Item Templates and Project Templates groups 
 
 inputs:
   channel:
-    description: stable, canary, alpha, rc, or current
+    description: stable, canary, alpha, rc, current, or lts
     required: true
   source-branch:
     description: Branch name written into the release notes. Defaults to github.ref_name.
+    required: false
+    default: ""
+  lts-version:
+    description: Toolkit major version for the LTS channel (for example 125). Required when channel is lts.
     required: false
     default: ""
   release-disabled:
@@ -60,27 +64,569 @@ runs:
         if ([string]::IsNullOrWhiteSpace($branch)) { $branch = '${{ github.ref_name }}' }
 
         switch ($channel) {
-          'stable' {
-            $title = 'Krypton Templates (Stable)'
+          'stable' { $title = 'Krypton Templates (Stable)'; $prerelease = 'false' }
+          'canary' { $title = 'Krypton Templates (Canary)'; $prerelease = 'true' }
+          'rc' { $title = 'Krypton Templates (Release Candidate)'; $prerelease = 'true' }
+          'alpha' { $title = 'Krypton Templates (Alpha)'; $prerelease = 'true' }
+          'current' { $title = 'Krypton Templates (Current)'; $prerelease = 'false' }
+          'lts' {
+            $ltsMajor = '${{ inputs.lts-version }}'.Trim()
+            if ($ltsMajor -notmatch '^[1-9][0-9]{2,}$') { throw "LTS channel requires a numeric toolkit major version (for example 125); received '$ltsMajor'." }
+            $title = "Krypton Templates (LTS V$ltsMajor)"
             $prerelease = 'false'
           }
-          'canary' {
-            $title = 'Krypton Templates (Canary)'
-            $prerelease = 'true'
+          default { throw "Unknown templates channel '$channel'. Expected stable, canary, alpha, rc, current, or lts." }
+        }
+        # Same four-part date layout as LibraryVersion in Directory.Build.targets.
+        # Standard channels use major 110; LTS uses its configured toolkit major version.
+        # The channel stays in the tag so this release does not collide with the
+        # NuGet tag v110.yy.M.day. A second publish on the same day updates this
+        # release. A fixed tag such as templates-stable piled every build onto one
+        # release (#4502).
+        $now = Get-Date
+        $versionMajor = if ($channel -eq 'lts') { [int]'${{ inputs.lts-version }}' } else { 110 }
+        $vsixVersion = "$versionMajor.$($now.Year - 2000).$($now.Month).$($now.DayOfYear)"
+        $version = if ($channel -eq 'lts') { "lts-v$versionMajor-$vsixVersion" } else { "$channel-$vsixVersion" }
+        $tag = "templates-$version"
+        $title = "$title $vsixVersion"
+
+        echo "branch=$branch" >> $env:GITHUB_OUTPUT
+        echo "channel=$channel" >> $env:GITHUB_OUTPUT
+        echo "tag=$tag" >> $env:GITHUB_OUTPUT
+        echo "title=$title" >> $env:GITHUB_OUTPUT
+        echo "prerelease=$prerelease" >> $env:GITHUB_OUTPUT
+        echo "version=$version" >> $env:GITHUB_OUTPUT
+        echo "vsix_version=$vsixVersion" >> $env:GITHUB_OUTPUT
+
+    - name: Apply channel NuGet package to project templates
+      if: steps.templates_release_kill_switch.outputs.enabled == 'true'
+      shell: pwsh
+      run: |
+        $ErrorActionPreference = 'Stop'
+        & "${{ github.workspace }}/Scripts/CI/Apply-TemplatesNuGetPackage.ps1" `
+          -Channel '${{ steps.channel.outputs.channel }}' `
+          -RepoRoot '${{ github.workspace }}'
+
+    - name: Build Visual Studio Templates zip artifacts
+      if: steps.templates_release_kill_switch.outputs.enabled == 'true'
+      id: package_templates
+      shell: pwsh
+      run: |
+        $ErrorActionPreference = 'Stop'
+
+        $root = $env:GITHUB_WORKSPACE
+        $outputRoot = Join-Path $root "artifacts\templates"
+        $itemRoot = Join-Path $root "Templates\ItemTemplates"
+        $projectRoot = Join-Path $root "Templates\ProjectTemplates"
+        $templateDefinitions = @(
+          @{ Type = 'Item'; Name = 'KryptonForm'; Directory = (Join-Path $itemRoot 'KryptonForm'); Asset = 'item-krypton-form' },
+          @{ Type = 'Item'; Name = 'KryptonRibbonForm'; Directory = (Join-Path $itemRoot 'KryptonRibbonForm'); Asset = 'item-krypton-ribbon-form' },
+          @{ Type = 'Item'; Name = 'KryptonCaptionForm'; Directory = (Join-Path $itemRoot 'KryptonCaptionForm'); Asset = 'item-krypton-caption-form' },
+          @{ Type = 'Project'; Name = 'KryptonWinFormsApp'; Directory = (Join-Path $projectRoot 'KryptonWinFormsApp'); Asset = 'project-krypton-winforms-app' },
+          @{ Type = 'Project'; Name = 'KryptonRibbonWinFormsApp'; Directory = (Join-Path $projectRoot 'KryptonRibbonWinFormsApp'); Asset = 'project-krypton-ribbon-winforms-app' },
+          @{ Type = 'Project'; Name = 'KryptonCaptionWinFormsApp'; Directory = (Join-Path $projectRoot 'KryptonCaptionWinFormsApp'); Asset = 'project-krypton-caption-winforms-app' }
+        )
+        $readmePath = Join-Path $root "Templates\README.md"
+        Add-Type -AssemblyName System.IO.Compression.FileSystem
+        foreach ($definition in $templateDefinitions) {
+          if (-not (Test-Path -LiteralPath $definition.Directory -PathType Container)) {
+            throw "Missing $($definition.Type.ToLowerInvariant()) template directory '$($definition.Name)': $($definition.Directory)"
           }
-          'rc' {
-            $title = 'Krypton Templates (Release Candidate)'
-            $prerelease = 'true'
+          $vstemplate = Get-ChildItem -LiteralPath $definition.Directory -Filter '*.vstemplate' -File -Recurse | Select-Object -First 1
+          if (-not $vstemplate) { throw "Template '$($definition.Name)' does not contain a .vstemplate file." }
+        }
+        if (-not (Test-Path -LiteralPath $readmePath -PathType Leaf)) { throw "Missing templates README: $readmePath" }
+
+        New-Item -Path $outputRoot -ItemType Directory -Force | Out-Null
+        $prefix = "krypton-templates-${{ steps.channel.outputs.version }}"
+        $itemGroupZip = Join-Path $outputRoot "$prefix-item-templates.zip"
+        $projectGroupZip = Join-Path $outputRoot "$prefix-project-templates.zip"
+        $bundleZip = Join-Path $outputRoot "$prefix-bundle.zip"
+        $assetPaths = [System.Collections.Generic.List[string]]::new()
+        $itemPaths = [System.Collections.Generic.List[string]]::new()
+        $projectPaths = [System.Collections.Generic.List[string]]::new()
+
+        Add-Type -AssemblyName System.IO.Compression.FileSystem
+        foreach ($definition in $templateDefinitions) {
+          $zipPath = Join-Path $outputRoot "$prefix-$($definition.Asset).zip"
+          if (Test-Path -LiteralPath $zipPath) { Remove-Item -LiteralPath $zipPath -Force }
+          # Individual template ZIPs have the .vstemplate at archive root for VS import.
+          Compress-Archive -Path (Join-Path $definition.Directory '*') -DestinationPath $zipPath -CompressionLevel Optimal
+          $archive = [System.IO.Compression.ZipFile]::OpenRead($zipPath)
+          try {
+            if (-not ($archive.Entries | Where-Object { $_.FullName -match '\.vstemplate$' })) {
+              throw "Packaged template '$($definition.Name)' has no .vstemplate entry: $zipPath"
+            }
+          } finally { $archive.Dispose() }
+          $assetPaths.Add($zipPath)
+          if ($definition.Type -eq 'Item') { $itemPaths.Add($zipPath) } else { $projectPaths.Add($zipPath) }
+          Write-Host "Packaged $($definition.Type) template: $($definition.Name) -> $zipPath"
+        }
+
+        foreach ($path in @($itemGroupZip, $projectGroupZip, $bundleZip)) {
+          if (Test-Path -LiteralPath $path) { Remove-Item -LiteralPath $path -Force }
+        }
+        # Group archives retain each named template directory; individual ZIPs remain directly installable.
+        Compress-Archive -Path (Join-Path $itemRoot '*') -DestinationPath $itemGroupZip -CompressionLevel Optimal
+        Compress-Archive -Path (Join-Path $projectRoot '*') -DestinationPath $projectGroupZip -CompressionLevel Optimal
+        Compress-Archive -Path (Join-Path $root 'Templates\*') -DestinationPath $bundleZip -CompressionLevel Optimal
+        $assetPaths.Add($itemGroupZip)
+        $assetPaths.Add($projectGroupZip)
+        $assetPaths.Add($bundleZip)
+
+        echo "output_dir=$outputRoot" >> $env:GITHUB_OUTPUT
+        echo "item_group_zip=$itemGroupZip" >> $env:GITHUB_OUTPUT
+        echo "project_group_zip=$projectGroupZip" >> $env:GITHUB_OUTPUT
+        echo "bundle_zip=$bundleZip" >> $env:GITHUB_OUTPUT
+        echo "item_template_count=$($itemPaths.Count)" >> $env:GITHUB_OUTPUT
+        echo "project_template_count=$($projectPaths.Count)" >> $env:GITHUB_OUTPUT
+
+    - name: Build template VSIX package
+      if: steps.templates_release_kill_switch.outputs.enabled == 'true'
+      id: build_vsix
+      shell: pwsh
+      run: |
+        $ErrorActionPreference = 'Stop'
+
+        $vsixProj = Join-Path $env:GITHUB_WORKSPACE "Templates\Vsix\Krypton.Templates.Vsix\Krypton.Templates.Vsix.csproj"
+        $manifestPath = Join-Path $env:GITHUB_WORKSPACE "Templates\Vsix\Krypton.Templates.Vsix\source.extension.vsixmanifest"
+        if (-not (Test-Path $vsixProj)) { throw "Missing VSIX project: $vsixProj" }
+        if (-not (Test-Path $manifestPath)) { throw "Missing VSIX manifest: $manifestPath" }
+
+        $vsixVersion = '${{ steps.channel.outputs.vsix_version }}'
+        $channel = '${{ steps.channel.outputs.channel }}'
+        $identityId = switch ($channel) {
+          'alpha'  { 'Krypton.Suite.StandardToolkit.Templates.Alpha' }
+          'canary' { 'Krypton.Suite.StandardToolkit.Templates.Canary' }
+          'rc'     { 'Krypton.Suite.StandardToolkit.Templates.RC' }
+          'stable' { 'Krypton.Suite.StandardToolkit.Templates' }
+          'current' { 'Krypton.Suite.StandardToolkit.Templates.Current' }
+          'lts' {
+            $ltsMajor = '${{ inputs.lts-version }}'.Trim()
+            if ($ltsMajor -notmatch '^[1-9][0-9]{2,}$') { throw "Invalid LTS toolkit major version '$ltsMajor'." }
+            "Krypton.Suite.StandardToolkit.Templates.LTS.V$ltsMajor"
           }
-          'alpha' {
-            $title = 'Krypton Templates (Alpha)'
-            $prerelease = 'true'
-          }
-          'current' {
-            $title = 'Krypton Templates (Current)'
+          default { throw "Marketplace VSIX identity is not configured for channel '$channel'." }
+        }
+        $displayName = switch ($channel) {
+          'alpha' { 'Krypton Templates - Nightly' }
+          'canary' { 'Krypton Templates - Canary' }
+          'rc' { 'Krypton Templates - RC' }
+          'stable' { 'Krypton Templates' }
+          'current' { 'Krypton Templates - Current' }
+          'lts' { "Krypton Templates - LTS V${{ inputs.lts-version }}" }
+        }
+        $manifest = Get-Content -Path $manifestPath -Raw -Encoding utf8
+        $manifest = $manifest.TrimStart([char]0xFEFF)
+        $manifest = [regex]::Replace($manifest, '<Identity Id="[^"]+" Version="[^"]+"', ('<Identity Id="' + $identityId + '" Version="' + $vsixVersion + '"'))
+        $manifest = [regex]::Replace($manifest, '<DisplayName>[^<]*</DisplayName>', ('<DisplayName>' + $displayName + '</DisplayName>'))
+        $manifest = [regex]::Replace($manifest, '\s*<Preview>true</Preview>', '')
+        if ($channel -in @('alpha', 'canary', 'rc')) {
+          $manifest = $manifest -replace '(<DisplayName>[^<]*</DisplayName>)', "`$1`n    <Preview>true</Preview>"
+        }
+
+        $utf8NoBom = New-Object System.Text.UTF8Encoding $false
+        [System.IO.File]::WriteAllText($manifestPath, $manifest, $utf8NoBom)
+
+        dotnet restore $vsixProj
+        dotnet msbuild $vsixProj `
+          /p:Configuration=Release `
+          /p:DeployExtension=false `
+          /p:VsixVersion=${{ steps.channel.outputs.vsix_version }}
+
+        $vsixBuildDir = Join-Path $env:GITHUB_WORKSPACE "Templates\Vsix\Krypton.Templates.Vsix\bin\Release"
+        $builtVsix = Get-ChildItem -Path $vsixBuildDir -Filter *.vsix -Recurse -ErrorAction SilentlyContinue |
+          Sort-Object LastWriteTime -Descending |
+          Select-Object -First 1
+        if (-not $builtVsix) { throw "VSIX was not produced under $vsixBuildDir" }
+
+        $vsixDest = Join-Path "${{ steps.package_templates.outputs.output_dir }}" "krypton-templates-${{ steps.channel.outputs.version }}.vsix"
+        Copy-Item $builtVsix.FullName $vsixDest -Force
+        echo "vsix_path=$vsixDest" >> $env:GITHUB_OUTPUT
+
+    - name: Upload workflow artifact
+      if: steps.templates_release_kill_switch.outputs.enabled == 'true'
+      uses: actions/upload-artifact@v7
+      with:
+        name: templates-${{ steps.channel.outputs.channel }}
+        path: |
+          ${{ steps.package_templates.outputs.output_dir }}/*.zip
+          ${{ steps.build_vsix.outputs.vsix_path }}
+        if-no-files-found: error
+
+    - name: Publish templates to GitHub Release
+      if: steps.templates_release_kill_switch.outputs.enabled == 'true'
+      id: publish
+      uses: softprops/action-gh-release@v3
+      with:
+        tag_name: ${{ steps.channel.outputs.tag }}
+        name: ${{ steps.channel.outputs.title }}
+        prerelease: ${{ steps.channel.outputs.prerelease }}
+        make_latest: ${{ steps.channel.outputs.channel == 'stable' && 'true' || 'false' }}
+        body: |
+          Visual Studio templates for Krypton Standard Toolkit.
+
+          This release matches the toolkit version. A later templates build on the same day updates this release.
+
+          **Recommended install:** download and run the `.vsix` attached to this release, then restart Visual Studio.
+
+          Included assets:
+          - VSIX package (one-click install for all six templates)
+          - Item Templates archive (3 item templates)
+          - Project Templates archive (3 project templates)
+          - Individual installable ZIP for each of the six templates
+          - Combined bundle archive with all templates and documentation
+
+          Template groups:
+          **Item Templates:** KryptonForm, KryptonRibbonForm, KryptonCaptionForm.
+          **Project Templates:** KryptonWinFormsApp, KryptonRibbonWinFormsApp, KryptonCaptionWinFormsApp.
+
+          Project templates reference the NuGet package for this channel (`Krypton.Standard.Toolkit`, `.Canary`, `.Nightly`, or `.RC`).
+
+          Source branch: `${{ steps.channel.outputs.branch }}`
+          Version: `${{ steps.channel.outputs.vsix_version }}`
+          ${{ steps.channel.outputs.channel == 'stable' && 'This stable build is also submitted to the Visual Studio Marketplace when publishing is configured.' || '' }}
+        files: |
+          ${{ steps.build_vsix.outputs.vsix_path }}
+          ${{ steps.package_templates.outputs.output_dir }}/*.zip
+        fail_on_unmatched_files: true
+        overwrite_files: true
+
+    - name: Export templates release outputs
+      id: export
+      if: steps.templates_release_kill_switch.outputs.enabled == 'true' && steps.publish.outcome == 'success'
+      shell: pwsh
+      run: |
+        $ErrorActionPreference = 'Stop'
+        echo "release_url=${{ steps.publish.outputs.url }}" >> $env:GITHUB_OUTPUT
+        echo "tag=${{ steps.channel.outputs.tag }}" >> $env:GITHUB_OUTPUT
+) { throw "LTS channel requires a numeric toolkit major version (for example 125); received '$ltsMajor'." }
+            $title = "Krypton Templates (LTS V$ltsMajor)"
             $prerelease = 'false'
           }
-          default { throw "Unknown templates channel '$channel'. Expected stable, canary, alpha, rc, or current." }
+          default { throw "Unknown templates channel '$channel'. Expected stable, canary, alpha, rc, current, or lts." }
+        }
+
+        # Same layout as LibraryVersion in Source/Krypton Components/Directory.Build.targets:
+        # 110.{yy}.{month}.{dayOfYear}. Local time matches MSBuild DateTime.Now.
+        # The channel stays in the tag so this release does not collide with the
+        # NuGet tag v110.yy.M.day. A second publish on the same day updates this
+        # release. A fixed tag such as templates-stable piled every build onto one
+        # release (#4502).
+        $now = Get-Date
+        $versionMajor = if ($channel -eq 'lts') { [int]'${{ inputs.lts-version }}' } else { 110 }
+        $vsixVersion = "$versionMajor.$($now.Year - 2000).$($now.Month).$($now.DayOfYear)"
+        $version = if ($channel -eq 'lts') { "lts-v$versionMajor-$vsixVersion" } else { "$channel-$vsixVersion" }
+        $tag = "templates-$version"
+        $title = "$title $vsixVersion"
+
+        echo "branch=$branch" >> $env:GITHUB_OUTPUT
+        echo "channel=$channel" >> $env:GITHUB_OUTPUT
+        echo "tag=$tag" >> $env:GITHUB_OUTPUT
+        echo "title=$title" >> $env:GITHUB_OUTPUT
+        echo "prerelease=$prerelease" >> $env:GITHUB_OUTPUT
+        echo "version=$version" >> $env:GITHUB_OUTPUT
+        echo "vsix_version=$vsixVersion" >> $env:GITHUB_OUTPUT
+
+    - name: Apply channel NuGet package to project templates
+      if: steps.templates_release_kill_switch.outputs.enabled == 'true'
+      shell: pwsh
+      run: |
+        $ErrorActionPreference = 'Stop'
+        & "${{ github.workspace }}/Scripts/CI/Apply-TemplatesNuGetPackage.ps1" `
+          -Channel '${{ steps.channel.outputs.channel }}' `
+          -RepoRoot '${{ github.workspace }}'
+
+    - name: Build Visual Studio Templates zip artifacts
+      if: steps.templates_release_kill_switch.outputs.enabled == 'true'
+      id: package_templates
+      shell: pwsh
+      run: |
+        $ErrorActionPreference = 'Stop'
+
+        $root = $env:GITHUB_WORKSPACE
+        $outputRoot = Join-Path $root "artifacts\templates"
+        $itemRoot = Join-Path $root "Templates\ItemTemplates"
+        $projectRoot = Join-Path $root "Templates\ProjectTemplates"
+        $templateDefinitions = @(
+          @{ Type = 'Item'; Name = 'KryptonForm'; Directory = (Join-Path $itemRoot 'KryptonForm'); Asset = 'item-krypton-form' },
+          @{ Type = 'Item'; Name = 'KryptonRibbonForm'; Directory = (Join-Path $itemRoot 'KryptonRibbonForm'); Asset = 'item-krypton-ribbon-form' },
+          @{ Type = 'Item'; Name = 'KryptonCaptionForm'; Directory = (Join-Path $itemRoot 'KryptonCaptionForm'); Asset = 'item-krypton-caption-form' },
+          @{ Type = 'Project'; Name = 'KryptonWinFormsApp'; Directory = (Join-Path $projectRoot 'KryptonWinFormsApp'); Asset = 'project-krypton-winforms-app' },
+          @{ Type = 'Project'; Name = 'KryptonRibbonWinFormsApp'; Directory = (Join-Path $projectRoot 'KryptonRibbonWinFormsApp'); Asset = 'project-krypton-ribbon-winforms-app' },
+          @{ Type = 'Project'; Name = 'KryptonCaptionWinFormsApp'; Directory = (Join-Path $projectRoot 'KryptonCaptionWinFormsApp'); Asset = 'project-krypton-caption-winforms-app' }
+        )
+        $readmePath = Join-Path $root "Templates\README.md"
+        Add-Type -AssemblyName System.IO.Compression.FileSystem
+        foreach ($definition in $templateDefinitions) {
+          if (-not (Test-Path -LiteralPath $definition.Directory -PathType Container)) {
+            throw "Missing $($definition.Type.ToLowerInvariant()) template directory '$($definition.Name)': $($definition.Directory)"
+          }
+          $vstemplate = Get-ChildItem -LiteralPath $definition.Directory -Filter '*.vstemplate' -File -Recurse | Select-Object -First 1
+          if (-not $vstemplate) { throw "Template '$($definition.Name)' does not contain a .vstemplate file." }
+        }
+        if (-not (Test-Path -LiteralPath $readmePath -PathType Leaf)) { throw "Missing templates README: $readmePath" }
+
+        New-Item -Path $outputRoot -ItemType Directory -Force | Out-Null
+        $prefix = "krypton-templates-${{ steps.channel.outputs.version }}"
+        $itemGroupZip = Join-Path $outputRoot "$prefix-item-templates.zip"
+        $projectGroupZip = Join-Path $outputRoot "$prefix-project-templates.zip"
+        $bundleZip = Join-Path $outputRoot "$prefix-bundle.zip"
+        $assetPaths = [System.Collections.Generic.List[string]]::new()
+        $itemPaths = [System.Collections.Generic.List[string]]::new()
+        $projectPaths = [System.Collections.Generic.List[string]]::new()
+
+        Add-Type -AssemblyName System.IO.Compression.FileSystem
+        foreach ($definition in $templateDefinitions) {
+          $zipPath = Join-Path $outputRoot "$prefix-$($definition.Asset).zip"
+          if (Test-Path -LiteralPath $zipPath) { Remove-Item -LiteralPath $zipPath -Force }
+          # Individual template ZIPs have the .vstemplate at archive root for VS import.
+          Compress-Archive -Path (Join-Path $definition.Directory '*') -DestinationPath $zipPath -CompressionLevel Optimal
+          $archive = [System.IO.Compression.ZipFile]::OpenRead($zipPath)
+          try {
+            if (-not ($archive.Entries | Where-Object { $_.FullName -match '\.vstemplate$' })) {
+              throw "Packaged template '$($definition.Name)' has no .vstemplate entry: $zipPath"
+            }
+          } finally { $archive.Dispose() }
+          $assetPaths.Add($zipPath)
+          if ($definition.Type -eq 'Item') { $itemPaths.Add($zipPath) } else { $projectPaths.Add($zipPath) }
+          Write-Host "Packaged $($definition.Type) template: $($definition.Name) -> $zipPath"
+        }
+
+        foreach ($path in @($itemGroupZip, $projectGroupZip, $bundleZip)) {
+          if (Test-Path -LiteralPath $path) { Remove-Item -LiteralPath $path -Force }
+        }
+        # Group archives retain each named template directory; individual ZIPs remain directly installable.
+        Compress-Archive -Path (Join-Path $itemRoot '*') -DestinationPath $itemGroupZip -CompressionLevel Optimal
+        Compress-Archive -Path (Join-Path $projectRoot '*') -DestinationPath $projectGroupZip -CompressionLevel Optimal
+        Compress-Archive -Path (Join-Path $root 'Templates\*') -DestinationPath $bundleZip -CompressionLevel Optimal
+        $assetPaths.Add($itemGroupZip)
+        $assetPaths.Add($projectGroupZip)
+        $assetPaths.Add($bundleZip)
+
+        echo "output_dir=$outputRoot" >> $env:GITHUB_OUTPUT
+        echo "item_group_zip=$itemGroupZip" >> $env:GITHUB_OUTPUT
+        echo "project_group_zip=$projectGroupZip" >> $env:GITHUB_OUTPUT
+        echo "bundle_zip=$bundleZip" >> $env:GITHUB_OUTPUT
+        echo "item_template_count=$($itemPaths.Count)" >> $env:GITHUB_OUTPUT
+        echo "project_template_count=$($projectPaths.Count)" >> $env:GITHUB_OUTPUT
+
+    - name: Build template VSIX package
+      if: steps.templates_release_kill_switch.outputs.enabled == 'true'
+      id: build_vsix
+      shell: pwsh
+      run: |
+        $ErrorActionPreference = 'Stop'
+
+        $vsixProj = Join-Path $env:GITHUB_WORKSPACE "Templates\Vsix\Krypton.Templates.Vsix\Krypton.Templates.Vsix.csproj"
+        $manifestPath = Join-Path $env:GITHUB_WORKSPACE "Templates\Vsix\Krypton.Templates.Vsix\source.extension.vsixmanifest"
+        if (-not (Test-Path $vsixProj)) { throw "Missing VSIX project: $vsixProj" }
+        if (-not (Test-Path $manifestPath)) { throw "Missing VSIX manifest: $manifestPath" }
+
+        $vsixVersion = '${{ steps.channel.outputs.vsix_version }}'
+        $channel = '${{ steps.channel.outputs.channel }}'
+        $identityId = switch ($channel) {
+          'alpha'  { 'Krypton.Suite.StandardToolkit.Templates.Alpha' }
+          'canary' { 'Krypton.Suite.StandardToolkit.Templates.Canary' }
+          'rc'     { 'Krypton.Suite.StandardToolkit.Templates.RC' }
+          'stable'  { 'Krypton.Suite.StandardToolkit.Templates' }
+          'current' { 'Krypton.Suite.StandardToolkit.Templates.Current' }
+          default  { throw "Marketplace VSIX identity is not configured for channel '$channel'." }
+        }
+        $displayName = switch ($channel) {
+          'alpha'  { 'Krypton Templates - Nightly' }
+          'canary' { 'Krypton Templates - Canary' }
+          'rc'     { 'Krypton Templates - RC' }
+          'stable'  { 'Krypton Templates' }
+          'current' { 'Krypton Templates - Current' }
+        }
+
+        $manifest = Get-Content -Path $manifestPath -Raw -Encoding utf8
+        $manifest = $manifest.TrimStart([char]0xFEFF)
+        $manifest = [regex]::Replace($manifest, '<Identity Id="[^"]+" Version="[^"]+"', ('<Identity Id="' + $identityId + '" Version="' + $vsixVersion + '"'))
+        $manifest = [regex]::Replace($manifest, '<DisplayName>[^<]*</DisplayName>', ('<DisplayName>' + $displayName + '</DisplayName>'))
+        $manifest = [regex]::Replace($manifest, '\s*<Preview>true</Preview>', '')
+        if ($channel -in @('alpha', 'canary', 'rc')) {
+          $manifest = $manifest -replace '(<DisplayName>[^<]*</DisplayName>)', "`$1`n    <Preview>true</Preview>"
+        }
+
+        $utf8NoBom = New-Object System.Text.UTF8Encoding $false
+        [System.IO.File]::WriteAllText($manifestPath, $manifest, $utf8NoBom)
+
+        dotnet restore $vsixProj
+        dotnet msbuild $vsixProj `
+          /p:Configuration=Release `
+          /p:DeployExtension=false `
+          /p:VsixVersion=${{ steps.channel.outputs.vsix_version }}
+
+        $vsixBuildDir = Join-Path $env:GITHUB_WORKSPACE "Templates\Vsix\Krypton.Templates.Vsix\bin\Release"
+        $builtVsix = Get-ChildItem -Path $vsixBuildDir -Filter *.vsix -Recurse -ErrorAction SilentlyContinue |
+          Sort-Object LastWriteTime -Descending |
+          Select-Object -First 1
+        if (-not $builtVsix) { throw "VSIX was not produced under $vsixBuildDir" }
+
+        $vsixDest = Join-Path "${{ steps.package_templates.outputs.output_dir }}" "krypton-templates-${{ steps.channel.outputs.version }}.vsix"
+        Copy-Item $builtVsix.FullName $vsixDest -Force
+        echo "vsix_path=$vsixDest" >> $env:GITHUB_OUTPUT
+
+    - name: Upload workflow artifact
+      if: steps.templates_release_kill_switch.outputs.enabled == 'true'
+      uses: actions/upload-artifact@v7
+      with:
+        name: templates-${{ steps.channel.outputs.channel }}
+        path: |
+          ${{ steps.package_templates.outputs.output_dir }}/*.zip
+          ${{ steps.build_vsix.outputs.vsix_path }}
+        if-no-files-found: error
+
+    - name: Publish templates to GitHub Release
+      if: steps.templates_release_kill_switch.outputs.enabled == 'true'
+      id: publish
+      uses: softprops/action-gh-release@v3
+      with:
+        tag_name: ${{ steps.channel.outputs.tag }}
+        name: ${{ steps.channel.outputs.title }}
+        prerelease: ${{ steps.channel.outputs.prerelease }}
+        make_latest: ${{ steps.channel.outputs.channel == 'stable' && 'true' || 'false' }}
+        body: |
+          Visual Studio templates for Krypton Standard Toolkit.
+
+          This release matches the toolkit version. A later templates build on the same day updates this release.
+
+          **Recommended install:** download and run the `.vsix` attached to this release, then restart Visual Studio.
+
+          Included assets:
+          - VSIX package (one-click install for all six templates)
+          - Item Templates archive (3 item templates)
+          - Project Templates archive (3 project templates)
+          - Individual installable ZIP for each of the six templates
+          - Combined bundle archive with all templates and documentation
+
+          Template groups:
+          **Item Templates:** KryptonForm, KryptonRibbonForm, KryptonCaptionForm.
+          **Project Templates:** KryptonWinFormsApp, KryptonRibbonWinFormsApp, KryptonCaptionWinFormsApp.
+
+          Project templates reference the NuGet package for this channel (`Krypton.Standard.Toolkit`, `.Canary`, `.Nightly`, or `.RC`).
+
+          Source branch: `${{ steps.channel.outputs.branch }}`
+          Version: `${{ steps.channel.outputs.vsix_version }}`
+          ${{ steps.channel.outputs.channel == 'stable' && 'This stable build is also submitted to the Visual Studio Marketplace when publishing is configured.' || '' }}
+        files: |
+          ${{ steps.build_vsix.outputs.vsix_path }}
+          ${{ steps.package_templates.outputs.output_dir }}/*.zip
+        fail_on_unmatched_files: true
+        overwrite_files: true
+
+    - name: Export templates release outputs
+      id: export
+      if: steps.templates_release_kill_switch.outputs.enabled == 'true' && steps.publish.outcome == 'success'
+      shell: pwsh
+      run: |
+        $ErrorActionPreference = 'Stop'
+        echo "release_url=${{ steps.publish.outputs.url }}" >> $env:GITHUB_OUTPUT
+        echo "tag=${{ steps.channel.outputs.tag }}" >> $env:GITHUB_OUTPUT
+) { throw "Invalid LTS toolkit major version '$ltsMajor'." }
+            "Krypton.Suite.StandardToolkit.Templates.LTS.V$ltsMajor"
+          }
+          default  { throw "Marketplace VSIX identity is not configured for channel '$channel'." }
+        }
+        $displayName = switch ($channel) {
+          'alpha'  { 'Krypton Templates - Nightly' }
+          'canary' { 'Krypton Templates - Canary' }
+          'rc'     { 'Krypton Templates - RC' }
+          'stable'  { 'Krypton Templates' }
+          'current' { 'Krypton Templates - Current' }
+        }
+
+        $manifest = Get-Content -Path $manifestPath -Raw -Encoding utf8
+        $manifest = $manifest.TrimStart([char]0xFEFF)
+        $manifest = [regex]::Replace($manifest, '<Identity Id="[^"]+" Version="[^"]+"', ('<Identity Id="' + $identityId + '" Version="' + $vsixVersion + '"'))
+        $manifest = [regex]::Replace($manifest, '<DisplayName>[^<]*</DisplayName>', ('<DisplayName>' + $displayName + '</DisplayName>'))
+        $manifest = [regex]::Replace($manifest, '\s*<Preview>true</Preview>', '')
+        if ($channel -in @('alpha', 'canary', 'rc')) {
+          $manifest = $manifest -replace '(<DisplayName>[^<]*</DisplayName>)', "`$1`n    <Preview>true</Preview>"
+        }
+
+        $utf8NoBom = New-Object System.Text.UTF8Encoding $false
+        [System.IO.File]::WriteAllText($manifestPath, $manifest, $utf8NoBom)
+
+        dotnet restore $vsixProj
+        dotnet msbuild $vsixProj `
+          /p:Configuration=Release `
+          /p:DeployExtension=false `
+          /p:VsixVersion=${{ steps.channel.outputs.vsix_version }}
+
+        $vsixBuildDir = Join-Path $env:GITHUB_WORKSPACE "Templates\Vsix\Krypton.Templates.Vsix\bin\Release"
+        $builtVsix = Get-ChildItem -Path $vsixBuildDir -Filter *.vsix -Recurse -ErrorAction SilentlyContinue |
+          Sort-Object LastWriteTime -Descending |
+          Select-Object -First 1
+        if (-not $builtVsix) { throw "VSIX was not produced under $vsixBuildDir" }
+
+        $vsixDest = Join-Path "${{ steps.package_templates.outputs.output_dir }}" "krypton-templates-${{ steps.channel.outputs.version }}.vsix"
+        Copy-Item $builtVsix.FullName $vsixDest -Force
+        echo "vsix_path=$vsixDest" >> $env:GITHUB_OUTPUT
+
+    - name: Upload workflow artifact
+      if: steps.templates_release_kill_switch.outputs.enabled == 'true'
+      uses: actions/upload-artifact@v7
+      with:
+        name: templates-${{ steps.channel.outputs.channel }}
+        path: |
+          ${{ steps.package_templates.outputs.output_dir }}/*.zip
+          ${{ steps.build_vsix.outputs.vsix_path }}
+        if-no-files-found: error
+
+    - name: Publish templates to GitHub Release
+      if: steps.templates_release_kill_switch.outputs.enabled == 'true'
+      id: publish
+      uses: softprops/action-gh-release@v3
+      with:
+        tag_name: ${{ steps.channel.outputs.tag }}
+        name: ${{ steps.channel.outputs.title }}
+        prerelease: ${{ steps.channel.outputs.prerelease }}
+        make_latest: ${{ steps.channel.outputs.channel == 'stable' && 'true' || 'false' }}
+        body: |
+          Visual Studio templates for Krypton Standard Toolkit.
+
+          This release matches the toolkit version. A later templates build on the same day updates this release.
+
+          **Recommended install:** download and run the `.vsix` attached to this release, then restart Visual Studio.
+
+          Included assets:
+          - VSIX package (one-click install for all six templates)
+          - Item Templates archive (3 item templates)
+          - Project Templates archive (3 project templates)
+          - Individual installable ZIP for each of the six templates
+          - Combined bundle archive with all templates and documentation
+
+          Template groups:
+          **Item Templates:** KryptonForm, KryptonRibbonForm, KryptonCaptionForm.
+          **Project Templates:** KryptonWinFormsApp, KryptonRibbonWinFormsApp, KryptonCaptionWinFormsApp.
+
+          Project templates reference the NuGet package for this channel (`Krypton.Standard.Toolkit`, `.Canary`, `.Nightly`, or `.RC`).
+
+          Source branch: `${{ steps.channel.outputs.branch }}`
+          Version: `${{ steps.channel.outputs.vsix_version }}`
+          ${{ steps.channel.outputs.channel == 'stable' && 'This stable build is also submitted to the Visual Studio Marketplace when publishing is configured.' || '' }}
+        files: |
+          ${{ steps.build_vsix.outputs.vsix_path }}
+          ${{ steps.package_templates.outputs.output_dir }}/*.zip
+        fail_on_unmatched_files: true
+        overwrite_files: true
+
+    - name: Export templates release outputs
+      id: export
+      if: steps.templates_release_kill_switch.outputs.enabled == 'true' && steps.publish.outcome == 'success'
+      shell: pwsh
+      run: |
+        $ErrorActionPreference = 'Stop'
+        echo "release_url=${{ steps.publish.outputs.url }}" >> $env:GITHUB_OUTPUT
+        echo "tag=${{ steps.channel.outputs.tag }}" >> $env:GITHUB_OUTPUT
+) { throw "LTS channel requires a numeric toolkit major version (for example 125); received '$ltsMajor'." }
+            $title = "Krypton Templates (LTS V$ltsMajor)"
+            $prerelease = 'false'
+          }
+          default { throw "Unknown templates channel '$channel'. Expected stable, canary, alpha, rc, current, or lts." }
         }
 
         # Same layout as LibraryVersion in Source/Krypton Components/Directory.Build.targets:
@@ -199,9 +745,32 @@ runs:
         if (-not (Test-Path $manifestPath)) { throw "Missing VSIX manifest: $manifestPath" }
 
         $vsixVersion = '${{ steps.channel.outputs.vsix_version }}'
+        $channel = '${{ steps.channel.outputs.channel }}'
+        $identityId = switch ($channel) {
+          'alpha'  { 'Krypton.Suite.StandardToolkit.Templates.Alpha' }
+          'canary' { 'Krypton.Suite.StandardToolkit.Templates.Canary' }
+          'rc'     { 'Krypton.Suite.StandardToolkit.Templates.RC' }
+          'stable'  { 'Krypton.Suite.StandardToolkit.Templates' }
+          'current' { 'Krypton.Suite.StandardToolkit.Templates.Current' }
+          default  { throw "Marketplace VSIX identity is not configured for channel '$channel'." }
+        }
+        $displayName = switch ($channel) {
+          'alpha'  { 'Krypton Templates - Nightly' }
+          'canary' { 'Krypton Templates - Canary' }
+          'rc'     { 'Krypton Templates - RC' }
+          'stable'  { 'Krypton Templates' }
+          'current' { 'Krypton Templates - Current' }
+        }
+
         $manifest = Get-Content -Path $manifestPath -Raw -Encoding utf8
         $manifest = $manifest.TrimStart([char]0xFEFF)
-        $manifest = $manifest -replace '(<Identity Id="Krypton\.Suite\.StandardToolkit\.Templates" Version=")[^"]*"', "`${1}$vsixVersion`""
+        $manifest = [regex]::Replace($manifest, '<Identity Id="[^"]+" Version="[^"]+"', ('<Identity Id="' + $identityId + '" Version="' + $vsixVersion + '"'))
+        $manifest = [regex]::Replace($manifest, '<DisplayName>[^<]*</DisplayName>', ('<DisplayName>' + $displayName + '</DisplayName>'))
+        $manifest = [regex]::Replace($manifest, '\s*<Preview>true</Preview>', '')
+        if ($channel -in @('alpha', 'canary', 'rc')) {
+          $manifest = $manifest -replace '(<DisplayName>[^<]*</DisplayName>)', "`$1`n    <Preview>true</Preview>"
+        }
+
         $utf8NoBom = New-Object System.Text.UTF8Encoding $false
         [System.IO.File]::WriteAllText($manifestPath, $manifest, $utf8NoBom)
 
