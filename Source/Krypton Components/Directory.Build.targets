@@ -291,4 +291,6 @@
 			Condition="Exists('$(MSBuildThisFileDirectory)Common\Krypton.Shared.Package.targets')" />
 	<Import Project="$(MSBuildThisFileDirectory)Common\Krypton.Resources.Package.targets"
 			Condition="Exists('$(MSBuildThisFileDirectory)Common\Krypton.Resources.Package.targets')" />
+	<Import Project="$(MSBuildThisFileDirectory)Common\Krypton.Translations.Package.targets"
+			Condition="Exists('$(MSBuildThisFileDirectory)Common\Krypton.Translations.Package.targets')" />
 </Project>

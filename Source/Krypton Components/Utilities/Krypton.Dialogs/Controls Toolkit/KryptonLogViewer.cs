@@ -20,7 +20,11 @@ public static class KryptonLogViewer
     public static KryptonLogViewerStrings Strings { get; } = new();
 
     /// <summary>Displays the log viewer as a modal dialog.</summary>
-    public static DialogResult Show() => Show(null);
+    public static DialogResult Show()
+    {
+        DialogsTranslationCatalog.Ensure();
+        return Show(null);
+    }
 
     /// <summary>Displays the log viewer as a modal dialog owned by <paramref name="owner"/>.</summary>
     /// <param name="owner">Optional owner window.</param>

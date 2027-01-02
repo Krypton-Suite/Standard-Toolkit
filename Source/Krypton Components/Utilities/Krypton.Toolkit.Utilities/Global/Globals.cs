@@ -61,6 +61,7 @@ global using System.Linq.Expressions;
 global using Microsoft.Win32;
 
 global using Krypton.Shared;
+global using Krypton.Translations;
 global using Krypton.Ribbon;
 global using Krypton.Toolkit;
 global using Krypton.Navigator;

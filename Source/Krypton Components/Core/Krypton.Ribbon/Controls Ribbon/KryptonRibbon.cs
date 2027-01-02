@@ -407,6 +407,7 @@ public partial class KryptonRibbon : VisualSimple,
         _selectedContext = string.Empty;
         _allowDetach = false;
 
+        RibbonTranslationCatalog.Ensure();
         FloatingWindowText = KryptonManager.Strings.MiscellaneousStrings.RibbonFloatingWindowText;
 
         CreateRibbonCollections();

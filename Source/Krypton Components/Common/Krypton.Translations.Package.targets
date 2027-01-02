@@ -1,0 +1,64 @@
+﻿<Project>
+	<!--
+	  Include Krypton.Translations.dll in packable Krypton module packages.
+	  Same pattern as Krypton.Shared.Package.targets.
+	-->
+	<PropertyGroup Condition="'$(IsPackable)' != 'false' And '$(PackageId)' != '' And !$(PackageId.StartsWith('Krypton.Standard.Toolkit'))">
+		<TargetsForTfmSpecificContentInPackage>$(TargetsForTfmSpecificContentInPackage);KryptonIncludeTranslationsInPackage</TargetsForTfmSpecificContentInPackage>
+	</PropertyGroup>
+
+	<!-- Parallel inner TFM packs can collect files before Krypton.Translations has copied into Bin. -->
+	<Target Name="KryptonEnsureTranslationsForPackage"
+	        BeforeTargets="KryptonIncludeTranslationsInPackage;AddReferencedAssembliesToPackage"
+	        Condition="'$(TargetFramework)' != '' And !Exists('$(KryptonBuildOutputRoot)$(Configuration)\$(TargetFramework)\Krypton.Translations.dll')">
+		<MSBuild Projects="$(MSBuildThisFileDirectory)..\Shared\Krypton.Translations\Krypton.Translations.csproj"
+		         Properties="Configuration=$(Configuration);TargetFramework=$(TargetFramework);TargetFrameworks=$(TargetFramework)"
+		         Targets="Build" />
+	</Target>
+
+	<Target Name="KryptonIncludeTranslationsInPackage">
+		<PropertyGroup>
+			<_KryptonTranslationsLibDir>$(KryptonBuildOutputRoot)$(Configuration)\$(TargetFramework)\</_KryptonTranslationsLibDir>
+			<_KryptonTranslationsLibFolderName Condition="'$(_KryptonPackageLibFolder)' != ''">$(_KryptonPackageLibFolder)</_KryptonTranslationsLibFolderName>
+			<_KryptonTranslationsLibFolderName Condition="'$(_KryptonTranslationsLibFolderName)' == ''">$(TargetFramework)</_KryptonTranslationsLibFolderName>
+		</PropertyGroup>
+		<ItemGroup>
+			<TfmSpecificPackageFile Include="$(_KryptonTranslationsLibDir)Krypton.Translations.dll" Condition="Exists('$(_KryptonTranslationsLibDir)Krypton.Translations.dll')">
+				<PackagePath>lib\$(_KryptonTranslationsLibFolderName)\</PackagePath>
+			</TfmSpecificPackageFile>
+			<TfmSpecificPackageFile Include="$(_KryptonTranslationsLibDir)Krypton.Translations.xml" Condition="Exists('$(_KryptonTranslationsLibDir)Krypton.Translations.xml')">
+				<PackagePath>lib\$(_KryptonTranslationsLibFolderName)\</PackagePath>
+			</TfmSpecificPackageFile>
+			<TfmSpecificPackageFile Include="$(_KryptonTranslationsLibDir)Krypton.Translations.pdb" Condition="'$(IncludeSymbols)' == 'true' And Exists('$(_KryptonTranslationsLibDir)Krypton.Translations.pdb')">
+				<PackagePath>lib\$(_KryptonTranslationsLibFolderName)\</PackagePath>
+			</TfmSpecificPackageFile>
+			<TfmSpecificPackageFile Include="$(_KryptonTranslationsLibDir)System.Text.Json.dll" Condition="$(TargetFramework.StartsWith('net4')) And Exists('$(_KryptonTranslationsLibDir)System.Text.Json.dll')">
+				<PackagePath>lib\$(_KryptonTranslationsLibFolderName)\</PackagePath>
+			</TfmSpecificPackageFile>
+			<TfmSpecificPackageFile Include="$(_KryptonTranslationsLibDir)System.Text.Encodings.Web.dll" Condition="$(TargetFramework.StartsWith('net4')) And Exists('$(_KryptonTranslationsLibDir)System.Text.Encodings.Web.dll')">
+				<PackagePath>lib\$(_KryptonTranslationsLibFolderName)\</PackagePath>
+			</TfmSpecificPackageFile>
+			<TfmSpecificPackageFile Include="$(_KryptonTranslationsLibDir)System.Memory.dll" Condition="$(TargetFramework.StartsWith('net4')) And Exists('$(_KryptonTranslationsLibDir)System.Memory.dll')">
+				<PackagePath>lib\$(_KryptonTranslationsLibFolderName)\</PackagePath>
+			</TfmSpecificPackageFile>
+			<TfmSpecificPackageFile Include="$(_KryptonTranslationsLibDir)System.Buffers.dll" Condition="$(TargetFramework.StartsWith('net4')) And Exists('$(_KryptonTranslationsLibDir)System.Buffers.dll')">
+				<PackagePath>lib\$(_KryptonTranslationsLibFolderName)\</PackagePath>
+			</TfmSpecificPackageFile>
+			<TfmSpecificPackageFile Include="$(_KryptonTranslationsLibDir)System.Runtime.CompilerServices.Unsafe.dll" Condition="$(TargetFramework.StartsWith('net4')) And Exists('$(_KryptonTranslationsLibDir)System.Runtime.CompilerServices.Unsafe.dll')">
+				<PackagePath>lib\$(_KryptonTranslationsLibFolderName)\</PackagePath>
+			</TfmSpecificPackageFile>
+			<TfmSpecificPackageFile Include="$(_KryptonTranslationsLibDir)System.Threading.Tasks.Extensions.dll" Condition="$(TargetFramework.StartsWith('net4')) And Exists('$(_KryptonTranslationsLibDir)System.Threading.Tasks.Extensions.dll')">
+				<PackagePath>lib\$(_KryptonTranslationsLibFolderName)\</PackagePath>
+			</TfmSpecificPackageFile>
+			<TfmSpecificPackageFile Include="$(_KryptonTranslationsLibDir)Microsoft.Bcl.AsyncInterfaces.dll" Condition="$(TargetFramework.StartsWith('net4')) And Exists('$(_KryptonTranslationsLibDir)Microsoft.Bcl.AsyncInterfaces.dll')">
+				<PackagePath>lib\$(_KryptonTranslationsLibFolderName)\</PackagePath>
+			</TfmSpecificPackageFile>
+			<TfmSpecificPackageFile Include="$(_KryptonTranslationsLibDir)System.IO.Pipelines.dll" Condition="$(TargetFramework.StartsWith('net4')) And Exists('$(_KryptonTranslationsLibDir)System.IO.Pipelines.dll')">
+				<PackagePath>lib\$(_KryptonTranslationsLibFolderName)\</PackagePath>
+			</TfmSpecificPackageFile>
+			<TfmSpecificPackageFile Include="$(_KryptonTranslationsLibDir)System.Threading.Channels.dll" Condition="$(TargetFramework.StartsWith('net4')) And Exists('$(_KryptonTranslationsLibDir)System.Threading.Channels.dll')">
+				<PackagePath>lib\$(_KryptonTranslationsLibFolderName)\</PackagePath>
+			</TfmSpecificPackageFile>
+		</ItemGroup>
+	</Target>
+</Project>

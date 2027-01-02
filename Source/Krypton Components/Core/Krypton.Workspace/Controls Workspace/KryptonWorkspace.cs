@@ -239,6 +239,8 @@ public class KryptonWorkspace : VisualContainerControl,
         Root.MaximizeRestoreClicked += OnChildrenMaximizeRestoreClicked;
         Root.WorkspaceControl = this;
         ContextMenus = new WorkspaceMenus(this);
+        WorkspaceTranslationCatalog.Ensure();
+        TranslationCatalogBootstrap.CopyStringProperties(WorkspaceTranslationCatalog.Strings, ContextMenus);
         _workspaceToSeparator = new WorkspaceItemToSeparator();
         _cellPageNotify = new CellPageNotify(this);
         _compactFlags = CompactFlags.All;

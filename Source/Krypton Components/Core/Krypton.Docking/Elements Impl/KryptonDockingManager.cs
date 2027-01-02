@@ -4165,6 +4165,8 @@ public class KryptonDockingManager : DockingElementOpenCollection
     private void InitializeManager()
     {
         Strings = new DockingManagerStrings(this);
+        DockingTranslationCatalog.Ensure();
+        TranslationCatalogBootstrap.CopyStringProperties(DockingTranslationCatalog.Strings, Strings);
         Strings.PropertyChanged += OnStringPropertyChanged;
         DefaultCloseRequest = DockingCloseRequest.HidePage;
     }

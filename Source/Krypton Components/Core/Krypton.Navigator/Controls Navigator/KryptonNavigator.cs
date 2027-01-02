@@ -277,6 +277,7 @@ public class KryptonNavigator : VisualSimple,
         // Size of control is not related to a font, so fixed in size
         SetStyle(ControlStyles.FixedHeight | ControlStyles.FixedWidth, true);
 
+        NavigatorTranslationCatalog.Ensure();
         AssignDefaultFields();
         CreatePageCollection();
         CreateStorageObjects();

@@ -48,6 +48,9 @@
 
 ## 2027-11-xx - Build 2711 (V120 Nightly) - November 2027
 
+- Implemented [#4996](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4996), Independent translation catalogs for each library that owns localisable strings.
+  - `Krypton.Translations` supplies XML/JSON catalogs, culture fallback, validation, and merge. Existing `KryptonManager`, `ToolkitTranslations`, Ribbon, and custom-strings files keep working.
+  - Docking, Workspace, Navigator, Ribbon chrome, Utilities, Dialogs, Drawing, Gauges, Graphs, Navigator.Utilities, and Resources can load their own catalog files without requiring the other libraries.
 - Resolved [#5022](https://github.com/Krypton-Suite/Standard-Toolkit/issues/5022), Visual Studio freezes when changing the color palette on `KryptonManager`
   - Visual Studio designer PaletteMode drop-downs stay responsive and still list extra themes.
 - Resolved [#5038](https://github.com/Krypton-Suite/Standard-Toolkit/issues/5038), Documentation mentions "4.8.2" when 4.7.2 should

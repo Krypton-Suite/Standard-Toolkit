@@ -55,6 +55,7 @@ global using System.Xml;
 #endregion
 
 #region Internal Resources
+global using Krypton.Translations;
 global using Krypton.Toolkit.Properties;
 global using Krypton.Toolkit.ResourceFiles.Arrows;
 global using Krypton.Toolkit.ResourceFiles.Buttons;

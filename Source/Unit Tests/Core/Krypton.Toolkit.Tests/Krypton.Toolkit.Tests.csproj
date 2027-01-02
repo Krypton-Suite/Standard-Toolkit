@@ -24,6 +24,7 @@
 		<ProjectReference Include="..\..\..\Krypton Components\Utilities\Krypton.Drawing\Krypton.Drawing.csproj" />
 		<ProjectReference Include="..\..\..\Krypton Components\Shared\Krypton.Themes\Krypton.Themes.csproj" />
 		<ProjectReference Include="..\..\..\Krypton Components\Shared\Krypton.Shared\Krypton.Shared.csproj" />
+		<ProjectReference Include="..\..\..\Krypton Components\Shared\Krypton.Translations\Krypton.Translations.csproj" />
 	</ItemGroup>
 
 	  <ItemGroup>

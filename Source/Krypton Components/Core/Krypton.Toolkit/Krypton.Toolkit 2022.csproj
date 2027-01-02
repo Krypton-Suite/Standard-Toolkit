@@ -331,6 +331,7 @@
 		   Because PrivateAssets="all" stops the reference flowing transitively, every sibling project that compiles
 		   against Krypton.Interop internals (net4x nullable attribute polyfills) carries its own direct reference. -->
 	  <ProjectReference Include="..\..\Shared\Krypton.Shared\Krypton.Shared.csproj" PrivateAssets="all" />
+	  <ProjectReference Include="..\..\Shared\Krypton.Translations\Krypton.Translations.csproj" PrivateAssets="all" />
   </ItemGroup>
 
   <PropertyGroup>

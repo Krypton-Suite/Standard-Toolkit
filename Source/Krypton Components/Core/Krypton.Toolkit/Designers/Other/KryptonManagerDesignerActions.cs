@@ -314,4 +314,84 @@ internal static class KryptonManagerDesignerActions
             KryptonExceptionHandler.CaptureException(exc, showStackTrace: SharedStaticConstants.DEFAULT_USE_STACK_TRACE);
         }
     }
+
+    /// <summary>Loads a generic library catalog file. Missing or invalid files do not crash the designer.</summary>
+    public static void LoadLibraryCatalog(KryptonManager? manager)
+    {
+        if (manager == null)
+        {
+            return;
+        }
+
+        try
+        {
+            using var ofd = new OpenFileDialog
+            {
+                CheckFileExists = true,
+                CheckPathExists = true,
+                FileName = @"Krypton.Toolkit",
+                DefaultExt = @"xml",
+                Filter = @"Catalog files (*.xml;*.json)|*.xml;*.json|All files (*.*)|*.*",
+                Title = @"Load Library Catalog"
+            };
+            if (ofd.ShowDialog() != DialogResult.OK || string.IsNullOrWhiteSpace(ofd.FileName) || !File.Exists(ofd.FileName))
+            {
+                return;
+            }
+
+            KryptonManager.LoadLibraryCatalogFromFile(ofd.FileName);
+        }
+        catch (Exception exc)
+        {
+            KryptonExceptionHandler.CaptureException(exc, showStackTrace: SharedStaticConstants.DEFAULT_USE_STACK_TRACE);
+        }
+    }
+
+    /// <summary>Saves the Toolkit library catalog. Failures are reported without crashing the designer.</summary>
+    public static void SaveLibraryCatalog(KryptonManager? manager)
+    {
+        if (manager == null)
+        {
+            return;
+        }
+
+        try
+        {
+            using var sfd = new SaveFileDialog
+            {
+                FileName = @"Krypton.Toolkit.xml",
+                DefaultExt = @"xml",
+                Filter = @"XML catalog (*.xml)|*.xml|JSON catalog (*.json)|*.json",
+                Title = @"Save Library Catalog"
+            };
+            if (sfd.ShowDialog() != DialogResult.OK || string.IsNullOrWhiteSpace(sfd.FileName))
+            {
+                return;
+            }
+
+            KryptonManager.SaveLibraryCatalogToFile(sfd.FileName);
+        }
+        catch (Exception exc)
+        {
+            KryptonExceptionHandler.CaptureException(exc, showStackTrace: SharedStaticConstants.DEFAULT_USE_STACK_TRACE);
+        }
+    }
+
+    /// <summary>Switches the Toolkit catalog culture without changing thread UI culture.</summary>
+    public static void SwitchLibraryCatalogCulture(KryptonManager? manager)
+    {
+        if (manager == null)
+        {
+            return;
+        }
+
+        try
+        {
+            KryptonManager.TrySwitchLibraryCatalogCulture(CultureInfo.CurrentUICulture);
+        }
+        catch (Exception exc)
+        {
+            KryptonExceptionHandler.CaptureException(exc, showStackTrace: SharedStaticConstants.DEFAULT_USE_STACK_TRACE);
+        }
+    }
 }

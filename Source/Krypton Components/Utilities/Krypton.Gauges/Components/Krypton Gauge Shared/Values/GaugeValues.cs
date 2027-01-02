@@ -50,6 +50,16 @@ public class GaugeValues : Storage
     {
         _owner = owner;
         Ranges = new GaugeRangeCollection(this);
+        GaugesTranslationCatalog.Ensure();
+        if (string.IsNullOrEmpty(_caption) && !string.IsNullOrEmpty(GaugesTranslationCatalog.Strings.DefaultCaption))
+        {
+            _caption = GaugesTranslationCatalog.Strings.DefaultCaption;
+        }
+
+        if (string.IsNullOrEmpty(_units) && !string.IsNullOrEmpty(GaugesTranslationCatalog.Strings.DefaultUnits))
+        {
+            _units = GaugesTranslationCatalog.Strings.DefaultUnits;
+        }
     }
 
     /// <summary>

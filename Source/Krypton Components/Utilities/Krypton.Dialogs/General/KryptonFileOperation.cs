@@ -32,7 +32,15 @@ public sealed class KryptonFileOperation : IDisposable
 {
     private readonly List<QueuedWork> _queue = new List<QueuedWork>();
     private readonly FileOperationProgressState _state = new FileOperationProgressState();
-    private readonly KryptonFileOperationStrings _strings = new KryptonFileOperationStrings();
+    private readonly KryptonFileOperationStrings _strings;
+
+    /// <summary>Initializes a new file operation and applies Dialogs catalog defaults.</summary>
+    public KryptonFileOperation()
+    {
+        DialogsTranslationCatalog.Ensure();
+        _strings = new KryptonFileOperationStrings();
+        TranslationCatalogBootstrap.CopyStringProperties(DialogsTranslationCatalog.Strings.FileOperation, _strings);
+    }
     private bool _running;
     private bool _disposed;
 

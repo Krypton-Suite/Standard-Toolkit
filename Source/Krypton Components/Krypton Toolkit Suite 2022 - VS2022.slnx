@@ -1,4 +1,4 @@
-<Solution>
+﻿<Solution>
   <Configurations>
     <BuildType Name="Canary" />
     <BuildType Name="Debug" />
@@ -36,6 +36,7 @@
     <File Path="Directory.Build.props" />
     <File Path="Directory.Build.targets" />
     <File Path="Common/Krypton.Shared.Package.targets" />
+    <File Path="Common/Krypton.Translations.Package.targets" />
     <File Path="Common/Krypton.SharedCompileItems.props" />
     <File Path="NetFramework.SystemResourcesExtensions.BindingRedirects.props" />
     <File Path="NetFramework.SystemResourcesExtensions.targets" />
@@ -187,6 +188,9 @@
       <BuildType Solution="ReleaseCandidate|*" Project="RC" />
     </Project>
     <Project Path="Shared/Krypton.Shared/Krypton.Shared.csproj">
+      <BuildType Solution="ReleaseCandidate|*" Project="RC" />
+    </Project>
+    <Project Path="Shared/Krypton.Translations/Krypton.Translations.csproj">
       <BuildType Solution="ReleaseCandidate|*" Project="RC" />
     </Project>
     <Project Path="Shared/Krypton.Themes/Krypton.Themes.csproj">
