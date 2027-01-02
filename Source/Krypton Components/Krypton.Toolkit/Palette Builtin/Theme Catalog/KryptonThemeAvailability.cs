@@ -157,6 +157,56 @@ public static class KryptonThemeAvailability
     }
 
     /// <summary>
+    /// Returns whether selectors should list <paramref name="mode"/> using descriptors already registered.
+    /// </summary>
+    /// <param name="mode">Palette mode.</param>
+    /// <returns><see langword="true"/> when the implementation is registered and not disabled.</returns>
+    /// <remarks>
+    /// Unlike <see cref="IsSelectable"/>, this does not call <see cref="KryptonThemeCatalog.DiscoverThemes()"/>.
+    /// The <see cref="PaletteMode"/> drop-down discovers once, then uses this lookup for every mode.
+    /// </remarks>
+    internal static bool IsSelectableRegistered(PaletteMode mode)
+    {
+        if (mode == PaletteMode.Custom)
+        {
+            return _allowCustomThemes;
+        }
+
+        if (mode == PaletteMode.Global)
+        {
+            return false;
+        }
+
+        if (!KryptonThemeCatalog.IsRegistered(mode))
+        {
+            return false;
+        }
+
+        lock (_sync)
+        {
+            if (_disabledModes.Contains(mode))
+            {
+                return false;
+            }
+
+            var family = KryptonThemeCatalog.GetRegisteredFamily(mode);
+            if (family != null && _disabledFamilies.Contains(family))
+            {
+                return false;
+            }
+
+            if (family != null
+                && _disabledExtraFamilies.Contains(family)
+                && !KryptonThemeCatalog.IsCoreMode(mode))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /// <summary>
     /// Serializes selector enablement for app settings.
     /// </summary>
     /// <returns>A v1 text document that <see cref="Import"/> can restore.</returns>
