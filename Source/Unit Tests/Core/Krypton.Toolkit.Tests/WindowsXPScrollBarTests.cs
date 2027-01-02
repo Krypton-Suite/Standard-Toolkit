@@ -245,6 +245,103 @@ public class WindowsXPScrollBarTests : KryptonTestFixture
     }
 
     [Test]
+    public void Royale_PaintsBlueThumbOnPaleShaft()
+    {
+        ApplyMode(PaletteMode.WindowsXPRoyale);
+        using var bar = new KryptonVScrollBar
+        {
+            Width = 17,
+            Height = 180,
+            Minimum = 0,
+            Maximum = 100,
+            LargeChange = 10,
+            Value = 40
+        };
+        using var bitmap = new Bitmap(bar.Width, bar.Height, PixelFormat.Format32bppArgb);
+        bar.DrawToBitmap(bitmap, new Rectangle(0, 0, bar.Width, bar.Height));
+
+        Color arrowFace = bitmap.GetPixel(8, 8);
+        Assert.That(arrowFace.R, Is.EqualTo(194).Within(2), "Royale up button should use the msstyles face colour.");
+        Assert.That(arrowFace.G, Is.EqualTo(214).Within(2));
+        Assert.That(arrowFace.B, Is.EqualTo(238).Within(2));
+
+        bool sawPaleShaft = false;
+        bool sawBlueThumb = false;
+        for (int y = 20; y < bitmap.Height - 20; y++)
+        {
+            Color sample = bitmap.GetPixel(bitmap.Width / 2, y);
+            if (sample.R >= 235 && sample.G >= 240 && sample.B >= 250)
+            {
+                sawPaleShaft = true;
+            }
+
+            if (sample.B > sample.R + 15 && sample.B >= 230 && sample.R >= 190 && sample.R <= 230)
+            {
+                sawBlueThumb = true;
+            }
+        }
+
+        Assert.That(sawPaleShaft, Is.True, "Royale shaft should be the pale blue-white msstyles cylinder.");
+        Assert.That(sawBlueThumb, Is.True, "Royale thumb should use the light-blue msstyles sheet.");
+    }
+
+    [Test]
+    public void Royale_PaintDiffersFromLunaBlue()
+    {
+        ApplyMode(PaletteMode.WindowsXPLunaBlue);
+        using Bitmap luna = PaintVertical();
+        ApplyMode(PaletteMode.WindowsXPRoyale);
+        using Bitmap royale = PaintVertical();
+        Assert.That(BitmapsEqual(luna, royale), Is.False);
+    }
+
+    [Test]
+    public void HostedTextBox_ShowsKryptonBarWhenXpThemeOverflows()
+    {
+        ApplyMode(PaletteMode.WindowsXPRoyale);
+        using var form = new Form
+        {
+            ShowInTaskbar = false,
+            StartPosition = FormStartPosition.Manual,
+            Location = new Point(40, 40),
+            ClientSize = new Size(220, 220)
+        };
+        using var textBox = new KryptonTextBox
+        {
+            Multiline = true,
+            ScrollBars = ScrollBars.Vertical,
+            Location = new Point(8, 8),
+            Size = new Size(150, 180),
+            Text = string.Join(Environment.NewLine, Enumerable.Range(1, 30).Select(i => $"Line {i} of hosted text"))
+        };
+        form.Controls.Add(textBox);
+        form.Show();
+        Application.DoEvents();
+
+        KryptonVScrollBar? vertical = null;
+        KryptonHScrollBar? horizontal = null;
+        foreach (Control child in textBox.Controls)
+        {
+            if (child is KryptonVScrollBar scrollBar)
+            {
+                vertical = scrollBar;
+            }
+            else if (child is KryptonHScrollBar horizontalBar)
+            {
+                horizontal = horizontalBar;
+            }
+        }
+
+        Assert.That(textBox.UseKryptonScrollbars, Is.True);
+        Assert.That(textBox.ScrollBars, Is.EqualTo(ScrollBars.Vertical), "Hosted Krypton bars must keep the TextBox ScrollBars value so overflow can be measured.");
+        Assert.That(vertical, Is.Not.Null, "Overflowing hosted TextBox should create a Krypton vertical bar.");
+        Assert.That(vertical!.Visible, Is.True);
+        Assert.That(vertical.Width, Is.EqualTo(17).Within(2));
+        Assert.That(horizontal == null || !horizontal.Visible, Is.True, "A vertical-only TextBox should not show a horizontal Krypton bar.");
+        form.Close();
+    }
+
+    [Test]
     public void DisabledXpBar_StillPaintsThumbAndArrows()
     {
         ApplyMode(PaletteMode.WindowsXPLunaBlue);
