@@ -84,7 +84,7 @@
             this.kwlblInfo.Location = new System.Drawing.Point(3, 3);
             this.kwlblInfo.Name = "kwlblInfo";
             this.kwlblInfo.Size = new System.Drawing.Size(690, 50);
-            this.kwlblInfo.Text = "KryptonTransferProgressPanel: SideBySide (speed + progress charts) or DualSeries (one chart, two series). Toggle Show progress, sample mode, and chart layout. Unknown total uses Auto→bytes. Pause, Cancel, and Error paint the matching theme slots. Switch Theme to confirm Black palettes use a black plot, cyan speed series, original dark-gray grid and border, and white label.";
+            this.kwlblInfo.Text = "KryptonTransferProgressPanel: SideBySide or DualSeries. Start a known-size transfer; a completed run should show Progress: 100% with the crest at the top of the plot. Unknown total uses Auto to bytes. Pause, Cancel, and Error paint the matching theme slots.";
             // 
             // flowToolbar
             // 

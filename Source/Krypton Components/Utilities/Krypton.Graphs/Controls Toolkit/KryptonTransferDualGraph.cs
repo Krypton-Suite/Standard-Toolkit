@@ -439,10 +439,26 @@ public class KryptonTransferDualGraph : Control
         // Progress behind speed so the rate series stays the dominant stroke.
         if (Values.ShowProgressSeries)
         {
-            PaintSeries(g, chart, _progressSamples, _progressCount, _progressWrite, _progressPeak, progressSeries);
+            PaintSeries(
+                g,
+                chart,
+                _progressSamples,
+                _progressCount,
+                _progressWrite,
+                _progressPeak,
+                Values.ProgressSampleDisplay,
+                progressSeries);
         }
 
-        PaintSeries(g, chart, _speedSamples, _speedCount, _speedWrite, _speedPeak, speedSeries);
+        PaintSeries(
+            g,
+            chart,
+            _speedSamples,
+            _speedCount,
+            _speedWrite,
+            _speedPeak,
+            TransferGraphSampleDisplay.Rate,
+            speedSeries);
 
         using (var borderPen = new Pen(border, borderWidth))
         {
@@ -511,18 +527,26 @@ public class KryptonTransferDualGraph : Control
         Invalidate();
     }
 
-    private void PaintSeries(Graphics g, Rectangle chart, double[] samples, int count, int write, double peak, TransferGraphSeriesStyle series)
+    private void PaintSeries(
+        Graphics g,
+        Rectangle chart,
+        double[] samples,
+        int count,
+        int write,
+        double peak,
+        TransferGraphSampleDisplay display,
+        TransferGraphSeriesStyle series)
     {
         Color fill = series.Fill;
-        double max = peak <= 0 ? 1 : peak / 0.65;
-        float step = chart.Width / (float)(Math.Max(_capacity, 2) - 1);
+        double max = TransferGraphLayout.ScaleMaximum(display, peak);
+        float step = TransferGraphLayout.SampleStep(chart.Width, count, _capacity);
         float edgeWidth = TransferGraphStyle.PenWidth(this, 1.5f);
         float crestWidth = TransferGraphStyle.PenWidth(this, 1.75f);
 
         if (count == 1)
         {
             float x = chart.Left;
-            float y = YFor(SampleAt(samples, count, write, 0), max, chart);
+            float y = TransferGraphLayout.YFor(SampleAt(samples, count, write, 0), max, chart);
             float columnWidth = Math.Max(3f, step * 0.65f);
             using (var columnBrush = new SolidBrush(Color.FromArgb(200, fill)))
             using (var edgePen = new Pen(series.Edge, edgeWidth))
@@ -542,7 +566,7 @@ public class KryptonTransferDualGraph : Control
         var points = new PointF[count];
         for (int i = 0; i < count; i++)
         {
-            points[i] = new PointF(chart.Left + (i * step), YFor(SampleAt(samples, count, write, i), max, chart));
+            points[i] = new PointF(chart.Left + (i * step), TransferGraphLayout.YFor(SampleAt(samples, count, write, i), max, chart));
         }
 
         using (var area = new GraphicsPath())
@@ -665,22 +689,6 @@ public class KryptonTransferDualGraph : Control
         int start = count < capacity ? 0 : write;
         int index = (start + logicalIndex) % capacity;
         return samples[index];
-    }
-
-    private static float YFor(double sample, double max, Rectangle chart)
-    {
-        double ratio = max <= 0 ? 0 : sample / max;
-        if (ratio < 0)
-        {
-            ratio = 0;
-        }
-
-        if (ratio > 1)
-        {
-            ratio = 1;
-        }
-
-        return (float)(chart.Bottom - (ratio * chart.Height));
     }
 
     private static string FormatSample(double value, TransferGraphSampleDisplay display)

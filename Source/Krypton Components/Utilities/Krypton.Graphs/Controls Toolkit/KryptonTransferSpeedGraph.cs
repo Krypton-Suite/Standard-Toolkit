@@ -392,17 +392,17 @@ public class KryptonTransferSpeedGraph : Control
             }
         }
 
-        // Keep the crest around two-thirds of the plot height so flat transfers are not a full-height slab.
-        double max = Peak <= 0 ? 1 : Peak / 0.65;
+        // Percent uses a fixed 0-100 axis. Rate and bytes keep peak headroom so a flat series is not a slab.
+        double max = TransferGraphLayout.ScaleMaximum(Values.SampleDisplay, Peak);
 
-        // Fixed window step: grow from the left until full, then scroll (oldest left, newest right).
-        float step = chart.Width / (float)(Math.Max(_capacity, 2) - 1);
+        // While the window is filling, span the plot. Once full, keep the scrolling capacity step.
+        float step = TransferGraphLayout.SampleStep(chart.Width, _count, _capacity);
         float firstX = chart.Left;
 
         if (_count == 1)
         {
             float x = firstX;
-            float y = YFor(SampleAt(0), max, chart);
+            float y = TransferGraphLayout.YFor(SampleAt(0), max, chart);
             float columnWidth = Math.Max(3f, step * 0.65f);
             using (var columnBrush = new SolidBrush(Color.FromArgb(200, fill)))
             using (var edgePen = new Pen(series.Edge, edgeWidth))
@@ -416,7 +416,7 @@ public class KryptonTransferSpeedGraph : Control
             var points = new PointF[_count];
             for (int i = 0; i < _count; i++)
             {
-                points[i] = new PointF(firstX + (i * step), YFor(SampleAt(i), max, chart));
+                points[i] = new PointF(firstX + (i * step), TransferGraphLayout.YFor(SampleAt(i), max, chart));
             }
 
             using (var area = new GraphicsPath())
@@ -509,22 +509,6 @@ public class KryptonTransferSpeedGraph : Control
         }
 
         Invalidate();
-    }
-
-    private static float YFor(double sample, double max, Rectangle chart)
-    {
-        double ratio = max <= 0 ? 0 : sample / max;
-        if (ratio < 0)
-        {
-            ratio = 0;
-        }
-
-        if (ratio > 1)
-        {
-            ratio = 1;
-        }
-
-        return (float)(chart.Bottom - (ratio * chart.Height));
     }
 
     private double SampleAt(int logicalIndex)
