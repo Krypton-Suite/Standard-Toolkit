@@ -50,6 +50,7 @@ public static class KryptonThemeCatalog
     private static bool _coreRegistered;
     private static bool _fileProbeAttempted;
     private static bool _themesNameLoadAttempted;
+    private static int _discovering;
 
     private static readonly HashSet<PaletteMode> _warnedMissingModes = new HashSet<PaletteMode>();
 
@@ -77,6 +78,22 @@ public static class KryptonThemeCatalog
         }
 
         EnsureReady();
+        return IsRegistered(mode);
+    }
+
+    /// <summary>
+    /// Gets whether a factory is already registered for <paramref name="mode"/> without loading extra theme assemblies.
+    /// </summary>
+    /// <param name="mode">Palette mode.</param>
+    /// <returns><see langword="true"/> when a factory is already catalogued.</returns>
+    internal static bool IsRegistered(PaletteMode mode)
+    {
+        if (mode == PaletteMode.Global || mode == PaletteMode.Custom)
+        {
+            return true;
+        }
+
+        EnsureCoreRegistered();
         lock (_sync)
         {
             return _descriptors.ContainsKey(mode);
@@ -169,6 +186,17 @@ public static class KryptonThemeCatalog
     public static string? GetFamily(PaletteMode mode)
     {
         EnsureReady();
+        return GetRegisteredFamily(mode);
+    }
+
+    /// <summary>
+    /// Gets the family key for a mode when it is already catalogued, without discovering extra themes.
+    /// </summary>
+    /// <param name="mode">Palette mode.</param>
+    /// <returns>Family name, or <see langword="null"/>.</returns>
+    internal static string? GetRegisteredFamily(PaletteMode mode)
+    {
+        EnsureCoreRegistered();
         lock (_sync)
         {
             return _descriptors.TryGetValue(mode, out var descriptor) ? descriptor.Family : null;
@@ -409,7 +437,9 @@ public static class KryptonThemeCatalog
     /// the designer. Extra modes, theme lists, and the <see cref="PaletteMode"/> drop-down also call it, so a
     /// request that arrives before idle still resolves. Property-grid calls pass the designer service so extra
     /// palettes appear when the project references <c>Krypton.Themes</c>, including when the assembly was not
-    /// beside the IDE.
+    /// beside the IDE. After <c>Krypton.Themes</c> is registered, later calls only scan already-loaded
+    /// assemblies. Nested calls return immediately so a PropertyGrid refresh cannot start a second load.
+    /// In the designer, <see cref="ITypeResolutionService"/> is tried before <c>Assembly.LoadFrom</c>.
     /// </remarks>
     public static void DiscoverThemes(IServiceProvider? services)
     {
@@ -421,52 +451,48 @@ public static class KryptonThemeCatalog
 
         EnsureCoreRegistered();
 
+        // A nested PropertyGrid refresh must not start a second Themes load on the designer thread.
+        if (Interlocked.CompareExchange(ref _discovering, 1, 0) != 0)
+        {
+            return;
+        }
+
         try
         {
-            foreach (var assembly in AppDomain.CurrentDomain.GetAssemblies())
+            DiscoverThemesCore(services);
+        }
+        finally
+        {
+            Interlocked.Exchange(ref _discovering, 0);
+        }
+    }
+
+    private static void DiscoverThemesCore(IServiceProvider? services)
+    {
+        try
+        {
+            ScanLoadedAssemblies();
+
+            // After Krypton.Themes is registered, later drop-downs only need already-loaded assemblies.
+            if (IsThemesAssemblyRegistered())
             {
-                TryRegisterFromAssembly(assembly);
+                return;
             }
 
-            bool loadByName;
-            lock (_sync)
+            var resolver = TryGetDesignerResolver(services);
+            if (resolver != null)
             {
-                loadByName = !_themesNameLoadAttempted;
-                _themesNameLoadAttempted = true;
-            }
-
-            if (loadByName)
-            {
-                try
+                TryRegisterFromDesignerResolver(resolver);
+                if (IsThemesAssemblyRegistered())
                 {
-                    TryRegisterFromAssembly(Assembly.Load(new AssemblyName(@"Krypton.Themes")));
-                }
-                catch (Exception ex)
-                {
-                    Debug.WriteLine(@"KryptonThemeCatalog Assembly.Load(Krypton.Themes): " + ex.Message);
-                }
-            }
-
-            bool probeFile;
-            lock (_sync)
-            {
-                probeFile = !_fileProbeAttempted;
-                _fileProbeAttempted = true;
-            }
-
-            if (probeFile)
-            {
-                var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-                foreach (var directory in GetThemesProbeDirectories())
-                {
-                    if (!seen.Add(directory))
-                    {
-                        continue;
-                    }
-
-                    TryLoadThemesAssembly(Path.Combine(directory, ThemesAssemblyFileName));
+                    return;
                 }
             }
+
+            // Runtime probe, or designer fallback when the resolver is missing or did not supply Themes.
+            // Extra palettes must still appear in the drop-down.
+            TryLoadThemesByNameOnce();
+            TryProbeThemesFileOnce();
         }
         catch (Exception ex)
         {
@@ -475,7 +501,87 @@ public static class KryptonThemeCatalog
             KryptonExceptionHandler.CaptureException(ex);
         }
 
-        TryDiscoverFromDesigner(services);
+        if (!IsThemesAssemblyRegistered())
+        {
+            TryDiscoverFromDesigner(services);
+        }
+    }
+
+    private static void ScanLoadedAssemblies()
+    {
+        foreach (var assembly in AppDomain.CurrentDomain.GetAssemblies())
+        {
+            TryRegisterFromAssembly(assembly);
+        }
+    }
+
+    private static ITypeResolutionService? TryGetDesignerResolver(IServiceProvider? services)
+    {
+        if (services is null)
+        {
+            return null;
+        }
+
+        try
+        {
+            return services.GetService(typeof(ITypeResolutionService)) as ITypeResolutionService;
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine(@"KryptonThemeCatalog designer ITypeResolutionService: " + ex.Message);
+            KryptonExceptionHandler.CaptureException(ex);
+            return null;
+        }
+    }
+
+    private static void TryLoadThemesByNameOnce()
+    {
+        bool loadByName;
+        lock (_sync)
+        {
+            loadByName = !_themesNameLoadAttempted;
+            _themesNameLoadAttempted = true;
+        }
+
+        if (!loadByName)
+        {
+            return;
+        }
+
+        try
+        {
+            TryRegisterFromAssembly(Assembly.Load(new AssemblyName(@"Krypton.Themes")));
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine(@"KryptonThemeCatalog Assembly.Load(Krypton.Themes): " + ex.Message);
+        }
+    }
+
+    private static void TryProbeThemesFileOnce()
+    {
+        bool probeFile;
+        lock (_sync)
+        {
+            probeFile = !_fileProbeAttempted;
+            _fileProbeAttempted = true;
+        }
+
+        if (!probeFile)
+        {
+            return;
+        }
+
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var directory in GetThemesProbeDirectories())
+        {
+            if (!seen.Add(directory))
+            {
+                continue;
+            }
+
+            TryLoadThemesAssembly(Path.Combine(directory, ThemesAssemblyFileName));
+        }
     }
 
     private static void TryDiscoverFromDesigner(IServiceProvider? services)
@@ -485,13 +591,17 @@ public static class KryptonThemeCatalog
             return;
         }
 
+        var resolver = TryGetDesignerResolver(services);
+        if (resolver != null)
+        {
+            TryRegisterFromDesignerResolver(resolver);
+        }
+    }
+
+    private static void TryRegisterFromDesignerResolver(ITypeResolutionService resolver)
+    {
         try
         {
-            if (!(services.GetService(typeof(ITypeResolutionService)) is ITypeResolutionService resolver))
-            {
-                return;
-            }
-
             var themes = resolver.GetAssembly(new AssemblyName(@"Krypton.Themes"), false);
             if (themes != null)
             {

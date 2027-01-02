@@ -48,6 +48,9 @@
 
 ## 2027-11-xx - Build 2711 (V120 Nightly) - November 2027
 
+- Resolved [#5022](https://github.com/Krypton-Suite/Standard-Toolkit/issues/5022), Visual Studio freezes when changing the color palette on `KryptonManager`
+  - Visual Studio designer PaletteMode drop-downs stay responsive and still list extra themes.
+- Resolved [#5038](https://github.com/Krypton-Suite/Standard-Toolkit/issues/5038), Documentation mentions "4.8.2" when 4.7.2 should
 - Resolved [#5033](https://github.com/Krypton-Suite/Standard-Toolkit/issues/5033), Getting and opening Alpha `sln` file results in files not being visible
   - Fixed the issue where opening the solution `sln` file resulted in files not being visible.
 - Resolved [#5034](https://github.com/Krypton-Suite/Standard-Toolkit/issues/5034), Missing `EndProject` in Alpha `sln` file.
@@ -78,7 +81,7 @@
   - Transfer progress graphs on Black themes use a black plot, cyan speed series, white label, and the original Black-theme grid and border colours.
   - To use, you will need to download the [Krypton.Standard.Toolkit](https://www.nuget.org/packages/Krypton.Standard.Toolkit) NuGet package, as this control is part of the `Krypton.Graphs` assembly.
 - Resolved [#4950](https://github.com/Krypton-Suite/Standard-Toolkit/issues/4950), Krypton Gauges need some TLC
-  - Improved analogue gauge layout and animation for thermometer captions, circular gauge captions and peak needles, and ampere-meter scale labels.
+  - Improved analogue gauge layout and animation for thermometer captions, circular gauge captions and peak needles, and ampere-meter scale labels. Ampere-meter drawing metrics scale with display DPI, and labels retain clearance from the needle while staying inset within the face.
 - Implemented, **[Breaking Change]** Move Krypton Log Viewer to `Krypton.Dialogs`
   - `KryptonLogViewer` now lives in the `Krypton.Dialogs` assembly, which is part of the [Krypton.Standard.Toolkit](https://www.nuget.org/packages/Krypton.Standard.Toolkit) NuGet package. The assembly name and namespace are all changed.
 - Implemented, **[Breaking Change]** Move Krypton Exception Dialog to `Krypton.Dialogs`

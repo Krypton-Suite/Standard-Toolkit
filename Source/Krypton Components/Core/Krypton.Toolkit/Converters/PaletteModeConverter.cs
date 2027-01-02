@@ -1,4 +1,4 @@
-#region BSD License
+﻿#region BSD License
 /*
  * 
  * Original BSD 3-Clause License (https://github.com/ComponentFactory/Krypton/blob/master/LICENSE)
@@ -38,6 +38,8 @@ public class PaletteModeConverter : StringLookupConverter<PaletteMode>
     {
         // The default core palette does not load Krypton.Themes.
         // Ask Visual Studio for Krypton.Themes when the PaletteMode drop-down opens.
+        // Discover once, then list already-registered modes. IsSelectable would
+        // otherwise call DiscoverThemes again for every SupportedThemes entry.
         KryptonThemeCatalog.DiscoverThemes(context);
 
         var values = new List<PaletteMode> { PaletteMode.Global };
@@ -53,7 +55,7 @@ public class PaletteModeConverter : StringLookupConverter<PaletteMode>
                 continue;
             }
 
-            if (KryptonThemeAvailability.IsSelectable(pair.Value))
+            if (KryptonThemeAvailability.IsSelectableRegistered(pair.Value))
             {
                 values.Add(pair.Value);
             }
