@@ -677,7 +677,7 @@
     <value>..\..\Resources\DARKROYALEUSERTILEBACKGROUNDBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="DARKROYALE_GRIPPER_BMP" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\DARKROYALE_GRIPPER_BMP.dib;System.Byte[], mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+    <value>..\..\Resources\DARKROYALEGRIPPERBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="ROYALEBALLOONCLOSEBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>..\..\Resources\ROYALEBALLOONCLOSEBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
@@ -1238,6 +1238,6 @@
     <value>..\..\Resources\ROYALEUSERTILEBACKGROUNDBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="ROYALE_GRIPPER_BMP" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\ROYALE_GRIPPER_BMP.dib;System.Byte[], mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+    <value>..\..\Resources\ROYALEGRIPPERBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
 </root>

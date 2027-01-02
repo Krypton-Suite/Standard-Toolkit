@@ -119,226 +119,226 @@
   </resheader>
   <assembly alias="System.Windows.Forms" name="System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" />
   <data name="BALLOONCLOSEBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\BALLOONCLOSEBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDBALLOONCLOSEBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="Button" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\Button.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDBUTTONBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="CAPTIONBUTTONBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\CAPTIONBUTTONBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDCAPTIONBUTTONBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="Checkbox13Bmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\Checkbox13Bmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDCHECKBOX13Bmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="Checkbox16Bmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\Checkbox16Bmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDCHECKBOX16Bmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="Checkbox25" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\Checkbox25.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDCHECKBOX25Bmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="CHEVRONBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\CHEVRONBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDCHEVRONBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="CLOSEBUTTONBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\CLOSEBUTTONBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDCLOSEBUTTONBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="Closeglyph6Bmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\Closeglyph6Bmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDCLOSEGLYPH6Bmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="Closeglyph9Bmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\Closeglyph9Bmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDCLOSEGLYPH9Bmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="Closeglyph19Bmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\Closeglyph19Bmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDCLOSEGLYPH19Bmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="Closeglyph23Bmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\Closeglyph23Bmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDCLOSEGLYPH23Bmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="CLOSEGLYPHBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\CLOSEGLYPHBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDCLOSEGLYPHBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="COMBOBUTTONBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\COMBOBUTTONBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDCOMBOBUTTONBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="COMBOBUTTONGLYPHBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\COMBOBUTTONGLYPHBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDCOMBOBUTTONGLYPHBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="EXPLORERBARHEADERBACKGROUNDBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\EXPLORERBARHEADERBACKGROUNDBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDEXPLORERBARHEADERBACKGROUNDBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="EXPLORERBARHEADERCLOSEBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\EXPLORERBARHEADERCLOSEBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDEXPLORERBARHEADERCLOSEBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="EXPLORERBARHEADERPINBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\EXPLORERBARHEADERPINBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDEXPLORERBARHEADERPINBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="EXPLORERBARTOOLBARBACKGROUNDBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\EXPLORERBARTOOLBARBACKGROUNDBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDEXPLORERBARTOOLBARBACKGROUNDBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="EXPLORERBARTOOLBARBUTTONSBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\EXPLORERBARTOOLBARBUTTONSBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDEXPLORERBARTOOLBARBUTTONSBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="EXPLORERBARTOOLBARBUTTONSSPLITBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\EXPLORERBARTOOLBARBUTTONSSPLITBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDEXPLORERBARTOOLBARBUTTONSSPLITBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="EXPLORERBARTOOLBARBUTTONSSPLITDROPDOWNBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\EXPLORERBARTOOLBARBUTTONSSPLITDROPDOWNBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDEXPLORERBARTOOLBARBUTTONSSPLITDROPDOWNBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="FIELDOUTLINEBLUEBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\FIELDOUTLINEBLUEBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDFIELDOUTLINEBLUEBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="FrameBottom" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\FrameBottom.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDFRAMEBOTTOMBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="FRAMECAPTIONBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\FRAMECAPTIONBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDFRAMECAPTIONBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="FrameCaptionMin" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\FrameCaptionMin.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDFRAMECAPTIONMINBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="FRAMECAPTIONSIZINGBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\FRAMECAPTIONSIZINGBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDFRAMECAPTIONSIZINGBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="FRAMELEFTBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\FRAMELEFTBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDFRAMELEFTBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="FRAMEMAXIMIZEDBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\FRAMEMAXIMIZEDBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDFRAMEMAXIMIZEDBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="FRAMERIGHTBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\FRAMERIGHTBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDFRAMERIGHTBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="GRIPPERBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\GRIPPERBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDGRIPPERBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="GRIPPERVERTBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\GRIPPERVERTBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDGRIPPERVERTBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="GROUPBOXBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\GROUPBOXBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDGROUPBOXBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="Helpglyph6Bmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\Helpglyph6Bmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDHELPGLYPH6Bmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="Helpglyph9Bmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\Helpglyph9Bmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDHELPGLYPH9Bmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="Helpglyph19Bmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\Helpglyph19Bmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDHELPGLYPH19Bmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="Helpglyph23Bmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\Helpglyph23Bmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDHELPGLYPH23Bmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="HELPGLYPHBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\HELPGLYPHBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDHELPGLYPHBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="IEPERSONALBARMENUBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\IEPERSONALBARMENUBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDIE_PERSONALBARMENUBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="ListViewHeader" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\ListViewHeader.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDLISTVIEWHEADERBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="LISTVIEWHEADERBACKGROUNDBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\LISTVIEWHEADERBACKGROUNDBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDLISTVIEWHEADERBACKGROUNDBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="Maximizeglyph6Bmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\Maximizeglyph6Bmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDMAXIMIZEGLYPH6Bmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="Maximizeglyph9Bmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\Maximizeglyph9Bmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDMAXIMIZEGLYPH9Bmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="Maximizeglyph19Bmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\Maximizeglyph19Bmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDMAXIMIZEGLYPH19Bmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="Maximizeglyph23Bmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\Maximizeglyph23Bmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDMAXIMIZEGLYPH23Bmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="MAXIMIZEGLYPHBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\MAXIMIZEGLYPHBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDMAXIMIZEGLYPHBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="MDICAPTIONBUTTONBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\MDICAPTIONBUTTONBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDMDICAPTIONBUTTONBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="MDIGLYPHCLOSEBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\MDIGLYPHCLOSEBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDMDIGLYPHCLOSEBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="MDIGLYPHMINIMIZEBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\MDIGLYPHMINIMIZEBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDMDIGLYPHMINIMIZEBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="MDIGLYPHRESTOREBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\MDIGLYPHRESTOREBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDMDIGLYPHRESTOREBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="Minimizeglyph6Bmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\Minimizeglyph6Bmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDMINIMIZEGLYPH6Bmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="Minimizeglyph9Bmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\Minimizeglyph9Bmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDMINIMIZEGLYPH9Bmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="Minimizeglyph19Bmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\Minimizeglyph19Bmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDMINIMIZEGLYPH19Bmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="Minimizeglyph23Bmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\Minimizeglyph23Bmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDMINIMIZEGLYPH23Bmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="MINIMIZEGLYPHBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\MINIMIZEGLYPHBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDMINIMIZEGLYPHBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="NORMALGROUPBACKGROUNDBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\NORMALGROUPBACKGROUNDBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDNORMALGROUPBACKGROUNDBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="NORMALGROUPCOLLAPSEBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\NORMALGROUPCOLLAPSEBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDNORMALGROUPCOLLAPSEBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="NORMALGROUPEXPANDBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\NORMALGROUPEXPANDBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDNORMALGROUPEXPANDBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="NORMALGROUPHEADBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\NORMALGROUPHEADBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDNORMALGROUPHEADBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="PLACEBARBACKGROUNDBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\PLACEBARBACKGROUNDBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDPLACEBARBACKGROUNDBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="PLACEBARBUTTONSBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\PLACEBARBUTTONSBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDPLACEBARBUTTONSBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="ProgressChunk" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\ProgressChunk.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDPROGRESSCHUNKBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="PROGRESSCHUNKVERTBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\PROGRESSCHUNKVERTBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDPROGRESSCHUNKVERTBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="ProgressTrack" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\ProgressTrack.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDPROGRESSTRACKBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="PROGRESSTRACKVERTBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\PROGRESSTRACKVERTBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDPROGRESSTRACKVERTBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="Radiobutton13Bmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\Radiobutton13Bmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDRADIOBUTTON13Bmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="Radiobutton16Bmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\Radiobutton16Bmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDRADIOBUTTON16Bmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="RadioButton25" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\RadioButton25.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDRADIOBUTTON25Bmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="ResizeGrip2" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>..\..\Resources\EMBEDDEDResizegrip2Bmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="Restoreglyph6Bmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\Restoreglyph6Bmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDRESTOREGLYPH6Bmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="Restoreglyph9Bmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\Restoreglyph9Bmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDRESTOREGLYPH9Bmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="Restoreglyph19Bmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\Restoreglyph19Bmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDRESTOREGLYPH19Bmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="Restoreglyph23Bmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\Restoreglyph23Bmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDRESTOREGLYPH23Bmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="RESTOREGLYPHBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\RESTOREGLYPHBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDRESTOREGLYPHBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="ScrollArrowGlyphs" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>..\..\Resources\EMBEDDEDSCROLLARROWGLYPHSBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
@@ -368,312 +368,312 @@
     <value>..\..\Resources\EMBEDDEDSCROLLTHUMBVERTICALBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="SEPARATORBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\SEPARATORBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDSEPARATORBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="SEPARATORVERTBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\SEPARATORVERTBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDSEPARATORVERTBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="SliderTrack" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\SliderTrack.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDSLIDERTRACKBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="SMALLCLOSEBUTTONBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\SMALLCLOSEBUTTONBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDSMALLCLOSEBUTTONBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="SMALLCLOSEGLYPHBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\SMALLCLOSEGLYPHBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDSMALLCLOSEGLYPHBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="SMALLFRAMECAPTIONBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\SMALLFRAMECAPTIONBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDSMALLFRAMECAPTIONBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="SMALLFRAMECAPTIONSIZINGBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\SMALLFRAMECAPTIONSIZINGBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDSMALLFRAMECAPTIONSIZINGBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="SPECIALGROUPBACKGROUNDBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\SPECIALGROUPBACKGROUNDBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDSPECIALGROUPBACKGROUNDBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="SPECIALGROUPCOLLAPSEBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\SPECIALGROUPCOLLAPSEBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDSPECIALGROUPCOLLAPSEBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="SPECIALGROUPEXPANDBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\SPECIALGROUPEXPANDBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDSPECIALGROUPEXPANDBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="SPECIALGROUPHEADBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\SPECIALGROUPHEADBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDSPECIALGROUPHEADBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="SpinButtonBackgroundDown" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\SpinButtonBackgroundDown.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDSPINBUTTONBACKGROUNDDOWNBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="SPINBUTTONBACKGROUNDLEFTBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\SPINBUTTONBACKGROUNDLEFTBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDSPINBUTTONBACKGROUNDLEFTBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="SPINBUTTONBACKGROUNDRIGHTBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\SPINBUTTONBACKGROUNDRIGHTBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDSPINBUTTONBACKGROUNDRIGHTBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="SpinButtonBackgroundUp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\SpinButtonBackgroundUp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDSPINBUTTONBACKGROUNDUPBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="SPINDOWNGLYPHBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\SPINDOWNGLYPHBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDSPINDOWNGLYPHBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="SPINLEFTGLYPHBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\SPINLEFTGLYPHBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDSPINLEFTGLYPHBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="SPINRIGHTGLYPHBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\SPINRIGHTGLYPHBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDSPINRIGHTGLYPHBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="SPINUPGLYPHBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\SPINUPGLYPHBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDSPINUPGLYPHBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="STARTBUTTONBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\STARTBUTTONBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDSTARTBUTTONBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="STARTGROUPBACKGROUNDBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\STARTGROUPBACKGROUNDBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDSTARTGROUPBACKGROUNDBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="STARTGROUPNEWAPPBUTTONBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\STARTGROUPNEWAPPBUTTONBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDSTARTGROUPNEWAPPBUTTONBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="STARTGROUPSEPERATORBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\STARTGROUPSEPERATORBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDSTARTGROUPSEPERATORBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="STARTGROUPTOOLBARBUTTONBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\STARTGROUPTOOLBARBUTTONBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDSTARTGROUPTOOLBARBUTTONBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="STARTPANELLOGOFFBACKGROUNDBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\STARTPANELLOGOFFBACKGROUNDBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDSTARTPANELLOGOFFBACKGROUNDBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="STARTPANELLOGOFFBUTTONSBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\STARTPANELLOGOFFBUTTONSBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDSTARTPANELLOGOFFBUTTONSBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="STARTPANELLOGOFFBUTTONSHOTBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\STARTPANELLOGOFFBUTTONSHOTBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDSTARTPANELLOGOFFBUTTONSHOTBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="STARTPANELMFUBACKGROUNDBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\STARTPANELMFUBACKGROUNDBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDSTARTPANELMFUBACKGROUNDBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="STARTPANELMOREPROGARROWBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\STARTPANELMOREPROGARROWBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDSTARTPANELMOREPROGARROWBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="STARTPANELMOREPROGARROWHOTBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\STARTPANELMOREPROGARROWHOTBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDSTARTPANELMOREPROGARROWHOTBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="STARTPANELMOREPROGBACKGROUNDBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\STARTPANELMOREPROGBACKGROUNDBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDSTARTPANELMOREPROGBACKGROUNDBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="STARTPANELPLACESBACKGROUNDBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\STARTPANELPLACESBACKGROUNDBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDSTARTPANELPLACESBACKGROUNDBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="STARTPLACESSEPARATORBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\STARTPLACESSEPARATORBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDSTARTPLACESSEPARATORBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="STARTPROGRAMSSEPARATORBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\STARTPROGRAMSSEPARATORBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDSTARTPROGRAMSSEPARATORBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="STARTUSERPANELBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\STARTUSERPANELBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDSTARTUSERPANELBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="STATUSBACKGROUNDBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\STATUSBACKGROUNDBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDSTATUSBACKGROUNDBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="STATUSPANEBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\STATUSPANEBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDSTATUSPANEBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="Tabbackground133Bmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\Tabbackground133Bmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDTABBACKGROUND133Bmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="TABBACKGROUNDBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\TABBACKGROUNDBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDTABBACKGROUNDBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="TABITEMBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\TABITEMBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDTABITEMBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="TABITEMBOTHBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\TABITEMBOTHBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDTABITEMBOTHBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="TABITEMLEFTBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\TABITEMLEFTBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDTABITEMLEFTBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="TABITEMRIGHTBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\TABITEMRIGHTBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDTABITEMRIGHTBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="TabItemTop" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\TabItemTop.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDTABITEMTOPBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="TABITEMTOPBOTHBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\TABITEMTOPBOTHBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDTABITEMTOPBOTHBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="TABITEMTOPLEFTBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\TABITEMTOPLEFTBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDTABITEMTOPLEFTBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="TABITEMTOPRIGHTBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\TABITEMTOPRIGHTBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDTABITEMTOPRIGHTBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="TabPaneEdge" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\TabPaneEdge.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDTABPANEEDGEBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="TASKBANDBACKGROUNDBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\TASKBANDBACKGROUNDBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDTASKBANDBACKGROUNDBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="TASKBANDBUTTONBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\TASKBANDBUTTONBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDTASKBANDBUTTONBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="TASKBANDBUTTONNOEDGEBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\TASKBANDBUTTONNOEDGEBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDTASKBANDBUTTONNOEDGEBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="TASKBANDBUTTONNOEDGEVERTICALBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\TASKBANDBUTTONNOEDGEVERTICALBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDTASKBANDBUTTONNOEDGEVERTICALBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="TASKBANDBUTTONVERTICALBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\TASKBANDBUTTONVERTICALBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDTASKBANDBUTTONVERTICALBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="TASKBANDFLASHBUTTONBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\TASKBANDFLASHBUTTONBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDTASKBANDFLASHBUTTONBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="TASKBANDFLASHBUTTONGROUPMENUBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\TASKBANDFLASHBUTTONGROUPMENUBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDTASKBANDFLASHBUTTONGROUPMENUBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="TASKBANDHOVERBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\TASKBANDHOVERBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDTASKBANDHOVERBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="TASKBANDSCROLLARROWGLYPHSBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\TASKBANDSCROLLARROWGLYPHSBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDTASKBANDSCROLLARROWGLYPHSBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="TASKBANDSCROLLARROWSBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\TASKBANDSCROLLARROWSBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDTASKBANDSCROLLARROWSBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="TASKBANDSCROLLSHAFTHORIZONTALBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\TASKBANDSCROLLSHAFTHORIZONTALBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDTASKBANDSCROLLSHAFTHORIZONTALBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="TASKBANDSCROLLSHAFTVERTICALBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\TASKBANDSCROLLSHAFTVERTICALBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDTASKBANDSCROLLSHAFTVERTICALBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="TASKBANDSCROLLTHUMBGRIPPERHORIZONTALBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\TASKBANDSCROLLTHUMBGRIPPERHORIZONTALBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDTASKBANDSCROLLTHUMBGRIPPERHORIZONTALBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="TASKBANDSCROLLTHUMBGRIPPERVERTICALBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\TASKBANDSCROLLTHUMBGRIPPERVERTICALBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDTASKBANDSCROLLTHUMBGRIPPERVERTICALBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="TASKBANDSCROLLTHUMBHORIZONTALBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\TASKBANDSCROLLTHUMBHORIZONTALBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDTASKBANDSCROLLTHUMBHORIZONTALBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="TASKBANDSCROLLTHUMBVERTICALBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\TASKBANDSCROLLTHUMBVERTICALBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDTASKBANDSCROLLTHUMBVERTICALBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="TASKBARBACKGROUNDBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\TASKBARBACKGROUNDBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDTASKBARBACKGROUNDBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="TASKBARBACKGROUNDVERTICALBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\TASKBARBACKGROUNDVERTICALBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDTASKBARBACKGROUNDVERTICALBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="TASKBARCHEVRONBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\TASKBARCHEVRONBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDTASKBARCHEVRONBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="TASKBARCHEVRONVERTBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\TASKBARCHEVRONVERTBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDTASKBARCHEVRONVERTBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="TASKBARGRIPPERBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\TASKBARGRIPPERBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDTASKBARGRIPPERBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="TASKBARGRIPPERVERTICALBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\TASKBARGRIPPERVERTICALBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDTASKBARGRIPPERVERTICALBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="TASKBARSIZINGBARBOTTOMBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\TASKBARSIZINGBARBOTTOMBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDTASKBARSIZINGBARBOTTOMBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="TASKBARSIZINGBARLEFTBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\TASKBARSIZINGBARLEFTBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDTASKBARSIZINGBARLEFTBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="TASKBARSIZINGBARRIGHTBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\TASKBARSIZINGBARRIGHTBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDTASKBARSIZINGBARRIGHTBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="TASKBARSIZINGBARTOPBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\TASKBARSIZINGBARTOPBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDTASKBARSIZINGBARTOPBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="TASKBARTRAYBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\TASKBARTRAYBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDTASKBARTRAYBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="TASKBARTRAYVERTICALBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\TASKBARTRAYVERTICALBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDTASKBARTRAYVERTICALBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="ToolBarBackground" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\ToolBarBackground.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDTOOLBARBACKGROUNDBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="TOOLBARBUTTONSBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\TOOLBARBUTTONSBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDTOOLBARBUTTONSBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="ToolBarButtonsSplit" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\ToolBarButtonsSplit.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDTOOLBARBUTTONSSPLITBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="TOOLBARBUTTONSSPLITDROPDOWNBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\TOOLBARBUTTONSSPLITDROPDOWNBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDTOOLBARBUTTONSSPLITDROPDOWNBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="TOOLBARBUTTONSSPLITDROPDOWNGLYPHBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\TOOLBARBUTTONSSPLITDROPDOWNGLYPHBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDTOOLBARBUTTONSSPLITDROPDOWNGLYPHBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="TOOLBARGRIPPERBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\TOOLBARGRIPPERBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDTOOLBARGRIPPERBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="TOOLBARGRIPPERVERTBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\TOOLBARGRIPPERVERTBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDTOOLBARGRIPPERVERTBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="Trackbardown13Bmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\Trackbardown13Bmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDTRACKBARDOWN13Bmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="Trackbardown16Bmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\Trackbardown16Bmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDTRACKBARDOWN16Bmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="Trackbardown25Bmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\Trackbardown25Bmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDTRACKBARDOWN25Bmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="TrackBarHorizontal" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\TrackBarHorizontal.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDTRACKBARHORIZONTALBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="Trackbarleft13Bmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\Trackbarleft13Bmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDTRACKBARLEFT13Bmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="Trackbarleft16Bmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\Trackbarleft16Bmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDTRACKBARLEFT16Bmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="Trackbarleft25Bmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\Trackbarleft25Bmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDTRACKBARLEFT25Bmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="Trackbarright13Bmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\Trackbarright13Bmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDTRACKBARRIGHT13Bmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="Trackbarright16Bmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\Trackbarright16Bmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDTRACKBARRIGHT16Bmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="Trackbarright25Bmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\Trackbarright25Bmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDTRACKBARRIGHT25Bmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="Trackbarup13Bmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\Trackbarup13Bmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDTRACKBARUP13Bmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="Trackbarup16Bmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\Trackbarup16Bmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDTRACKBARUP16Bmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="Trackbarup25Bmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\Trackbarup25Bmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDTRACKBARUP25Bmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="TrackBarVertical" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\TrackBarVertical.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDTRACKBARVERTICALBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="TRAYCHEVRONHORIZONTALBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\TRAYCHEVRONHORIZONTALBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDTRAYCHEVRONHORIZONTALBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="TRAYCHEVRONHORIZONTALOPENBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\TRAYCHEVRONHORIZONTALOPENBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDTRAYCHEVRONHORIZONTALOPENBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="Treeexpandcollapse10Bmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\Treeexpandcollapse10Bmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDTREEEXPANDCOLLAPSE10Bmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="Treeexpandcollapse15Bmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\Treeexpandcollapse15Bmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDTREEEXPANDCOLLAPSE15Bmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="TREEEXPANDCOLLAPSEBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\TREEEXPANDCOLLAPSEBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDTREEEXPANDCOLLAPSEBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="USERTILEBACKGROUNDBmp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\..\Resources\USERTILEBACKGROUNDBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\Resources\EMBEDDEDUSERTILEBACKGROUNDBmp.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
 </root>

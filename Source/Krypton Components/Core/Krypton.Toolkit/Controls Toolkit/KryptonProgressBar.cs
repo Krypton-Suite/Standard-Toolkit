@@ -1060,7 +1060,8 @@ public class KryptonProgressBar : Control, IContentValues
 
                     if (drawSpriteProgress)
                     {
-                        DrawLunaProgressChunks(renderContext.Graphics, innerRect, spriteTheme, spriteVertical);
+                        Rectangle well = WindowsXPLunaArt.GetProgressContentBounds(ClientRectangle, spriteVertical);
+                        DrawLunaProgressChunks(renderContext.Graphics, Rectangle.Intersect(innerRect, well), spriteTheme, spriteVertical);
                     }
                     else
                     {
@@ -1257,21 +1258,22 @@ public class KryptonProgressBar : Control, IContentValues
         WindowsXPSpriteTheme scheme,
         bool vertical)
     {
-        Rectangle value = client;
+        Rectangle well = WindowsXPLunaArt.GetProgressContentBounds(client, vertical);
+        Rectangle value = well;
         if (vertical)
         {
-            value.Height = (int)(ratio * value.Height);
+            value.Height = (int)(ratio * well.Height);
             if (RightToLeft == RightToLeft.Yes)
             {
-                value.Y = client.Bottom - value.Height;
+                value.Y = well.Bottom - value.Height;
             }
         }
         else
         {
-            value.Width = (int)(ratio * value.Width);
+            value.Width = (int)(ratio * well.Width);
             if (RightToLeft == RightToLeft.Yes)
             {
-                value.X = client.Right - value.Width;
+                value.X = well.Right - value.Width;
             }
         }
 
@@ -1281,11 +1283,8 @@ public class KryptonProgressBar : Control, IContentValues
     private static void DrawLunaProgressChunks(Graphics graphics,
         Rectangle value,
         WindowsXPSpriteTheme scheme,
-        bool vertical)
-    {
-        value.Inflate(-2, -2);
+        bool vertical) =>
         WindowsXPLunaArt.DrawProgressChunks(graphics, value, scheme, vertical);
-    }
 
     private void DrawTextShadow(Graphics graphics,
         Brush brush,

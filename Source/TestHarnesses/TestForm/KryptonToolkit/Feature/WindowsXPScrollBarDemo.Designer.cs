@@ -25,6 +25,8 @@
             this.cmbTheme = new Krypton.Toolkit.KryptonComboBox();
             this.kchkDisableBars = new Krypton.Toolkit.KryptonCheckBox();
             this.kchkForceNativeHosted = new Krypton.Toolkit.KryptonCheckBox();
+            this.krdoSampleOn = new Krypton.Toolkit.KryptonRadioButton();
+            this.krdoSampleOff = new Krypton.Toolkit.KryptonRadioButton();
             this.klblStatus = new Krypton.Toolkit.KryptonLabel();
             this.khsbStandalone = new Krypton.Toolkit.KryptonHScrollBar();
             this.kvsbStandalone = new Krypton.Toolkit.KryptonVScrollBar();
@@ -46,6 +48,8 @@
             this.kryptonPanel1.Controls.Add(this.khsbMinThumb);
             this.kryptonPanel1.Controls.Add(this.khsbStandalone);
             this.kryptonPanel1.Controls.Add(this.klblStatus);
+            this.kryptonPanel1.Controls.Add(this.krdoSampleOff);
+            this.kryptonPanel1.Controls.Add(this.krdoSampleOn);
             this.kryptonPanel1.Controls.Add(this.kchkForceNativeHosted);
             this.kryptonPanel1.Controls.Add(this.kchkDisableBars);
             this.kryptonPanel1.Controls.Add(this.cmbTheme);
@@ -66,7 +70,7 @@
             this.klblInstructions.Size = new System.Drawing.Size(782, 48);
             this.klblInstructions.StateCommon.ShortText.MultiLine = Krypton.Toolkit.InheritBool.True;
             this.klblInstructions.TabIndex = 0;
-            this.klblInstructions.Values.Text = "Issue #4982: XP themes paint authentic scrollbars. Hosted bars follow the theme unless native bars are forced.";
+            this.klblInstructions.Values.Text = "Issue #4982: XP themes paint authentic scrollbars, caption buttons, checkboxes, radio buttons, and the help button. Hosted bars follow the theme unless native bars are forced.";
             //
             // klblTheme
             //
@@ -104,12 +108,29 @@
             this.kchkForceNativeHosted.Values.Text = "Force native hosted bars";
             this.kchkForceNativeHosted.CheckedChanged += new System.EventHandler(this.kchkForceNativeHosted_CheckedChanged);
             //
+            // krdoSampleOn
+            //
+            this.krdoSampleOn.Checked = true;
+            this.krdoSampleOn.Location = new System.Drawing.Point(19, 108);
+            this.krdoSampleOn.Name = "krdoSampleOn";
+            this.krdoSampleOn.Size = new System.Drawing.Size(130, 20);
+            this.krdoSampleOn.TabIndex = 5;
+            this.krdoSampleOn.Values.Text = "Sample radio on";
+            //
+            // krdoSampleOff
+            //
+            this.krdoSampleOff.Location = new System.Drawing.Point(160, 108);
+            this.krdoSampleOff.Name = "krdoSampleOff";
+            this.krdoSampleOff.Size = new System.Drawing.Size(140, 20);
+            this.krdoSampleOff.TabIndex = 6;
+            this.krdoSampleOff.Values.Text = "Sample radio off";
+            //
             // klblStatus
             //
-            this.klblStatus.Location = new System.Drawing.Point(19, 108);
+            this.klblStatus.Location = new System.Drawing.Point(310, 108);
             this.klblStatus.Name = "klblStatus";
             this.klblStatus.Size = new System.Drawing.Size(80, 20);
-            this.klblStatus.TabIndex = 5;
+            this.klblStatus.TabIndex = 7;
             this.klblStatus.Values.Text = "Status";
             //
             // khsbStandalone
@@ -118,7 +139,7 @@
             this.khsbStandalone.Maximum = 100;
             this.khsbStandalone.Name = "khsbStandalone";
             this.khsbStandalone.Size = new System.Drawing.Size(360, 17);
-            this.khsbStandalone.TabIndex = 6;
+            this.khsbStandalone.TabIndex = 8;
             this.khsbStandalone.Value = 35;
             //
             // khsbMinThumb
@@ -128,7 +149,7 @@
             this.khsbMinThumb.Maximum = 400;
             this.khsbMinThumb.Name = "khsbMinThumb";
             this.khsbMinThumb.Size = new System.Drawing.Size(360, 17);
-            this.khsbMinThumb.TabIndex = 7;
+            this.khsbMinThumb.TabIndex = 9;
             //
             // khsbMaxThumb
             //
@@ -137,7 +158,7 @@
             this.khsbMaxThumb.Maximum = 100;
             this.khsbMaxThumb.Name = "khsbMaxThumb";
             this.khsbMaxThumb.Size = new System.Drawing.Size(360, 17);
-            this.khsbMaxThumb.TabIndex = 8;
+            this.khsbMaxThumb.TabIndex = 10;
             this.khsbMaxThumb.Value = 5;
             //
             // kvsbStandalone
@@ -146,7 +167,7 @@
             this.kvsbStandalone.Maximum = 100;
             this.kvsbStandalone.Name = "kvsbStandalone";
             this.kvsbStandalone.Size = new System.Drawing.Size(17, 180);
-            this.kvsbStandalone.TabIndex = 9;
+            this.kvsbStandalone.TabIndex = 11;
             this.kvsbStandalone.Value = 40;
             //
             // ktxtHosted
@@ -156,14 +177,14 @@
             this.ktxtHosted.Name = "ktxtHosted";
             this.ktxtHosted.ScrollBars = System.Windows.Forms.ScrollBars.Vertical;
             this.ktxtHosted.Size = new System.Drawing.Size(150, 180);
-            this.ktxtHosted.TabIndex = 10;
+            this.ktxtHosted.TabIndex = 12;
             //
             // klstHosted
             //
             this.klstHosted.Location = new System.Drawing.Point(606, 148);
             this.klstHosted.Name = "klstHosted";
             this.klstHosted.Size = new System.Drawing.Size(150, 180);
-            this.klstHosted.TabIndex = 11;
+            this.klstHosted.TabIndex = 13;
             //
             // WindowsXPScrollBarDemo
             //
@@ -173,6 +194,7 @@
             this.Controls.Add(this.kryptonPanel1);
             this.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point);
             this.MinimumSize = new System.Drawing.Size(800, 500);
+            this.HelpButton = true;
             this.Name = "WindowsXPScrollBarDemo";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
             this.Text = "Windows XP ScrollBars (#4982)";
@@ -194,6 +216,8 @@
         private Krypton.Toolkit.KryptonComboBox cmbTheme;
         private Krypton.Toolkit.KryptonCheckBox kchkDisableBars;
         private Krypton.Toolkit.KryptonCheckBox kchkForceNativeHosted;
+        private Krypton.Toolkit.KryptonRadioButton krdoSampleOn;
+        private Krypton.Toolkit.KryptonRadioButton krdoSampleOff;
         private Krypton.Toolkit.KryptonLabel klblStatus;
         private Krypton.Toolkit.KryptonHScrollBar khsbStandalone;
         private Krypton.Toolkit.KryptonVScrollBar kvsbStandalone;

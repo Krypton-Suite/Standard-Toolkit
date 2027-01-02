@@ -31,6 +31,7 @@
             this.kgrpSample = new Krypton.Toolkit.KryptonGroupBox();
             this.klblGroupBody = new Krypton.Toolkit.KryptonLabel();
             this.kryptonProgressBar1 = new Krypton.Toolkit.KryptonProgressBar();
+            this.kryptonProgressBarVertical = new Krypton.Toolkit.KryptonProgressBar();
             this.khsbSample = new Krypton.Toolkit.KryptonHScrollBar();
             this.kvsbSample = new Krypton.Toolkit.KryptonVScrollBar();
             this.klstScrollSample = new Krypton.Toolkit.KryptonListBox();
@@ -53,6 +54,7 @@
             this.kryptonPanel1.Controls.Add(this.kvsbSample);
             this.kryptonPanel1.Controls.Add(this.khsbSample);
             this.kryptonPanel1.Controls.Add(this.kgrpSample);
+            this.kryptonPanel1.Controls.Add(this.kryptonProgressBarVertical);
             this.kryptonPanel1.Controls.Add(this.kryptonProgressBar1);
             this.kryptonPanel1.Controls.Add(this.ktxtSample);
             this.kryptonPanel1.Controls.Add(this.krdoSample);
@@ -73,10 +75,10 @@
             //
             this.klblInstructions.Location = new System.Drawing.Point(19, 19);
             this.klblInstructions.Name = "klblInstructions";
-            this.klblInstructions.Size = new System.Drawing.Size(746, 40);
+            this.klblInstructions.Size = new System.Drawing.Size(746, 36);
             this.klblInstructions.StateCommon.ShortText.MultiLine = Krypton.Toolkit.InheritBool.True;
             this.klblInstructions.TabIndex = 0;
-            this.klblInstructions.Values.Text = "Switch Windows XP Extra themes (Luna / Royale / Zune / Embedded). Check buttons, checks, radios, inputs, group box, progress bar, menu, form chrome, and the XP scrollbar samples (#4982).";
+            this.klblInstructions.Values.Text = "Switch XP themes. Check buttons, checks, radios, inputs, progress bars, menus, chrome, and scrollbars (#4982).";
             //
             // klblTheme
             //
@@ -108,7 +110,7 @@
             //
             this.kbtnSample.Location = new System.Drawing.Point(19, 140);
             this.kbtnSample.Name = "kbtnSample";
-            this.kbtnSample.Size = new System.Drawing.Size(120, 28);
+            this.kbtnSample.Size = new System.Drawing.Size(120, 23);
             this.kbtnSample.TabIndex = 4;
             this.kbtnSample.Values.Text = "Sample Button";
             //
@@ -144,6 +146,15 @@
             this.kryptonProgressBar1.Size = new System.Drawing.Size(280, 23);
             this.kryptonProgressBar1.TabIndex = 7;
             this.kryptonProgressBar1.Value = 55;
+            //
+            // kryptonProgressBarVertical
+            //
+            this.kryptonProgressBarVertical.Location = new System.Drawing.Point(310, 184);
+            this.kryptonProgressBarVertical.Name = "kryptonProgressBarVertical";
+            this.kryptonProgressBarVertical.Orientation = Krypton.Toolkit.VisualOrientation.Left;
+            this.kryptonProgressBarVertical.Size = new System.Drawing.Size(23, 80);
+            this.kryptonProgressBarVertical.TabIndex = 13;
+            this.kryptonProgressBarVertical.Value = 55;
             //
             // kgrpSample
             //
@@ -257,6 +268,7 @@
         private Krypton.Toolkit.KryptonGroupBox kgrpSample;
         private Krypton.Toolkit.KryptonLabel klblGroupBody;
         private Krypton.Toolkit.KryptonProgressBar kryptonProgressBar1;
+        private Krypton.Toolkit.KryptonProgressBar kryptonProgressBarVertical;
         private Krypton.Toolkit.KryptonHScrollBar khsbSample;
         private Krypton.Toolkit.KryptonVScrollBar kvsbSample;
         private Krypton.Toolkit.KryptonListBox klstScrollSample;

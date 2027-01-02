@@ -1,11 +1,12 @@
-# UnitTest-CI: exclude
+﻿# UnitTest-CI: exclude
 <#
 .SYNOPSIS
     Captures Windows XP Luna Blue/Olive/Silver theme screenshots for PR drafts.
 .DESCRIPTION
-    Loads Debug TestForm and hosts WindowsXPThemesDemo for Luna Blue, Olive, and Silver.
+    Loads Debug TestForm and hosts WindowsXPThemesDemo for all seven Extra XP themes.
     Saves PrintWindow PNGs under Documents/PR/, plus one Blue capture with the theme
-    combo dropped open so the Luna highlight is visible.
+    combo dropped open so the Luna highlight is visible. The demo includes the Sample
+    Button and horizontal and vertical XP progress bars.
 .EXAMPLE
     powershell -NoProfile -ExecutionPolicy Bypass -STA -File .\Scripts\UnitTests\Invoke-WindowsXPThemesScreenshot.ps1
 #>
@@ -87,6 +88,7 @@ $modes = @(
     @{ File = 'windows-xp-royale.png'; Index = 3; OpenDropDown = $false },
     @{ File = 'windows-xp-royale-noir.png'; Index = 4; OpenDropDown = $false },
     @{ File = 'windows-xp-zune.png'; Index = 5; OpenDropDown = $false },
+    @{ File = 'windows-xp-embedded.png'; Index = 6; OpenDropDown = $false },
     @{ File = 'windows-xp-luna-blue-dropdown.png'; Index = 0; OpenDropDown = $true }
 )
 

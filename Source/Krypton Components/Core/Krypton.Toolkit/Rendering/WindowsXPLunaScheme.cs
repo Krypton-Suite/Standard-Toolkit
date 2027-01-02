@@ -36,12 +36,13 @@ internal enum WindowsXPSpriteTheme
     LunaSilver = 2,
     Royale = 3,
     RoyaleNoir = 4,
-    Zune = 5
+    Zune = 5,
+    Embedded = 6
 }
 
 /// <summary>
 /// Marks a palette that paints a Windows XP sprite sheet other than the Luna schemes.
-/// Luna palettes keep <see cref="IWindowsXPLunaScheme"/>.
+/// Luna palettes keep <see cref="IWindowsXPLunaScheme"/>. Embedded uses this for combo chrome.
 /// </summary>
 internal interface IWindowsXPSpriteTheme
 {
@@ -50,8 +51,8 @@ internal interface IWindowsXPSpriteTheme
 }
 
 /// <summary>
-/// Windows XP scrollbar sheet family. Embedded is separate because that palette
-/// does not implement <see cref="IWindowsXPLunaScheme"/> or <see cref="IWindowsXPSpriteTheme"/>.
+/// Windows XP scrollbar sheet family. Embedded keeps its own value so scrollbar
+/// sheets stay independent of the combo sprite sheets.
 /// </summary>
 internal enum WindowsXPScrollBarTheme
 {

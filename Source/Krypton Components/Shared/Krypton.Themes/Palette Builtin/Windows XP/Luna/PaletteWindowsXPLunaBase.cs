@@ -275,7 +275,7 @@ public abstract class PaletteWindowsXPLunaBase : PaletteProfessionalSystem
     /// <inheritdoc />
     public override Image? GetBackImage(PaletteBackStyle style, PaletteState state)
     {
-        if (!TryGetLunaScheme(out WindowsXPLunaScheme scheme))
+        if (!TryGetPaintTheme(out WindowsXPSpriteTheme theme))
         {
             return base.GetBackImage(style, state);
         }
@@ -290,20 +290,20 @@ public abstract class PaletteWindowsXPLunaBase : PaletteProfessionalSystem
         // Focus and default are override states. Falling through here painted a flat rectangle
         // instead of the rounded sheet. The default row is the accent border.
         return state == PaletteState.NormalDefaultOverride && part.Value == WindowsXPLunaPart.Button
-            ? WindowsXPLunaArt.DefaultButton(scheme)
-            : WindowsXPLunaArt.Sheet(scheme, part.Value);
+            ? WindowsXPLunaArt.DefaultButton(theme)
+            : WindowsXPLunaArt.Sheet(theme, part.Value);
     }
 
     /// <inheritdoc />
     public override Image? GetBorderImage(PaletteBorderStyle style, PaletteState state)
     {
-        if (!TryGetLunaScheme(out WindowsXPLunaScheme scheme) || CommonHelper.IsOverrideState(state))
+        if (!TryGetPaintTheme(out WindowsXPSpriteTheme theme) || CommonHelper.IsOverrideState(state))
         {
             return base.GetBorderImage(style, state);
         }
 
         return IsFormFrame(style)
-            ? WindowsXPLunaArt.Sheet(scheme, WindowsXPLunaPart.FrameLeft)
+            ? WindowsXPLunaArt.Sheet(theme, WindowsXPLunaPart.FrameLeft)
             : base.GetBorderImage(style, state);
     }
 
@@ -311,7 +311,7 @@ public abstract class PaletteWindowsXPLunaBase : PaletteProfessionalSystem
     public override PaletteCornerRounding GetBorderCornerRounding(PaletteBorderStyle style, PaletteState state)
     {
         // The caption sheet's rounded corner is about six pixels. The bottom corners stay square.
-        if (IsFormFrame(style) && TryGetLunaScheme(out _))
+        if (IsFormFrame(style) && TryGetPaintTheme(out _))
         {
             return new PaletteCornerRounding(6f, 6f, 0f, 0f);
         }
@@ -327,14 +327,14 @@ public abstract class PaletteWindowsXPLunaBase : PaletteProfessionalSystem
             return -1;
         }
 
-        if (!TryGetLunaScheme(out _))
+        if (!TryGetPaintTheme(out WindowsXPSpriteTheme theme))
         {
             return base.GetBorderWidth(style, state);
         }
 
         if (IsFormFrame(style))
         {
-            return WindowsXPLunaArt.FrameThickness;
+            return WindowsXPLunaArt.FrameThicknessFor(theme);
         }
 
         if (style == PaletteBorderStyle.HeaderForm || IsSpriteBorder(style))
@@ -347,21 +347,45 @@ public abstract class PaletteWindowsXPLunaBase : PaletteProfessionalSystem
 
     /// <inheritdoc />
     public override Image? GetCheckBoxImage(bool enabled, CheckState checkState, bool tracking, bool pressed) =>
-        TryGetLunaScheme(out WindowsXPLunaScheme scheme)
-            ? WindowsXPLunaArt.CheckBox(scheme, enabled, checkState, tracking, pressed)
+        TryGetPaintTheme(out WindowsXPSpriteTheme theme)
+            ? WindowsXPLunaArt.CheckBox(theme, enabled, checkState, tracking, pressed)
             : base.GetCheckBoxImage(enabled, checkState, tracking, pressed);
 
     /// <inheritdoc />
     public override Image? GetRadioButtonImage(bool enabled, bool checkState, bool tracking, bool pressed) =>
-        TryGetLunaScheme(out WindowsXPLunaScheme scheme)
-            ? WindowsXPLunaArt.Radio(scheme, enabled, checkState, tracking, pressed)
+        TryGetPaintTheme(out WindowsXPSpriteTheme theme)
+            ? WindowsXPLunaArt.Radio(theme, enabled, checkState, tracking, pressed)
             : base.GetRadioButtonImage(enabled, checkState, tracking, pressed);
 
     /// <inheritdoc />
     public override Image? GetButtonSpecImage(PaletteButtonSpecStyle style, PaletteState state) =>
-        TryGetLunaScheme(out WindowsXPLunaScheme scheme) && GlyphPart(style) is WindowsXPLunaPart part
-            ? WindowsXPLunaArt.Glyph(scheme, part, state)
+        TryGetPaintTheme(out WindowsXPSpriteTheme theme) && GlyphPart(style) is WindowsXPLunaPart part
+            ? WindowsXPLunaArt.Glyph(theme, part, state)
             : base.GetButtonSpecImage(style, state);
+
+    /// <inheritdoc />
+    public override Color GetButtonSpecImageTransparentColor(PaletteButtonSpecStyle style) =>
+        TryGetPaintTheme(out _) && GlyphPart(style) is not null
+            ? SharedStaticVariables.EMPTY_COLOR
+            : base.GetButtonSpecImageTransparentColor(style);
+
+    private bool TryGetPaintTheme(out WindowsXPSpriteTheme theme)
+    {
+        if (this is IWindowsXPSpriteTheme sprite)
+        {
+            theme = sprite.Theme;
+            return true;
+        }
+
+        if (TryGetLunaScheme(out WindowsXPLunaScheme scheme))
+        {
+            theme = (WindowsXPSpriteTheme)(int)scheme;
+            return true;
+        }
+
+        theme = default;
+        return false;
+    }
 
     private bool TryGetLunaScheme(out WindowsXPLunaScheme scheme)
     {
