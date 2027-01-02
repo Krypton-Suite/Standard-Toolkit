@@ -1,5 +1,5 @@
 ﻿# New BSD 3-Clause License (https://github.com/Krypton-Suite/Standard-Toolkit/blob/master/LICENSE)
-# Modifications by Peter Wagner (aka Wagnerp), Simon Coghlan (aka Smurf-IV), tobitege et al. 2026 - 2026. All rights reserved.
+# Modifications by Peter Wagner (aka Wagnerp), Simon Coghlan (aka Smurf-IV), tobitege et al. 2026 - 2027. All rights reserved.
 #
 # A repository Actions policy must allow pull_request_target and workflow_dispatch
 # for this file and auto-assign-pr-author.yml only (policy: "Allow pull_request_target for PR triage").
