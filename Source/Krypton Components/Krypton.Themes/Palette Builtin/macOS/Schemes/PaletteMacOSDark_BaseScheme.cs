@@ -2,7 +2,7 @@
 /*
  *
  *  New BSD 3-Clause License (https://github.com/Krypton-Suite/Standard-Toolkit/blob/master/LICENSE)
- *  Modifications by Peter Wagner (aka Wagnerp), Simon Coghlan (aka Smurf-IV), Giduac, Ahmed Abdelhameed, tobitege, KamaniAR, Lesandro Gotardo (aka lesandrog), Jorge A. Avilés (aka mcpbcs) et al. 2026 - 2026. All rights reserved.
+ *  Modifications by Peter Wagner (aka Wagnerp), Simon Coghlan (aka Smurf-IV), Giduac, Ahmed Abdelhameed, tobitege, KamaniAR, Lesandro Gotardo (aka lesandrog), Jorge A. Avilés (aka mcpbcs) et al. 2026 - 2027. All rights reserved.
  *
  */
 #endregion
@@ -246,7 +246,8 @@ public sealed class PaletteMacOSDark_BaseScheme : KryptonColorSchemeBase
     public override Color MenuMarginGradientMiddle { get; set; } = Color.FromArgb(33, 33, 33);
     public override Color MenuMarginGradientEnd { get; set; } = Color.FromArgb(33, 33, 33);
     public override Color DisabledMenuItemText { get; set; } = Color.FromArgb(136, 136, 136);
-    public override Color MenuStripText { get; set; } = Color.FromArgb(240, 240, 240);
+    public override Color MenuStripText { get; set; } = Color.FromArgb(240, 240, 240);
+
     public override Color ToolStripText { get; set; } = Color.FromArgb(240, 240, 240);
     public override Color TrackBarTickMarks { get; set; } = Color.FromArgb(17, 17, 17);
     public override Color TrackBarTopTrack { get; set; } = Color.FromArgb(37, 37, 37);
